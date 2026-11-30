@@ -606,5 +606,33 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
 // ---- v6.9.1 ----
 { const r1 = R('fileChunk', s9, 'x'.repeat(30), 0), r2 = R('fileChunk', s9, 'bad id!', 0); ok(!r1.ok && !r2.ok && r2.error.includes('ไม่ถูกต้อง'), 'v6.9.1 file proxy: missing/invalid file rejected with a message ' + JSON.stringify([r1.error, r2.error]));
   ok(R('fileChunk', null, 'x'.repeat(30), 0).code === 'AUTH', 'v6.9.1 file proxy requires login'); }
+// ---- v7.1 ----
+{ // กลุ่มสาระ: แก้ไขชื่อ (อัปเดตหมวดหมู่/ครู + เดาจากรหัสวิชา) · ลบ
+  const cat = R('save', AD, 'Categories', { code: 'ท21101', name: 'ภาษาไทย 1', area: 'ภาษาไทย' }).data, tu = ctx.rows_('Users').find(u => u.role === 'teacher'); R('saveUser', AD, { id: tu.id, prefix: tu.prefix, fullName: tu.fullName, dept: 'ภาษาไทย' });
+  const e1 = R('learnAreaEdit', AD, 'ภาษาไทย', 'ภาษาไทยและวรรณคดี'); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx);
+  ok(e1.ok && e1.data.list.split(',')[0] === 'ภาษาไทยและวรรณคดี' && ctx.find_('Categories', cat.id).area === 'ภาษาไทยและวรรณคดี' && ctx.find_('Users', tu.id).dept === 'ภาษาไทยและวรรณคดี' && ctx.catArea_('ท21102|ภาษาไทย 2') === 'ภาษาไทยและวรรณคดี', 'v7.1 rename learning area updates categories, teachers and code-prefix guess ' + (e1.error || ''));
+  ok(R('learnAreaEdit', AD, 'ศิลปะ', 'คณิตศาสตร์').ok === false && R('learnAreaEdit', AD, 'ไม่มีจริง', 'x').ok === false, 'v7.1 learning area rename rejects duplicates / unknown');
+  const e2 = R('learnAreaEdit', AD, 'ภาษาไทยและวรรณคดี', ''); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx);
+  ok(e2.ok && !e2.data.list.split(',').includes('ภาษาไทยและวรรณคดี') && ctx.find_('Categories', cat.id).area === '' && ctx.catArea_('ท21102|ภาษาไทย 2') === '' && R('cfgListAdd', AD, 'learnAreas', 'กิจกรรมพัฒนาผู้เรียน').ok && ctx.laList_().includes('กิจกรรมพัฒนาผู้เรียน'), 'v7.1 delete learning area + add keeps full list ' + (e2.error || ''));
+  // ตอนที่ 2: คะแนนรายข้อ → คะแนนเต็ม = ผลรวม
+  const xp = R('examSave', AD, { name: 'v71', cfg: { count: 5, sheet: { part2: true, p2count: 3, p2max: 99, p2pts: [5, 2.5, '7', -1, 9] } } }).data.cfg.sheet;
+  ok(xp.p2pts.join() === '5,2.5,7' && xp.p2max === 14.5, 'v7.1 part 2 per-question points sanitized, max = sum ' + JSON.stringify([xp.p2pts, xp.p2max]));
+  // คะแนนรายห้อง: แก้ไข/ลบ → เขียนลงชีตต้นฉบับ (ข้ามช่องสูตร)
+  const bk = ctx.SpreadsheetApp.create('สมุดแก้ไข'), sh = bk.insertSheet('ม.1/1');
+  [['เลขที่', 'คำนำหน้าชื่อ', 'ชื่อ - นามสกุล', 'ตัวชี้วัดที่ 1', 'สอบกลางภาค', 'รวมคะแนนทั้งหมด', 'เกรดที่ได้'], ['', '', '', '10', '20', '30', ''], ['1', 'เด็กชาย', 'แก้ไข หนึ่ง', '8', '15', '=D3+E3', '4'], ['2', 'เด็กหญิง', 'แก้ไข สอง', '5', '10', '=D4+E4', '2'], ['3', 'เด็กชาย', 'แก้ไข สาม', '6', '12', '=D5+E5', '3']].forEach(r => sh.appendRow(r));
+  R('saveSettings', AD, { config: { scoreSources: [{ id: 'sb71', name: 'แก้ไข', url: bk.getId(), terms: [] }] } });
+  const b0 = R('scoreBook', AD, 'sb71', true).data.sheets[0], st0 = b0.students[1];
+  ok(st0.row === 4 && b0.idCols.name === 2 && b0.fxCols.includes(5), 'v7.1 score book exposes row numbers, id columns and formula columns ' + JSON.stringify([st0.row, b0.idCols, b0.fxCols]));
+  const ed = R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: st0.row, name: st0.name, set: { 3: '9', 5: '99' } });
+  ok(ed.ok && DB.books[bk.getId()]['ม.1/1'][3][3] === 9 && DB.books[bk.getId()]['ม.1/1'][3][5] === '=D4+E4' && ed.data.skipped.join() === '5' && ed.data.sheet.students[1].vals[3] === '9', 'v7.1 edit score writes to the source sheet, formula cells kept ' + (ed.error || JSON.stringify(ed.data && ed.data.skipped)));
+  ok(R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'คนอื่น', set: { 3: '1' } }).code === 'CONFLICT', 'v7.1 edit rejected when the row no longer matches (conflict)');
+  const dl = R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'แก้ไข หนึ่ง', del: true });
+  ok(dl.ok && dl.data.sheet.students.length === 2 && dl.data.sheet.students[0].name === 'แก้ไข สอง' && R('scoreBook', AD, 'sb71').data.sheets[0].students.length === 2, 'v7.1 delete row from source sheet + cache refreshed ' + (dl.error || ''));
+  ok(R('scoreBookEdit', s9, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'x', del: true }).ok === false, 'v7.1 students cannot edit score books');
+  // นำเข้าซ้ำ = รวม/อัปเดต (upsert) + ใช้ไฟล์เดิม
+  const c1 = R('list', AD, 'Courses').data[0], cr = ctx.find_('Courses', c1.id), keepY = cr.acadYear;
+  const n = ctx.upsert_('Courses', [Object.assign({}, cr, { _r: 0, name: cr.name + ' (ใหม่)', acadYear: '2500' })], ['acadYear', 'term', 'createdAt', 'ownerId', 'status']);
+  ok(n === 1 && ctx.find_('Courses', c1.id).name === cr.name.replace(/ \(ใหม่\)$/, '') + ' (ใหม่)' && ctx.find_('Courses', c1.id).acadYear === keepY && ctx.upsert_('Courses', [ctx.find_('Courses', c1.id)], []) === 0, 'v7.1 re-import merges/updates existing rows, keeps term fields');
+  ok(typeof ctx.reuseFiles_ === 'function' && ctx.reuseFiles_([{ cover: 'https://drive.google.com/file/d/' + 'z'.repeat(28) + '/view' }]) === 0, 'v7.1 import reuses original Drive files (no copy)'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

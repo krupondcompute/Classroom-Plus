@@ -31,6 +31,7 @@
       getValues() { const d = data(), out = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push(((d[r-1+i]||[])[c-1+j]) ?? ''); out.push(row); } return out; },
       setValues(v) { const d = data(); for (let i = 0; i < nr; i++) { d[r-1+i] = d[r-1+i] || []; for (let j = 0; j < nc; j++) { let x = v[i][j]; if (typeof x === 'string' && x[0] === "'") x = x.slice(1); d[r-1+i][c-1+j] = x; } } persist(); return self; },
       setValue(x) { return self.setValues([[x]]); },
+      getFormulas() { return self.getValues().map(r => r.map(x => typeof x === 'string' && x[0] === '=' ? x : '')); },
       setNumberFormat() { return self; }, setFontWeight() { return self; }, setBackground() { return self; }
     };
     return self;
@@ -54,7 +55,7 @@
     return { getId: () => id, getName: () => 'Classroom PLus DB', getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id,
       getSheets: () => Object.keys(BK(id)).map(n => Sheet(n, id)), getSheetByName: n => BK(id)[n] ? Sheet(n, id) : null, insertSheet: n => { BK(id)[n] = []; persist(); return Sheet(n, id); }, deleteSheet: sh => { delete BK(id)[sh.getName()]; persist(); } };
   }
-  G.SpreadsheetApp = { openById: id => { if (/^bad/.test(id)) throw new Error('not found'); return Spreadsheet(id); },
+  G.SpreadsheetApp = { flush: () => {}, openById: id => { if (/^bad/.test(id)) throw new Error('not found'); return Spreadsheet(id); },
     create: n => { const id = 'book' + Math.random().toString(36).slice(2, 12) + 'xxxxxxxxxxxxxxxxxx'; DB.books = DB.books || {}; DB.books[id] = {}; persist(); return Spreadsheet(id); } };
   G.PropertiesService = { getScriptProperties: () => ({ getProperty: k => DB.props[k] ?? null, setProperty: (k, v) => { DB.props[k] = String(v); persist(); }, setProperties: o => { Object.assign(DB.props, o); persist(); } }) };
   const cache = {};
