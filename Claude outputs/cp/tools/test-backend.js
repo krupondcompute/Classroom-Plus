@@ -616,6 +616,7 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   ok(e2.ok && !e2.data.list.split(',').includes('ภาษาไทยและวรรณคดี') && ctx.find_('Categories', cat.id).area === '' && ctx.catArea_('ท21102|ภาษาไทย 2') === '' && R('cfgListAdd', AD, 'learnAreas', 'กิจกรรมพัฒนาผู้เรียน').ok && ctx.laList_().includes('กิจกรรมพัฒนาผู้เรียน'), 'v7.1 delete learning area + add keeps full list ' + (e2.error || ''));
   // ตอนที่ 2: คะแนนรายข้อ → คะแนนเต็ม = ผลรวม
   const xp = R('examSave', AD, { name: 'v71', cfg: { count: 5, sheet: { part2: true, p2count: 3, p2max: 99, p2pts: [5, 2.5, '7', -1, 9] } } }).data.cfg.sheet;
+  const xc = R('examSave', AD, { name: 'v72', cfg: { count: 5, sheet: { part2: true, p2count: 2, p2cmds: ['ก', 'ข', 'ค'] } } }).data.cfg.sheet; ok(xc.p2cmds.join() === 'ก,ข', 'v7.2 part 2 per-question commands kept ' + JSON.stringify(xc.p2cmds));
   ok(xp.p2pts.join() === '5,2.5,7' && xp.p2max === 14.5, 'v7.1 part 2 per-question points sanitized, max = sum ' + JSON.stringify([xp.p2pts, xp.p2max]));
   // คะแนนรายห้อง: แก้ไข/ลบ → เขียนลงชีตต้นฉบับ (ข้ามช่องสูตร)
   const bk = ctx.SpreadsheetApp.create('สมุดแก้ไข'), sh = bk.insertSheet('ม.1/1');

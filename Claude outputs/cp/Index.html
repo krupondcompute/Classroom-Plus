@@ -360,6 +360,15 @@ a.navlink{text-decoration:none}
 .er-head .btn{white-space:nowrap;flex:none}@media (max-width:575.98px){.er-head .bt{display:none}.er-head .btn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%}}
 @media (max-width:767.98px){.tbl-keep{overflow-x:auto;-webkit-overflow-scrolling:touch}.tbl-keep .table-x{display:table;width:100%;min-width:600px;background:var(--surface)}.tbl-keep .table-x thead{display:table-header-group}.tbl-keep .table-x tbody{display:table-row-group}
   .tbl-keep .table-x tr{display:table-row;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;background:transparent!important}.tbl-keep .table-x td{display:table-cell;width:auto;text-align:center;padding:8px 6px;border-bottom:1px solid var(--border);white-space:nowrap}.tbl-keep .table-x td::before{display:none}.tbl-keep .table-x th{white-space:nowrap}}
+/* v7.2 ตารางบนมือถือ: เป็นระเบียบ — กรอบมน · แถวสลับสี · ชื่อชิดซ้าย · ปุ่มเรียงแถวเดียว */
+@media (max-width:767.98px){.tbl-keep{border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .tbl-keep .table-x{min-width:max-content;border-radius:0;margin:0}.tbl-keep .table-x thead th{padding:10px 10px;font-size:.84rem;position:sticky;top:0;z-index:1}
+  .tbl-keep .table-x td{vertical-align:middle;padding:8px 10px;font-size:.88rem;border-top:0!important;border-left:0!important;border-right:0!important;border-bottom:1px solid var(--border)!important}.tbl-keep .table-x tbody tr:last-child td{border-bottom:0!important}.tbl-keep .table-x tbody td[data-label],.tbl-keep .table-x tbody td{display:table-cell!important;border-top:0!important;margin-top:0!important;padding-top:8px!important}.tbl-keep .table-x td[data-label=""]>.d-flex{width:auto;flex-wrap:nowrap}.tbl-keep .table-x tbody tr:nth-child(even){background:var(--surface-2)!important}
+  .tbl-keep .table-x td .d-flex{flex-wrap:nowrap!important;flex-direction:row!important}.tbl-keep .table-x td:has(.avatar,img.av,.av){text-align:left}
+  .tbl-keep .table-x td .text-truncate{max-width:180px}.tbl-keep .table-x .btn-sm.btn-icon{width:32px;height:32px}.tbl-keep .table-x td:last-child{padding-right:12px}}
+/* v7.2 ปุ่มไอคอนกลมสมมาตรทุกที่ (กว้าง = สูง) */
+.btn-icon{min-height:0!important;min-width:0!important;flex-shrink:0;aspect-ratio:1/1;line-height:1}.btn-icon>i{line-height:1}
+.la-chip .btn-icon{width:32px!important;height:32px!important;font-size:.82rem}
 #ttf .row>[class*=col]{display:flex;flex-direction:column;justify-content:flex-end}#exF .form-label,#ppBody .form-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}#ttf .form-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #ssPrev.sed text[data-sk],#ssPrev.sed text[data-sa]{cursor:move}#ssPrev.sed text[data-sk]:hover,#ssPrev.sed text[data-sa]:hover{fill:#2563eb}#ssPrev text.sel{fill:#2563eb!important;paint-order:stroke;stroke:rgba(37,99,235,.18);stroke-width:1.2px}#ssPrev.sed rect[data-box]{cursor:ns-resize;pointer-events:stroke;stroke-width:1.6}#ssPrev.sed{touch-action:none}.pv-sub{display:inline-flex;flex-wrap:wrap;gap:2px}
 .pq>.d-flex>.btn{flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:center!important;display:grid;place-items:center}.pq>.d-flex{align-items:center!important}
@@ -696,7 +705,7 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .vw-top{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px}.vw-ans{border:1px solid var(--border);border-radius:16px;padding:12px 14px;background:var(--surface-2)}
 .vw-ans-h{font-weight:800;color:var(--blue);margin-bottom:6px}.vw-ans-b{white-space:pre-wrap;word-break:break-word}
 @media(max-width:767px){.vw-top{grid-template-columns:1fr}}
-.p2q{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;font-size:.82rem}.p2q input{text-align:center}.cdrop-btn{min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdrop-menu{max-height:300px;overflow:auto;min-width:100%}
+.p2q-list{display:flex;flex-direction:column;gap:6px}.p2q-row{display:grid;grid-template-columns:52px 90px 1fr;gap:6px;align-items:center}.p2q-pt{text-align:center}@media (max-width:575.98px){.p2q-row{grid-template-columns:44px 74px 1fr}}.cdrop-btn{min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdrop-menu{max-height:300px;overflow:auto;min-width:100%}
 .cdrop-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;margin:0}.cdrop-it:hover{background:var(--surface-2)}.cdrop-it.all{font-weight:700}
 /* ---------- v5.4 เช็คชื่อ ---------- */
 .att-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);white-space:nowrap}
@@ -1381,7 +1390,7 @@ body.auth .chat-btn,body.auth .chat-panel{display:none!important}
 /* หน้าต่าง: ปุ่ม X มุมขวาบนเสมอ · เครื่องมือแถวเดียว */
 #modal .modal-header{position:relative;padding-right:60px!important}
 #modal .modal-header .btn-close{position:absolute;top:12px;right:12px;margin:0!important}
-@media (max-width:767.98px){#modal .mh-tools{order:3;width:100%;margin:6px 0 0!important;flex-wrap:nowrap;overflow-x:auto}#modal .mh-tools .btn{flex:none;font-size:.85rem}}
+@media (max-width:767.98px){#modal .mh-tools{order:3;width:100%;margin:6px 0 0!important;flex-wrap:wrap;overflow:visible}#modal .mh-tools .btn{flex:1 1 auto;font-size:.85rem;justify-content:center}}
 /* กล่องยืนยันบนจอคอม: ปุ่มแถวเดียว */
 @media (min-width:576px){.cp-swal .swal2-actions{flex-wrap:nowrap!important;gap:8px}.cp-swal .swal2-actions .btn{white-space:nowrap;margin:0!important}.cp-swal.swal-wide{width:640px!important}}
 /* คะแนน (มือถือ): การ์ดสรุปไม่ล้นจอ */
@@ -4416,6 +4425,199 @@ const pvImgData0 = src => new Promise(res => { if (/^data:/.test(src)) return re
 /** v6.9 รูปจาก Google Drive (เช่น โลโก้โรงเรียน) โหลดผ่านระบบเมื่อดึงตรงไม่ได้ → ฝังในไฟล์ Word/Google Doc ได้ */
 const pvImgData = async src => { const u = await pvImgData0(src); if (u) return u; const id = (String(src).match(/(?:\/d\/|[?&]id=|googleusercontent\.com\/d\/|^drive:)([-\w]{20,})/) || [])[1]; if (!id) return '';
   const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const d = await (hit instanceof Promise ? hit : apiQ('fileData', id)); if (d) DIMG.set(id, d); return d || ''; } catch (e) { return ''; } };
+/* ===== v7.2 ตัวสร้างไฟล์ Word (.docx) ในเครื่อง — ข้อความ/ตาราง/รูป/ระยะ/แบบอักษรตรงหน้าตัวอย่าง (ฝังแบบอักษรให้ Word) ===== */
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const DX = (() => {
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const TE = new TextEncoder();
+  /** ZIP แบบไม่บีบอัด (store) */
+  function zip(files) { const parts = [], cd = []; let off = 0;
+    files.forEach(f => { const nm = TE.encode(f.name), data = typeof f.data === 'string' ? TE.encode(f.data) : f.data, crc = crc32(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      parts.push(new Uint8Array(h.buffer), nm, data); cd.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + data.length; });
+    const cl = cd.reduce((t, x) => t + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cd, [new Uint8Array(e.buffer)]), { type: DOCX_MIME }); }
+  const X = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const tw = pt => Math.max(0, Math.round(pt * 20)), EMU_PT = 12700, EMU_MM = 36000;
+  const len = (v, fs = 12) => { v = String(v || '').trim(); const n = parseFloat(v); if (!isFinite(n)) return null;
+    return /pt$/.test(v) ? n : /px$/.test(v) ? n * .75 : /mm$/.test(v) ? n * 72 / 25.4 : /cm$/.test(v) ? n * 720 / 25.4 : /in$/.test(v) ? n * 72 : /em$/.test(v) ? n * fs : /%$/.test(v) ? null : n * .75; };
+  const hex = v => { v = String(v || '').trim(); if (!v || /transparent|rgba\([^)]*,\s*0\)/.test(v)) return ''; let m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); if (m) return [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+    m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if (m) return (m[1].length === 3 ? m[1].split('').map(x => x + x).join('') : m[1]).toUpperCase(); return v === 'black' ? '000000' : v === 'white' ? 'FFFFFF' : ''; };
+  const SIDES = ['top', 'right', 'bottom', 'left'], box4 = v => { const p = String(v).trim().split(/\s+/); return [p[0], p[1] || p[0], p[2] || p[0], p[3] || p[1] || p[0]]; };
+  const css = el => { const o = {}; String(el.getAttribute && el.getAttribute('style') || '').split(';').forEach(d => { const i = d.indexOf(':'); if (i <= 0) return; const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim();
+      if (k === 'border') SIDES.forEach(x => o['border-' + x] = v); else if (k === 'border-width') box4(v).forEach((w, j) => { o['border-' + SIDES[j]] = String(o['border-' + SIDES[j]] || 'solid #000').replace(/[\d.]+(px|pt|mm)/, '') + ' ' + w; });
+      else if (k === 'padding' || k === 'margin') box4(v).forEach((w, j) => o[k + '-' + SIDES[j]] = w); else o[k] = v; }); return o; };
+  const bord = v => { v = String(v || ''); if (!v || /none|hidden/.test(v)) return null; const w = len((v.match(/[\d.]+(px|pt|mm)/) || [])[0] || '1px'); if (!(w > 0)) return null;
+    return { sz: Math.max(2, Math.min(96, Math.round(w * 8))), val: /dashed/.test(v) ? 'dashed' : /dotted/.test(v) ? 'dotted' : /double/.test(v) ? 'double' : 'single', color: hex((v.match(/rgba?\([^)]*\)|#[0-9a-f]{3,6}\b/i) || [])[0]) || '000000' }; };
+  const bx = (tag, b) => b ? `<w:${tag} w:val="${b.val}" w:sz="${b.sz}" w:space="0" w:color="${b.color}"/>` : '';
+  // ---- รูปภาพ ----
+  const b64u8 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  async function toRaster(src) { if (!src) return null; let m = String(src).match(/^data:image\/(png|jpe?g|gif);base64,(.+)$/i); if (m) return { ext: m[1].toLowerCase().replace('jpg', 'jpeg'), data: b64u8(m[2]) };
+    try { const im = await loadImg(src), w = im.naturalWidth || im.width || 200, h = im.naturalHeight || im.height || 200, k = Math.min(1, 2400 / Math.max(w, h)) * (w < 400 ? 3 : 1), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      m = cv.toDataURL('image/png').match(/base64,(.+)$/); return { ext: 'png', data: b64u8(m[1]) }; } catch (e) { return null; } }
+  // ---- แบบอักษรฝังในไฟล์ (Word) ----
+  const GF = { 'Sarabun': 'sarabun/Sarabun', 'Kanit': 'kanit/Kanit', 'Prompt': 'prompt/Prompt', 'Mitr': 'mitr/Mitr', 'Chakra Petch': 'chakrapetch/ChakraPetch', 'Bai Jamjuree': 'baijamjuree/BaiJamjuree', 'K2D': 'k2d/K2D', 'Niramit': 'niramit/Niramit', 'Sriracha': 'sriracha/Sriracha' }, FT = new Map();
+  const fetchTtf = (fam, sty) => { const k = fam + sty; if (!FT.has(k)) FT.set(k, (async () => { const p = GF[fam]; if (!p) return null;
+    for (const u of [`https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/${p}-${sty}.ttf`, `https://raw.githubusercontent.com/google/fonts/main/ofl/${p}-${sty}.ttf`]) { try { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000), r = await fetch(u, { signal: ac.signal }); clearTimeout(t); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } catch (e) {} } return null; })()); return FT.get(k); };
+  const guid = () => '{' + [8, 4, 4, 4, 12].map(n => Array.from({ length: n }, () => '0123456789ABCDEF'[Math.floor(Math.random() * 16)]).join('')).join('-') + '}';
+  const obf = (u8, g) => { const h = g.replace(/[{}-]/g, ''), key = Array.from({ length: 16 }, (_, i) => parseInt(h.substr(30 - i * 2, 2), 16)), o = u8.slice(); for (let i = 0; i < 32 && i < o.length; i++) o[i] ^= key[i % 16]; return o; };
+  /** สร้างไฟล์ .docx — body: XML ของเนื้อหา · page: {w,h,mt,mr,mb,ml} (pt) · media: [{ext,data}] (rId = img1..) · fonts: ชื่อแบบอักษรที่ต้องฝัง */
+  async function pack(body, page, media, fonts, o = {}) {
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" mc:Ignorable="w14 wp14"';
+    const P = page || {}, W = P.w || 595.3, H = P.h || 841.9, base = o.font || 'Sarabun';
+    const sect = `<w:sectPr><w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"${W > H ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="${tw(P.mt ?? 36)}" w:right="${tw(P.mr ?? 36)}" w:bottom="${tw(P.mb ?? 36)}" w:left="${tw(P.ml ?? 36)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>`;
+    const files = [], rels = ['<Relationship Id="rSt" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>', '<Relationship Id="rSe" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>', '<Relationship Id="rFt" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>'];
+    media.forEach((m, i) => { files.push({ name: `word/media/img${i + 1}.${m.ext}`, data: m.data }); rels.push(`<Relationship Id="img${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img${i + 1}.${m.ext}"/>`); });
+    // ฝังแบบอักษร (Google Fonts) ให้ Word แสดงเหมือนหน้าตัวอย่างแม้เครื่องไม่มีแบบอักษรนี้
+    const fx = [], frels = []; let fn = 0;
+    if (o.embed !== false) for (const fam of [...new Set(fonts)].filter(f => GF[f])) { const st = await Promise.all(['Regular', 'Bold'].map(s => fetchTtf(fam, s))); let tags = '';
+      st.forEach((u8, i) => { if (!u8) return; const g = guid(); fn++; files.push({ name: `word/fonts/font${fn}.odttf`, data: obf(u8, g) }); frels.push(`<Relationship Id="f${fn}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font${fn}.odttf"/>`); tags += `<w:${i ? 'embedBold' : 'embedRegular'} r:id="f${fn}" w:fontKey="${g}"/>`; });
+      fx.push(`<w:font w:name="${X(fam)}"><w:charset w:val="DE"/><w:family w:val="swiss"/><w:pitch w:val="variable"/>${tags}</w:font>`); }
+    [...new Set(fonts)].filter(f => !GF[f]).forEach(f => fx.push(`<w:font w:name="${X(f)}"><w:charset w:val="DE"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font>`));
+    const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${X(base)}" w:hAnsi="${X(base)}" w:eastAsia="${X(base)}" w:cs="${X(base)}"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="th-TH" w:eastAsia="en-US" w:bidi="th-TH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+    const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${fn ? '<w:embedTrueTypeFonts/>' : ''}<w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
+    const ftab = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${fx.join('')}</w:fonts>`;
+    const R = x => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${x.join('')}</Relationships>`;
+    files.unshift({ name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/></Types>` },
+      { name: '_rels/.rels', data: R(['<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>']) },
+      { name: 'word/document.xml', data: doc }, { name: 'word/styles.xml', data: styles }, { name: 'word/settings.xml', data: settings }, { name: 'word/fontTable.xml', data: ftab }, { name: 'word/_rels/document.xml.rels', data: R(rels) });
+    if (frels.length) files.push({ name: 'word/_rels/fontTable.xml.rels', data: R(frels) });
+    return zip(files); }
+  // ---- ส่วนประกอบ XML ----
+  let DID = 1;
+  const rPr = c => { const f = X(c.font || 'Sarabun'), hs = Math.max(2, Math.round((c.size || 12) * 2));
+    return `<w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}" w:cs="${f}"/>${c.b ? '<w:b/><w:bCs/>' : ''}${c.i ? '<w:i/><w:iCs/>' : ''}${c.strike ? '<w:strike/>' : ''}${c.color && c.color !== '000000' ? `<w:color w:val="${c.color}"/>` : ''}<w:sz w:val="${hs}"/><w:szCs w:val="${hs}"/>${c.u ? '<w:u w:val="single"/>' : ''}${c.hl ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.hl}"/>` : ''}${c.va ? `<w:vertAlign w:val="${c.va}"/>` : ''}<w:lang w:val="th-TH" w:bidi="th-TH"/></w:rPr>`; };
+  const run = (t, c) => t.split('\n').map((s, i) => (i ? '<w:r><w:br/></w:r>' : '') + (s ? `<w:r>${rPr(c)}<w:t xml:space="preserve">${X(s)}</w:t></w:r>` : '')).join('');
+  const pic = (rid, cx, cy) => { const id = DID++; return `<pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="img${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>`; };
+  const inlineImg = (rid, wPt, hPt) => { const cx = Math.round(wPt * EMU_PT), cy = Math.round(hPt * EMU_PT), id = DID++;
+    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${id}" name="Picture ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">${pic(rid, cx, cy)}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`; };
+  /** วัตถุลอยตำแหน่งคงที่บนหน้า (มม.) — ใช้กับกระดาษคำตอบให้ตรงตัวอย่าง 100% */
+  let Z = 1;
+  const anchor = (x, y, w, h, graphic, uri) => { const id = DID++; return `<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${Z++}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(x * EMU_MM)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(y * EMU_MM)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.max(0, Math.round(w * EMU_MM))}" cy="${Math.max(0, Math.round(h * EMU_MM))}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Obj ${id}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="${uri}">${graphic}</a:graphicData></a:graphic></wp:anchor>`; };
+  const shape = (x, y, w, h, geom, fill, ln, txbx, flip) => `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>${anchor(x, y, w, h, `<wps:wsp><wps:cNvSpPr${txbx ? ' txBox="1"' : ''}/><wps:spPr><a:xfrm${flip || ''}><a:off x="0" y="0"/><a:ext cx="${Math.max(0, Math.round(w * EMU_MM))}" cy="${Math.max(0, Math.round(h * EMU_MM))}"/></a:xfrm><a:prstGeom prst="${geom}"><a:avLst/></a:prstGeom>${fill || '<a:noFill/>'}${ln || '<a:ln><a:noFill/></a:ln>'}</wps:spPr>${txbx ? `<wps:txbx><w:txbxContent>${txbx}</w:txbxContent></wps:txbx>` : ''}<wps:bodyPr rot="0" vert="horz" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0" upright="1"><a:noAutofit/></wps:bodyPr></wps:wsp>`, 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape')}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+  const solid = c => `<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`;
+  const lnx = (c, wmm, dash) => c ? `<a:ln w="${Math.max(3175, Math.round(wmm * EMU_MM))}">${solid(c)}${dash ? '<a:prstDash val="sysDash"/>' : ''}</a:ln>` : '';
+  return { zip, X, tw, len, hex, css, bord, bx, toRaster, pack, rPr, run, inlineImg, shape, solid, lnx, anchor, pic, GF, EMU_MM, EMU_PT, reset: () => { DID = 1; Z = 1; } };
+})();
+/** HTML (สไตล์แบบ inline จาก pvDocHtml / แม่แบบเอกสาร) → .docx · o.gdoc: แปลงแบบอักษร TH → Sarabun (Google Docs ไม่มี TH Sarabun) */
+async function htmlToDocx(html, page, o = {}) {
+  DX.reset(); const doc = new DOMParser().parseFromString(html, 'text/html'), media = [], mIdx = new Map(), fonts = new Set();
+  // เตรียมรูปทั้งหมด (แปลงเป็น PNG/JPEG)
+  for (const im of doc.querySelectorAll('img')) { const s = im.getAttribute('src') || ''; if (!mIdx.has(s)) { const r = await DX.toRaster(s); mIdx.set(s, r ? (media.push(r), 'img' + media.length) : ''); } }
+  const BLOCK = /^(DIV|P|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|MAIN|NAV|ASIDE|UL|OL|LI|BLOCKQUOTE|PRE|FIGURE|FIGCAPTION|CENTER|DL|DT|DD|FORM|FIELDSET|ADDRESS|HR)$/;
+  const fontOf = f => { f = String(f || '').split(',')[0].replace(/["']/g, '').trim() || 'Sarabun'; return f; };
+  const inh = (c, st, el) => { const n = Object.assign({}, c), fs = DX.len(st['font-size'], c.size); if (fs) n.size = fs;
+    if (st['font-family']) n.font = fontOf(st['font-family']); if (st['font-weight']) n.b = /bold/.test(st['font-weight']) || +st['font-weight'] >= 600; if (st['font-style']) n.i = /italic|oblique/.test(st['font-style']);
+    const td = st['text-decoration-line'] || st['text-decoration'] || ''; if (td) { n.u = /underline/.test(td); n.strike = /line-through/.test(td); }
+    if (st.color) n.color = DX.hex(st.color) || n.color; if (st['vertical-align']) n.va = /super/.test(st['vertical-align']) ? 'superscript' : /sub/.test(st['vertical-align']) ? 'subscript' : '';
+    if (st['text-align']) n.align = st['text-align']; if (st['line-height']) { const v = st['line-height']; n.lh = /^[\d.]+$/.test(v) ? +v : (DX.len(v, n.size) || 0) / n.size || n.lh; }
+    if (st['white-space']) n.pre = /pre/.test(st['white-space']);
+    const tg = el && el.tagName; if (/^(B|STRONG|TH)$/.test(tg)) n.b = true; if (/^(I|EM)$/.test(tg)) n.i = true; if (tg === 'U') n.u = true; if (/^(S|STRIKE|DEL)$/.test(tg)) n.strike = true; if (tg === 'SUP') n.va = 'superscript'; if (tg === 'SUB') n.va = 'subscript';
+    if (/^H[1-6]$/.test(tg) && !st['font-size']) { n.size = [0, 20, 16, 14, 13, 12, 11][+tg[1]]; n.b = true; }
+    return n; };
+  const fixFont = c => { if (o.gdoc && /^TH /.test(c.font || '')) { c = Object.assign({}, c, { font: 'Sarabun', size: Math.round(c.size * .8 * 2) / 2 }); } fonts.add(c.font || 'Sarabun'); return c; };
+  const JC = { left: 'left', start: 'left', right: 'right', end: 'right', center: 'center', justify: 'both' };
+  const pXml = it => { const c = fixFont(it.c), lh = it.c.lh || 0, line = lh >= 1.15 ? `w:line="${DX.tw(lh * c.size)}" w:lineRule="exact"` : 'w:line="240" w:lineRule="auto"';
+    const b = it.bdr || {}, pb = (b.top || b.left || b.bottom || b.right) ? `<w:pBdr>${DX.bx('top', b.top)}${DX.bx('left', b.left)}${DX.bx('bottom', b.bottom)}${DX.bx('right', b.right)}</w:pBdr>` : '';
+    const ind = it.indL || it.indR || it.first ? `<w:ind w:left="${DX.tw(it.indL || 0)}" w:right="${DX.tw(it.indR || 0)}"${it.first ? ` w:firstLine="${DX.tw(it.first)}"` : ''}/>` : '';
+    const empty = !it.runs.length, eline = empty ? `w:line="${DX.tw(Math.max(1, it.h || 1))}" w:lineRule="exact"` : line;
+    return `<w:p><w:pPr>${it.pb ? '<w:pageBreakBefore/>' : ''}${pb}${it.shd ? `<w:shd w:val="clear" w:color="auto" w:fill="${it.shd}"/>` : ''}<w:spacing w:before="${DX.tw(it.before || 0)}" w:after="${DX.tw(it.after || 0)}" ${eline}/>${ind}${JC[c.align] ? `<w:jc w:val="${JC[c.align]}"/>` : ''}${empty ? '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>' : `<w:rPr><w:sz w:val="${Math.round(c.size * 2)}"/><w:szCs w:val="${Math.round(c.size * 2)}"/></w:rPr>`}</w:pPr>${it.runs.join('')}</w:p>`; };
+  const xmlOf = items => { let s = '', prevTbl = false; items.forEach(it => { if (it.t === 'tbl') { if (prevTbl) s += pXml({ runs: [], c: { size: 1 }, h: 1 }); s += it.xml; prevTbl = true; } else { s += pXml(it); prevTbl = false; } }); return s; };
+  const textOf = (t, c) => c.pre ? t : t.replace(/[\s ]+/g, m => / /.test(m) ? ' ' : ' ');
+  // ---- อินไลน์ ----
+  const inline = (n, c, runs) => { if (n.nodeType === 3) { const t = textOf(n.nodeValue, c); if (t) runs.push(DX.run(t, fixFont(c))); return; } if (n.nodeType !== 1) return;
+    const tg = n.tagName; if (tg === 'BR') { runs.push('<w:r><w:br/></w:r>'); return; }
+    if (tg === 'IMG') { const rid = mIdx.get(n.getAttribute('src') || ''); if (!rid) return; const st = DX.css(n), w = DX.len(st.width) || (+n.getAttribute('width') || 100) * .75, h = DX.len(st.height) || (+n.getAttribute('height') || 100) * .75; runs.push(DX.inlineImg(rid, w, h)); return; }
+    if (/^(SCRIPT|STYLE)$/.test(tg)) return; const st = DX.css(n), cc = inh(c, st, n); if (st['background-color'] && DX.hex(st['background-color']) && DX.hex(st['background-color']) !== 'FFFFFF') cc.hl = DX.hex(st['background-color']);
+    n.childNodes.forEach(k => inline(k, cc, runs)); };
+  const isBlock = n => n.nodeType === 1 && (BLOCK.test(n.tagName) || n.tagName === 'TABLE' || /block|flex|grid|list-item|table/.test(DX.css(n).display || ''));
+  // ---- บล็อก ----
+  function block(el, c, out, skipBox) {
+    const st = DX.css(el), cc = inh(c, st, el), start = out.length, fs = cc.size;
+    const mt = skipBox ? 0 : (DX.len(st['margin-top'], fs) || 0) + (DX.len(st['padding-top'], fs) || 0), mb = skipBox ? 0 : (DX.len(st['margin-bottom'], fs) || 0) + (DX.len(st['padding-bottom'], fs) || 0);
+    const il = skipBox ? 0 : (DX.len(st['margin-left'], fs) || 0) + (DX.len(st['padding-left'], fs) || 0), ir = skipBox ? 0 : (DX.len(st['margin-right'], fs) || 0) + (DX.len(st['padding-right'], fs) || 0);
+    const c2 = Object.assign({}, cc, { indL: (c.indL || 0) + il, indR: (c.indR || 0) + ir });
+    if (/always|page/.test(st['page-break-before'] || st['break-before'] || '')) out.pb = true;
+    let runs = [];
+    const flush = () => { if (!runs.length) return; const any = runs.some(r => /<w:t[ >]|<w:drawing>/.test(r)); if (any) out.push({ t: 'p', c: c2, runs, indL: c2.indL, indR: c2.indR, first: DX.len(st['text-indent'], fs) || 0, pb: out.pb && !(out.pb = false) }); runs = []; };
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 1 && n.tagName === 'TABLE') { flush(); out.push({ t: 'tbl', xml: table(n, c2), pb: out.pb && !(out.pb = false) }); return; }
+      if (n.nodeType === 1 && n.tagName === 'HR') { flush(); out.push({ t: 'p', c: c2, runs: [], h: 1, bdr: { bottom: { sz: 6, val: 'single', color: '000000' } } }); return; }
+      if (isBlock(n)) { flush(); block(n, c2, out); return; }
+      inline(n, c2, runs); });
+    flush();
+    const bg = DX.hex(st['background-color']), B = skipBox ? {} : { top: DX.bord(st['border-top']), bottom: DX.bord(st['border-bottom']), left: DX.bord(st['border-left']), right: DX.bord(st['border-right']) };
+    if (out.length === start) { // บล็อกว่าง (เส้นคั่น/ช่องว่าง)
+      const h = DX.len(st.height, fs) || 0; if (h || B.top || B.bottom || mt || mb) out.push({ t: 'p', c: c2, runs: [], h: Math.max(1, h), before: mt, after: mb, bdr: B, pb: out.pb && !(out.pb = false) }); return; }
+    const ps = out.slice(start).filter(x => x.t === 'p');
+    if (ps.length) { const f = out[start], l = out[out.length - 1];
+      if (f.t === 'p') f.before = (f.before || 0) + mt; else if (mt > .5) out.splice(start, 0, { t: 'p', c: c2, runs: [], h: mt });
+      if (l.t === 'p') l.after = (l.after || 0) + mb; else if (mb > .5) out.push({ t: 'p', c: c2, runs: [], h: mb });
+      if (B.top && out[start].t === 'p') (out[start].bdr = out[start].bdr || {}).top = B.top; if (B.bottom && out[out.length - 1].t === 'p') (out[out.length - 1].bdr = out[out.length - 1].bdr || {}).bottom = B.bottom;
+      if ((B.left || B.right) && ps.length === 1) Object.assign(ps[0].bdr = ps[0].bdr || {}, { left: B.left, right: B.right });
+      if (bg && bg !== 'FFFFFF') ps.forEach(p => p.shd = p.shd || bg); }
+  }
+  function table(tb, c) {
+    const st = DX.css(tb), rows = [...tb.rows], occ = []; let ncol = 0; const cells = [];
+    rows.forEach((tr, ri) => { let ci = 0; occ[ri] = occ[ri] || []; [...tr.cells].forEach(td => { while (occ[ri][ci]) ci++; const cs = Math.max(1, +td.getAttribute('colspan') || 1), rs = Math.max(1, +td.getAttribute('rowspan') || 1);
+      for (let r = 0; r < rs; r++) { occ[ri + r] = occ[ri + r] || []; for (let k = 0; k < cs; k++) occ[ri + r][ci + k] = r ? { cont: td, cs, first: k === 0 } : (k ? { span: td } : { td, cs, rs }); }
+      cells.push({ td, ri, ci, cs }); ci += cs; ncol = Math.max(ncol, ci); }); });
+    const tw0 = DX.len(st.width) || 500, cw = Array(ncol).fill(0);
+    cells.filter(x => x.cs === 1).forEach(x => { const w = DX.len(DX.css(x.td).width); if (w && !cw[x.ci]) cw[x.ci] = w; });
+    cells.filter(x => x.cs > 1).forEach(x => { const w = DX.len(DX.css(x.td).width); if (!w) return; const miss = []; let have = 0; for (let k = 0; k < x.cs; k++) cw[x.ci + k] ? have += cw[x.ci + k] : miss.push(x.ci + k); miss.forEach(k => cw[k] = Math.max(5, (w - have) / miss.length)); });
+    const known = cw.reduce((t, x) => t + x, 0), nz = cw.filter(x => !x).length; cw.forEach((x, i) => { if (!x) cw[i] = Math.max(10, (tw0 - known) / (nz || 1)); });
+    const tot = cw.reduce((t, x) => t + x, 0), al = /auto/.test(st['margin-left'] || '') && /auto/.test(st['margin-right'] || '') ? 'center' : /auto/.test(st['margin-left'] || '') ? 'right' : c.align === 'center' ? 'center' : c.align === 'right' ? 'right' : '', auto = !DX.len(st.width) && !known;
+    let x = `<w:tbl><w:tblPr>${auto ? '<w:tblW w:w="0" w:type="auto"/>' : `<w:tblW w:w="${DX.tw(tot)}" w:type="dxa"/>`}${al ? `<w:jc w:val="${al}"/>` : ''}<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="${auto ? 'autofit' : 'fixed'}"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w => `<w:gridCol w:w="${DX.tw(w)}"/>`).join('')}</w:tblGrid>`;
+    rows.forEach((tr, ri) => { const head = tr.parentElement && tr.parentElement.tagName === 'THEAD', th = DX.len(tr.getAttribute('data-h')) || DX.len(DX.css(tr).height);
+      x += `<w:tr><w:trPr><w:cantSplit/>${th ? `<w:trHeight w:val="${DX.tw(th)}" w:hRule="atLeast"/>` : ''}${head ? '<w:tblHeader/>' : ''}</w:trPr>`;
+      for (let ci = 0; ci < ncol;) { const o2 = (occ[ri] || [])[ci]; if (!o2) { x += `<w:tc><w:tcPr><w:tcW w:w="${DX.tw(cw[ci])}" w:type="dxa"/></w:tcPr><w:p/></w:tc>`; ci++; continue; }
+        const td = o2.td || o2.cont, cs = (o2.td ? o2.cs : o2.cs) || 1, w = cw.slice(ci, ci + cs).reduce((t, v) => t + v, 0), s = DX.css(td), cc = inh(Object.assign({}, c, { indL: 0, indR: 0 }), s, td);
+        const B = { top: DX.bord(s['border-top']), left: DX.bord(s['border-left']), bottom: DX.bord(s['border-bottom']), right: DX.bord(s['border-right']) }, bg = DX.hex(s['background-color']);
+        const pr = `<w:tcW w:w="${DX.tw(w)}" w:type="dxa"/>${cs > 1 ? `<w:gridSpan w:val="${cs}"/>` : ''}${o2.td && o2.rs > 1 ? '<w:vMerge w:val="restart"/>' : o2.cont ? '<w:vMerge/>' : ''}${B.top || B.left || B.bottom || B.right ? `<w:tcBorders>${DX.bx('top', B.top)}${DX.bx('left', B.left)}${DX.bx('bottom', B.bottom)}${DX.bx('right', B.right)}</w:tcBorders>` : ''}${bg && bg !== 'FFFFFF' ? `<w:shd w:val="clear" w:color="auto" w:fill="${bg}"/>` : ''}<w:tcMar><w:top w:w="${DX.tw(DX.len(s['padding-top']) || 0)}" w:type="dxa"/><w:left w:w="${DX.tw(DX.len(s['padding-left']) || 0)}" w:type="dxa"/><w:bottom w:w="${DX.tw(DX.len(s['padding-bottom']) || 0)}" w:type="dxa"/><w:right w:w="${DX.tw(DX.len(s['padding-right']) || 0)}" w:type="dxa"/></w:tcMar><w:vAlign w:val="${/middle|center/.test(s['vertical-align'] || '') ? 'center' : /bottom/.test(s['vertical-align'] || '') ? 'bottom' : 'top'}"/>`;
+        let inner = ''; if (o2.td) { const items = []; if (td.tagName === 'TH' && !s['text-align']) cc.align = cc.align || 'center'; block(td, cc, items, true); inner = xmlOf(items); if (!items.length || items[items.length - 1].t === 'tbl') inner += pXml({ runs: [], c: cc, h: 1 }); } else inner = '<w:p/>';
+        x += `<w:tc><w:tcPr>${pr}</w:tcPr>${inner}</w:tc>`; ci += cs; }
+      x += '</w:tr>'; });
+    return x + '</w:tbl>'; }
+  const out = []; block(doc.body, { size: 12, font: o.font || 'Sarabun', lh: 0, align: '' }, out, true);
+  const body = out.map(it => it.t === 'tbl' ? (it.pb ? pXml({ runs: [], c: { size: 1 }, h: 1, pb: true }) : '') + it.xml : pXml(it)).join('').replace(/(<\/w:tbl>)(?=<w:tbl>)/g, '$1' + pXml({ runs: [], c: { size: 1 }, h: 1 })) + (out.length && out[out.length - 1].t === 'tbl' ? pXml({ runs: [], c: { size: 1 }, h: 1 }) : '');
+  return DX.pack(body, page, media, [...fonts], { font: o.font, embed: !o.gdoc }); }
+/** หน้า SVG (หน่วย มม. A4) → .docx: ทุกข้อความเป็นกล่องข้อความแก้ไขได้ · วงกลม/กรอบ/เส้น/จุดมุมเป็นรูปร่างของ Word ตำแหน่งตรงหน้าตัวอย่าง (สแกนได้) */
+async function svgToDocx(svgs, font) {
+  DX.reset(); const media = [], fonts = new Set([font]), MM_PT = 72 / 25.4, cv = document.createElement('canvas').getContext('2d');
+  const addImg = async src => { const r = await DX.toRaster(src); if (!r) return ''; media.push(r); return 'img' + media.length; };
+  const pages = [];
+  for (const sv of svgs) {
+    const d = new DOMParser().parseFromString(sv, 'image/svg+xml'), root = d.documentElement, ff = (root.getAttribute('font-family') || '').split(',')[0].replace(/["']/g, '').trim() || font; fonts.add(ff);
+    const rs = []; const fillOf = f => !f || f === 'none' ? '' : /url\(#half/.test(f) ? 'half' : DX.hex(f) || '';
+    const walk = async (n, tx, ty) => { for (const e of [...n.children]) { const tg = e.tagName.toLowerCase(), A = k => e.getAttribute(k), F = k => +A(k) || 0;
+      if (tg === 'defs' || tg === 'title') continue;
+      if (tg === 'g') { const m = (A('transform') || '').match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)?/); await walk(e, tx + (m ? +m[1] : 0), ty + (m ? +(m[2] || 0) : 0)); continue; }
+      if (tg === 'svg') { const s = new XMLSerializer().serializeToString(e).replace(/ x="[^"]*"| y="[^"]*"/g, '').replace(/width="[^"]*"/, 'width="400"').replace(/height="[^"]*"/, 'height="400"'); const rid = await addImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/xmlns=/.test(s) ? s : s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+        if (rid) rs.push(img(rid, tx + F('x'), ty + F('y'), F('width'), F('height'))); continue; }
+      if (tg === 'image') { const href = A('href') || A('xlink:href'), rid = await addImg(href); if (!rid) continue; let x = tx + F('x'), y = ty + F('y'), w = F('width'), h = F('height');
+        try { const im = await loadImg(href), k = Math.min(w / im.width, h / im.height); if (/meet/.test(A('preserveAspectRatio') || 'meet') && k > 0) { const w2 = im.width * k, h2 = im.height * k; if (!/xMin/.test(A('preserveAspectRatio') || '')) x += (w - w2) / 2; y += /YMin/.test(A('preserveAspectRatio') || '') ? 0 : (h - h2) / 2; w = w2; h = h2; } } catch (er) {}
+        rs.push(img(rid, x, y, w, h)); continue; }
+      if (tg === 'rect') { const w = F('width'), h = F('height'), fill = fillOf(A('fill')), st = A('stroke') && A('stroke') !== 'none' ? DX.hex(A('stroke')) : ''; if (w >= 209 && h >= 296 || (!fill && !st) || (fill === 'FFFFFF' && !st)) continue;
+        rs.push(DX.shape(tx + F('x'), ty + F('y'), w, h, 'rect', fill ? DX.solid(fill) : '', st ? DX.lnx(st, +A('stroke-width') || .2) : '')); continue; }
+      if (tg === 'circle') { const r = F('r'), fill = fillOf(A('fill')), st = A('stroke') && A('stroke') !== 'none' ? DX.hex(A('stroke')) : '';
+        const fx = fill === 'half' ? '<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="50000"><a:srgbClr val="111111"/></a:gs><a:gs pos="50000"><a:srgbClr val="FFFFFF"/></a:gs></a:gsLst><a:lin ang="0" scaled="0"/></a:gradFill>' : fill ? DX.solid(fill) : '';
+        rs.push(DX.shape(tx + F('cx') - r, ty + F('cy') - r, 2 * r, 2 * r, 'ellipse', fx, st ? DX.lnx(st, +A('stroke-width') || .2) : '')); continue; }
+      if (tg === 'line') { const x1 = tx + F('x1'), y1 = ty + F('y1'), x2 = tx + F('x2'), y2 = ty + F('y2'), st = DX.hex(A('stroke') || '#000') || '000000';
+        rs.push(DX.shape(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), 'line', '', DX.lnx(st, +A('stroke-width') || .2, !!A('stroke-dasharray')), '', (x2 < x1) !== (y2 < y1) && x1 !== x2 && y1 !== y2 ? ' flipV="1"' : '')); continue; }
+      if (tg === 'text') { const t = e.textContent; if (!t || (A('opacity') !== null && +A('opacity') < .5)) continue; const fsMM = F('font-size') || 3, fsPt = Math.round(fsMM * MM_PT * 2) / 2, bold = +A('font-weight') >= 600 || A('font-weight') === 'bold', an = A('text-anchor') || 'start';
+        cv.font = `${bold ? 700 : 400} ${fsMM * 10}px '${ff}', Sarabun, sans-serif`; const wMM = cv.measureText(t).width / 10 * 1.25 + 1.5, hMM = fsMM * 1.45, x = tx + F('x'), y = ty + F('y');
+        const left = an === 'middle' ? x - wMM / 2 : an === 'end' ? x - wMM : x, top = y - fsMM * 1.07, c = { font: ff, size: fsPt, b: bold, i: A('font-style') === 'italic', color: DX.hex(A('fill') || '#000') || '000000' };
+        const p = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${an === 'middle' ? 'center' : an === 'end' ? 'right' : 'left'}"/></w:pPr>${DX.run(t, c)}</w:p>`;
+        rs.push(DX.shape(left, top, wMM, hMM, 'rect', '', '', p)); continue; } } };
+    const img = (rid, x, y, w, h) => `<w:r><w:drawing>${DX.anchor(x, y, w, h, DX.pic(rid, Math.round(w * DX.EMU_MM), Math.round(h * DX.EMU_MM)), 'http://schemas.openxmlformats.org/drawingml/2006/picture')}</w:drawing></w:r>`;
+    await walk(root, 0, 0); pages.push(rs.join(''));
+  }
+  const body = pages.map((r, i) => `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${r}</w:p>`).join('');
+  return DX.pack(body, { w: 595.3, h: 841.9, mt: 20, mb: 20, ml: 20, mr: 20 }, media, [...fonts], { font }); }
+
 async function pvDocHtml(f) {
   const d = f.contentDocument, w = f.contentWindow, SV = 'http://www.w3.org/2000/svg';
   const src = [...((d.getElementById('out') || {}).children || [])].concat([...((d.getElementById('after') || {}).children || [])]);
@@ -4427,12 +4629,21 @@ async function pvDocHtml(f) {
       const s = w.getComputedStyle(o); if (s.display === 'none' || o.id === 'pvBox') { c.setAttribute('data-pvx-rm', '1'); return; }
       const st = []; PV_PROPS.forEach(k => { let v = s.getPropertyValue(k); if (!v) return;
         if (/^(padding|margin)/.test(k) && parseFloat(v) === 0) return; if (/^border/.test(k) && (/none|hidden/.test(v) || parseFloat(v) === 0)) return; if (k === 'background-color' && /rgba\(0, 0, 0, 0\)|transparent/.test(v)) return; if (k === 'white-space' && v === 'normal') return; if (k === 'text-indent' && parseFloat(v) === 0) return;
-        if (k === 'font-family') { v = v.split(',')[0].replace(/["']/g, '').trim(); if (/^TH /i.test(v)) { st.push('font-size:' + (Math.round(pvPt(s.fontSize) * .8 * 2) / 2) + 'pt'); v = 'Sarabun'; } st.push(`font-family:'${v}'`); return; }
-        if (k === 'font-size') { if (!/^TH /i.test(s.fontFamily.replace(/["']/g, ''))) st.push('font-size:' + pvPt(v) + 'pt'); return; }
+        if (k === 'font-family') { v = v.split(',')[0].replace(/["']/g, '').trim(); st.push(`font-family:'${v}'`); return; } // v7.2 คงแบบอักษรเดิม (Word ฝังแบบอักษร · Google Doc แปลง TH → Sarabun)
+        if (k === 'font-size') { st.push('font-size:' + pvPt(v) + 'pt'); return; }
         if (k === 'line-height') { if (v === 'normal') return; const r = parseFloat(v) / parseFloat(s.fontSize); if (r > 0) st.push('line-height:' + (Math.round(r * 100) / 100)); return; }
         if (/^(padding|margin|text-indent)/.test(k)) v = pvPt(v) + 'pt'; if (/^border/.test(k)) v = v.replace(/([\d.]+)px/, (m, n) => Math.max(.5, pvPt(n)) + 'pt');
         st.push(k + ':' + v); });
       const tg = o.tagName; if (/^(TABLE|TD|TH|COL|IMG)$/.test(tg)) { st.push('width:' + pvPt(s.width) + 'pt'); if (tg === 'TABLE') st.push('border-collapse:collapse'); }
+      if (tg === 'TR') c.setAttribute('data-h', pvPt(o.getBoundingClientRect().height) + 'pt');
+      // v7.2 ระยะ/ตำแหน่งตามหน้าตัวอย่างจริง: ช่องว่างแนวตั้ง (flex/ดันลงล่าง) และตำแหน่งกล่องแนวนอน (กึ่งกลาง/ชิดขวา) → margin
+      if (o !== pg && o.parentElement && /^(block|flex|grid|list-item|table|flow-root)$/.test(s.display) && !/^(TD|TH|TR|THEAD|TBODY|TFOOT)$/.test(tg) && !o.closest('td,th')) {
+        const par = o.parentElement, ps = w.getComputedStyle(par), r = o.getBoundingClientRect(), pr = par.getBoundingClientRect(), mt = parseFloat(s.marginTop) || 0;
+        let prev = o.previousElementSibling; while (prev && (w.getComputedStyle(prev).display === 'none' || prev.id === 'pvBox' || w.getComputedStyle(prev).position === 'absolute')) prev = prev.previousElementSibling;
+        if (s.position !== 'absolute') { const ref = prev ? prev.getBoundingClientRect().bottom + (parseFloat(w.getComputedStyle(prev).marginBottom) || 0) : pr.top + (parseFloat(ps.borderTopWidth) || 0) + (parseFloat(ps.paddingTop) || 0);
+          const row = prev && /flex/.test(ps.display) && !/column/.test(ps.flexDirection); if (!row) { let nmt = Math.max(0, r.top - ref); if (nmt > mt + 20) nmt = mt + (nmt - mt) * .9; for (let q = st.length - 1; q >= 0; q--) if (/^margin-top:/.test(st[q])) st.splice(q, 1); if (nmt > .5) st.push('margin-top:' + pvPt(nmt) + 'pt'); } }
+        const cl = pr.left + (parseFloat(ps.borderLeftWidth) || 0) + (parseFloat(ps.paddingLeft) || 0), cr = pr.right - (parseFloat(ps.borderRightWidth) || 0) - (parseFloat(ps.paddingRight) || 0), ml = r.left - cl, mr = cr - r.right;
+        for (let q = st.length - 1; q >= 0; q--) if (/^margin-(left|right):/.test(st[q])) st.splice(q, 1); if (ml > 1) st.push('margin-left:' + pvPt(ml) + 'pt'); if (mr > 1 && tg !== 'TABLE') st.push('margin-right:' + pvPt(mr) + 'pt'); }
       if (o === pg) { const keep = st.filter(x => !/^(padding|margin|width|height|border)/.test(x)); c.setAttribute('style', keep.join(';')); } else c.setAttribute('style', st.join(';'));
       c.removeAttribute('class'); c.removeAttribute('contenteditable');
       if (tg === 'IMG') { const r = o.getBoundingClientRect(); c.setAttribute('width', Math.round(r.width)); c.setAttribute('height', Math.round(r.height)); jobs.push({ c, p: pvImgData(o.currentSrc || o.src), img: true }); } });
@@ -4441,14 +4652,22 @@ async function pvDocHtml(f) {
     if (u) { const im = d.createElement('img'); im.setAttribute('src', u); im.setAttribute('width', Math.round(jb.w)); im.setAttribute('height', Math.round(jb.h)); im.setAttribute('style', `width:${pvPt(jb.w)}pt;height:${pvPt(jb.h)}pt`); jb.c.replaceWith(im); } else jb.c.remove(); }
   const body = parts.map(x => { x.cl.querySelectorAll('[data-pvx-rm]').forEach(n => n.remove()); return (x.br ? '<p style="page-break-before:always;margin:0"></p>' : '') + x.cl.outerHTML; }).join('');
   return { html: `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">${body}</body></html>`, page }; }
+/** v7.2 ส่งไฟล์ .docx ที่สร้างในเครื่อง: Word = ดาวน์โหลดทันที · Google Doc = ให้ Drive แปลงจาก .docx */
+const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(b); });
+async function docxDeliver(blob, fmt, nm) {
+  if (fmt !== 'gdoc') { download(blob, nm + '.docx'); toast('บันทึกไฟล์ Word แล้ว'); return; }
+  const r = await apiMsg('กำลังสร้าง Google Doc...', 'docExport', { docx: await blobB64(blob), name: nm, fmt: 'gdoc' });
+  window.open(r.url, '_blank', 'noopener'); toast('สร้าง Google Doc ใน Drive แล้ว (โฟลเดอร์ "เอกสารส่งออก")'); }
 function pvBindSave(root, f, name, printFn) { root.addEventListener('click', async e => { const b = e.target.closest('[data-pvx]'); if (!b) return; const k = b.dataset.pvx, nm = String(name() || 'เอกสาร').replace(/[\\/:*?"<>|]/g, '_');
   if (k === 'pdf') { toast('เลือกเครื่องพิมพ์ "บันทึกเป็น PDF" (Save as PDF)', 'info'); return printFn(); }
-  Loader.show('กำลังเตรียมเอกสาร...'); let html = '', page = null; try { const x = await pvDocHtml(f); html = x.html; page = x.page; } finally { Loader.hide(); }
-  try { const r = await apiMsg(k === 'gdoc' ? 'กำลังสร้าง Google Doc...' : 'กำลังสร้างไฟล์ Word...', 'docExport', { html, name: nm, fmt: k, page });
+  Loader.show('กำลังเตรียมเอกสาร...'); let html = '', page = null, blob = null;
+  try { const x = await pvDocHtml(f); html = x.html; page = x.page; blob = await htmlToDocx(html, page, { gdoc: k === 'gdoc' }); } catch (er) { console.warn('docx', er); } finally { Loader.hide(); }
+  try { if (blob) return await docxDeliver(blob, k, nm);
+    const r = await apiMsg(k === 'gdoc' ? 'กำลังสร้าง Google Doc...' : 'กำลังสร้างไฟล์ Word...', 'docExport', { html, name: nm, fmt: k, page });
     if (k === 'gdoc') { window.open(r.url, '_blank', 'noopener'); toast('สร้าง Google Doc ใน Drive แล้ว (โฟลเดอร์ "เอกสารส่งออก")'); return; }
-    const bin = atob(r.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); download(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), r.name || nm + '.docx'); toast('บันทึกไฟล์ Word แล้ว'); }
-  catch (er) { if (k === 'gdoc') return toast('สร้าง Google Doc ไม่สำเร็จ: ' + er.message, 'error'); // สำรอง: ไฟล์ Word แบบ HTML (เปิดได้ด้วย Word)
-    download(new Blob(['\ufeff' + html.replace('<html>', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">')], { type: 'application/msword' }), nm + '.doc'); toast('บันทึกเป็นไฟล์ Word (.doc) แทน', 'warning'); } }); }
+    const bin = atob(r.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); download(new Blob([u8], { type: DOCX_MIME }), r.name || nm + '.docx'); toast('บันทึกไฟล์ Word แล้ว'); }
+  catch (er) { if (k === 'gdoc') return toast('สร้าง Google Doc ไม่สำเร็จ: ' + er.message, 'error');
+    download(new Blob(['﻿' + html.replace('<html>', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">')], { type: 'application/msword' }), nm + '.doc'); toast('บันทึกเป็นไฟล์ Word (.doc) แทน', 'warning'); } }); }
 const pvSig = h => { let x = 0; for (let i = 0; i < h.length; i++) x = (x * 31 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + h.length; };
 /** ผูกเครื่องมือแก้ไขบนหน้าให้ iframe ตัวอย่าง · คืน { inject(html) } ใช้ทั้งตอนแสดงและตอนพิมพ์
  *  v6.4: คลิกข้อความ → ปรับแบบอักษร ขนาด หนา/เอียง/ขีดเส้นใต้ จัดชิดซ้าย-กลาง-ขวา ลบ เพิ่มข้อความ · แก้หัวกระดาษ/ท้ายหน้า/เลขหน้า/หัวตาราง = มีผลทุกหน้า */
@@ -5996,7 +6215,7 @@ function sheetSvg(ex, o = {}) {
       if (/v/.test(L.grid)) for (let k = 0; k <= L.id.length; k++) t.push(`<line x1="${x0 + k * 5.4}" y1="${y0}" x2="${x0 + k * 5.4}" y2="${y1}" stroke="${gc}" stroke-width=".2"/>`); }
     L.id.forEach(col => { t.push(`<rect x="${col.box.x}" y="${col.box.y}" width="${col.box.w}" height="${col.box.h}" fill="none" stroke="#444" stroke-width=".25"/>`); col.b.forEach(b => C(b.x, b.y, L.d0 / 2, b.v, 2.1)); }); }
   if (sh.setbox && L.set.length) { T(L.setLabel.x + 2.7, L.setLabel.y + (cfg.digits < 3 ? 3.5 : 0), 2.6, 'ชุด', 'middle', 700); L.set.forEach(b => C(b.x, b.y, L.d0 / 2, b.l, 2.1)); }
-  if (sh.qr && ex.id && !L.qr.off) { try { const q = qrcode(0, 'M'); q.addData('CPX:' + ex.id); q.make(); const nm = q.getModuleCount(), cs = L.qr.s / nm; for (let r = 0; r < nm; r++) for (let c = 0; c < nm; c++) if (q.isDark(r, c)) t.push(`<rect x="${(L.qr.x + c * cs).toFixed(2)}" y="${(L.qr.y + r * cs).toFixed(2)}" width="${(cs + .02).toFixed(2)}" height="${(cs + .02).toFixed(2)}" fill="#000"/>`); } catch (e) {}
+  if (sh.qr && ex.id && !L.qr.off) { if (o.qrImg) t.push(`<image href="${o.qrImg}" x="${L.qr.x}" y="${L.qr.y}" width="${L.qr.s}" height="${L.qr.s}" preserveAspectRatio="none"/>`); else try { const q = qrcode(0, 'M'); q.addData('CPX:' + ex.id); q.make(); const nm = q.getModuleCount(), cs = L.qr.s / nm; for (let r = 0; r < nm; r++) for (let c = 0; c < nm; c++) if (q.isDark(r, c)) t.push(`<rect x="${(L.qr.x + c * cs).toFixed(2)}" y="${(L.qr.y + r * cs).toFixed(2)}" width="${(cs + .02).toFixed(2)}" height="${(cs + .02).toFixed(2)}" fill="#000"/>`); } catch (e) {}
     T(L.qr.x + L.qr.s / 2, L.qr.y + L.qr.s + 2.8, 2.1, 'รหัสข้อสอบ ' + String(ex.id).slice(-6).toUpperCase(), 'middle', 700); }
   if (sh.score && L.score) { const S2 = L.score; t.push(`<rect x="${S2.x}" y="${S2.y}" width="${S2.w}" height="${S2.h}" fill="none" stroke="${LC.line}" stroke-width=".35"/>`); T(S2.x + 1.5, S2.y + 3.4, 2.3, 'คะแนนที่ได้', 'start', 700, '#333'); const mw = String(maxS).length * 2.9 * K; t.push(`<text x="${S2.x + S2.w - 1.5}" y="${S2.y + S2.h - 2.3}" font-size="${(5.4 * K).toFixed(2)}" font-weight="800" text-anchor="end" fill="${LC.text}">${maxS}</text>`); T(S2.x + S2.w - 2.5 - mw, S2.y + S2.h - 2.6, 2.9, '........ /', 'end', 700); }
   if (L.side) L.cols.forEach(c => lb.forEach((l, k) => T(c.x + 7 + L.p / 2 + k * L.p, L.optHead + 1, 2.5, l, 'middle', 700, '#333')));
@@ -6016,7 +6235,7 @@ function sheetSvg(ex, o = {}) {
 const sheetFoot = (ex, sh, yy, tt) => `ข้อสอบ${sh.examType ? sh.examType + ' ' : ''}รหัสวิชา ${sh.courseCode || '-'} รายวิชา ${sh.courseName || ex.name || '-'} ชั้น${gradeWord(sh.grade) || '-'} ภาคเรียนที่ ${tt || '-'} ปีการศึกษา ${yy || '-'}`;
 function part2Box(t, T, wrap, sh, py, bottom, lc = '#000', LC = {}, G0 = () => {}, G1 = () => {}, q = 1) {
   const HG = Math.max(.8, Math.min(1.6, +LC.hgap || 1)), PG = Math.max(5, Math.min(14, +LC.p2gap || 8)), NQ = Math.max(1, Math.min(20, +sh.p2count || 1)); // v6.9 หลายข้อ = ข้อละหน้า
-  G0('p2t'); T(25.4, py, 3.1, (sh.part2Title || 'ตอนที่ 2 : อัตนัย') + (NQ > 1 ? ` — ข้อที่ ${q}` : ''), 'start', 700); T(25.4, py + 5.5 * HG, 3.1, 'คำสั่ง :', 'start', 700); T(37.5, py + 5.5 * HG, 3.1, sh.part2Cmd || '.................................................................................................................................................'); G1();
+  G0('p2t'); T(25.4, py, 3.1, (sh.part2Title || 'ตอนที่ 2 : อัตนัย') + (NQ > 1 ? ` — ข้อที่ ${q}` : ''), 'start', 700); T(25.4, py + 5.5 * HG, 3.1, 'คำสั่ง :', 'start', 700); T(37.5, py + 5.5 * HG, 3.1, (Array.isArray(sh.p2cmds) && sh.p2cmds[q - 1]) || sh.part2Cmd || '.................................................................................................................................................'); G1();
   const by = py + 5.5 * HG + 3.5, bh = bottom - by; G0('p2b'); t.push(`<rect x="25.4" y="${by}" width="164.2" height="${bh}" fill="none" stroke="${lc}" stroke-width=".9"/>`);
   { const p2 = +sh.p2max || 0, sx = 189.6 - 34, sy = by + bh - 15.5; t.push(`<rect x="${sx - 1.5}" y="${sy - 1.5}" width="35" height="16" fill="#fff"/><rect x="${sx}" y="${sy}" width="32" height="13.5" fill="none" stroke="${lc}" stroke-width=".35"/>`); // v6.5 ช่องคะแนนตอนที่ 2
     T(sx + 1.5, sy + 3.4, 2.3, NQ > 1 ? `คะแนนข้อที่ ${q}` : 'คะแนนตอนที่ 2', 'start', 700, '#333'); t.push(`<text x="${sx + 30}" y="${sy + 11}" font-size="3.4" font-weight="700" text-anchor="end" fill="#111">........ / ${NQ > 1 ? (+(sh.p2pts || [])[q - 1] || sh['p2q' + q] || '....') : (Math.round(p2 * 100) / 100 || '......')}</text>`); }
@@ -6053,6 +6272,9 @@ async function logoData() { const lg = effCfg().logo || ''; if (!lg || /^data:/.
   if (id) { const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const u = await (hit instanceof Promise ? hit : apiQ('fileData', id)); if (u) { DIMG.set(id, u); return u; } } catch (e) {} }
   try { const u = await pvImgData(lg); if (u) return u; } catch (e) {} return ''; }
 async function sheetHtmlF(ex, copies = 1) { const lg = await logoData(); return sheetHtml(ex, copies, lg); }
+/** v7.2 QR รหัสข้อสอบเป็นภาพ (ใช้ในไฟล์ Word แทนจุดเล็ก ๆ หลายร้อยจุด) */
+const sheetQrPng = ex => { try { const q = qrcode(0, 'M'); q.addData('CPX:' + ex.id); q.make(); const n = q.getModuleCount(), k = 12, cv = document.createElement('canvas'); cv.width = cv.height = n * k; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n * k, n * k); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(c * k, r * k, k, k); return cv.toDataURL('image/png'); } catch (e) { return ''; } };
 /** v7.1 โลโก้ระบบเป็นภาพ PNG (data URI) — ใช้ในเอกสาร Word/Google Doc (โลโก้ที่ตั้งไว้ หรือโลโก้เริ่มต้นของระบบ) */
 async function logoPng(px = 240) { const lg = await logoData(); if (lg && !/^data:image\/svg/.test(lg)) return lg;
   try { const sv = lg ? decodeURIComponent(lg.replace(/^data:image\/svg\+xml(;charset=[^,;]+)?(;base64)?,/, '')) : DOC_LOGO(), src = /;base64,/.test(lg || '') ? lg : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/xmlns=/.test(sv) ? sv : sv.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
@@ -6060,38 +6282,60 @@ async function logoPng(px = 240) { const lg = await logoData(); if (lg && !/^dat
 /** v7.1 กระดาษคำตอบแบบแก้ไขได้ (ข้อความ/ตาราง/โลโก้ จัดรูปแบบตามต้นฉบับ) → Word / Google Doc
  *  ช่องฝนเป็นตัวอักษรวงกลม (แก้ไขได้) — สำหรับสแกนอัตโนมัติให้ใช้ PDF หรือแบบ "ภาพ" ที่ตำแหน่งตรง 100% */
 async function sheetEditHtml(ex) {
-  const cfg = ex.cfg, sh = Object.assign({ info: true, howto: true, tips: true, idbox: true, logo: true, setbox: true, score: true, part2: true, foot: true }, cfg.sheet || {}), lb = exLabels(cfg), cf = effCfg(), [yy, tt] = String(sh.term || curVt() || tk(termOf())).split('/');
-  const nopt = cfg.fmt === 'tf' ? 2 : cfg.nopt, maxS = Math.round(((exKeyOf(ex, 'A').reduce((a, k) => a + (+k.p || 0), 0)) || cfg.count) * 100) / 100, lg = sh.logo ? await logoPng() : '';
-  const F = "font-family:'Sarabun','TH Sarabun New',Tahoma,sans-serif", B = 'border:1px solid #000', bub = v => { v = String(v); const c = v.charCodeAt(0);
-    if (v.length === 1 && /[0-9]/.test(v)) return v === '0' ? '⓪' : String.fromCharCode(0x2460 + c - 49); if (v.length === 1 && /[A-Z]/.test(v)) return String.fromCharCode(0x24B6 + c - 65); if (v.length === 1 && /[a-z]/.test(v)) return String.fromCharCode(0x24D0 + c - 97); return '(' + v + ')'; };
-  const P = (t, st = '') => `<p style="margin:0 0 3pt;${F};font-size:13pt;${st}">${t}</p>`, lines = (txt, def) => String(txt || def || '').split('\n').map(x => x.trim()).filter(Boolean);
-  let h = `<table style="width:100%;border-collapse:collapse;${F}"><tr><td style="width:18%;vertical-align:middle;text-align:left">${lg ? `<img src="${lg}" width="72" height="72" style="width:54pt;height:54pt">` : ''}</td><td style="text-align:center;vertical-align:middle">`
-    + P(`<b>${esc(cf.schoolName || 'Classroom +')}</b>`, 'font-size:15pt;text-align:center') + P('<b>กระดาษคำตอบ</b>', 'font-size:18pt;text-align:center') + P(esc(ex.name || ''), 'text-align:center') + `</td><td style="width:18%;vertical-align:top;text-align:right">${P('หน้า 1', 'text-align:right;font-size:11pt')}</td></tr></table>`;
-  if (sh.info) h += `<table style="width:100%;border-collapse:collapse;margin:4pt 0;${F}"><tr><td style="${B};padding:5pt 8pt;font-size:13pt">ชื่อ – นามสกุล ..................................................................... เลขที่ .............. ชั้น ${esc(sh.grade || "")} ..............</td></tr></table>`;
-  h += P(`<b>${esc(sh.part1 || 'ตอนที่ 1')} : ${esc(sh.part1Type || `ปรนัย ${cfg.count} ข้อ (${maxS} คะแนน)`)}</b>`) + P(`<b>คำสั่ง :</b> ${esc(sh.cmd || `ให้นักเรียนระบายคำตอบที่ถูกต้องที่สุด${cfg.fmt === 'tf' ? ' (ถูก/ผิด)' : 'เพียงข้อเดียว'} จำนวน ${cfg.count} ข้อ`)}`);
-  // คอลัมน์ซ้าย: วิธีทำ · ข้อเสนอแนะ · เลขที่/รหัส · ชุด · คะแนน
+  const cfg = ex.cfg, L = buildLayout(cfg), sh = Object.assign({ info: true, howto: true, tips: true, idbox: true, logo: true, qr: true, setbox: true, score: true, part2: true, page: true, foot: true }, cfg.sheet || {}), lb = exLabels(cfg), [yy, tt] = String(sh.term || curVt() || tk(termOf())).split('/');
+  const nopt = cfg.fmt === 'tf' ? 2 : cfg.nopt, maxS = Math.round(((exKeyOf(ex, 'A').reduce((a, k) => a + (+k.p || 0), 0)) || cfg.count) * 100) / 100, lg = sh.logo ? await logoPng() : '', LW = Math.max(10, Math.min(36, +((sh.lay || {}).logo) || 23));
+  const font = docFontOk(sh.font), FF = /^TH /.test(font) ? 'Sarabun' : font, F = `font-family:'${FF}'`, B = 'border:0.75pt solid #000', MM = 72 / 25.4, NB = 'border:none';
+  const bub = v => `<img src="${bubblePng(v, FF)}" width="16" height="16" style="width:11.5pt;height:11.5pt">`;
+  const P = (t, st = '') => `<p style="margin:0;${F};font-size:10.5pt;line-height:1.25;${st}">${t}</p>`, lines = (txt, def) => String(txt || def || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const TD = (x, st = '') => `<td style="${NB};padding:0;vertical-align:top;${F};${st}">${x}</td>`;
+  let h = `<table style="width:${(170 * MM).toFixed(1)}pt;border-collapse:collapse;margin-left:auto;margin-right:auto"><tr>${TD('', 'width:' + (60 * MM).toFixed(1) + 'pt')}${TD(lg ? `<p style="margin:0;text-align:center"><img src="${lg}" width="${Math.round(LW * 3.78)}" height="${Math.round(LW * 3.78)}" style="width:${(LW * MM).toFixed(1)}pt;height:${(LW * MM).toFixed(1)}pt"></p>` : '', 'width:' + (50 * MM).toFixed(1) + 'pt;text-align:center')}${TD(sh.page ? P('หน้า 1', 'text-align:right;font-size:9pt') : '', 'width:' + (60 * MM).toFixed(1) + 'pt;vertical-align:top;padding-top:24pt')}</tr></table>`
+    + P('<b>กระดาษคำตอบ</b>', 'text-align:center;font-size:13pt;margin:4pt 0 6pt');
+  const infoT = `<table style="width:${(170 * MM).toFixed(1)}pt;border-collapse:collapse"><tr><td style="${B};padding:5pt 8pt;${F};font-size:9pt;vertical-align:middle">ชื่อ – นามสกุล : ........................................................................................ เลขที่ ................... ชั้น ${esc(String(sh.grade || '').match(/^[มปอ]/) ? sh.grade.match(/^[มปอ]/)[0] + '.' : 'ม.')} ...................</td></tr></table>`;
+  if (sh.info) h += infoT;
+  h += P(`<b>${esc(sh.part1 || 'ตอนที่ 1')} : ${esc(sh.part1Type || `ปรนัย ${cfg.count} ข้อ (${maxS} คะแนน)`)}</b>`, 'font-size:9pt;margin:8pt 0 0 10pt') + P(`<b>คำสั่ง :</b> &nbsp; ${esc(sh.cmd || `ให้นักเรียนระบายคำตอบที่ถูกต้องที่สุด${cfg.fmt === 'tf' ? ' (ถูก/ผิด)' : 'เพียงข้อเดียว'} จำนวน ${cfg.count} ข้อ`)}`, 'font-size:9pt;margin:3pt 0 6pt 10pt');
+  // ซ้าย: วิธีทำ · ข้อเสนอแนะ
   let left = '';
-  if (sh.howto) left += P('<b>วิธีการทำแบบทดสอบ :</b>', 'font-size:11.5pt') + lines(sh.howtoText, SHEET_HOWTO).map((l, i) => P((/^\d|^•|^-/.test(l) ? '' : (i + 1) + '. ') + esc(l), 'font-size:11pt;margin-left:6pt')).join('') + P('<b>ตัวอย่าง :</b> ถูก ● &nbsp; ผิด ✓ ✗ ◐ /', 'font-size:11pt');
-  if (sh.tips) left += P('<b>ข้อเสนอแนะ :</b>', 'font-size:11.5pt;margin-top:4pt') + lines(sh.tipsText, SHEET_TIPS).map((l, i) => P((/^\d|^•|^-/.test(l) ? '' : (i + 1) + '. ') + esc(l), 'font-size:11pt;margin-left:6pt')).join('');
-  if (sh.idbox) { const D = Math.max(2, Math.min(5, +cfg.digits || 2)), td = (x, st = '') => `<td style="${B};text-align:center;padding:0 3pt;font-size:12pt;${st}">${x}</td>`;
-    left += P(`<b>${D >= 4 ? 'รหัสนักเรียน' : 'เลขที่นักเรียน'}</b>`, 'font-size:11.5pt;margin-top:6pt') + `<table style="border-collapse:collapse;${F}"><tr>${Array.from({ length: D }, () => td('&nbsp;', 'height:16pt;width:20pt')).join('')}</tr>${Array.from({ length: 10 }, (_, n) => `<tr>${Array.from({ length: D }, () => td(bub(n), 'color:#555')).join('')}</tr>`).join('')}</table>`; }
-  if (sh.setbox && +cfg.sets > 1) left += P(`<b>ชุด</b> &nbsp; ${EX_SETS.slice(0, cfg.sets).split('').map(bub).join(' &nbsp; ')}`, 'font-size:12pt;margin-top:6pt');
-  if (sh.score) left += `<table style="border-collapse:collapse;margin-top:6pt;${F}"><tr><td style="${B};padding:3pt 8pt;font-size:11pt"><b>คะแนนที่ได้</b><br><span style="font-size:15pt"><b>.......... / ${maxS}</b></span></td></tr></table>`;
-  // คอลัมน์ขวา: ช่องฝนคำตอบ (แบ่งคอลัมน์ตามจำนวนข้อ)
-  const C = Math.max(1, Math.min(4, +cfg.cols || Math.ceil(cfg.count / 25))), R = Math.ceil(cfg.count / C), ans = [];
-  for (let r = 0; r < R; r++) ans.push(`<tr>${Array.from({ length: C }, (_, c) => { const n = c * R + r + 1; return n > cfg.count ? '<td></td><td></td>' : `<td style="text-align:right;padding:1pt 4pt 1pt 8pt;font-size:12pt"><b>${n}</b></td><td style="padding:1pt 6pt 1pt 2pt;font-size:13pt;color:#444;white-space:nowrap${c < C - 1 ? ';border-right:1px solid #ccc' : ''}">${lb.slice(0, nopt).map(bub).join(' ')}</td>`; }).join('')}</tr>`);
-  h += `<table style="width:100%;border-collapse:collapse;${B};margin-top:4pt;${F}"><tr><td style="width:${left ? 34 : 0}%;vertical-align:top;padding:6pt;border-right:1px solid #000">${left}</td><td style="vertical-align:top;padding:6pt"><table style="border-collapse:collapse;${F}">${ans.join('')}</table></td></tr></table>`;
-  // ตอนที่ 2 อัตนัย — ข้อละ 1 กรอบ (หลายข้อ = ข้อละหน้า)
-  if (sh.part2) { const NQ = Math.max(1, Math.min(20, +sh.p2count || 1)), pts = Array.isArray(sh.p2pts) ? sh.p2pts : [];
-    for (let q = 1; q <= NQ; q++) { const mx = NQ > 1 ? (+pts[q - 1] || sh['p2q' + q] || '....') : (+sh.p2max || '......'), body = lines(sh.part2Text).length ? lines(sh.part2Text).map(l => P(esc(l))).join('') : Array.from({ length: NQ > 1 ? 24 : 14 }, () => P('.....................................................................................................................................', 'color:#999;line-height:1.6')).join('');
-      h += `<p style="page-break-before:always;margin:0"></p>` + P(`<b>${esc(sh.part2Title || 'ตอนที่ 2 : อัตนัย')}${NQ > 1 ? ` — ข้อที่ ${q}` : ''}</b>`) + P(`<b>คำสั่ง :</b> ${esc(sh.part2Cmd || '.........................................................................................................')}`)
-        + `<table style="width:100%;border-collapse:collapse;${B};${F}"><tr><td style="padding:6pt 10pt">${body}<table style="border-collapse:collapse;margin-left:auto;${F}"><tr><td style="${B};padding:2pt 8pt;font-size:11pt"><b>${NQ > 1 ? 'คะแนนข้อที่ ' + q : 'คะแนนตอนที่ 2'}</b><br><b style="font-size:14pt">........ / ${esc(String(mx))}</b></td></tr></table></td></tr></table>`; } }
-  if (sh.foot) h += `<p style="margin:8pt 0 0;border-top:1px solid #000;padding-top:3pt;${F};font-size:11pt">${esc(sheetFoot(ex, sh, yy, tt))}</p>`;
+  if (sh.howto) left += P('<b>วิธีการทำแบบทดสอบ :</b>', 'font-size:9pt') + lines(sh.howtoText, SHEET_HOWTO).map((l, i) => P((/^\d|^•|^-/.test(l) ? '' : (i + 1) + '. ') + esc(l), 'font-size:8.5pt')).join('') + P('<b>ตัวอย่าง :</b>', 'font-size:9pt;margin-top:6pt') + P(`<b>ถูก</b> ${bub('●')} &nbsp; <b>ผิด</b> ${bub('✓')} ${bub('✗')} ${bub('◐')} ${bub('/')}`, 'font-size:8.5pt;margin-top:3pt');
+  if (sh.tips) left += P('<b>ข้อเสนอแนะ :</b>', 'font-size:9pt;margin-top:10pt') + lines(sh.tipsText, SHEET_TIPS).map((l, i) => P((/^\d|^•|^-/.test(l) ? '' : (i + 1) + '. ') + esc(l), 'font-size:8.5pt')).join('');
+  // ขวา: เลขที่/รหัส + ชุด + QR + คะแนน แล้วตามด้วยช่องฝนตามคอลัมน์จริงของกระดาษ
+  const D = Math.max(2, Math.min(5, +cfg.digits || 2)), cell = (x, st = '') => `<td style="${NB};padding:0.5pt 1pt;text-align:center;vertical-align:middle;${F};font-size:8pt;${st}">${x}</td>`;
+  const idT = sh.idbox ? P(`<b>${D >= 4 ? 'รหัสนักเรียน' : 'เลขที่นักเรียน'}</b>`, 'font-size:7.5pt') + `<table style="border-collapse:collapse;width:${D * 16}pt"><tr>${Array.from({ length: D }, () => cell('&nbsp;', B + ';width:14pt;height:12pt')).join('')}</tr>${Array.from({ length: 10 }, (_, n) => `<tr>${Array.from({ length: D }, () => cell(bub(n), 'width:14pt')).join('')}</tr>`).join('')}</table>` : '';
+  const setT = sh.setbox && +cfg.sets > 1 ? P('<b>ชุด</b>', 'font-size:7.5pt;text-align:center') + EX_SETS.slice(0, cfg.sets).split('').map(x => P(bub(x), 'text-align:center')).join('') : '', wId = Math.max(52, D * 16 + 6);
+  const qi = sh.qr && ex.id ? sheetQrPng(ex) : '', qrT = qi ? `<p style="margin:0;text-align:center"><img src="${qi}" width="76" height="76" style="width:57pt;height:57pt"></p>` + P('รหัสข้อสอบ ' + esc(String(ex.id).slice(-6).toUpperCase()), 'font-size:6.5pt;text-align:center;font-weight:bold') : '';
+  const scT = sh.score ? `<table style="border-collapse:collapse;width:90pt"><tr><td style="${B};padding:2pt 5pt;${F};width:80pt">${P('<b>คะแนนที่ได้</b>', 'font-size:7pt;color:#333')}${P(`<b>........ / ${maxS}</b>`, 'font-size:14pt;text-align:right')}</td></tr></table>` : '';
+  const top = `<table style="border-collapse:collapse"><tr>${TD(idT, 'padding-right:8pt;width:' + (wId + 8) + 'pt')}${setT ? TD(setT, 'padding-right:8pt;width:28pt') : ''}${TD(qrT, 'padding-right:8pt;vertical-align:top;width:72pt')}${TD(scT, 'vertical-align:top;width:92pt')}</tr></table>`;
+  const cols = L.cols.map(c => L.items.filter(it => it.nx === c.x + 6)).filter(a => a.length);
+  const ansT = `<table style="border-collapse:collapse"><tr>${cols.map((its, ci) => TD(`<table style="border-collapse:collapse;width:${18 + 14 * nopt + 4}pt">${its.map(it => `<tr>${cell(`<b>${it.n}</b>`, 'text-align:right;padding-right:3pt;font-size:8pt;width:18pt')}${lb.slice(0, nopt).map(l => cell(bub(l), 'width:14pt')).join('')}</tr>`).join('')}</table>`, 'width:' + (18 + 14 * nopt + (ci < cols.length - 1 ? 14 : 4)) + 'pt;' + (ci < cols.length - 1 ? 'padding-right:10pt;border-right:0.5pt solid #ddd' : '')) + (ci < cols.length - 1 ? TD('', 'width:10pt') : '')).join('')}</tr></table>`;
+  const sideOK = L.mode === 'T' || L.mode === 'T2';
+  const inner = `<table style="border-collapse:collapse"><tr>${TD(idT + (setT ? '<p style="margin:0;font-size:4pt">&nbsp;</p>' + setT : ''), 'padding-right:10pt;width:' + (wId + 10) + 'pt')}${TD(ansT, 'width:' + cols.reduce((t, _, ci) => t + 18 + 14 * nopt + (ci < cols.length - 1 ? 24 : 4), 0) + 'pt')}${TD(qrT + '<p style="margin:0;font-size:30pt">&nbsp;</p>' + scT, 'padding-left:8pt;width:96pt')}</tr></table>`;
+  h += `<table style="width:${(170 * MM).toFixed(1)}pt;border-collapse:collapse"><tr>${sideOK && left ? `<td style="${NB};padding:4pt 6pt 4pt 10pt;vertical-align:top;width:${(68 * MM).toFixed(1)}pt">${left}</td>` : ''}<td style="${B};border-width:1.5pt;padding:8pt 8pt;vertical-align:top">${!sideOK && left ? left + '<p style="margin:0">&nbsp;</p>' : ''}${inner}</td></tr></table>`;
+  const ftH = sh.foot ? `<p style="margin:10pt 0 0;border-top:0.75pt solid #000;padding-top:3pt;${F};font-size:8.5pt">${esc(sheetFoot(ex, sh, yy, tt))}</p>` : '';
+  // ตอนที่ 2 — ข้อละ 1 กรอบ (มี "คำสั่ง" แยกแต่ละข้อได้) · ข้อแรกอยู่หน้าแรกเมื่อมีที่ · ข้อถัดไปข้อละหน้า
+  if (sh.part2) { const NQ = Math.max(1, Math.min(20, +sh.p2count || 1)), pts = Array.isArray(sh.p2pts) ? sh.p2pts : [], cmds = Array.isArray(sh.p2cmds) ? sh.p2cmds : [];
+    for (let q = 1; q <= NQ; q++) { const mx = NQ > 1 ? (+pts[q - 1] || sh['p2q' + q] || '....') : (+sh.p2max || '......'), first = q === 1 && L.mode === 'T', nl = first ? 9 : 33;
+      const body = lines(sh.part2Text).length ? lines(sh.part2Text).map(l => P(esc(l))).join('') : Array.from({ length: nl }, () => P('.'.repeat(182), 'color:#bbb;font-size:9pt;line-height:2.1')).join('');
+      h += (first ? `<p style="margin:6pt 0 0;border-top:0.75pt solid #000;font-size:2pt">&nbsp;</p>` : `${ftH}<p style="page-break-before:always;margin:0"></p>${sh.page ? P('หน้า ' + (q + (L.mode === 'T' ? 0 : 1)), 'text-align:right;font-size:9pt;margin:30pt 0 0') : ''}${P('<b>กระดาษคำตอบ (ต่อ)</b>', 'text-align:center;font-size:13pt;margin:' + (sh.page ? 4 : 30) + 'pt 0 6pt')}${sh.info ? infoT : ''}`)
+        + P(`<b>${esc(sh.part2Title || 'ตอนที่ 2 : อัตนัย')}${NQ > 1 ? ` — ข้อที่ ${q}` : ''}</b>`, 'font-size:9pt;margin:4pt 0 0 10pt') + P(`<b>คำสั่ง :</b> &nbsp; ${esc(cmds[q - 1] || sh.part2Cmd || '.............................................................................................................................................')}`, 'font-size:9pt;margin:3pt 0 5pt 10pt')
+        + `<table style="width:${(164 * MM).toFixed(1)}pt;border-collapse:collapse;margin-left:auto;margin-right:auto"><tr><td style="${B};border-width:1.5pt;padding:6pt 10pt;${F}">${body}<table style="border-collapse:collapse;margin-left:auto;width:95pt"><tr><td style="${B};padding:2pt 5pt;${F};width:85pt">${P(`<b>${NQ > 1 ? 'คะแนนข้อที่ ' + q : 'คะแนนตอนที่ 2'}</b>`, 'font-size:7pt;color:#333')}${P(`<b>........ / ${esc(String(mx))}</b>`, 'font-size:10pt;text-align:right')}</td></tr></table></td></tr></table>`; } }
+  h += ftH;
   return `<!doctype html><html><head><meta charset="utf-8"></head><body style="${F}">${h}</body></html>`; }
+/** ฟองคำตอบเป็นภาพเล็ก (วงกลม + ตัวอักษร เหมือนกระดาษจริง) */
+const BUBC = new Map();
+function bubblePng(v, font = 'Sarabun') { const k = v + '|' + font; if (BUBC.has(k)) return BUBC.get(k); const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.lineWidth = 2.6; g.strokeStyle = '#555'; g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2);
+  if (v === '●') { g.fillStyle = '#111'; g.fill(); } else if (v === '◐') { g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.arc(32, 32, 28, Math.PI / 2, Math.PI * 1.5); g.fill(); } else { g.stroke(); g.fillStyle = /[✓✗/]/.test(v) ? '#111' : '#6b7280'; g.font = `700 ${String(v).length > 1 ? 24 : 32}px '${font}', Sarabun, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), 32, 34); }
+  const u = cv.toDataURL('image/png'); BUBC.set(k, u); return u; }
 /** กระดาษคำตอบ → Word / Google Doc (หน้าละ 1 ภาพ เหมือนหน้าตัวอย่าง 100% — ฟองคำตอบต้องอยู่ตำแหน่งเดิมเพื่อให้สแกนได้) */
 async function sheetDocExport(ex, fmt, asImg) {
   Loader.show('กำลังเตรียมเอกสาร...'); let html = '';
-  try { if (!asImg) { html = await sheetEditHtml(ex); throw 'done'; } const lg = await logoData(), css = await fontEmbedCss((ex.cfg.sheet || {}).font), pages = sheetPages(ex, { logo: lg, w: 794, h: 1123 }), imgs = [];
+  if (!asImg) { // v7.2 แก้ไขได้: Word = วัตถุตำแหน่งตรงหน้าตัวอย่าง 100% (ข้อความแก้ได้ · สแกนได้) · Google Doc = ข้อความ/ตารางจัดหน้าแบบเดียวกัน
+    const nm0 = ('กระดาษคำตอบ_' + ex.name).replace(/[\\/:*?"<>|]/g, '_'); let blob = null;
+    try { const lg = await logoPng(), font = docFontOk((ex.cfg.sheet || {}).font);
+      if (fmt === 'gdoc') blob = await htmlToDocx(await sheetEditHtml(ex), { w: 595.3, h: 841.9, mt: 12, mb: 20, ml: 58, mr: 50 }, { gdoc: true, font: /^TH /.test(font) ? 'Sarabun' : font });
+      else { const qi = sheetQrPng(ex); blob = await svgToDocx(sheetPages(ex, { logo: lg, qrImg: qi }), font); } }
+    catch (er) { console.warn(er); Loader.hide(); return toast('เตรียมเอกสารไม่สำเร็จ: ' + (er.message || er), 'error'); } finally { Loader.hide(); }
+    try { await docxDeliver(blob, fmt, nm0 + '_แก้ไขได้'); } catch (er) { toast('ส่งออกไม่สำเร็จ: ' + er.message, 'error'); } return; }
+  try { const lg = await logoData(), css = await fontEmbedCss((ex.cfg.sheet || {}).font), pages = sheetPages(ex, { logo: lg, w: 794, h: 1123 }), imgs = [];
     for (const sv of pages) { const im = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(embedSvgFont(sv, css))); const cv = document.createElement('canvas'); cv.width = 1654; cv.height = 2339; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); imgs.push(cv.toDataURL('image/png')); }
     html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">${imgs.map((u, i) => (i ? '<p style="page-break-before:always;margin:0"></p>' : '') + `<p style="margin:0"><img src="${u}" width="794" height="1123" style="width:595pt;height:842pt"></p>`).join('')}</body></html>`; }
   catch (er) { if (er !== 'done') { Loader.hide(); return toast('เตรียมเอกสารไม่สำเร็จ: ' + (er.message || er), 'error'); } }
@@ -6446,19 +6690,20 @@ async function exForm(ex, all, fid = '') {
     `<button class="btn btn-soft" id="exBack"><i class="fa-solid fa-arrow-left"></i> ย้อนกลับ</button><button class="btn btn-primary" id="exNext">ต่อไป <i class="fa-solid fa-arrow-right"></i></button>`, 'modal-lg');
   let dirty = false;
   const fillCs = () => { const a = $('#exArea').value, keep = $('#exCourse').value || sh0.courseId || ''; $('#exCourse').innerHTML = '<option value="">— เลือกรายวิชา —</option>' + cs.filter(c => !a || courseArea(c) === a || c.id === keep).map(c => `<option value="${esc(c.id)}" ${c.id === keep ? 'selected' : ''}>${esc((c.code ? c.code + ' ' : '') + c.name)}</option>`).join(''); }; fillCs();
-  const read = () => { const p2 = $('#exP2').checked, p2count = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), p2pts = p2count ? $$('#exP2Q input').slice(0, p2count).map(x => Math.max(0, +x.value || 0)) : [], p2max = p2pts.length && p2pts.some(x => x > 0) ? Math.round(p2pts.reduce((t, x) => t + x, 0) * 100) / 100 : Math.max(0, +$('#exP2Max').value || 0);
-    const sheet = Object.assign({ hdr: true }, ex ? ex.cfg.sheet : {}, { examType: $('#exEType').value.trim(), term: $('#exTerm').value.trim(), area: $('#exArea').value, courseId: $('#exCourse').value, courseCode: $('#exCCode').value.trim(), courseName: $('#exCName').value.trim(), grade: $('#exGrade').value.trim(), part2: p2, p2max: p2 ? p2max : 0, p2count: p2 ? p2count : 0, p2pts: p2 && p2pts.some(x => x > 0) ? p2pts : [] });
+  const read = () => { const p2 = $('#exP2').checked, p2count = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), p2pts = p2count ? $$('#exP2Q [data-p2q]').slice(0, p2count).map(x => Math.max(0, +x.value || 0)) : [], p2cmds = p2count ? $$('#exP2Q [data-p2c]').slice(0, p2count).map(x => x.value.trim()) : [], p2max = p2pts.length && p2pts.some(x => x > 0) ? Math.round(p2pts.reduce((t, x) => t + x, 0) * 100) / 100 : Math.max(0, +$('#exP2Max').value || 0);
+    const sheet = Object.assign({ hdr: true }, ex ? ex.cfg.sheet : {}, { examType: $('#exEType').value.trim(), term: $('#exTerm').value.trim(), area: $('#exArea').value, courseId: $('#exCourse').value, courseCode: $('#exCCode').value.trim(), courseName: $('#exCName').value.trim(), grade: $('#exGrade').value.trim(), part2: p2, p2max: p2 ? p2max : 0, p2count: p2 ? p2count : 0, p2pts: p2 && p2pts.some(x => x > 0) ? p2pts : [], p2cmds: p2 && p2cmds.some(Boolean) ? p2cmds : [] });
     if (p2 && (p2max || p2count) && (!sheet.part2Title || /^ตอนที่ 2 : อัตนัย( \d+ ข้อ)?( \(.*\))?$/.test(sheet.part2Title))) sheet.part2Title = `ตอนที่ 2 : อัตนัย${p2count ? ' ' + p2count + ' ข้อ' : ''}${p2max ? ' (' + p2max + ' คะแนน)' : ''}`;
     return { digits: +$('#exDigits').value, count: +$('#exCount').value, fmt: $('#exFmt').value, nopt: +$('#exNopt').value, labels: $('#exLbl').value, labelsCustom: $('#exLblC').value.trim(), sets: +$('#exSets').value, layout: $('#exLayout').value, cols: +$('#exCols').value, grid: $('#exGrid').value, flow: $('#exFlow').value, sheet }; };
   const capChk = () => { const cf = read(); if (cf.fmt === 'tf') cf.nopt = 2; else if (cf.fmt !== 'custom') cf.nopt = +cf.fmt.slice(1); const L = buildLayout(cf); $('#exCap').innerHTML = L.over ? `<i class="fa-solid fa-triangle-exclamation text-danger"></i><div>กระดาษ 1 แผ่นรองรับได้สูงสุด <b>${L.cap}</b> ข้อ สำหรับ ${cf.nopt} ตัวเลือก — ลดจำนวนข้อหรือจำนวนตัวเลือก</div>` : `<i class="fa-solid fa-circle-info"></i><div>จัดวาง ${L.cols.length} คอลัมน์ · ระยะฟอง ${r2(L.p)} มม. · รองรับสูงสุด ${L.cap} ข้อ</div>`; return !L.over; };
   const tagsDraw = () => $('#exTags').innerHTML = tags.map((t, i) => `<span class="chip info">#${esc(t)} <button type="button" class="btn-close btn-close-sm" data-tdel="${i}" aria-label="ลบแท็ก ${esc(t)}"></button></span>`).join('');
   // v7.1 ตอนที่ 2: จำนวนข้อ + คะแนนต่อข้อ → สร้างช่องคะแนนรายข้อ (แก้ทีละข้อได้) · คะแนนเต็ม = ผลรวม
-  const p2Draw = (keep = true) => { const n = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), each = $('#exP2Each').value, old = keep ? $$('#exP2Q input').map(x => x.value) : [];
-    $('#exP2Q').innerHTML = n ? `<div class="small text-muted mb-1">คะแนนเต็มรายข้อ (ระบบสร้างกรอบคำตอบให้ข้อละ 1 กรอบ)</div><div class="d-flex flex-wrap gap-2">${Array.from({ length: n }, (_, i) => `<label class="p2q"><span>ข้อ ${i + 1}</span><input class="form-control form-control-sm" type="number" min="0" max="200" step="0.5" data-p2q="${i}" value="${esc(old[i] !== undefined && old[i] !== '' ? old[i] : (p2pts0[i] !== undefined && keep === 'init' ? p2pts0[i] : each))}" aria-label="คะแนนเต็มข้อ ${i + 1}"></label>`).join('')}</div>` : '';
+  const p2cmd0 = Array.isArray(sh0.p2cmds) ? sh0.p2cmds : [];
+  const p2Draw = (keep = true) => { const n = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), each = $('#exP2Each').value, old = keep ? $$('#exP2Q [data-p2q]').map(x => x.value) : [], oc = keep ? $$('#exP2Q [data-p2c]').map(x => x.value) : [];
+    $('#exP2Q').innerHTML = n ? `<div class="small text-muted mb-1">ตั้งค่ารายข้อ — คะแนนเต็ม และคำสั่งของแต่ละข้อ (ระบบสร้างกรอบคำตอบให้ข้อละ 1 หน้า/กรอบ)</div><div class="p2q-list">${Array.from({ length: n }, (_, i) => `<div class="p2q-row"><b class="p2q-n">ข้อ ${i + 1}</b><input class="form-control form-control-sm p2q-pt" type="number" min="0" max="200" step="0.5" data-p2q="${i}" value="${esc(old[i] !== undefined && old[i] !== '' ? old[i] : (p2pts0[i] !== undefined && keep === 'init' ? p2pts0[i] : each))}" aria-label="คะแนนเต็มข้อ ${i + 1}" placeholder="คะแนน"><input class="form-control form-control-sm" maxlength="300" data-p2c="${i}" value="${esc(oc[i] !== undefined ? oc[i] : (keep === 'init' ? (p2cmd0[i] || '') : ''))}" placeholder="คำสั่งข้อ ${i + 1} เช่น จงอธิบาย..." aria-label="คำสั่งข้อ ${i + 1}"></div>`).join('')}</div>` : '';
     p2Sum(); };
-  const p2Sum = () => { const v = $$('#exP2Q input').map(x => +x.value || 0); if (v.length && v.some(x => x > 0)) { $('#exP2Max').value = Math.round(v.reduce((t, x) => t + x, 0) * 100) / 100; $('#exP2Max').readOnly = true; } else $('#exP2Max').readOnly = false; };
+  const p2Sum = () => { const v = $$('#exP2Q [data-p2q]').map(x => +x.value || 0); if (v.length && v.some(x => x > 0)) { $('#exP2Max').value = Math.round(v.reduce((t, x) => t + x, 0) * 100) / 100; $('#exP2Max').readOnly = true; } else $('#exP2Max').readOnly = false; };
   p2Draw('init');
-  m.body.addEventListener('input', e => { if (e.target.id === 'exP2Cnt') p2Draw(); else if (e.target.id === 'exP2Each') { $$('#exP2Q input').forEach(x => x.value = e.target.value); p2Sum(); } else if (e.target.dataset.p2q !== undefined) p2Sum(); });
+  m.body.addEventListener('input', e => { if (e.target.id === 'exP2Cnt') p2Draw(); else if (e.target.id === 'exP2Each') { $$('#exP2Q [data-p2q]').forEach(x => x.value = e.target.value); p2Sum(); } else if (e.target.dataset.p2q !== undefined) p2Sum(); });
   bindCdAdd(m.body);
   tagsDraw(); capChk();
   m.body.addEventListener('input', () => { dirty = true; capChk(); });
@@ -6476,7 +6721,7 @@ async function exForm(ex, all, fid = '') {
   $('#exNext').onclick = () => { const name = $('#exName').value.trim(); if (!name) return toast('กรุณาตั้งชื่อข้อสอบ', 'warning'); if (!capChk()) return toast('จำนวนข้อเกินที่กระดาษรองรับ', 'warning');
     const cf = read(); if (cf.fmt === 'tf') cf.nopt = 2; else if (cf.fmt !== 'custom') cf.nopt = +cf.fmt.slice(1);
     const draft = { id: ex ? ex.id : '', name, folderId: $('#exFolder').value === '__new' ? '' : $('#exFolder').value, cfg: Object.assign({ sheet: {} }, cf), classes: String((m.body.querySelector('input[name=exCls]') || {}).value || '').split(',').map(x => x.trim()).filter(Boolean), tags, key: ex ? ex.key : undefined };
-    swapModal(() => { const m2 = modal('ตัวอย่างกระดาษคำตอบ — ' + name, `<div class="sheet-prev">${sheetSvg(Object.assign({ id: draft.id || 'NEW' }, draft), { w: '100%', h: 'auto' })}</div>`, `<button class="btn btn-soft" id="exPrevBack"><i class="fa-solid fa-arrow-left"></i> แก้ไขค่า</button><button class="btn btn-primary" id="exOk"><i class="fa-solid fa-floppy-disk"></i> ยืนยันและบันทึก</button>`, 'modal-lg');
+    swapModal(() => { const pgs = sheetPages(Object.assign({ id: draft.id || 'NEW' }, draft), { w: '100%', h: 'auto' }); const m2 = modal('ตัวอย่างกระดาษคำตอบ — ' + name + (pgs.length > 1 ? ` (${pgs.length} หน้า)` : ''), pgs.map((sv, k) => `${pgs.length > 1 ? `<div class="small text-muted fw-semibold mb-1 mt-${k ? 3 : 0}">หน้า ${k + 1} / ${pgs.length}</div>` : ''}<div class="sheet-prev">${sv}</div>`).join(''), `<button class="btn btn-soft" id="exPrevBack"><i class="fa-solid fa-arrow-left"></i> แก้ไขค่า</button><button class="btn btn-primary" id="exOk"><i class="fa-solid fa-floppy-disk"></i> ยืนยันและบันทึก</button>`, 'modal-lg');
       $('#exPrevBack').onclick = () => swapModal(() => exForm(Object.assign({}, ex || {}, draft, { cfg: draft.cfg, tags: draft.tags, classes: draft.classes }), all, fid));
       $('#exOk').onclick = async () => { const r = await apiMsg('กำลังบันทึก...', 'examSave', draft); m2.hide(); toast('บันทึกข้อสอบแล้ว'); go('exam', { tab: 'sheets', id: r.id }, { force: true }); }; }); };
 }

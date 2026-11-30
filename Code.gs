@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.1.0';
+const APP_VERSION = '7.2.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -1123,6 +1123,7 @@ function examCfg_(c) {
   const s = c.sheet || {}; ['info', 'howto', 'idbox', 'logo', 'qr', 'setbox', 'tips', 'part2', 'page', 'foot', 'score'].forEach(k => out.sheet[k] = s[k] !== false);
   [['cmd', 300], ['part1', 60], ['part1Type', 120], ['tipsText', 400], ['part2Title', 120], ['part2Cmd', 300], ['part2Text', 600], ['grade', 20], ['term', 10]].forEach(x => out.sheet[x[0]] = str_(s[x[0]], x[1]));
   out.sheet.p2max = Math.min(500, Math.max(0, Math.round((Number(s.p2max) || 0) * 100) / 100)); out.sheet.p2count = Math.min(50, Math.max(0, Math.round(Number(s.p2count) || 0)));
+  out.sheet.p2cmds = Array.isArray(s.p2cmds) ? s.p2cmds.slice(0, out.sheet.p2count || 1).map(x => str_(x, 300)) : []; if (!out.sheet.p2cmds.some(Boolean)) out.sheet.p2cmds = []; // v7.2 คำสั่งรายข้อ
   out.sheet.p2pts = Array.isArray(s.p2pts) ? s.p2pts.slice(0, out.sheet.p2count || 50).map(x => Math.min(200, Math.max(0, Math.round((Number(x) || 0) * 100) / 100))) : []; // v7.1 คะแนนเต็มรายข้อ
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
@@ -2484,6 +2485,7 @@ function annTypeAdd_(ctx, name) { const n = cleanSeg_(str_(name, 40)); if (!n) t
 /** v6.5 ส่งออกเอกสารจากหน้าตัวอย่าง: HTML → Google Doc (ใน Drive) หรือ Word (.docx) — แปลงผ่าน Drive API ด้วยสิทธิ์ของสคริปต์ */
 function docExport_(ctx, d) {
   d = d || {}; const html = String(d.html || ''), name = (str_(d.name, 120) || 'เอกสาร').replace(/[\\/:*?"<>|]/g, '_'), fmt = d.fmt === 'gdoc' ? 'gdoc' : 'docx';
+  if (d.docx) return docxToGdoc_(ctx, String(d.docx), name); // v7.2 ไฟล์ .docx ที่สร้างในเครื่อง → Google Doc (แปลงจาก Word ตรงกว่า HTML)
   if (!html || html.length > 4500000) throw err_('เอกสารว่างหรือใหญ่เกินไป');
   const tok = ScriptApp.getOAuthToken(), bd = 'cpx' + Date.now(), meta = { name: name, mimeType: 'application/vnd.google-apps.document' };
   let fid = ''; try { const folder = folderFor_(ctx.user, 'เอกสารส่งออก'); if (folder && folder.getId) meta.parents = [folder.getId()]; } catch (e) {}
@@ -2499,6 +2501,17 @@ function docExport_(ctx, d) {
     if (x.getResponseCode() >= 300) throw err_('ส่งออก Word ไม่สำเร็จ');
     return { name: name + '.docx', data: Utilities.base64Encode(x.getBlob().getBytes()) }; }
   finally { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {} }
+}
+/** v7.2 อัปโหลด .docx (base64) แล้วให้ Google Drive แปลงเป็น Google Doc */
+function docxToGdoc_(ctx, b64, name) {
+  if (b64.length > 30000000) throw err_('เอกสารใหญ่เกินไป'); let bytes; try { bytes = Utilities.base64Decode(b64); } catch (e) { throw err_('ไฟล์เอกสารไม่ถูกต้อง'); }
+  const tok = ScriptApp.getOAuthToken(), bd = 'cpx' + Date.now(), meta = { name: name, mimeType: 'application/vnd.google-apps.document' };
+  try { const folder = folderFor_(ctx.user, 'เอกสารส่งออก'); if (folder && folder.getId) meta.parents = [folder.getId()]; } catch (e) {}
+  const head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n').getBytes(), tail = Utilities.newBlob('\r\n--' + bd + '--').getBytes();
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true', { method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: head.concat(bytes, tail), headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw err_('แปลงเอกสารไม่สำเร็จ: ' + res.getContentText().slice(0, 160));
+  const f = JSON.parse(res.getContentText()); log_(ctx.user.id, 'doc_export', name);
+  return { url: f.webViewLink || 'https://docs.google.com/document/d/' + f.id + '/edit', id: f.id };
 }
 function saveStaffMenus_(ctx, v) {
   const o = json_(v, {}) || {}, order = (Array.isArray(o.order) ? o.order : []).map(String).filter(k => /^[a-z]{2,20}$/.test(k)).filter((k, i, a) => a.indexOf(k) === i).slice(0, 40), out = JSON.stringify({ order: order });
