@@ -75,17 +75,19 @@
     DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
     computeDigest: (a, s) => sha256(utf8(s)).map(b => b > 127 ? b - 256 : b),
     base64EncodeWebSafe: bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_'),
+    base64Encode: b => { const a = (b && b.getBytes ? b.getBytes() : b) || []; if (typeof Buffer !== 'undefined') return Buffer.from(a).toString('base64'); let x = ''; a.forEach(c => x += String.fromCharCode(c & 255)); return btoa(x); },
     base64Decode: s => Array.from(typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'), ch => ch.charCodeAt(0)),
     parseCsv: t => String(t).split(/\r?\n/).filter(Boolean).map(l => l.split(',')),
     newBlob: (bytes, mime, name) => ({ bytes, mime, name, getContentType: () => mime })
   };
   const file = (id, name, size) => ({ getId: () => id, getName: () => name, getUrl: () => 'https://drive.google.com/file/d/' + id + '/view', getSize: () => size,
     setSharing() {}, setDescription(d) { if (DB.files[id]) { DB.files[id].desc = d; persist(); } }, getDescription: () => (DB.files[id] || {}).desc || '', setTrashed() { delete DB.files[id]; persist(); }, getDateCreated: () => new Date(DB.files[id] ? DB.files[id].at : Date.now()),
+    getParents() { const p = (DB.files[id] || {}).folder; let d = !p; return { hasNext: () => !d, next: () => { d = true; return folder(p); } }; }, isTrashed: () => false, getMimeType: () => (DB.files[id] || {}).mime || 'image/png', getBlob: () => ({ getBytes: () => (DB.files[id] || {}).bytes || [137, 80, 78, 71], getContentType: () => (DB.files[id] || {}).mime || 'image/png' }), getOwner: () => null, getSharingAccess: () => 1,
     moveTo() {}, makeCopy(n, folder) { return folder.createFile({ bytes: [], name: n, mime: 'application/vnd.google-apps.spreadsheet' }); } });
   const folder = (path) => ({
-    getName: () => path, getId: () => path, getFoldersByName: n => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder(path + '/' + n); } }; },
+    getName: () => path, getId: () => path.split('/').length > 1 ? path : path, getParents() { const i = path.lastIndexOf('/'); let d = i < 0; return { hasNext: () => !d, next: () => { d = true; return folder(path.slice(0, i)); } }; }, getFoldersByName: n => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder(path + '/' + n); } }; },
     createFolder: n => folder(path + '/' + n),
-    createFile(blob) { const id = 'f' + Math.random().toString(36).slice(2, 14) + 'xxxxxxxxxxxxxxxx'; DB.files[id] = { name: blob.name, folder: path, size: blob.bytes.length, at: Date.now() }; persist(); return file(id, blob.name, blob.bytes.length); },
+    createFile(blob) { const id = 'f' + Math.random().toString(36).slice(2, 14) + 'xxxxxxxxxxxxxxxx'; DB.files[id] = { name: blob.name, folder: path, size: blob.bytes.length, at: Date.now(), mime: blob.mime, bytes: blob.bytes.length < 400000 ? Array.from(blob.bytes) : null }; persist(); return file(id, blob.name, blob.bytes.length); },
     getFiles() { const ids = Object.keys(DB.files).filter(k => DB.files[k].folder === path); let i = 0; return { hasNext: () => i < ids.length, next: () => { const k = ids[i++]; return file(k, DB.files[k].name, DB.files[k].size); } }; }
   });
   G.DriveApp = { getFolderById: id => folder(id), getFileById: id => DB.files[id] ? file(id, DB.files[id].name, DB.files[id].size) : (id.length > 30 ? file(id, 'sheet', 0) : (() => { throw new Error('not found'); })()), Access: { ANYONE_WITH_LINK: 1 }, Permission: { VIEW: 1 } };

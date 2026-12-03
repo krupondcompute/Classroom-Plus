@@ -649,5 +649,28 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   const real = ctx.sheet_; let once = true; ctx.sheet_ = (n, p) => { const sh = real(n, p); if (n === 'Categories' && once) { once = false; c.put(vk, 'new2', 600); } return sh; };
   vm.runInContext('sheet_ = this.sheet_', ctx); ctx.prows_('Categories', ctx.partOf_('Categories')); ctx.sheet_ = real; vm.runInContext('sheet_ = this.sheet_', ctx);
   ok(!c.get('n_' + ctx.ck_('Categories') + 'new2'), 'v7.3 concurrent write during read: stale rows not cached under the new version'); }
+// ---- v7.4 ----
+{ // QR เช็คชื่อประจำคาบ
+  R('ttSaveCfg', AD, { periods: 14, minutes: 120, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 600 });
+  let qs = null; for (let p = 14; p >= 1 && !qs; p--) { const r = R('ttSaveSlot', AD, { day: nowD.dow, period: p, span: 1, courseId: crs.id, grade: 'ม.1', room: '1', students: [s9u.id] }); if (r.ok) qs = r.data; }
+  const sl = { data: qs };
+  const op = R('attQrOpen', AD, sl.data.id, nowD.date); ok(op.ok && /^CPQ1\.\w+\.\d+\.\w+$/.test(op.data.token) && op.data.total >= 1 && op.data.list.length === 0, 'v7.4 teacher opens a per-period QR (rotating token) ' + (op.error || ''));
+  ok(R('attQrOpen', s9, sl.data.id, nowD.date).ok === false && R('attQrOpen', AD, sl.data.id, '2020-01-01').ok === false, 'v7.4 QR: staff only, today only');
+  const bad = R('attQrCheckIn', s9, op.data.token.replace(/\.\w+$/, '.zzzzzzzzzz')); ok(!bad.ok, 'v7.4 forged QR rejected');
+  const ci = R('attQrCheckIn', s9, 'https://x.example/exec?att=' + op.data.token); ok(ci.ok && ci.data.st === 'present' && ci.data.courseName, 'v7.4 student scans → checked in (present) ' + (ci.error || ''));
+  ok(R('attQrCheckIn', s9, op.data.token).data.already === true, 'v7.4 scanning twice does not duplicate');
+  const st = R('attQrStatus', AD, op.data.code).data; ok(st.list.length === 1 && st.list[0].id === s9u.id && st.list[0].by === 'qr' && st.scanned === 1, 'v7.4 teacher sees the scanned student live');
+  ok(R('attQrCheckIn', AD, op.data.token).ok === false, 'v7.4 only students check in by QR');
+  const old = op.data.token.replace(/\.(\d+)\./, (m, w) => '.' + (+w - 10) + '.'); ok(R('attQrCheckIn', s9, old).ok === false, 'v7.4 expired QR window rejected');
+  const cl = R('attQrClose', AD, op.data.code, { fill: 'absent' }); const ar = ctx.rows_('Attendance').find(a => a.slotId === sl.data.id && a.date === nowD.date), recs = JSON.parse(ar.records);
+  ok(cl.ok && ar.checkedBy && recs[s9u.id].st === 'present' && recs[s9u.id].by === 'qr' && R('attQrStatus', AD, op.data.code).data.closed === true, 'v7.4 close QR + save (scanned kept, saved to Attendance) ' + (cl.error || ''));
+  ok(R('attQrCheckIn', s9, op.data.token).ok === false, 'v7.4 closed QR no longer accepts scans');
+  // QR Code: โลโก้/ภาพกรอบเก็บใน Drive แล้วอ่านกลับได้
+  const big = 'data:image/png;base64,' + 'iVBORw0KGgo'.padEnd(60000, 'A');
+  const q = R('qrSave', AD, { text: 'https://example.com/a', style: { fg: '#111111', frame: 'custom', logo: big, frameImg: big, logoSize: 24 } });
+  ok(q.ok && /^drive:/.test(q.data.style.logo) && /^drive:/.test(q.data.style.frameImg) && q.data.style.frame === 'custom' && q.data.style.logoSize === 24, 'v7.4 QR save keeps uploaded logo + frame image (Drive) ' + (q.error || JSON.stringify(q.data && q.data.style)));
+  { const fd = R('fileData', AD, q.data.style.logo.slice(6)); ok(fd.ok, 'v7.4 saved QR logo readable for viewing ' + fd.error); }
+  const q2 = R('qrSave', AD, { id: q.data.id, text: 'https://example.com/a', style: { logo: q.data.style.logo, frame: 'none' } }); ok(q2.ok && q2.data.style.logo === q.data.style.logo && !q2.data.style.frameImg, 'v7.4 re-save keeps existing logo reference');
+  ok(R('qrSave', AD, { text: 'x', style: { logo: 'javascript:alert(1)' } }).data.style.logo === '', 'v7.4 QR style rejects non-image logo values'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

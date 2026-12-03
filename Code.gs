@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.3.0';
+const APP_VERSION = '7.4.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -199,7 +199,7 @@ const ROUTES = {
   examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_],
   classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_],
   toolLogAdd: ['staff', toolLogAdd_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
-  myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_],
+  myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_], attQrOpen: ['staff', attQrOpen_], attQrStatus: ['staff', attQrStatus_], attQrClose: ['staff', attQrClose_], attQrCheckIn: ['user', attQrCheckIn_],
   editSubmission: ['staff', editSubmission_], removeSubmission: ['staff', removeSubmission_], renameClass: ['admin', renameClass_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
 };
 
@@ -1037,10 +1037,16 @@ function qrSave_(ctx, d) {
   d = d || {}; const me = ctx.user, text = str_(d.text, 2000);
   if (!text) throw err_('กรุณากรอกข้อความหรือ URL');
   const useDate = str_(d.useDate, 10); if (useDate && !/^\d{4}-\d{2}-\d{2}$/.test(useDate)) throw err_('วันที่ไม่ถูกต้อง');
-  const so = json_(JSON.stringify(d.style || {}), {}); if (so.logo && String(so.logo).length > 40000) delete so.logo; let style = JSON.stringify(so); if (style.length > 45000) { delete so.logo; style = JSON.stringify(so).slice(0, 4000); } // ไม่ตัด JSON กลางคัน
-  const file = d.file && d.file.id ? cleanFiles_([d.file])[0] || null : null;
+  const so = json_(JSON.stringify(d.style || {}), {}), file = d.file && d.file.id ? cleanFiles_([d.file])[0] || null : null;
+  const r0 = d.id ? find_('QrCodes', d.id) : null; if (d.id && !qrOwn_(me, r0)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
+  const old = r0 ? json_(r0.style, {}) : {}, keepImg = (k, nm) => { const v = String(so[k] || ''); // v7.4 โลโก้/ภาพกรอบเก็บใน Drive (ไม่จำกัดขนาด) → ดู/แก้ไขภายหลังได้เหมือนต้นฉบับ
+    if (/^data:image\//.test(v)) { const f = saveDataUrl_(ctx, v, nm + '_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.png', 'QR Code/รูปประกอบ'); so[k] = f ? 'drive:' + f.id : ''; }
+    else if (v && !/^drive:[\w-]{20,}$/.test(v)) so[k] = '';
+    const o = String(old[k] || ''); if (/^drive:/.test(o) && o !== so[k]) trash_(o.slice(6)); };
+  keepImg('logo', 'QR_logo'); keepImg('frameImg', 'QR_frame');
+  const style = JSON.stringify(so); if (style.length > 45000) throw err_('ข้อมูลการตั้งค่า QR ใหญ่เกินไป');
   return lock_(() => {
-    const r = d.id ? find_('QrCodes', d.id) : null; if (d.id && !qrOwn_(me, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
+    const r = r0;
     const patch = { text: text, note: str_(d.note, 500), status: d.status === 'cancel' ? 'cancel' : 'active', useDate: useDate, style: style, fileJson: file ? JSON.stringify(file) : '', updatedAt: now_() };
     let img = null; if (d.png) img = saveDataUrl_(ctx, d.png, 'QR_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.png', 'QR Code');
     if (img) patch.imgId = img.id;
@@ -1051,7 +1057,7 @@ function qrSave_(ctx, d) {
 function qrStatus_(ctx, id, status) { const r = find_('QrCodes', id); if (!qrOwn_(ctx.user, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND'); return lock_(() => { updateRow_('QrCodes', r, { status: status === 'cancel' ? 'cancel' : 'active', updatedAt: now_() }); return true; }); }
 function qrRemove_(ctx, id) {
   const r = find_('QrCodes', id); if (!qrOwn_(ctx.user, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
-  return lock_(() => { trash_(r.imgId); const f = json_(r.fileJson, null); if (f && f.id) trash_(f.id); deleteWhere_('QrCodes', x => x.id === r.id); log_(ctx.user.id, 'qr_del', r.id); return true; });
+  return lock_(() => { trash_(r.imgId); const f = json_(r.fileJson, null); if (f && f.id) trash_(f.id); const so = json_(r.style, {}); ['logo', 'frameImg'].forEach(k => { if (/^drive:/.test(String(so[k] || ''))) trash_(String(so[k]).slice(6)); }); deleteWhere_('QrCodes', x => x.id === r.id); log_(ctx.user.id, 'qr_del', r.id); return true; });
 }
 /* ============================== v5.9 สอบเก็บคะแนน: กระดาษคำถาม · กระดาษคำตอบ (OMR) ============================== */
 const exOwn_ = (u, r) => r && (r.ownerId === u.id || isAdmin_(u));
@@ -1995,6 +2001,7 @@ function saveUser_(ctx, d) {
     const patch = { updatedAt: now_() };
     ['prefix', 'fullName', 'birthDate', 'grade', 'room', 'email', 'nickname', 'position', 'dept'].forEach(k => { if (d[k] !== undefined) patch[k] = str_(d[k], 100); });
     if (d.contacts !== undefined) patch.contacts = d.contacts;
+    if (d.avatar !== undefined) { if (d.avatar && !imgOk_(d.avatar)) throw err_('รูปโปรไฟล์ไม่ถูกต้องหรือใหญ่เกินไป'); patch.avatar = d.avatar; if (!isNew && u.avatar && u.avatar !== d.avatar) purge_([driveIdOf_(u.avatar)]); } // v7.4 ครู/แอดมินถ่าย/อัปโหลดรูปนักเรียน
     if (d.classNo !== undefined) patch.classNo = classNo_(d.classNo);
     if (d.acadYear !== undefined) patch.acadYear = acadYear_(d.acadYear);
     if (d.status !== undefined) {
@@ -3117,7 +3124,7 @@ function attSave_(ctx, slotId, date, records, opt) {
   if (!slotCan_(me, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN');
   if (date > now_().slice(0, 10)) throw err_('เช็คชื่อล่วงหน้าไม่ได้');
   const ids = slotStudentIds_(x), recs = {};
-  Object.keys(records || {}).forEach(k => { const v = records[k] || {}; if (ids.indexOf(k) < 0 || ATT_ST.indexOf(v.st) < 0) return; recs[k] = { st: v.st, note: str_(v.note, 200), at: str_(v.at, 19), by: v.by === 'self' ? 'self' : 'teacher' }; });
+  Object.keys(records || {}).forEach(k => { const v = records[k] || {}; if (ids.indexOf(k) < 0 || ATT_ST.indexOf(v.st) < 0) return; recs[k] = { st: v.st, note: str_(v.note, 200), at: str_(v.at, 19), by: v.by === 'self' || v.by === 'qr' ? v.by : 'teacher' }; });
   const miss = ids.filter(k => !recs[k]); if (miss.length && !opt.partial) throw err_('ยังเช็คชื่อไม่ครบ (' + miss.length + ' คน)');
   return lock_(() => {
     delete MEM_.Attendance;
@@ -3192,6 +3199,66 @@ function attCheckIn_(ctx, slotId) {
   });
 }
 
+/* ---------- v7.4 เช็คชื่อด้วย QR ประจำคาบ: ครูเปิด QR (เปลี่ยนรหัสทุก 30 วินาที กันส่งภาพต่อ) → นักเรียนสแกน → บันทึกทันที → ครูเห็นรายชื่อแบบสด ---------- */
+const AQ_WIN = 30000;
+const aqSig_ = (code, w) => sha_(attSecret_() + '|aq|' + code + '|' + w).replace(/[^\w]/g, '').slice(0, 10);
+const aqTok_ = code => { const w = Math.floor(Date.now() / AQ_WIN); return 'CPQ1.' + code + '.' + w + '.' + aqSig_(code, w); };
+function aqSess_(code) { return json_(cache_().get('aqs_' + code), null); }
+function aqSlot_(ctx, slotId, date) { const x = find_('TtSlots', slotId); if (!slotCan_(ctx.user, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN'); return x; }
+/** เปิด/ต่ออายุ QR ของคาบ (วันนี้เท่านั้น) */
+function attQrOpen_(ctx, slotId, date) {
+  const t = todayInfo_(); date = date ? dateOk_(date) : t.date; if (date !== t.date) throw err_('เปิด QR เช็คชื่อได้เฉพาะคาบของวันนี้');
+  const x = aqSlot_(ctx, slotId, date), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
+  const ttl = Math.max(20 * 60, Math.min(6 * 3600, (pt.end + 20 - t.min) * 60)), key = 'aqx_' + tenant_().id + '_' + x.id + '_' + date;
+  let code = cache_().get(key); if (!code || !aqSess_(code)) code = id_().replace(/[^\w]/g, '').slice(0, 10);
+  const sess = { slotId: x.id, date: date, tenant: tenant_().id, term: termDb_().key, by: ctx.user.id, exp: Date.now() + ttl * 1000 };
+  cache_().put('aqs_' + code, JSON.stringify(sess), ttl); cache_().put(key, code, ttl);
+  log_(ctx.user.id, 'att_qr_open', x.id + ' ' + date);
+  return Object.assign({ code: code, exp: sess.exp, win: AQ_WIN }, attQrStatus_(ctx, code));
+}
+/** สถานะสด: รหัส QR ปัจจุบัน + รายชื่อที่สแกนแล้ว */
+function attQrStatus_(ctx, code) {
+  const s = aqSess_(code); if (!s) return { closed: true };
+  if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = aqSlot_(ctx, s.slotId, s.date), r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, studs = attStudents_(x);
+  const done = studs.filter(u => recs[u.id]).map(u => Object.assign({}, u, { st: recs[u.id].st, at: recs[u.id].at || '', by: recs[u.id].by || '' })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { closed: false, token: aqTok_(code), exp: s.exp, total: studs.length, scanned: done.filter(u => u.by === 'qr').length, list: done, saved: !!(r && r.checkedBy) };
+}
+/** ปิด QR · fill = 'absent' → บันทึกการเช็คชื่อทันที (คนที่ยังไม่สแกน = ขาด) */
+function attQrClose_(ctx, code, opt) {
+  const s = aqSess_(code); opt = opt || {}; if (!s) return { closed: true };
+  if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = aqSlot_(ctx, s.slotId, s.date); cache_().remove('aqs_' + code); cache_().remove('aqx_' + s.tenant + '_' + x.id + '_' + s.date);
+  let saved = null; if (opt.fill === 'absent') { delete MEM_.Attendance; const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {};
+    slotStudentIds_(x).forEach(id => { if (!recs[id]) recs[id] = { st: 'absent', note: '', at: '', by: 'teacher' }; });
+    saved = attSave_(ctx, x.id, s.date, recs, { edit: !!(r && r.checkedBy) }); }
+  log_(ctx.user.id, 'att_qr_close', x.id + ' ' + s.date); return { closed: true, saved: saved };
+}
+/** นักเรียนสแกน QR ของคาบ → บันทึก มาเรียน/สาย ทันที */
+function attQrCheckIn_(ctx, token) {
+  const u = ctx.user; if (u.role !== 'student') throw err_('QR นี้สำหรับนักเรียนสแกนเพื่อเช็คชื่อ', 'FORBIDDEN');
+  const m = String(token || '').match(/CPQ1\.(\w{6,20})\.(\d+)\.(\w+)/); if (!m) throw err_('QR นี้ไม่ใช่ QR เช็คชื่อของ Classroom +');
+  const w = Number(m[2]), now = Math.floor(Date.now() / AQ_WIN); if (aqSig_(m[1], w) !== m[3]) throw err_('QR ไม่ถูกต้อง');
+  if (w < now - 3 || w > now + 1) throw err_('QR หมดอายุแล้ว — สแกน QR ล่าสุดบนหน้าจอของครูอีกครั้ง', 'EXPIRED');
+  const s = aqSess_(m[1]); if (!s) throw err_('ครูปิดการเช็คชื่อด้วย QR ของคาบนี้แล้ว', 'EXPIRED');
+  throttle_('aq_' + u.id, 12, 5)();
+  if (s.tenant !== tenant_().id) useTenant_(s.tenant); if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้');
+  const me = find_('Users', u.id) || rows_('Users').find(y => y.role === 'student' && y.studentCode === u.studentCode); // ฐานข้อมูลภาคเรียนของคาบ (รหัสเดียวกัน)
+  if (!me || slotStudentIds_(x).indexOf(me.id) < 0) throw err_('คุณไม่ได้อยู่ในรายชื่อของคาบนี้ — แจ้งครูผู้สอน', 'FORBIDDEN');
+  const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span), c = find_('Courses', x.courseId) || {};
+  return lock_(() => {
+    delete MEM_.Attendance;
+    const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, info = { courseName: c.name || '', period: Number(x.period), date: s.date, name: userName_(me) };
+    if (recs[me.id]) return Object.assign(info, { st: recs[me.id].st, at: recs[me.id].at || '', already: true });
+    const st = s.date === t.date && t.min > pt.start + (Number(cfg.lateMin) || 0) ? 'late' : 'present';
+    recs[me.id] = { st: st, note: '', at: now_(), by: 'qr' };
+    if (r) updateRow_('Attendance', r, { records: recs, updatedAt: now_() });
+    else insert_('Attendance', { id: id_(), slotId: x.id, date: s.date, ownerId: x.ownerId, courseId: x.courseId, records: recs, checkedBy: '', checkedAt: '', createdAt: now_(), updatedAt: now_() });
+    log_(u.id, 'att_qr', x.id + ' ' + s.date);
+    return Object.assign(info, { st: st, at: now_() });
+  });
+}
 /** รูปที่แชร์สาธารณะไม่ได้ (บัญชีโรงเรียน): ส่งข้อมูลรูปผ่านระบบ — เฉพาะไฟล์ในโฟลเดอร์ของระบบเท่านั้น */
 /** v6.9 ตรวจสิทธิ์ไฟล์: อยู่ในโฟลเดอร์ของระบบ (ทุกภาคเรียน/ทุกผู้ดูแล) · ระบบเป็นเจ้าของ · หรือถูกอ้างถึงในข้อมูลรายวิชา/บทเรียน/งาน/ประกาศ → { f, mime, size, name } */
 function fileMeta_(id) {

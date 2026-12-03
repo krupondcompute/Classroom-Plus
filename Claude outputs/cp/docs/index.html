@@ -807,6 +807,28 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .sc-box.grade{background:#dcfce7}.sc-box.grade b{color:#15803d}
 .sc-det{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .sc-it{border:1px solid var(--border);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;background:var(--surface-2)}.sc-it span{font-size:.78rem;color:var(--muted);line-height:1.35}.sc-it b{font-size:1.1rem}.sc-it b small{color:var(--muted);font-weight:600;margin-left:2px}
+.qr-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.qr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:1px solid var(--border);background:var(--surface-2);color:var(--blue);border-radius:14px;font-size:1rem;padding:6px 2px;cursor:pointer;min-width:0}
+.qr-tile span{font-size:.7rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.qr-tile:hover,.qr-tile[aria-expanded=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--surface))}.qr-tile.danger{color:#dc2626}
+@container (max-width:300px){.qr-tile span{display:none}.qr-tile{min-height:42px}}@media (max-width:380px){.qr-tile span{display:none}.qr-tile{min-height:42px}}.tool-side{container-type:inline-size}
+.qr-lg-now img{width:22px;height:22px;object-fit:contain;border-radius:6px;vertical-align:middle;margin-left:4px;border:1px solid var(--border);background:#fff}
+.qr-dots{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.qr-dots button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-thumb-btn{position:relative;border:0;background:none;padding:0;cursor:zoom-in}.qr-thumb-btn i{position:absolute;right:-4px;bottom:-4px;background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.6rem;display:grid;place-items:center}.qr-row{cursor:pointer}
+.qr-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.qr-view-img{background:repeating-conic-gradient(#f1f5f9 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:16px;padding:10px}.qr-view-img img{width:100%;display:block}@media (max-width:767.98px){.qr-view{grid-template-columns:1fr}}
+.cam-card{width:min(560px,100%)}.cam-box{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.cam-box video,.cam-box img{width:100%;height:100%;object-fit:contain}.cam-box .mirror{transform:scaleX(-1)}
+.cam-acts{display:flex;justify-content:space-around;align-items:center;margin-top:10px}.cam-shot{width:68px;height:68px;border-radius:50%;border:4px solid var(--blue);background:#fff;padding:5px}.cam-shot span{display:block;width:100%;height:100%;border-radius:50%;background:var(--blue)}.cam-ok{display:flex;gap:8px;justify-content:center;margin-top:10px}.cam-ok .btn{flex:1}
+.u-who{cursor:pointer;border-radius:12px}.u-who:hover b{color:var(--blue);text-decoration:underline}.ui-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}.ui-av{border:0;padding:0;background:var(--surface-2);border-radius:22px;overflow:hidden;position:relative;width:200px;height:200px;display:grid;place-items:center;cursor:zoom-in}
+.ui-av img{width:100%;height:100%;object-fit:cover}.ui-av>i{position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.65);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}.ui-av .avatar{font-size:3rem}
+.ui-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.ui-r{display:grid;grid-template-columns:28px 1fr;column-gap:6px;align-items:center;background:var(--surface-2);border-radius:12px;padding:8px 10px}.ui-r i{grid-row:span 2;color:var(--blue);text-align:center}.ui-r small{color:var(--muted);font-size:.75rem}.ui-r b{font-weight:600;word-break:break-word}
+.ui-full{z-index:3200;cursor:zoom-out}.ui-full img{max-width:96vw;max-height:92vh;border-radius:14px;box-shadow:var(--shadow-lg)}.ui-full .ui-x{position:fixed;top:14px;right:14px}
+@media (max-width:767.98px){.ui-wrap{grid-template-columns:1fr;justify-items:center}.ui-main{width:100%}.ui-main h4{text-align:center}.ui-main>.text-muted{text-align:center}.ui-av{width:160px;height:160px}}
+.aq-ov{position:fixed;inset:0;z-index:3050;background:rgba(2,6,23,.72);display:grid;place-items:center;padding:12px}.aq-card{background:var(--surface);color:var(--text);border-radius:22px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden}
+.aq-top{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}.aq-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;min-height:0;flex:1;overflow:auto}
+.aq-left{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.aq-qr{background:#fff;border-radius:18px;padding:10px;width:min(440px,100%);aspect-ratio:1}.aq-qr svg{width:100%;height:100%;display:block}
+.aq-hint{font-size:.9rem;font-weight:600}.aq-bar{width:min(440px,100%);height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}.aq-bar span{display:block;height:100%;background:var(--blue);transition:width .5s linear}
+.aq-right{display:flex;flex-direction:column;gap:10px;min-height:0}.aq-cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aq-cnt>div{background:var(--surface-2);border-radius:14px;padding:8px;text-align:center}.aq-cnt b{display:block;font-size:1.6rem;line-height:1.1}.aq-cnt small{color:var(--muted)}
+.aq-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:52vh;padding-right:2px}.aq-it{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:6px 10px;animation:aqIn .35s ease}.aq-it.by-t{opacity:.75}
+@keyframes aqIn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}.aq-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+@media (max-width:767.98px){.aq-body{grid-template-columns:1fr}.aq-list{max-height:none}.aq-foot .btn{flex:1 1 auto}.aq-foot .bt{font-size:.85rem}}
 .qr-ov{position:fixed;inset:0;z-index:3100;background:rgba(2,6,23,.6);display:grid;place-items:center;padding:14px}
 .qr-ov-card{background:var(--surface);color:var(--text);border-radius:22px;padding:16px;width:min(420px,100%);box-shadow:var(--shadow-lg)}
 .qs-log{max-height:110px;overflow:auto;font-size:.85rem;margin-top:6px;display:grid;gap:2px}
@@ -1935,7 +1957,7 @@ function fieldHtml(f, v) {
       if (f.addable) input = `<div class="input-group">${input}<button type="button" class="btn btn-soft" data-addopt="${f.k}" data-addfn="${f.addFn || ''}" title="เพิ่ม${esc(f.label)}" aria-label="เพิ่ม${esc(f.label)}"><i class="fa-solid fa-plus"></i></button></div>`; break;
     case 'check': return `<div class="mb-3 ${f.col || ''}"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="${id}" name="${f.k}" ${String(v) === 'true' ? 'checked' : ''}><label class="form-check-label" for="${id}">${f.label}</label></div>${f.help ? `<div class="form-text">${f.help}</div>` : ''}</div>`;
     case 'image': input = `<div class="d-flex gap-3 align-items-center"><img data-preview="${f.k}" ${v ? imgSrc(v, 400) : 'src=""'} class="${v ? '' : 'hidden'}" alt="" style="width:96px;height:64px;object-fit:${f.crop ? 'cover' : 'contain'};border-radius:12px;background:var(--surface-2)">
-      <input type="file" accept="image/*" class="form-control" id="${id}" data-image="${f.k}" data-w="${f.w || 1280}" data-h="${f.h || 720}" data-png="${f.png ? 1 : ''}" data-crop="${f.crop ? 1 : ''}" data-folder="${esc(f.folder || 'รูปภาพ')}">${f.crop ? `<button type="button" class="btn btn-soft flex-none hidden" data-recrop="${f.k}" title="ปรับตำแหน่งรูป"><i class="fa-solid fa-up-down-left-right"></i><span class="d-none d-md-inline"> ปรับตำแหน่ง</span></button>` : ''}<button type="button" class="img-del" data-clear-img="${f.k}" title="ลบรูป" aria-label="ลบรูป"><i class="fa-solid fa-trash-can"></i></button></div><input type="hidden" name="${f.k}" value="${esc(v)}">`; break;
+      <input type="file" accept="image/*" class="form-control" id="${id}" data-image="${f.k}" data-w="${f.w || 1280}" data-h="${f.h || 720}" data-png="${f.png ? 1 : ''}" data-crop="${f.crop ? 1 : ''}" data-folder="${esc(f.folder || 'รูปภาพ')}"><button type="button" class="btn btn-soft flex-none" data-cam="${f.k}" data-face="${f.k === 'avatar' ? 'user' : 'environment'}" title="ถ่ายภาพด้วยกล้อง" aria-label="ถ่ายภาพ"><i class="fa-solid fa-camera"></i><span class="d-none d-md-inline"> ถ่ายภาพ</span></button>${f.crop ? `<button type="button" class="btn btn-soft flex-none hidden" data-recrop="${f.k}" title="ปรับตำแหน่งรูป"><i class="fa-solid fa-up-down-left-right"></i><span class="d-none d-md-inline"> ปรับตำแหน่ง</span></button>` : ''}<button type="button" class="img-del" data-clear-img="${f.k}" title="ลบรูป" aria-label="ลบรูป"><i class="fa-solid fa-trash-can"></i></button></div><input type="hidden" name="${f.k}" value="${esc(v)}">`; break;
     case 'files': input = `<div class="drop" data-drop="${f.k}" data-folder="${esc(f.folder || '')}" tabindex="0" role="button" aria-label="อัปโหลดไฟล์"><i class="fa-solid fa-cloud-arrow-up fa-xl mb-2 d-block"></i>ลากไฟล์มาวาง หรือแตะเพื่อเลือก<br><small>ไฟล์ละไม่เกิน ${fmtSize(S.maxMB * 1048576)} · บันทึกลง Google Drive อัตโนมัติ</small><input type="file" multiple class="hidden"></div><div data-files="${f.k}"></div><input type="hidden" name="${f.k}" value="${esc(JSON.stringify(J(v)))}">`; break;
     case 'links': input = `<textarea class="form-control" id="${id}" name="${f.k}" rows="3" placeholder="ชื่อลิงก์ | https://...">${esc(J(v).map(l => l.name + ' | ' + l.url).join('\n'))}</textarea><div class="form-text">บรรทัดละ 1 ลิงก์ รูปแบบ: ชื่อ | URL</div>`; break;
     case 'video': input = `<div class="input-group"><input class="form-control" id="${id}" name="${f.k}" value="${esc(v)}" placeholder="ลิงก์ YouTube / Vimeo / Google Drive / ไฟล์ .mp4"><button type="button" class="btn btn-soft" data-upvideo="${f.k}" data-folder="${esc(f.folder || 'วิดีโอ')}"><i class="fa-solid fa-upload"></i> อัปโหลด</button><input type="file" accept="video/*" class="hidden"></div>`; break;
@@ -2051,6 +2073,7 @@ function bindForm(root, fields = []) {
     const pv = root.querySelector(`[data-preview="${inp.dataset.image}"]`); pv.src = dataUrl; pv.classList.remove('hidden');
     const rc = root.querySelector(`[data-recrop="${inp.dataset.image}"]`); if (rc) { rc.classList.remove('hidden'); rc.onclick = () => handleImg(inp, f); }
   };
+  $$('[data-cam]', root).forEach(b => b.onclick = () => { const inp = root.querySelector(`[data-image="${b.dataset.cam}"]`); camPick(f => handleImg(inp, f), b.dataset.face); }); // v7.4 ถ่ายภาพจากกล้อง
   $$('[data-image]', root).forEach(inp => inp.addEventListener('change', () => {
     const f = inp.files[0]; if (!f) return;
     if (!/^image\//.test(f.type)) return toast('กรุณาเลือกไฟล์รูปภาพ', 'error');
@@ -2734,6 +2757,7 @@ const staffNav = () => { const o = (J(S.config && S.config.staffMenus, {}) || {}
   return NAV.admin.map((n, i) => [n, i]).sort((a, b) => pos(a[0][0], a[1]) - pos(b[0][0], b[1])).map(x => x[0]).map(n => !isAdm() && n[0] === 'settings' ? ['settings', 'ตั้งค่า', 'fa-gear', 1, 'ตั้งค่า'] : n); }; // v6.4 เรียงตามที่แอดมินตั้งค่า
 function enterApp() {
   LoginMusic.stop();
+  setTimeout(() => { let t = ''; try { t = sessionStorage.getItem('cp_att') || ''; } catch (e) {} if (t && S.user) attQrDo(t); }, 900); // v7.4 สแกน QR เช็คชื่อก่อนเข้าสู่ระบบ → เช็คชื่อให้หลังเข้าสู่ระบบ
   document.body.className = 'app' + (store.get('cp_side') === '0' ? ' collapsed' : '');
   $('#authView').classList.add('hidden'); $('#appView').classList.remove('hidden');
   const isAdmin = isStaff();
@@ -3640,6 +3664,21 @@ function swapModal(fn) {
   const el = $('#modal'), inst = bootstrap.Modal.getInstance(el);
   if (inst && el.classList.contains('show')) { el.addEventListener('hidden.bs.modal', () => setTimeout(fn, 0), { once: true }); inst.hide(); } else fn();
 }
+/** v7.4 ข้อมูลผู้ใช้รายบุคคล (รูปใหญ่ คลิกดูเต็ม + ข้อมูลทั้งหมด) */
+function userInfo(u, adm) {
+  const age = d => { const b = toDate(d); if (!b || isNaN(b)) return ''; const n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 ? ` (อายุ ${a} ปี)` : ''; };
+  const R = (ic, k, v) => v ? `<div class="ui-r"><i class="fa-solid ${ic}"></i><small>${k}</small><b>${v}</b></div>` : '';
+  const stu = u.role === 'student', big = u.avatar ? `<button type="button" class="ui-av" data-uiav title="ดูรูปขนาดเต็ม" aria-label="ดูรูปขนาดเต็ม"><img ${imgSrc(u.avatar, 800)} alt="รูปโปรไฟล์"><i class="fa-solid fa-magnifying-glass-plus"></i></button>` : `<div class="ui-av">${avatarHtml(u, 140)}</div>`;
+  const rows = stu ? [R('fa-id-card', 'รหัสนักเรียน', esc(u.studentCode)), R('fa-school', 'ชั้น/ห้อง', esc((u.grade || '-') + '/' + (u.room || '-'))), R('fa-hashtag', 'เลขที่', esc(u.classNo || '-')), R('fa-face-smile', 'ชื่อเล่น', esc(u.nickname || '')),
+      R('fa-cake-candles', 'วันเกิด', u.birthDate ? thDate(u.birthDate) + age(u.birthDate) : ''), R('fa-calendar', 'ปีการศึกษา', esc(u.acadYear || ''))]
+    : [R('fa-user', 'ชื่อผู้ใช้', esc(u.username || '')), R('fa-id-badge', 'ตำแหน่ง/วิทยฐานะ', esc(u.position || '')), R('fa-book-open', 'กลุ่มสาระการเรียนรู้', esc(u.dept || '')), R('fa-face-smile', 'ชื่อเล่น', esc(u.nickname || ''))];
+  rows.push(R('fa-envelope', 'อีเมล', esc(u.email || '')), R('fa-circle-check', 'สถานะ', `<span class="chip ${({ active: 'ok', pending: 'warn', disabled: 'danger' })[u.status] || ''}">${({ active: 'ใช้งาน', pending: 'รออนุมัติ', disabled: 'ระงับ' })[u.status] || esc(u.status || '-')}</span>`), R('fa-clock', 'สมัคร/สร้างบัญชี', u.createdAt ? thDate(u.createdAt, true) : ''), R('fa-right-to-bracket', 'เข้าใช้งานล่าสุด', u.lastLoginAt ? thDate(u.lastLoginAt, true) : ''));
+  const m = modal('ข้อมูล' + (stu ? 'นักเรียน' : roleTh(u)), `<div class="ui-wrap">${big}<div class="ui-main"><h4 class="fw-bold mb-1">${esc((u.prefix || '') + u.fullName)}</h4><div class="text-muted mb-3">${esc(roleTh(u))}${u.coAdmin === 'true' ? ' · ผู้ดูแลระบบร่วม' : ''}</div><div class="ui-grid">${rows.join('')}</div>
+    <h6 class="fw-bold mt-3 mb-2"><i class="fa-solid fa-address-book text-primary me-1"></i> ช่องทางการติดต่อ</h6>${contactListHtml(u.contacts, u.email)}</div></div>`,
+    `<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button>${adm || stu ? `<button class="btn btn-primary" id="uiEdit"><i class="fa-solid fa-pen"></i> แก้ไขข้อมูล</button>` : ''}`, 'modal-lg');
+  const av = $('[data-uiav]', m.body); if (av) av.onclick = () => { const src = $('img', av).src; const ov = document.createElement('div'); ov.className = 'qr-ov ui-full'; ov.innerHTML = `<img src="${src}" alt="รูปโปรไฟล์ขนาดเต็ม"><button type="button" class="btn btn-light btn-icon ui-x" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>`; ov.onclick = () => ov.remove(); document.body.appendChild(ov); };
+  const ed = $('#uiEdit'); if (ed) ed.onclick = () => swapModal(() => userForm(u));
+}
 function showContacts(u) { modal('ข้อมูลการติดต่อ: ' + (u.prefix || '') + u.fullName, `<div class="d-flex gap-3 align-items-center mb-3">${avatarHtml(u, 64)}<div><b class="fs-5">${esc((u.prefix || '') + u.fullName)}</b><div class="text-muted small">${esc(roleTh(u))}${u.role === 'student' ? ` · ${esc(u.grade || '')}/${esc(u.room || '')} เลขที่ ${esc(u.classNo || '-')}` : ''}</div></div></div>${contactListHtml(u.contacts, u.email)}`, '', 'modal-md'); }
 
 PAGES.users = { admin: true, async render(el, p = {}) {
@@ -3648,7 +3687,7 @@ PAGES.users = { admin: true, async render(el, p = {}) {
   const allStuds = users.filter(u => u.role === 'student'), studs = allStuds.filter(u => yearInView(u.acadYear));
   const ST = { active: ['ใช้งาน', 'ok'], pending: ['รออนุมัติ', 'warn'], disabled: ['ระงับ', 'danger'] };
   const stChip = u => `<span class="chip ${ST[u.status]?.[1]}">${ST[u.status]?.[0] || esc(u.status)}</span>`;
-  const who = u => `<div class="d-flex gap-2 align-items-center">${avatarHtml(u, 36)}<div style="min-width:0"><b>${esc(u.prefix + u.fullName)}</b>${u.nickname ? ` <span class="text-muted">(${esc(u.nickname)})</span>` : ''}${u.id === S.user.id ? ' <span class="chip info">คุณ</span>' : ''}<div class="small text-muted text-truncate">${esc(u.email || u.username || '')}</div></div></div>`;
+  const who = u => `<div class="d-flex gap-2 align-items-center u-who" data-uinfo="${esc(u.id)}" role="button" tabindex="0" title="ดูข้อมูล">${avatarHtml(u, 36)}<div style="min-width:0"><b>${esc(u.prefix + u.fullName)}</b>${u.nickname ? ` <span class="text-muted">(${esc(u.nickname)})</span>` : ''}${u.id === S.user.id ? ' <span class="chip info">คุณ</span>' : ''}<div class="small text-muted text-truncate">${esc(u.email || u.username || '')}</div></div></div>`;
   const cBtn = u => `<button class="btn btn-sm btn-icon btn-soft" data-contact="${esc(u.id)}" aria-label="ข้อมูลการติดต่อ" title="ข้อมูลการติดต่อ"><i class="fa-solid fa-address-book"></i></button>`;
   const acts = u => {
     if (u.role === 'admin') return `<div class="d-flex gap-1 justify-content-end">${cBtn(u)}${u.id === S.user.id ? '<button class="btn btn-sm btn-soft" data-go="settings" data-tab="account"><i class="fa-solid fa-key"></i> บัญชี</button>' : ''}</div>`;
@@ -3656,7 +3695,7 @@ PAGES.users = { admin: true, async render(el, p = {}) {
     return actBtns(u.id, cBtn(u) + (u.status === 'pending' ? `<button class="btn btn-sm btn-success" data-approve="${esc(u.id)}">อนุมัติ</button>` : '') + `<button class="btn btn-sm btn-icon btn-soft" data-role="${esc(u.id)}" aria-label="เปลี่ยนบทบาท" title="${u.role === 'teacher' ? 'เปลี่ยนเป็นนักเรียน' : 'ตั้งเป็นครูผู้สอน'}"><i class="fa-solid fa-user-pen"></i></button>`
       + (u.role === 'teacher' && ownerAdm() && u.id !== S.user.id ? `<button class="btn btn-sm btn-icon ${u.coAdmin === 'true' ? 'btn-danger' : 'btn-soft'}" data-coadmin="${esc(u.id)}" aria-label="ผู้ดูแลระบบร่วม" title="${u.coAdmin === 'true' ? 'ถอนสิทธิ์ผู้ดูแลระบบร่วม' : 'ตั้งเป็นผู้ดูแลระบบร่วม'}"><i class="fa-solid fa-user-shield"></i></button>` : ''));
   };
-  const personCard = u => `<div class="card-x ucard"><div class="d-flex gap-3 align-items-center">${avatarHtml(u, 56)}<div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc(u.prefix + u.fullName)}</b>
+  const personCard = u => `<div class="card-x ucard"><div class="d-flex gap-3 align-items-center u-who" data-uinfo="${esc(u.id)}" role="button" tabindex="0" title="ดูข้อมูล">${avatarHtml(u, 56)}<div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc(u.prefix + u.fullName)}</b>
     <small class="text-muted d-block text-truncate">${esc(roleTh(u))}${u.username && u.role === 'teacher' && u.coAdmin !== 'true' ? ' · ' + esc(u.username) : ''}</small>${u.position || u.dept ? `<small class="d-block text-truncate u-pos">${u.position ? `<i class="fa-solid fa-id-badge"></i> ${esc(u.position)}` : ''}${u.position && u.dept ? ' · ' : ''}${u.dept ? `<i class="fa-solid fa-book-open"></i> ${esc(u.dept)}` : ''}</small>` : ''}</div></div>
     <div class="u-roles">${u.role === 'admin' ? '<span class="chip danger"><i class="fa-solid fa-crown"></i> ผู้ดูแลระบบหลัก</span>' : u.coAdmin === 'true' ? '<span class="chip danger"><i class="fa-solid fa-user-shield"></i> ผู้ดูแลระบบ</span><span class="chip info"><i class="fa-solid fa-chalkboard-user"></i> ครูผู้สอน</span>' : '<span class="chip info"><i class="fa-solid fa-chalkboard-user"></i> ครูผู้สอน</span>'}</div>
     <div class="u-tools">${stChip(u)}${acts(u)}</div></div>`;
@@ -3717,6 +3756,7 @@ PAGES.users = { admin: true, async render(el, p = {}) {
     if (e.target.matches('[data-pick],[data-pickall]')) syncPick(root); };
   const handle = async e => {
     const t = k => e.target.closest(`[data-${k}]`)?.dataset[k];
+    const ui = t('uinfo'); if (ui && !e.target.closest('button,a,input')) { const u = find(ui); if (u) { const inM = !!e.target.closest('.modal'); return inM ? swapModal(() => userInfo(u, adm)) : userInfo(u, adm); } }
     const rp = t('rprint'); if (rp) { const [g, r] = rp.split('|'); return printRooms([[g, r]]); }
     const pg = t('pg'); if (pg && e.target.closest('#uTbl')) { upage = +pg; draw(true); return $('#ul').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     const uv = t('uview'); if (uv) { S.uAll = uv === 'all'; $$('[data-uview]').forEach(b => { b.classList.toggle('btn-primary', b.dataset.uview === uv); b.classList.toggle('btn-soft', b.dataset.uview !== uv); }); return draw(); }
@@ -3806,7 +3846,7 @@ function importDialog({ title, preview, commit, done }) {
 const normDate = v => { v = String(v || '').trim(); let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${+m[1] > 2400 ? m[1] - 543 : m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`; m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${+m[3] > 2400 ? m[3] - 543 : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
 function userForm(u) {
   const isNew = !u.id, role = u.role || 'student';
-  const base = [{ k: 'prefix', label: 'คำนำหน้า', col: 'col-md-3', req: true }, { k: 'fullName', label: 'ชื่อ-สกุล', req: true, col: 'col-md-6' }, { k: 'nickname', label: 'ชื่อเล่น', col: 'col-md-3' },
+  const base = [{ k: 'avatar', label: 'รูปโปรไฟล์', type: 'image', w: 400, h: 400, crop: true, folder: 'รูปภาพ/โปรไฟล์' }, { k: 'prefix', label: 'คำนำหน้า', col: 'col-md-3', req: true }, { k: 'fullName', label: 'ชื่อ-สกุล', req: true, col: 'col-md-6' }, { k: 'nickname', label: 'ชื่อเล่น', col: 'col-md-3' },
     { k: 'birthDate', label: 'วันเกิด', type: 'date', col: 'col-md-6' }, { k: 'email', label: 'อีเมล', type: 'email', col: 'col-md-6' },
     { staff: 1, k: 'position', label: 'ตำแหน่ง/วิทยฐานะ', type: 'select', opts: () => [['', '-']].concat(positions().map(x => [x, x])), addable: true, addFn: 'pos', col: 'col-md-6' },
     { staff: 1, k: 'dept', label: 'สังกัดกลุ่มสาระการเรียนรู้', type: 'select', opts: () => [['', '-']].concat(learnAreas().map(x => [x, x])), addable: true, addFn: 'area', col: 'col-md-6' },
@@ -3827,7 +3867,7 @@ function userForm(u) {
       const d = validate(m.body, F); if (!d) return;
       if (!await confirmBox({ title: isNew ? 'ยืนยันการเพิ่มผู้ใช้' : 'ยืนยันการแก้ไขผู้ใช้', html: `<b>${esc(d.prefix + d.fullName)}</b>` })) return;
       if (!isNew) d.id = u.id; else d.role = r;
-      await api('saveUser', d); m.hide(); toast('บันทึกผู้ใช้แล้ว'); go('users');
+      await api('saveUser', d); finalizeUploads(m.body, d); m.hide(); toast('บันทึกผู้ใช้แล้ว'); go('users');
     };
   };
   draw(role);
@@ -6033,15 +6073,15 @@ function toolQr(B) {
       <label class="form-label small mt-2 mb-1">ลวดลาย</label><div class="qr-dots" role="radiogroup">${QR_DOTS.map(d => `<button type="button" class="${d[0] === st.dot ? 'on' : ''}" data-dot="${d[0]}">${d[1]}</button>`).join('')}</div>
       <label class="form-label small mt-2 mb-1" for="qrFrame">กรอบ QR Code</label><select class="form-select mb-1" id="qrFrame">${opt(QR_FRAMES, st.frame)}</select>
       <input class="form-control form-control-sm mb-1 ${['scan', 'ticket'].includes(st.frame) ? '' : 'd-none'}" id="qrLabel" maxlength="40" placeholder="ข้อความบนกรอบ" value="${esc(st.label)}">
-      <div class="${st.frame === 'custom' ? '' : 'd-none'}" id="qrFrameUp"><button class="btn btn-sm btn-soft w-100" id="qrFrameBtn"><i class="fa-solid fa-image"></i> อัปโหลดภาพกรอบ (PNG สี่เหลี่ยม)</button></div>
-      <label class="form-label small mt-2 mb-1">โลโก้กลาง QR</label><div class="d-flex flex-wrap gap-2"><button class="btn btn-sm btn-soft flex-fill" id="qrLogoBtn"><i class="fa-solid fa-image"></i> อัปโหลดโลโก้</button><button class="btn btn-sm btn-soft" id="qrSchool" title="ใช้โลโก้โรงเรียน"><i class="fa-solid fa-school"></i></button><button class="btn btn-sm btn-soft" id="qrIconBtn" title="ไอคอนในระบบ" aria-expanded="false"><i class="fa-solid fa-icons"></i> ไอคอนในระบบ</button><button class="btn btn-sm btn-soft text-danger" id="qrLogoDel" title="ลบโลโก้"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="${st.frame === 'custom' ? '' : 'd-none'}" id="qrFrameUp"><button class="btn btn-sm btn-soft w-100 text-truncate" id="qrFrameBtn" title="อัปโหลดภาพกรอบ (PNG สี่เหลี่ยม)"><i class="fa-solid fa-image"></i> ภาพกรอบ (PNG)</button></div>
+      <label class="form-label small mt-2 mb-1">โลโก้กลาง QR <span class="qr-lg-now" id="qrLgNow"></span></label><div class="qr-tiles"><button type="button" class="qr-tile" id="qrLogoBtn" title="อัปโหลดโลโก้" aria-label="อัปโหลดโลโก้"><i class="fa-solid fa-upload"></i><span>อัปโหลด</span></button><button type="button" class="qr-tile" id="qrLogoCam" title="ถ่ายภาพ" aria-label="ถ่ายภาพโลโก้"><i class="fa-solid fa-camera"></i><span>ถ่ายภาพ</span></button><button type="button" class="qr-tile" id="qrSchool" title="ใช้โลโก้โรงเรียน" aria-label="ใช้โลโก้โรงเรียน"><i class="fa-solid fa-school"></i><span>โรงเรียน</span></button><button type="button" class="qr-tile" id="qrIconBtn" title="ไอคอนในระบบ" aria-label="ไอคอนในระบบ" aria-expanded="false"><i class="fa-solid fa-icons"></i><span>ไอคอน</span></button><button type="button" class="qr-tile danger" id="qrLogoDel" title="ลบโลโก้" aria-label="ลบโลโก้"><i class="fa-solid fa-trash-can"></i><span>ลบ</span></button></div>
       <div class="qr-icons d-none" id="qrIcons">${QR_ICONS.map(x => `<button type="button" class="qr-ic" data-qric="${x[0]}" data-c="${x[2]}" title="${x[1]}" aria-label="${x[1]}" style="--c:${x[2]}"><i class="${x[0]}"></i></button>`).join('')}</div>
       <label class="form-label small mt-2 mb-1" for="qrLogoSz">ขนาดโลโก้: <b id="qrLogoSzV">${st.logoSize}</b>% <small class="text-muted">(ใหญ่เกิน 26% อาจสแกนยากขึ้น)</small></label><input type="range" class="form-range" id="qrLogoSz" min="10" max="30" step="1" value="${st.logoSize}">
       <label class="form-label small mt-2 mb-1" for="qrSize">ความละเอียดไฟล์: <b id="qrSizeV">${st.size}</b> px</label><input type="range" class="form-range" id="qrSize" min="200" max="4000" step="100" value="${st.size}">
       <hr><h6 class="fw-bold">ข้อมูลที่บันทึก</h6>
       <label class="form-label small mb-1" for="qrNote">หมายเหตุ</label><input class="form-control mb-2" id="qrNote" maxlength="500" placeholder="เช่น ลิงก์แบบฟอร์มส่งงาน ม.2/1">
       <label class="form-label small mb-1" for="qrDate">วันที่ใช้งาน (พ.ศ.)</label><input class="form-control mb-2" id="qrDate" placeholder="เลือกวันที่">
-      <div class="d-flex gap-2 align-items-center mb-2"><button class="btn btn-sm btn-soft" id="qrFileBtn"><i class="fa-solid fa-paperclip"></i> แนบไฟล์</button><span class="small text-truncate flex-fill" id="qrFileName"></span></div>
+      <div class="d-flex gap-2 align-items-center mb-2" style="min-width:0"><button class="btn btn-sm btn-soft flex-none" id="qrFileBtn" title="แนบไฟล์"><i class="fa-solid fa-paperclip"></i> แนบไฟล์</button><span class="small text-truncate flex-fill" id="qrFileName" style="min-width:0"></span></div>
       <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="qrActive" checked><label class="form-check-label" for="qrActive">เปิดใช้งาน</label></div>${HB_('qrcode')}</div></div>`;
   const cv = $('#qrCv', B), opts = () => ({ text: st.text, fg: st.fg, bg: st.bg, eye: st.eye, dot: st.dot, frame: st.frame, label: st.label, logo: st.logo, logoSize: st.logoSize, frameImg: st.frameImg });
   const draw = () => { qrRender(cv, Object.assign(opts(), { size: 600 })); };
@@ -6053,16 +6093,19 @@ function toolQr(B) {
     else if (t.id === 'qrSize') { st.size = +t.value; $('#qrSizeV').textContent = st.size; } else if (t.id === 'qrLogoSz') { st.logoSize = +t.value; $('#qrLogoSzV').textContent = st.logoSize; } else return; persist(); redraw(); });
   B.addEventListener('change', e => { if (e.target.id === 'qrFrame') { st.frame = e.target.value; $('#qrLabel').classList.toggle('d-none', !['scan', 'ticket'].includes(st.frame)); $('#qrFrameUp').classList.toggle('d-none', st.frame !== 'custom'); persist(); draw(); } });
   const pick = (accept, cb) => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); };
-  const setLogo = async src => { try { st.logo = await loadImg(src); st.logoUrl = src.length < 40000 ? src : ''; draw(); } catch (e) { toast('ใช้รูปนี้ไม่ได้', 'warning'); } };
+  const lgNow = () => { const n = $('#qrLgNow'); if (n) n.innerHTML = st.logoUrl ? `<img src="${st.logoUrl}" alt="">` : ''; };
+  const setLogo = async src => { try { st.logo = await loadImg(src); st.logoUrl = src; lgNow(); draw(); } catch (e) { toast('ใช้รูปนี้ไม่ได้', 'warning'); } };
+  const srcOf = async v => { v = String(v || ''); if (/^drive:[\w-]{20,}$/.test(v)) { try { return await apiQ('fileData', v.slice(6)); } catch (e) { return ''; } } return v; }; // v7.4 โลโก้/กรอบที่เก็บใน Drive
   B.onclick = async e => {
     const d = e.target.closest('[data-dot]'); if (d) { st.dot = d.dataset.dot; $$('[data-dot]', B).forEach(b => b.classList.toggle('on', b === d)); persist(); return draw(); }
     const id = e.target.closest('button')?.id;
     if (id === 'qrLogoBtn') return pick('image/*', async f => setLogo(await resizeImage(f, 400, 400, true)));
     if (id === 'qrSchool') { const im = $('.side-brand img, [data-logo] img'); if (!im) return toast('ยังไม่ได้ตั้งโลโก้โรงเรียน', 'info'); try { const c2 = document.createElement('canvas'); c2.width = im.naturalWidth; c2.height = im.naturalHeight; c2.getContext('2d').drawImage(im, 0, 0); return setLogo(c2.toDataURL('image/png')); } catch (x) { return toast('ใช้โลโก้นี้ไม่ได้ (ข้อจำกัดของรูปจาก Drive) — กรุณาอัปโหลดโลโก้', 'warning'); } }
-    if (id === 'qrLogoDel') { st.logo = null; st.logoUrl = ''; return draw(); }
+    if (id === 'qrLogoCam') return camPick(async f => setLogo(await resizeImage(f, 400, 400, true)));
+    if (id === 'qrLogoDel') { st.logo = null; st.logoUrl = ''; lgNow(); $$('[data-qric]', B).forEach(x => x.classList.remove('on')); return draw(); }
     if (id === 'qrIconBtn') { const g = $('#qrIcons'); g.classList.toggle('d-none'); $('#qrIconBtn').setAttribute('aria-expanded', !g.classList.contains('d-none')); return; }
     const ic = e.target.closest('[data-qric]'); if (ic) { $$('[data-qric]', B).forEach(x => x.classList.toggle('on', x === ic)); return setLogo(await faIconImg(ic.dataset.qric, ic.dataset.c)); }
-    if (id === 'qrFrameBtn') return pick('image/*', async f => { try { st.frameImg = await loadImg(await resizeImage(f, 1200, 1200, true)); draw(); } catch (x) { toast('ใช้รูปนี้ไม่ได้', 'warning'); } });
+    if (id === 'qrFrameBtn') return pick('image/*', async f => { try { st.frameUrl = await resizeImage(f, 1200, 1200, true); st.frameImg = await loadImg(st.frameUrl); draw(); } catch (x) { toast('ใช้รูปนี้ไม่ได้', 'warning'); } });
     if (id === 'qrFileBtn') return pick('*/*', async f => { const up = await uploadFiles([f], 'QR Code/ไฟล์แนบ'); if (up[0]) { st.file = { id: up[0].id, name: up[0].name, url: up[0].url, mime: up[0].mime, size: up[0].size }; $('#qrFileName').innerHTML = `<i class="fa-solid ${fileIcon(f.name)}"></i> ${esc(f.name)} <button type="button" class="btn-close btn-close-sm" id="qrFileDel" aria-label="เอาไฟล์แนบออก"></button>`; } });
     if (e.target.id === 'qrFileDel') { st.file = null; $('#qrFileName').innerHTML = ''; return; }
     if (id === 'qrDl') { if (!st.text.trim()) return toast('กรุณาพิมพ์ข้อความหรือ URL', 'warning'); const c2 = document.createElement('canvas'); qrRender(c2, Object.assign(opts(), { size: st.size })); c2.toBlob(b => download(b, 'QR_' + st.size + 'px.png'), 'image/png'); toolLog('qrcode', { action: 'download', text: st.text.slice(0, 120), size: st.size }); return; }
@@ -6070,17 +6113,28 @@ function toolQr(B) {
     if (id === 'qrSave') { if (!st.text.trim() || st.text.trim() === 'https://') return toast('กรุณาพิมพ์ข้อความหรือ URL', 'warning');
       const c2 = document.createElement('canvas'); qrRender(c2, Object.assign(opts(), { size: 600 }));
       const r = await apiMsg('กำลังบันทึก QR Code...', 'qrSave', { id: st.editId, text: st.text.trim(), note: $('#qrNote').value.trim(), useDate: $('#qrDate').iso, status: $('#qrActive').checked ? 'active' : 'cancel', file: st.file,
-        style: { fg: st.fg, bg: st.bg, eye: st.eye, dot: st.dot, frame: st.frame === 'custom' ? 'none' : st.frame, label: st.label, logo: st.logoUrl, logoSize: st.logoSize }, png: c2.toDataURL('image/png') });
+        style: { fg: st.fg, bg: st.bg, eye: st.eye, dot: st.dot, frame: st.frame === 'custom' && !st.frameUrl ? 'none' : st.frame, label: st.label, logo: st.logoUrl, logoSize: st.logoSize, frameImg: st.frame === 'custom' ? st.frameUrl : '' }, png: c2.toDataURL('image/png') });
       toast(st.editId ? 'บันทึกการแก้ไขแล้ว' : 'บันทึก QR Code แล้ว'); toolLog('qrcode', { action: st.editId ? 'edit' : 'add', text: st.text.slice(0, 120) }); resetForm(); return loadList(); }
   };
   const resetForm = () => { st.editId = ''; st.file = null; $('#qrNote').value = ''; $('#qrDate').iso = ''; $('#qrActive').checked = true; $('#qrFileName').innerHTML = ''; $('#qrEdit').hidden = true; };
   const thumb = x => { const c2 = document.createElement('canvas'); qrRender(c2, Object.assign({ text: x.text, fg: '#0f172a', bg: '#fff', dot: 'square', frame: 'none' }, x.style || {}, { logo: null, frameImg: null, size: 160 })); return c2.toDataURL('image/png'); };
+  /** v7.4 ดู QR ที่บันทึกไว้ — แสดงเหมือนต้นฉบับ (สี ลวดลาย กรอบ โลโก้/ภาพกรอบที่อัปโหลด) */
+  const qrView = async x => { if (!x) return; Loader.show('กำลังเปิด QR Code...'); const o = Object.assign({ text: x.text, fg: '#0f172a', bg: '#ffffff', dot: 'square', frame: 'none', logoSize: 22 }, x.style || {}); let logo = null, frameImg = null;
+    try { const lu = await srcOf(o.logo); if (lu) logo = await loadImg(lu); } catch (er) {} try { const fu = await srcOf(o.frameImg); if (fu) frameImg = await loadImg(fu); } catch (er) {} Loader.hide();
+    const big = document.createElement('canvas'); qrRender(big, Object.assign({}, o, { logo, frameImg, size: 900 }));
+    const m = modal('QR Code · ID ' + x.id.slice(-6), `<div class="qr-view"><div class="qr-view-img"><img src="${big.toDataURL('image/png')}" alt="QR Code"></div><div class="qr-view-info">
+      <div class="small text-muted">ข้อความ / URL</div><div class="fw-semibold text-break mb-2">${/^https?:\/\//.test(x.text) ? `<a href="${safeUrl(x.text)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</div>
+      ${x.note ? `<div class="small text-muted">หมายเหตุ</div><div class="mb-2">${esc(x.note)}</div>` : ''}<div class="d-flex flex-wrap gap-2 mb-2"><span class="chip ${x.status === 'cancel' ? 'danger' : 'ok'}">${x.status === 'cancel' ? 'ยกเลิก' : 'ใช้งาน'}</span><span class="chip info"><i class="fa-solid fa-calendar"></i> สร้าง ${thDateShort(x.createdAt)}</span>${x.useDate ? `<span class="chip"><i class="fa-solid fa-calendar-check"></i> ใช้ ${thDateShort(x.useDate)}</span>` : ''}</div>
+      ${x.file ? `<a class="chip info" href="${safeUrl(x.file.url)}" target="_blank" rel="noopener"><i class="fa-solid ${fileIcon(x.file.name)}"></i> ${esc(x.file.name)}</a>` : ''}</div></div>`,
+      `<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button><button class="btn btn-soft" id="qvEdit"><i class="fa-solid fa-pen"></i> แก้ไข</button><button class="btn btn-primary" id="qvDl"><i class="fa-solid fa-download"></i> ดาวน์โหลด PNG</button>`, 'modal-lg');
+    $('#qvDl').onclick = () => { const c2 = document.createElement('canvas'); qrRender(c2, Object.assign({}, o, { logo, frameImg, size: Math.max(600, +st.size || 1000) })); c2.toBlob(b => download(b, 'QR_' + x.id.slice(-6) + '.png'), 'image/png'); };
+    $('#qvEdit').onclick = () => { m.hide(); const b = $(`[data-qed="${CSS.escape(x.id)}"]`, B); b && b.click(); }; };
   const listHtml = () => { const q = ($('#qrQ') && $('#qrQ').value || '').trim().toLowerCase(), f1 = $('#qrF1') ? $('#qrF1').iso : '', f2 = $('#qrF2') ? $('#qrF2').iso : '', sf = $('#qrSf') ? $('#qrSf').value : '';
     return data.items.filter(x => (!q || (x.text + ' ' + (x.note || '') + ' ' + x.id).toLowerCase().includes(q)) && (!sf || x.status === sf) && (!f1 || String(x.createdAt).slice(0, 10) >= f1) && (!f2 || String(x.createdAt).slice(0, 10) <= f2)); };
-  const drawRows = () => { if (!$('#qrRows')) return; const rows = listHtml(); $('#qrRows').innerHTML = rows.length ? rows.map(x => `<tr><td class="small text-muted">${esc(x.id.slice(-6))}</td><td class="text-nowrap">${thDateShort(x.createdAt)}${x.useDate ? `<div class="small text-muted">ใช้ ${thDateShort(x.useDate)}</div>` : ''}</td>
+  const drawRows = () => { if (!$('#qrRows')) return; const rows = listHtml(); $('#qrRows').innerHTML = rows.length ? rows.map(x => `<tr class="qr-row" data-qview="${esc(x.id)}"><td class="small text-muted">${esc(x.id.slice(-6))}</td><td class="text-nowrap">${thDateShort(x.createdAt)}${x.useDate ? `<div class="small text-muted">ใช้ ${thDateShort(x.useDate)}</div>` : ''}</td>
       <td style="max-width:260px"><div class="text-truncate">${/^https?:\/\//.test(x.text) ? `<a href="${safeUrl(x.text)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</div>${x.note ? `<small class="text-muted d-block text-truncate">${esc(x.note)}</small>` : ''}</td>
       <td>${x.file ? `<a class="chip info" href="${safeUrl(x.file.url)}" target="_blank" rel="noopener"><i class="fa-solid ${fileIcon(x.file.name)}"></i> ${esc(String(x.file.name).slice(0, 18))}</a>` : '<span class="text-muted">-</span>'}</td>
-      <td><img class="qr-thumb" src="${thumb(x)}" alt="QR ${esc(x.id.slice(-6))}" loading="lazy"></td>
+      <td><button type="button" class="qr-thumb-btn" data-qview="${esc(x.id)}" title="ดู QR Code" aria-label="ดู QR Code ${esc(x.id.slice(-6))}"><img class="qr-thumb" ${x.imgId ? imgSrc('drive:' + x.imgId, 400) : `src="${thumb(x)}"`} alt="QR ${esc(x.id.slice(-6))}" loading="lazy"><i class="fa-solid fa-magnifying-glass-plus"></i></button></td>
       <td><button class="chip ${x.status === 'cancel' ? 'danger' : 'ok'} border-0" data-qst="${esc(x.id)}" title="แตะเพื่อเปลี่ยนสถานะ">${x.status === 'cancel' ? 'ยกเลิก' : 'ใช้งาน'}</button></td>
       <td><div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-icon btn-soft" data-qed="${esc(x.id)}" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-qdel="${esc(x.id)}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('')
       : '<tr><td colspan="7" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; };
@@ -6092,10 +6146,12 @@ function toolQr(B) {
     thDatePicker($('#qrF1'), drawRows); thDatePicker($('#qrF2'), drawRows); $('#qrQ').addEventListener('input', debounce(drawRows, 120)); $('#qrSf').onchange = drawRows; drawRows(); };
   $('#qrList', B).addEventListener('click', async e => {
     const s2 = e.target.closest('[data-qst]'); if (s2) { const x = data.items.find(y => y.id === s2.dataset.qst); await api('qrStatus', x.id, x.status === 'cancel' ? 'active' : 'cancel'); toast('เปลี่ยนสถานะแล้ว'); return loadList(); }
-    const ed = e.target.closest('[data-qed]'); if (ed) { const x = data.items.find(y => y.id === ed.dataset.qed); Object.assign(st, { editId: x.id, text: x.text, file: x.file }, x.style || {}); st.frameImg = null; st.logo = null; st.logoSize = +st.logoSize || 22; if ($('#qrLogoSz')) { $('#qrLogoSz').value = st.logoSize; $('#qrLogoSzV').textContent = st.logoSize; } if (x.style && x.style.logo) setLogo(x.style.logo);
+    const ed = e.target.closest('[data-qed]'); if (ed) { const x = data.items.find(y => y.id === ed.dataset.qed); Object.assign(st, { editId: x.id, text: x.text, file: x.file }, x.style || {}); st.frameImg = null; st.frameUrl = ''; st.logo = null; st.logoUrl = ''; lgNow(); st.logoSize = +st.logoSize || 22; if ($('#qrLogoSz')) { $('#qrLogoSz').value = st.logoSize; $('#qrLogoSzV').textContent = st.logoSize; }
+      if (x.style && x.style.logo) srcOf(x.style.logo).then(u => u && setLogo(u)); if (x.style && x.style.frameImg) srcOf(x.style.frameImg).then(async u => { if (!u) return; st.frameUrl = u; try { st.frameImg = await loadImg(u); draw(); } catch (er) {} }); $('#qrFrameUp').classList.toggle('d-none', st.frame !== 'custom');
       $('#qrText').value = x.text; $('#qrFg').value = st.fg; $('#qrBg').value = st.bg; $('#qrEye').value = st.eye || st.fg; $('#qrFrame').value = st.frame; $('#qrLabel').value = st.label || ''; $$('[data-dot]', B).forEach(b => b.classList.toggle('on', b.dataset.dot === st.dot));
       $('#qrNote').value = x.note || ''; $('#qrDate').iso = x.useDate || ''; $('#qrActive').checked = x.status !== 'cancel'; $('#qrFileName').innerHTML = x.file ? `<i class="fa-solid fa-paperclip"></i> ${esc(x.file.name)} <button type="button" class="btn-close btn-close-sm" id="qrFileDel" aria-label="เอาไฟล์แนบออก"></button>` : '';
       $('#qrEdit').hidden = false; $('#qrEdit').innerHTML = `<i class="fa-solid fa-pen"></i> กำลังแก้ไข ID ${esc(x.id.slice(-6))}`; draw(); B.scrollTo?.({ top: 0, behavior: 'smooth' }); $('#toolView')?.scrollTo?.({ top: 0, behavior: 'smooth' }); return; }
+    const vw = e.target.closest('[data-qview]'); if (vw && !e.target.closest('a,button:not([data-qview]),[data-qst],[data-qed],[data-qdel]')) return qrView(data.items.find(y => y.id === vw.dataset.qview));
     const dl = e.target.closest('[data-qdel]'); if (dl) { if (!await confirmBox({ title: 'ลบ QR Code นี้?', html: 'รูป QR และไฟล์แนบใน Google Drive จะถูกย้ายลงถังขยะ', danger: true, confirmText: 'ลบ' })) return; await api('qrRemove', dl.dataset.qdel); toast('ลบแล้ว'); toolLog('qrcode', { action: 'delete', id: dl.dataset.qdel }); return loadList(); }
   });
   draw(); loadList();
@@ -7515,6 +7571,43 @@ async function askApiUrl(msg) {
 /* =========================================================
  * กิจกรรมสด: ตอบปัญหา (แบบ Kahoot) / แบบสอบถาม — ครูเปิดบนจอใหญ่ นักเรียนสแกน QR ตอบบนมือถือ
  * ========================================================= */
+/** v7.4 ถ่ายภาพจากกล้องมือถือ/คอมพิวเตอร์ → File (ไม่มีกล้อง/ไม่อนุญาต → เปิดกล้องของระบบหรือเลือกไฟล์) */
+async function camPick(cb, face = 'environment') {
+  const fallback = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', face); i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback();
+  $('#camOv')?.remove(); const ov = document.createElement('div'); ov.id = 'camOv'; ov.className = 'qr-ov cam-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="qr-ov-card cam-card"><div class="d-flex align-items-center mb-2"><b class="flex-fill"><i class="fa-solid fa-camera text-primary"></i> ถ่ายภาพ</b><button type="button" class="btn-close" data-cx="close" aria-label="ปิด"></button></div>
+    <div class="cam-box"><video id="camV" playsinline muted autoplay></video><img id="camI" class="hidden" alt="ภาพที่ถ่าย"></div><div class="small text-muted text-center mt-1" id="camMsg">กำลังเปิดกล้อง...</div>
+    <div class="cam-acts"><button type="button" class="btn btn-soft btn-icon" data-cx="flip" title="สลับกล้องหน้า/หลัง" aria-label="สลับกล้อง"><i class="fa-solid fa-camera-rotate"></i></button><button type="button" class="cam-shot" data-cx="shot" title="ถ่ายภาพ" aria-label="ถ่ายภาพ"><span></span></button><button type="button" class="btn btn-soft btn-icon" data-cx="file" title="เลือกไฟล์จากเครื่อง" aria-label="เลือกไฟล์"><i class="fa-solid fa-folder-open"></i></button></div>
+    <div class="cam-ok hidden"><button type="button" class="btn btn-soft" data-cx="retake"><i class="fa-solid fa-rotate-left"></i> ถ่ายใหม่</button><button type="button" class="btn btn-primary" data-cx="use"><i class="fa-solid fa-check"></i> ใช้ภาพนี้</button></div></div>`;
+  document.body.appendChild(ov);
+  let stream = null, blob = null; const V = $('#camV', ov), I = $('#camI', ov);
+  const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }, end = () => { stop(); ov.remove(); };
+  const start = async () => { stop(); try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); V.srcObject = stream; await V.play().catch(() => {}); $('#camMsg', ov).textContent = 'จัดภาพแล้วกดปุ่มกลมเพื่อถ่าย'; V.classList.toggle('mirror', face === 'user'); }
+    catch (e) { end(); toast('เปิดกล้องไม่ได้ — ใช้กล้องของเครื่อง/เลือกไฟล์แทน', 'info'); fallback(); } };
+  ov.addEventListener('click', e => { const k = (e.target.closest('[data-cx]') || {}).dataset?.cx; if (!k && e.target !== ov) return;
+    if (!k || k === 'close') return end();
+    if (k === 'flip') { face = face === 'user' ? 'environment' : 'user'; return start(); }
+    if (k === 'file') { end(); const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); return; }
+    if (k === 'shot') { if (!V.videoWidth) return; const c = document.createElement('canvas'); c.width = V.videoWidth; c.height = V.videoHeight; const g = c.getContext('2d'); if (face === 'user') { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(V, 0, 0);
+      c.toBlob(b => { blob = b; I.src = URL.createObjectURL(b); I.classList.remove('hidden'); V.classList.add('hidden'); $('.cam-acts', ov).classList.add('hidden'); $('.cam-ok', ov).classList.remove('hidden'); beep(1200, .05); }, 'image/jpeg', .92); return; }
+    if (k === 'retake') { blob = null; I.classList.add('hidden'); V.classList.remove('hidden'); $('.cam-acts', ov).classList.remove('hidden'); $('.cam-ok', ov).classList.add('hidden'); return; }
+    if (k === 'use' && blob) { const f = new File([blob], 'photo_' + Date.now() + '.jpg', { type: 'image/jpeg' }); end(); cb(f); } });
+  start();
+}
+/** v7.4 เปิดเว็บจาก QR เช็คชื่อ (?att=...) */
+function attParam() {
+  const q = new URLSearchParams(location.search).get('att'); if (q) return Promise.resolve(q.slice(0, 120));
+  return new Promise(res => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => res(String((l.parameter || {}).att || '').slice(0, 120))); else res(''); } catch (e) { res(''); } setTimeout(() => res(''), 1500); });
+}
+/** นักเรียนส่งผลสแกน QR เช็คชื่อ → แสดง "ทำการเช็คชื่อเรียบร้อยแล้ว" */
+async function attQrDo(tok) {
+  try { sessionStorage.removeItem('cp_att'); } catch (e) {}
+  if (!S.user) return; if (S.user.role !== 'student') return toast('QR นี้สำหรับนักเรียนสแกนเพื่อเช็คชื่อ', 'info');
+  try { const r = await apiMsg('กำลังเช็คชื่อ...', 'attQrCheckIn', tok); SFX.login && SFX.login();
+    await Sw.fire({ icon: 'success', title: 'ทำการเช็คชื่อเรียบร้อยแล้ว', html: `<b>${esc(r.courseName || '')}</b> · คาบ ${esc(r.period)}<br>${thDate(r.date)} · ${esc(String(r.at || '').slice(11, 16))} น.<div class="mt-2">สถานะ: ${attChip(r.st)}</div>${r.already ? '<small class="text-muted d-block mt-1">(เช็คชื่อคาบนี้ไว้แล้ว)</small>' : ''}`, confirmButtonText: 'ตกลง', customClass: SW_CLASS(false) });
+    if (S.page === 'attend') go('attend', {}, { quiet: true, force: true }); }
+  catch (e) { Sw.fire({ icon: 'error', title: 'เช็คชื่อไม่สำเร็จ', text: e.message, customClass: SW_CLASS(false) }); } }
 function livePin() {
   const sp = new URLSearchParams(location.search), q = sp.get('live'); if (q) { S.liveT = String(sp.get('t') || '').slice(0, 7); return Promise.resolve(q.replace(/\D/g, '').slice(0, 6)); }
   return new Promise(res => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => { const pr = l.parameter || {}; S.liveT = String(pr.t || '').slice(0, 7); res(String(pr.live || '').replace(/\D/g, '').slice(0, 6)); }); else res(''); } catch (e) { res(''); } setTimeout(() => res(''), 1500); });
@@ -8127,6 +8220,34 @@ async function slotForm(x, cfg, done) {
 
 /** หน้าต่างเช็คชื่อรายคาบ: ตาราง เลขที่ · รหัส · ชื่อ · สถานะ · หมายเหตุ → บันทึกการเช็คชื่อ */
 const ATT_SH = { present: 'มา', late: 'สาย', absent: 'ขาด', sick: 'ป่วย', leave: 'กิจ', activity: 'กร.', skip: 'หนี' };
+/** v7.4 QR เช็คชื่อประจำคาบ (หน้าจอครู): QR ใหญ่ เปลี่ยนรหัสทุก 30 วินาที + รายชื่อนักเรียนที่สแกนแล้วแบบสด */
+const attQrUrl = tok => { const base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]); return base + (base.includes('?') ? '&' : '?') + 'att=' + encodeURIComponent(tok); };
+async function attQrPanel(slotId, date, x, done) {
+  let st; try { st = await apiMsg('กำลังสร้าง QR เช็คชื่อ...', 'attQrOpen', slotId, date); } catch (e) { return toast(e.message, 'error'); }
+  const code = st.code; $('#aqOv')?.remove(); const ov = document.createElement('div'); ov.id = 'aqOv'; ov.className = 'aq-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="aq-card"><div class="aq-top"><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate"><i class="fa-solid fa-qrcode text-primary"></i> สแกนเพื่อเช็คชื่อ · ${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ${tDot(x.start)} - ${tDot(x.end)} น. · ${esc((x.grade || '-') + '/' + (x.room || '-'))} · ${thDate(date)}</small></div><button type="button" class="btn btn-icon btn-soft" data-aqx="hide" title="ย่อ (QR ยังเปิดอยู่)" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="aq-body"><div class="aq-left"><div class="aq-qr" id="aqQr"></div><div class="aq-hint"><i class="fa-solid fa-mobile-screen"></i> นักเรียนสแกนด้วยกล้องมือถือ หรือเมนู "เช็คชื่อ" → "สแกน QR เช็คชื่อ"</div><div class="aq-bar"><span id="aqBar"></span></div><small class="text-muted">รหัส QR เปลี่ยนอัตโนมัติทุก 30 วินาที (กันส่งภาพต่อ)</small></div>
+      <div class="aq-right"><div class="aq-cnt"><div><b id="aqN">0</b><small>สแกนแล้ว</small></div><div><b id="aqT">${st.total || 0}</b><small>ทั้งหมด</small></div><div><b id="aqL">0</b><small>มาสาย</small></div></div><div class="aq-list" id="aqList"></div></div></div>
+    <div class="aq-foot"><button class="btn btn-soft" data-aqx="review"><i class="fa-solid fa-list-check"></i> <span class="bt">ปิด QR แล้วตรวจรายชื่อ</span></button><button class="btn btn-primary" data-aqx="save"><i class="fa-solid fa-floppy-disk"></i> <span class="bt">ปิด QR และบันทึก (ที่ยังไม่สแกน = ขาด)</span></button></div></div>`;
+  document.body.appendChild(ov);
+  let tok = '', seen = new Set(), stop = false, t0 = Date.now();
+  const draw = r => { if (!$('#aqQr')) return; if (r.token && r.token !== tok) { tok = r.token; t0 = Date.now(); $('#aqQr').innerHTML = qrSvg(attQrUrl(tok), 440); }
+    const L = r.list || []; $('#aqN').textContent = L.length; $('#aqT').textContent = r.total || 0; $('#aqL').textContent = L.filter(u => u.st === 'late').length;
+    let fresh = false; L.forEach(u => { if (!seen.has(u.id)) { if (seen.size || L.length < 3) fresh = true; seen.add(u.id); } });
+    $('#aqList').innerHTML = L.length ? L.map(u => `<div class="aq-it ${u.by === 'qr' ? '' : 'by-t'}">${avatarHtml({ avatar: u.avatar, fullName: u.name }, 38)}<div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc(u.name)}</b><small class="text-muted">เลขที่ ${esc(u.classNo || '-')} · ${esc(u.studentCode)}${u.at ? ' · ' + esc(String(u.at).slice(11, 16)) + ' น.' : ''}${u.by === 'qr' ? '' : ' · ครูบันทึก'}</small></div>${attChip(u.st)}</div>`).join('')
+      : '<div class="text-center text-muted py-5"><i class="fa-solid fa-hourglass-half fa-2x mb-2 d-block"></i>รอนักเรียนสแกน...</div>';
+    if (fresh && L.length) beep(1046, .08); };
+  draw(st);
+  const tick = async () => { if (stop) return; try { const r = await apiQ('attQrStatus', code); if (r.closed) { toast('QR เช็คชื่อหมดอายุ/ปิดแล้ว', 'info'); return end(); } draw(r); } catch (e) {} if (!stop) setTimeout(tick, 3000); };
+  const bar = setInterval(() => { const b = $('#aqBar'); if (b) b.style.width = Math.max(0, 100 - (Date.now() - t0) / 300) + '%'; }, 500);
+  const end = () => { stop = true; clearInterval(bar); ov.remove(); };
+  setTimeout(tick, 3000);
+  ov.addEventListener('click', async e => { const b = e.target.closest('[data-aqx]'); if (!b) return; const k = b.dataset.aqx;
+    if (k === 'hide') { if (await confirmBox({ title: 'ปิดหน้าต่าง QR?', html: 'QR ยังใช้งานได้จนหมดคาบ — เปิดดูรายชื่อ/ปิด QR ได้จากปุ่ม "QR เช็คชื่อ" ในหน้าเช็คชื่อ', confirmText: 'ปิดหน้าต่าง' })) { end(); done && done(); } return; }
+    if (k === 'save') { if (!await confirmBox({ title: 'ปิด QR และบันทึกการเช็คชื่อ', html: `สแกนแล้ว ${$('#aqN').textContent}/${$('#aqT').textContent} คน<br><small class="text-danger">นักเรียนที่ยังไม่สแกนจะถูกบันทึกเป็น "ขาดเรียน" (แก้ไขภายหลังได้)</small>`, confirmText: 'บันทึก' })) return;
+      try { await apiMsg('กำลังบันทึก...', 'attQrClose', code, { fill: 'absent' }); end(); toast('บันทึกการเช็คชื่อแล้ว'); done && done(); } catch (er) { toast(er.message, 'error'); } return; }
+    if (k === 'review') { try { await apiMsg('กำลังปิด QR...', 'attQrClose', code, {}); } catch (er) {} end(); attCheck(slotId, date, done, { fromHistory: true }); } });
+}
 async function attCheck(slotId, date, done, opt = {}) {
   const d = await apiMsg('กำลังโหลดรายชื่อ...', 'attOpen', slotId, date), x = d.slot, rec = Object.assign({}, d.records);
   if (d.done && !opt.fromHistory) Sw.fire({ icon: 'info', title: 'มีการเช็คชื่อเรียบร้อยแล้ว', html: `คาบนี้เช็คชื่อแล้วโดย <b>${esc(d.checkedBy)}</b><br>เวลา ${thDate(d.checkedAt, true)}<br><small class="text-muted">แก้ไขการเช็คชื่อได้ (ห้ามเช็คชื่อซ้ำ)</small>`, customClass: Object.assign({}, SW_CLASS(false), { container: 'swal-top' }) });
@@ -8142,7 +8263,7 @@ async function attCheck(slotId, date, done, opt = {}) {
     <div class="att-tbl-wrap"><table class="att-tbl"><thead><tr><th class="ac-no">เลขที่</th><th class="ac-code att-code">รหัสนักเรียน</th><th class="ac-name">ชื่อ-สกุล</th>${ATT_KEYS.map(k => `<th class="ac-r" style="--c:${ATT[k][1]}"><label class="ac-hd" title="เลือก${ATT[k][0]}ทั้งหมด / ยกเลิก"><input type="checkbox" data-colall="${k}"><span class="d-none d-md-inline">${ATT[k][0]}</span><span class="d-md-none">${ATT_SH[k]}</span></label></th>`).join('')}<th class="ac-nt"><i class="fa-solid fa-pen-to-square"></i></th></tr></thead>
     <tbody>${d.students.map(row).join('')}</tbody></table></div>`,
     `<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button><button class="btn btn-primary" id="atSave"><i class="fa-solid fa-floppy-disk"></i> ${d.done ? 'บันทึกการแก้ไข' : 'บันทึกการเช็คชื่อ'}</button>`, 'modal-xl modal-wide',
-    `<button class="btn btn-sm btn-soft" id="atScan" title="สแกน QR ประจำตัวนักเรียน"><i class="fa-solid fa-qrcode"></i><span class="d-none d-sm-inline">สแกน QR</span></button><button class="btn btn-sm btn-soft" id="atCopy" title="คัดลอกการเช็คชื่อของวันนี้จากคาบก่อน"><i class="fa-solid fa-copy"></i><span class="d-none d-sm-inline">คัดลอกจากคาบก่อน</span></button><button class="btn btn-sm btn-soft" id="atSet" title="จัดตารางสอน: รายวิชา / ห้องเรียน / นักเรียน"><i class="fa-solid fa-gear"></i><span class="d-none d-sm-inline">ตั้งค่า</span></button>`);
+    `${d.date === ymd(new Date()) ? '<button class="btn btn-sm btn-primary" id="atQr" title="เปิด QR ให้นักเรียนสแกนเช็คชื่อด้วยตนเอง"><i class="fa-solid fa-qrcode"></i><span class="d-none d-sm-inline">QR เช็คชื่อ</span></button>' : ''}<button class="btn btn-sm btn-soft" id="atScan" title="สแกน QR ประจำตัวนักเรียน"><i class="fa-solid fa-qrcode"></i><span class="d-none d-sm-inline">สแกน QR</span></button><button class="btn btn-sm btn-soft" id="atCopy" title="คัดลอกการเช็คชื่อของวันนี้จากคาบก่อน"><i class="fa-solid fa-copy"></i><span class="d-none d-sm-inline">คัดลอกจากคาบก่อน</span></button><button class="btn btn-sm btn-soft" id="atSet" title="จัดตารางสอน: รายวิชา / ห้องเรียน / นักเรียน"><i class="fa-solid fa-gear"></i><span class="d-none d-sm-inline">ตั้งค่า</span></button>`);
   const trs = () => $$('tr[data-u]', m.body);
   const paint = tr => { const c = $('input[type=radio]:checked', tr); tr.className = c ? 'st-' + c.value : ''; };
   const cnt = () => { const all = trs(); all.forEach(paint); const n = all.filter(tr => $('input[type=radio]:checked', tr)).length; $('#atCnt').textContent = `เช็คแล้ว ${n}/${d.students.length} คน`;
@@ -8162,6 +8283,7 @@ async function attCheck(slotId, date, done, opt = {}) {
     if (!r.isConfirmed) return; const src = list[r.value].records; let n = 0;
     trs().forEach(tr => { const v = src[tr.dataset.u]; if (!v) return; const c = $(`input[value=${v.st}]`, tr); if (c) { c.checked = true; n++; } if (v.note) { const inp = $('[data-note]', tr); inp.value = v.note; inp.classList.remove('hidden'); } });
     cnt(); toast(`คัดลอกแล้ว ${n} คน — ตรวจสอบแล้วกด "บันทึกการเช็คชื่อ"`); };
+  $('#atQr') && ($('#atQr').onclick = () => { m.hide(); setTimeout(() => attQrPanel(slotId, d.date, x, done), 250); });
   $('#atScan').onclick = () => qrScanner(async txt => { const st = await apiQ('attDecode', txt); const tr = $(`tr[data-u="${st.id}"]`, m.body) || $(`tr[data-code="${st.studentCode}"]`, m.body);
     if (!tr) { toast(`${st.name} (${st.grade}/${st.room}) ไม่ได้อยู่ในรายชื่อคาบนี้`, 'warning'); return `<span class="text-warning">${esc(st.name)} — ไม่อยู่ในรายชื่อคาบนี้</span>`; }
     $('input[value=present]', tr).checked = true; tr.classList.add('att-hit'); setTimeout(() => tr.classList.remove('att-hit'), 1500); cnt(); tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -8177,10 +8299,10 @@ async function attCheck(slotId, date, done, opt = {}) {
 }
 
 /** สแกน QR ด้วยกล้อง (BarcodeDetector หรือ jsQR) — หน้าต่างซ้อนแยก (ไม่ปิดหน้าเช็คชื่อ) · onCode คืนข้อความผลลัพธ์ */
-async function qrScanner(onCode) {
+async function qrScanner(onCode, title = 'สแกน QR ประจำตัวนักเรียน', hint = 'หันกล้องไปที่ QR ประจำตัวของนักเรียน (สแกนต่อเนื่องได้หลายคน)') {
   $('#qrOv')?.remove();
   const ov = document.createElement('div'); ov.id = 'qrOv'; ov.className = 'qr-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-  ov.innerHTML = `<div class="qr-ov-card"><div class="d-flex align-items-center mb-2"><b class="flex-fill"><i class="fa-solid fa-qrcode text-primary"></i> สแกน QR ประจำตัวนักเรียน</b><button type="button" class="btn-close" data-qclose aria-label="ปิด"></button></div>
+  ov.innerHTML = `<div class="qr-ov-card"><div class="d-flex align-items-center mb-2"><b class="flex-fill"><i class="fa-solid fa-qrcode text-primary"></i> ${esc(title)}</b><button type="button" class="btn-close" data-qclose aria-label="ปิด"></button></div>
     <div class="qr-scan"><video id="qsV" playsinline muted></video><div class="qs-frame"></div></div><div class="text-center small text-muted mt-2" id="qsMsg">กำลังเปิดกล้อง...</div><div class="qs-log" id="qsLog"></div>
     <button type="button" class="btn btn-primary w-100 mt-2" data-qclose><i class="fa-solid fa-check"></i> เสร็จสิ้น</button></div>`;
   document.body.appendChild(ov);
@@ -8189,7 +8311,7 @@ async function qrScanner(onCode) {
   ov.addEventListener('click', e => { if (e.target.closest('[data-qclose]') || e.target === ov) end(); });
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e) { $('#qsMsg').innerHTML = '<span class="text-danger">เปิดกล้องไม่ได้ — กรุณาอนุญาตการใช้กล้อง</span>'; return; }
   if (stop) { stream.getTracks().forEach(t => t.stop()); return; }
-  const v = $('#qsV'); v.srcObject = stream; await v.play().catch(() => {}); $('#qsMsg').textContent = 'หันกล้องไปที่ QR ประจำตัวของนักเรียน (สแกนต่อเนื่องได้หลายคน)';
+  const v = $('#qsV'); v.srcObject = stream; await v.play().catch(() => {}); $('#qsMsg').textContent = hint;
   let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
   if (!det && !window.jsQR) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
@@ -8209,7 +8331,7 @@ const tDot = t => esc(String(t || '').replace(':', '.'));
 PAGES.attend = { async render(el) {
   const d = await apiQ('myAttend'), today = d.slots.filter(x => x.today);
   const stTxt = x => x.rec ? attChip(x.rec.st) + (x.rec.at ? ` <small class="text-muted">${esc(String(x.rec.at).slice(11, 16))} น.</small>` : '') : x.open ? '' : x.past ? '<span class="chip">หมดเวลาเช็คชื่อ</span>' : '<span class="chip">ยังไม่ถึงเวลา</span>';
-  el.innerHTML = `<div class="page-head"><h3>เช็คชื่อ<small class="d-block fs-6 text-muted fw-semibold mt-1">วัน${DAY_TH[d.today.dow]}ที่ ${thDate(d.today.date)} · ครูผู้สอนเป็นผู้เช็คชื่อ (แสดง QR ประจำตัวให้ครูสแกน)</small></h3></div>
+  el.innerHTML = `<div class="page-head"><h3>เช็คชื่อ<small class="d-block fs-6 text-muted fw-semibold mt-1">วัน${DAY_TH[d.today.dow]}ที่ ${thDate(d.today.date)} · สแกน QR ของคาบบนหน้าจอครู เพื่อเช็คชื่อด้วยตนเอง</small></h3><div class="ph-btns"><button class="btn btn-primary" id="aqScan"><i class="fa-solid fa-camera"></i> สแกน QR เช็คชื่อ</button></div></div>
     <div class="row g-3"><div class="col-lg-8">
       <div class="card-x mb-3"><h5 class="fw-bold mb-3"><i class="fa-solid fa-calendar-day text-primary me-2"></i>รายวิชาวันนี้</h5>
       ${today.length ? today.map(x => `<div class="att-today-row ${x.open ? 'now' : ''}"><div class="t">${tDot(x.start)} - ${tDot(x.end)} น.</div><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ครู${esc(x.ownerName)}${x.open ? ' · <b class="text-success">กำลังเรียน</b>' : ''}</small></div>
@@ -8227,6 +8349,7 @@ PAGES.attend = { async render(el) {
   drawH(); $('#ahBox').addEventListener('click', e => { const b = e.target.closest('[data-hp]'); if (b && !b.disabled) { hp = +b.dataset.hp; drawH(); } });
   el.onclick = async e => { const b = e.target.closest('[data-ci]'); if (!b) return;
     const r = await apiMsg('กำลังเช็คชื่อ...', 'attCheckIn', b.dataset.ci); Sw.fire({ icon: 'success', title: 'เช็คชื่อเรียบร้อย', html: `สถานะ: ${attChip(r.st)}<br><small>${esc(String(r.at).slice(11, 16))} น.</small>`, customClass: SW_CLASS(false) }); go('attend', {}, { quiet: true, force: true }); };
+  $('#aqScan').onclick = () => { let busy = false; qrScanner(async txt => { if (busy || !/CPQ1\./.test(txt)) return /CPQ1\./.test(txt) ? '' : '<span class="text-warning">ไม่ใช่ QR เช็คชื่อของคาบ</span>'; busy = true; const tok = (txt.match(/CPQ1\.[\w.]+/) || [])[0]; $('#qrOv [data-qclose]')?.click(); await attQrDo(tok); return ''; }, 'สแกน QR เช็คชื่อของคาบ', 'หันกล้องไปที่ QR บนหน้าจอของครู'); };
   $('#qrDl').onclick = () => { const svg = $('.qr-box svg'); if (!svg) return; const a = document.createElement('a'); a.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML); a.download = 'QR-เช็คชื่อ-' + S.user.studentCode + '.svg'; a.click(); };
   const t = setInterval(() => { if (S.page === 'attend' && !document.hidden) go('attend', {}, { quiet: true, force: true }); }, 60000); S.onLeave.push(() => clearInterval(t));
 } };
@@ -8236,6 +8359,7 @@ PAGES.attend = { async render(el) {
   if (!HAS_GAS && !API_URL()) { S.booting = false; applyBrand(); renderLogin('student'); return askApiUrl(); }
   const token = store.get('cp_token'), exp = +store.get('cp_exp'), cached = J(store.get('cp_boot'), null), done = () => { S.booting = false; applyBrand(); };
   const useBoot = b => { S.config = b.config; S.classes = b.classes; S.maxMB = b.maxUploadMB; S.webAppUrl = b.webAppUrl || S.webAppUrl || ''; try { store.set('cp_boot', JSON.stringify({ config: b.config, classes: b.classes, maxUploadMB: b.maxUploadMB, webAppUrl: b.webAppUrl })); } catch (e) {} };
+  const attTok = await attParam(); if (attTok) { try { sessionStorage.setItem('cp_att', attTok); } catch (e) {} try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   const pin = await livePin(); // เปิดจาก QR กิจกรรม → หน้าเข้าร่วมบนมือถือ (ไม่ต้องเข้าสู่ระบบ)
   const hasTok = token && (!exp || exp > Date.now());
   // เร็วขึ้น: มีข้อมูลระบบที่จำไว้ → แสดงหน้าเข้าสู่ระบบทันที แล้วอัปเดตเบื้องหลัง

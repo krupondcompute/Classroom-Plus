@@ -334,6 +334,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('#sfOk'); await idle(); await page.waitForTimeout(400); ok(await page.isVisible('[data-slot]'), 'slot shown in timetable');
   await page.evaluate(() => localLogout()); await idle(); await page.fill('#lgCode', '43002'); await page.click('#loginForm button[type=submit]'); await idle();
   await page.evaluate(() => go('attend')); await idle(); ok(await page.isVisible('.qr-box svg'), 'student QR');
+  ok(await page.isVisible('#aqScan') && await page.evaluate(() => typeof attQrDo === 'function' && typeof attParam === 'function'), 'v7.4 student: scan class QR button');
   ok(await page.isVisible('.att-now') && !(await page.$('[data-ci]')), 'student sees "กำลังเรียน" (no self check-in)');
   await page.screenshot({ path: SHOT + '/41-student-attend.png' });
   await page.evaluate(() => go('myscores')); await idle(); ok((await page.textContent('#page')).includes('คะแนนของฉัน') && await page.isVisible('.ms-head'), 'student scores page');
@@ -346,6 +347,13 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[data-bulk=present]'); await page.click('#atSave'); await confirm(); await page.waitForTimeout(500);
   await page.click('[data-slot]'); await page.waitForSelector('.swal2-popup'); ok((await page.textContent('.swal2-popup')).includes('มีการเช็คชื่อเรียบร้อยแล้ว'), 'already checked notice'); await page.click('.swal2-confirm'); await page.waitForTimeout(300);
   await page.screenshot({ path: SHOT + '/42-attendance-check.png' });
+  // v7.4 QR เช็คชื่อประจำคาบ (หน้าจอครู)
+  await page.evaluate(() => document.querySelectorAll('.modal.show [data-bs-dismiss=modal]').forEach(b => b.click())); await page.waitForTimeout(500);
+  await page.click('[data-slot]'); await page.waitForSelector('.swal2-popup'); await page.click('.swal2-confirm'); await page.waitForSelector('[data-bulk]');
+  if (await page.$('#atQr')) { await page.click('#atQr'); await page.waitForSelector('.aq-ov .aq-qr svg', { timeout: 20000 });
+    ok(await page.isVisible('#aqList') && /\d/.test(await page.textContent('#aqT')) && await page.isVisible('[data-aqx=save]'), 'v7.4 teacher QR check-in panel: QR + live list + save');
+    await page.screenshot({ path: SHOT + '/74-att-qr.png' }); await page.click('[data-aqx=review]'); await page.waitForSelector('[data-bulk]', { timeout: 20000 }); ok(!(await page.$('.aq-ov')), 'v7.4 close QR → review attendance sheet');
+  } else ok(false, 'v7.4 QR button in attendance sheet (today)');
   await page.click('#modal .btn-close'); await page.waitForTimeout(500);
   await page.evaluate(() => go('dash')); await idle(); await page.waitForTimeout(500); ok(await page.evaluate(() => !!document.querySelector('#chAtt') && S.charts.chAtt.config.type === 'doughnut'), 'dashboard attendance today = donut');
   // ---------- v5.6: คะแนนนักเรียน ----------
@@ -617,7 +625,15 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.evaluate(() => go('tools')); await idle(); await page.click('[data-tool=qrcode]'); await page.waitForSelector('#qrCv'); await page.click('#qrIconBtn'); await page.click('[data-qric] >> nth=0'); await page.waitForTimeout(600);
   await page.fill('#qrLogoSz', '28').catch(() => page.evaluate(() => { const r = document.querySelector('#qrLogoSz'); r.value = 28; r.dispatchEvent(new Event('input', { bubbles: true })); })); await page.waitForTimeout(300);
   ok(await page.evaluate(() => document.querySelector('#qrLogoSzV').textContent === '28' && document.querySelector('[data-qric].on') !== null), 'qr: system icon as logo + logo size');
+  ok(await page.evaluate(() => { const t = [...document.querySelectorAll('.qr-tiles .qr-tile')]; return t.length === 5 && t.every(b => b.scrollWidth <= b.clientWidth + 1) && !!document.querySelector('#qrLgNow img'); }), 'v7.4 QR logo tools: tidy tiles + current logo preview');
+  await page.fill('#qrText', 'https://example.com/logo-qr'); await page.click('#qrSave'); await idle(); await page.waitForSelector('#qrRows [data-qview]'); await page.waitForTimeout(400);
+  await page.click('#qrRows tr[data-qview] >> nth=0'); await page.waitForSelector('.qr-view img', { timeout: 15000 }); ok((await page.textContent('.qr-view-info')).includes('logo-qr'), 'v7.4 click saved QR → view like the original');
+  await page.screenshot({ path: SHOT + '/74-qr-view.png' }); await page.click('#qvEdit'); await page.waitForTimeout(800); ok(await page.evaluate(() => !document.querySelector('#qrEdit').hidden && !!document.querySelector('#qrLgNow img')), 'v7.4 edit saved QR restores uploaded logo');
   await page.click('[data-tvclose] >> nth=0');
+  // v7.4 คลิกผู้ใช้ → ดูรูป/ข้อมูล · ปุ่มถ่ายภาพในฟอร์ม
+  await page.evaluate(() => go('users')); await idle(); await page.click('[data-uinfo] >> nth=0'); await page.waitForSelector('#modal.show .ui-wrap'); ok((await page.textContent('#modal .ui-grid')).length > 10, 'v7.4 click a user → profile details');
+  await page.screenshot({ path: SHOT + '/74-user-info.png' }); await page.click('#uiEdit').catch(() => {}); await page.waitForTimeout(700); ok(await page.isVisible('#modal [data-cam=avatar]'), 'v7.4 profile photo: camera button');
+  await page.evaluate(() => document.querySelectorAll('.modal.show [data-bs-dismiss=modal]').forEach(b => b.click())); await page.waitForTimeout(500);
   // ตารางสอน: สีเช็คชื่อ
   await page.evaluate(() => go('attendance')); await idle(); ok(await page.evaluate(() => !!document.querySelector('.tt-slot.att-ok, .tt-slot.att-no, .tt-slot')), 'timetable renders with check colors');
   // mobile
