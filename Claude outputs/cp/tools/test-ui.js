@@ -99,6 +99,11 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   ok(await page.$$eval('[data-restore]', x => x.length) === 1, 'backup list');
   await page.click('[data-st=db]'); await idle(); await page.click('[data-st=audit]'); await page.click('[data-st=db]'); await page.waitForTimeout(800);
   ok(!(await page.$('.toast-x.error')), 'no null innerHTML error when switching tabs fast');
+  // v7.3 ภาคเรียนปัจจุบันของโรงเรียน + ไฟล์ที่ใช้บันทึกตอนนี้
+  await page.waitForSelector('#tdCur', { timeout: 15000 }); ok(await page.isVisible('.cur-term .chip'), 'v7.3 settings: current term selector + where data is saved');
+  await page.selectOption('#tdCur', '2568/2'); await idle(); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => termOf().year === '2568' && termOf().term === '2' && S.config.curTermOverride === '2568/2'), 'v7.3 current term override applied in the web app');
+  await page.selectOption('#tdCur', ''); await idle(); await page.waitForTimeout(400); ok(await page.evaluate(() => !S.config.curTermOverride), 'v7.3 current term back to automatic');
   await page.click('[data-st=look]'); await idle(); await page.$eval('#wheel', w => w.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); const wb = await page.$('#wheel'); const bb = await wb.boundingBox();
   await page.mouse.click(bb.x + bb.width * .85, bb.y + bb.height * .5); await page.waitForTimeout(200);
   const col = await page.inputValue('#wHex'); ok(/^#[0-9a-f]{6}$/.test(col) && col !== '#2563eb', 'color wheel picks ' + col);

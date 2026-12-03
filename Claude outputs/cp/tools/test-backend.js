@@ -314,7 +314,7 @@ const sm = R('liveStatus', KA3, sv.id).data.summary; ok(sm[0].avg === 4 && sm[1]
 // รวมคะแนนจากเมนูผลการเรียน
 const bk = ctx.SpreadsheetApp.create('ผลการเรียน'); const sh1 = bk.insertSheet('Sheet1'); sh1.appendRow(['ลำดับ', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'รวมคะแนนทั้งหมด']); sh1.appendRow(['1', '80001', 'เด็กชายเอ', '87.5']);
 R('saveStudentMenus', AD, JSON.stringify({ hidden: [], custom: [{ name: 'ผลการเรียน', url: 'https://docs.google.com/spreadsheets/d/' + bk.getId() + '/edit' }], order: [] }));
-ctx.__clearCache(); ok((R('studentHome', s1).data.total || {}).value === '87.5', 'total score from result sheet');
+ctx.__clearCache(); ok((R('myTotal', s1).data || {}).value === '87.5', 'total score from result sheet');
 // v5.1: แชท แก้ไข/ลบ/ซ่อน/ตั้งชื่อ/แนบไฟล์
 const dmr = R('chatOpen', s1, { type: 'dm', target: R('listUsers', AD).data.find(u => u.role === 'admin').id }).data;
 const cm1 = R('chatSend', s1, dmr.id, 'สวัสดี', []).data, t0 = cm1.at;
@@ -383,10 +383,10 @@ R('saveUser', AD, { prefix: 'เด็กชาย', fullName: 'คะแนน 
 const curK = R('getSettings', AD).data.curTerm;
 ok(R('saveSettings', AD, { config: { scoreSources: [{ name: 'คะแนนเก็บ ภาค 2', url: 'https://docs.google.com/spreadsheets/d/' + bk2.getId() + '/edit', terms: ['2501/1'] }] } }).ok, 'save score sources');
 ok(!('scoreSources' in R('bootstrap', null).data.config), 'score sources private');
-{ const t0 = R('studentHome', s9).data.total || {}; ok(t0.value === '42' && t0.current === false && R('myScores', s9).data.items.some(x => /2501/.test(x.termLabel)), 'v6.8 score of an earlier term still shown (latest available) + term label ' + JSON.stringify(t0)); }
+{ const t0 = R('myTotal', s9).data || {}; ok(t0.value === '42' && t0.current === false && R('myScores', s9).data.items.some(x => /2501/.test(x.termLabel)), 'v6.8 score of an earlier term still shown (latest available) + term label ' + JSON.stringify(t0)); }
 R('saveSettings', AD, { config: { scoreSources: [{ name: 'คะแนนเก็บ ภาค 2', url: bk2.getId(), terms: [curK], grades: [] }] } });
-const th = R('studentHome', s9).data.total; ok(th && th.value === '42' && th.menu === 'คะแนนเก็บ ภาค 2', 'total from score source ' + JSON.stringify(th));
-R('saveSettings', AD, { config: { scoreSources: [{ name: 'x', url: bk2.getId(), grades: ['ม.6'] }] } }); ok((R('studentHome', s9).data.total || {}).value === '87.5', 'score source grade filter ' + JSON.stringify(R('studentHome', s9).data.total));
+const th = R('myTotal', s9).data; ok(th && th.value === '42' && th.menu === 'คะแนนเก็บ ภาค 2', 'total from score source ' + JSON.stringify(th));
+R('saveSettings', AD, { config: { scoreSources: [{ name: 'x', url: bk2.getId(), grades: ['ม.6'] }] } }); ok((R('myTotal', s9).data || {}).value === '87.5', 'score source grade filter ' + JSON.stringify(R('myTotal', s9).data));
 ok(R('me', s9).data.user.myTerm === curK, 'student term label');
 // ---------- v5.4: ตารางสอน + เช็คชื่อ ----------
 ok(R('ttSaveCfg', AD, { periods: 8, minutes: 50, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 15 }).data.periods === 8, 'tt cfg');
@@ -419,7 +419,7 @@ const bk3 = ctx.SpreadsheetApp.create('คะแนนหัวหลายแ�
 sh3.appendRow(['ผลการเรียน รายวิชา ว20206', '', '', '', '']); sh3.appendRow(['ที่', 'เลขประจำตัว', 'ชื่อ - สกุล', 'คะแนนเก็บ', 'รวมคะแนนทั้งหมด']); sh3.appendRow(['', '', '', '(70)', '(100)']); sh3.appendRow(['1', '80901', 'เด็กชายคะแนน ดี', '50', '77']);
 const stt = R('scoreTest', AD, bk3.getId(), '80901').data; ok(stt.ok && stt.found && stt.value === '77' && stt.headerRow === 2, 'score test multi-row header ' + JSON.stringify(stt));
 R('saveSettings', AD, { config: { scoreSources: [{ name: 'เก็บ', url: 'https://docs.google.com/spreadsheets/d/' + bk3.getId() + '/edit#gid=0', terms: [] }] } });
-ok((R('studentHome', s9).data.total || {}).value === '77', 'total from multi-row header sheet');
+ok((R('myTotal', s9).data || {}).value === '77', 'total from multi-row header sheet');
 ok(R('notifications', KB).data.some(n => /การตั้งค่า/.test(n.title) && n.link.startsWith('settings:')), 'settings change notifies staff');
 // แชทลบถาวร
 const pr = R('chatOpen', s9, { type: 'dm', target: R('listUsers', AD).data.find(u => u.role === 'admin').id }).data; R('chatSend', s9, pr.id, 'ลบทิ้ง', []);
@@ -438,7 +438,7 @@ const bk4 = ctx.SpreadsheetApp.create('สมุดคะแนน'); const s4 =
 R('saveSettings', AD, { config: { scoreSources: [{ id: 'sb1', name: 'สมุด', url: bk4.getId(), terms: [] }] } });
 const bkl = R('scoreBooks', AD).data; ok(bkl.some(x => x.id === 'sb1'), 'score books list');
 const bkd = R('scoreBook', AD, 'sb1').data; ok(bkd.sheets.length === 1 && bkd.sheets[0].students.length === 2 && bkd.sheets[0].sections.grade.labels.join() === '4,2.5' && bkd.sheets[0].sections.grade.counts.join() === '1,1', 'parse score book ' + JSON.stringify(bkd.sheets[0] && bkd.sheets[0].sections));
-const th9 = R('studentHome', s9).data.total; ok(th9.value === '84' && th9.grade === '4' && th9.details.some(d => d.label === 'ตัวชี้วัดที่ 1' && d.value === '8' && d.max === '10'), 'student score details ' + JSON.stringify(th9));
+const th9 = R('myTotal', s9).data; ok(th9.value === '84' && th9.grade === '4' && th9.details.some(d => d.label === 'ตัวชี้วัดที่ 1' && d.value === '8' && d.max === '10'), 'student score details ' + JSON.stringify(th9));
 R('ttSaveCfg', AD, { periods: 14, minutes: 120, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 600 });
 const sl3 = R('ttSaveSlot', AD, { day: nowD.dow, period: Math.max(1, curP - 1) === curP ? curP + 1 : curP - 1, span: 1, courseId: crs.id, grade: 'ม.1', room: '1', students: [s9u.id] });
 const cpf = R('attCopyFrom', AD, sl3.data.id, nowD.date); ok(cpf.ok && cpf.data.length >= 1 && cpf.data[0].records[s9u.id], 'copy attendance from previous period ' + (cpf.error || ''));
@@ -601,7 +601,7 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   const td = ctx.now_().slice(0, 10), ev = R('evSave', AD, { title: 'กิจกรรมลบจากประกาศ', date: td, allDay: true, remind: 1440 }).data; ctx.eventJob(); const er = ctx.find_('Events', ev.id);
   R('remove', AD, 'Announcements', er.annId); ok(!ctx.rows_('Notifications').some(n => n.link === 'calendar:' + ev.id), 'v6.7 deleting an event announcement removes the event bell cards'); R('evRemove', AD, ev.id); }
 // ---- v6.8 ----
-{ const sh = DB.sheets.Categories; const ix = sh[0].indexOf('area'); sh.forEach(r => r.splice(ix, 1)); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); ctx.CacheService.getScriptCache().put('v_Categories', 'zz' + Date.now(), 600);
+{ const sh = DB.sheets.Categories; const ix = sh[0].indexOf('area'); sh.forEach(r => r.splice(ix, 1)); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); ctx.CacheService.getScriptCache().put('v_' + ctx.ck_('Categories'), 'zz' + Date.now(), 600);
   const c = R('save', AD, 'Categories', { code: 'ศ21101', name: 'ทัศนศิลป์', area: 'ศิลปะ' }); ok(c.ok && DB.sheets.Categories[0].indexOf('area') >= 0 && ctx.rows_('Categories').find(x => x.id === c.data.id).area === 'ศิลปะ', 'v6.8 missing columns added automatically (old/term files) → values saved ' + JSON.stringify([c.error, DB.sheets.Categories[0], (ctx.rows_('Categories').find(x => x.id === (c.data||{}).id)||{}).area])); }
 // ---- v6.9.1 ----
 { const r1 = R('fileChunk', s9, 'x'.repeat(30), 0), r2 = R('fileChunk', s9, 'bad id!', 0); ok(!r1.ok && !r2.ok && r2.error.includes('ไม่ถูกต้อง'), 'v6.9.1 file proxy: missing/invalid file rejected with a message ' + JSON.stringify([r1.error, r2.error]));
@@ -635,5 +635,19 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   const n = ctx.upsert_('Courses', [Object.assign({}, cr, { _r: 0, name: cr.name + ' (ใหม่)', acadYear: '2500' })], ['acadYear', 'term', 'createdAt', 'ownerId', 'status']);
   ok(n === 1 && ctx.find_('Courses', c1.id).name === cr.name.replace(/ \(ใหม่\)$/, '') + ' (ใหม่)' && ctx.find_('Courses', c1.id).acadYear === keepY && ctx.upsert_('Courses', [ctx.find_('Courses', c1.id)], []) === 0, 'v7.1 re-import merges/updates existing rows, keeps term fields');
   ok(typeof ctx.reuseFiles_ === 'function' && ctx.reuseFiles_([{ cover: 'https://drive.google.com/file/d/' + 'z'.repeat(28) + '/view' }]) === 0, 'v7.1 import reuses original Drive files (no copy)'); }
+// ---- v7.3 ----
+{ const k0 = ctx.curTermKey_(); const r1 = R('setCurTerm', AD, '2568/2'); vm.runInContext('TERM_ = null', ctx);
+  ok(r1.ok && ctx.curTermKey_() === '2568/2' && ctx.term_().manual === true && R('getSettings', AD).data.curTermOverride === '2568/2' && R('me', AD).data.config.curTermOverride === '2568/2', 'v7.3 admin sets the current school term (override date) ' + (r1.error || ''));
+  ok(R('setCurTerm', AD, 'abc').ok === false && R('setCurTerm', s9, '2568/1').ok === false, 'v7.3 current term: validated + admin only');
+  R('setCurTerm', AD, ''); vm.runInContext('TERM_ = null', ctx); ok(ctx.curTermKey_() === k0, 'v7.3 current term back to automatic (by date)');
+  ok(/!Users$/.test(ctx.ck_('Users', 'g')) && ctx.ck_('Users', 'g').indexOf(ctx.mainSheetId_().slice(-8)) === 0, 'v7.3 main-file cache key bound to the sheet ID');
+  ctx.CacheService.getScriptCache().remove('ts_' + (ctx.props_().getProperty('SCORE_V') || '') + s9u.id); const h1 = R('studentHome', s9).data;
+  ok(h1.totalPending === true && h1.total === null, 'v7.3 student home does not wait for score files (total loaded separately)');
+  R('myTotal', s9); const h2 = R('studentHome', s9).data; ok(!h2.totalPending && h2.total && h2.total.value, 'v7.3 total served from cache on next home load');
+  // อ่านชีตระหว่างมีการบันทึก: ข้อมูลเก่าต้องไม่ถูกเก็บทับเวอร์ชันใหม่
+  vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); const c = ctx.CacheService.getScriptCache(), vk = 'v_' + ctx.ck_('Categories'); c.put(vk, 'old1', 600);
+  const real = ctx.sheet_; let once = true; ctx.sheet_ = (n, p) => { const sh = real(n, p); if (n === 'Categories' && once) { once = false; c.put(vk, 'new2', 600); } return sh; };
+  vm.runInContext('sheet_ = this.sheet_', ctx); ctx.prows_('Categories', ctx.partOf_('Categories')); ctx.sheet_ = real; vm.runInContext('sheet_ = this.sheet_', ctx);
+  ok(!c.get('n_' + ctx.ck_('Categories') + 'new2'), 'v7.3 concurrent write during read: stale rows not cached under the new version'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

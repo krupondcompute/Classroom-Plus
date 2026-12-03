@@ -1832,9 +1832,9 @@ function call(fn, args, o = {}) {
   const LONG = /^(scoreBookEdit|importTerm|peekTerm|repairFiles|docExport|backup|restoreBackup|scoreBook|scoreBooks|attExport|report|createTermDb|examResultSaveMany)$/.test(fn), TMO = LONG ? 300000 : 75000;
   const timed = () => new Promise((res, rej) => { const t = setTimeout(() => rej(Object.assign(new Error('เซิร์ฟเวอร์ตอบช้า กรุณาลองใหม่อีกครั้ง'), { code: 'TIMEOUT' })), TMO); run().then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
   const attempt = n => timed().catch(e => (e.code === 'NET' || (e.code === 'TIMEOUT' && !MUTATING.has(fn))) && n > 0 ? new Promise(r => setTimeout(r, 800)).then(() => attempt(n - 1)) : Promise.reject(e));
-  let warm = null; if (MUTATING.has(fn)) { warm = [...CACHE.values()].filter(v => v.fn).sort((x, y) => (y.used || 0) - (x.used || 0)).slice(0, 8).map(v => [v.fn, v.a]); CACHE.clear(); PC.clear(); }
+  let warm = null; if (MUTATING.has(fn) && !SOFT_MUT.has(fn)) { GEN++; INF.clear(); warm = [...CACHE.values()].filter(v => v.fn).sort((x, y) => (y.used || 0) - (x.used || 0)).slice(0, 8).map(v => [v.fn, v.a]); CACHE.clear(); PC.clear(); }
   if (o.loader !== false) Loader.show(o.msg);
-  return attempt(o.retry ?? 1).then(d => { if (warm && warm.length) setTimeout(() => warm.forEach(([f, a]) => { if (f) apiWarm(f, a); }), 30); return d; }) // v6.7 โหลดข้อมูลที่ใช้บ่อยล่วงหน้าหลังบันทึก (เปิดหน้าถัดไปเร็วขึ้น)
+  return attempt(o.retry ?? 1).then(d => { if (warm) { GEN++; INF.clear(); CACHE.clear(); PC.clear(); } if (warm && warm.length) setTimeout(() => warm.forEach(([f, a]) => { if (f) apiWarm(f, a); }), 30); return d; }) // v6.7 โหลดข้อมูลที่ใช้บ่อยล่วงหน้าหลังบันทึก (เปิดหน้าถัดไปเร็วขึ้น)
     .catch(e => { if (e.code === 'AUTH' && S.token) { localLogout(); toast(e.message, 'warning'); }
       if (e.code === 'TENANT_SETUP' && S.user && !S.user.tenantSetup) { S.user.tenantSetup = true; setTimeout(() => go('settings', { tab: 'db' }, { force: true }), 0); } throw e; })
     .finally(() => { if (o.loader !== false) Loader.hide(); });
@@ -1842,7 +1842,7 @@ function call(fn, args, o = {}) {
 const api = (fn, ...a) => call(fn, a);
 /* แคชข้อมูลฝั่งเว็บ: แสดงข้อมูลเดิมทันที แล้วอัปเดตเบื้องหลัง (เปิดหน้าเดิมซ้ำแทบไม่ต้องรอ) */
 const CACHE = new Map();
-const MUTATING = new Set(['repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
+const MUTATING = new Set(['setCurTerm', 'repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
 let rerenderT = 0;
 function rerender() { clearTimeout(rerenderT); rerenderT = setTimeout(() => { if (S.user && !document.querySelector('.modal.show') && !document.querySelector('.swal2-container')) go(S.page, S.params, { quiet: true }); }, 250); }
 /* แคชถาวรในเครื่อง (เปิดหน้าเว็บใหม่ก็แสดงข้อมูลล่าสุดทันที แล้วอัปเดตเบื้องหลัง) */
@@ -1855,9 +1855,11 @@ const PC = {
 /** ภาคเรียนที่กำลังดู → ส่งให้ server เลือกฐานข้อมูลของภาคเรียนนั้น */
 const curVt = () => S.viewTerm ? S.viewTerm.year + '/' + S.viewTerm.term : '';
 const INF = new Map(); // v6.7 คำขอที่กำลังโหลดอยู่ (ใช้ร่วมกัน ไม่ยิงซ้ำ)
-function apiFresh(fn, a) { const k = fn + JSON.stringify(a) + '@' + curVt(); if (INF.has(k)) return INF.get(k);
-  const p = call(fn, a, { loader: false }).then(d => { const old = CACHE.get(k), v = { t: Date.now(), d, j: JSON.stringify(d), fn, a, used: Date.now() }; CACHE.set(k, v); PC.set(k, v); return { d, changed: !old || old.j !== v.j }; }).finally(() => INF.delete(k));
-  INF.set(k, p); return p; }
+const SOFT_MUT = new Set(['markRead', 'saveProgress', 'chatSend', 'examPrefs']); // บันทึกเล็ก ๆ ที่ไม่ต้องล้างแคชทั้งหมด (โหลดหน้าอื่นเร็วขึ้น)
+let GEN = 0; // v7.3 รุ่นข้อมูล: เพิ่มทุกครั้งที่บันทึก → ผลอ่านที่เริ่มก่อนบันทึกจะไม่ถูกเก็บ/ใช้ซ้ำ (เดิมทำให้เห็นข้อมูลเก่า เหมือน "บันทึกไม่ติด")
+function apiFresh(fn, a) { const g = GEN, k = fn + JSON.stringify(a) + '@' + curVt(), ik = k + '#' + g; if (INF.has(ik)) return INF.get(ik);
+  const p = call(fn, a, { loader: false }).then(d => { const old = CACHE.get(k), v = { t: Date.now(), d, j: JSON.stringify(d), fn, a, used: Date.now() }; if (g === GEN) { CACHE.set(k, v); PC.set(k, v); } return { d, changed: !old || old.j !== v.j }; }).finally(() => INF.delete(ik));
+  INF.set(ik, p); return p; }
 const apiWarm = (fn, a) => { if (MUTATING.has(fn)) return; apiFresh(fn, a).catch(() => {}); };
 function apiC(fn, ...a) {
   const k = fn + JSON.stringify(a) + '@' + curVt(), page = S.page;
@@ -2311,7 +2313,9 @@ const ownerAdm = () => !!S.user && (S.user.role === 'admin' || (S.user.role === 
 const roleTh = u => u && u.role === 'teacher' && u.coAdmin === 'true' ? (u.tenant === u.id ? 'ครูผู้สอน/ผู้ดูแลระบบ (ฐานข้อมูลแยก)' : 'ครูผู้สอน/ผู้ดูแลระบบร่วม') : ROLE_TH[u && u.role] || '';
 const ROLE_TH = { admin: 'ผู้ดูแลระบบ', teacher: 'ครูผู้สอน', student: 'นักเรียน' };
 /** ภาคเรียน/ปีการศึกษาอัตโนมัติ: ภาค 1 = 16 พ.ค.–30 ก.ย. · ปิดภาค 1–20 ต.ค. · ภาค 2 = 21 ต.ค.–31 มี.ค. · ปิดภาค 1 เม.ย.–15 พ.ค. */
-function termOf(d = new Date()) {
+function termOf(d) { // v7.3 ภาคเรียนปัจจุบันที่ผู้ดูแลระบบกำหนด (ถ้ามี) ไม่งั้นคำนวณจากวันที่
+  if (!d && S.config && /^25\d\d\/[12]$/.test(S.config.curTermOverride || '')) { const [y, t] = S.config.curTermOverride.split('/'); return { term: t, year: y, open: true, label: 'ภาคเรียนที่ ' + t + ' ปีการศึกษา ' + y }; }
+  d = d || new Date();
   const p = n => String(n).padStart(2, '0'), md = p(d.getMonth() + 1) + '-' + p(d.getDate()), y = d.getFullYear(), year = (md >= '05-16' ? y : y - 1) + 543;
   if (md >= '05-16' && md <= '09-30') return { term: '1', year: String(year), open: true, label: 'ภาคเรียนที่ 1 ปีการศึกษา ' + year };
   if (md >= '10-01' && md <= '10-20') return { term: '1', year: String(year), open: false, label: 'ปิดภาคเรียนที่ 1 ปีการศึกษา ' + year };
@@ -2584,7 +2588,8 @@ function loginDone(res, remember) {
   store.set('cp_token', res.token, remember); store.set('cp_exp', String(res.expiresAt), remember);
   toast('ยินดีต้อนรับ ' + res.user.fullName); SFX.login();
   const b = res.boot || {};   // ข้อมูลหน้าแรกที่ server ส่งมาพร้อม login → แสดงทันที
-  Object.keys(b).forEach(fn => { if (fn !== 'notifications') CACHE.set(fn + '[]', { t: Date.now(), d: b[fn], j: JSON.stringify(b[fn]) }); });
+  Object.keys(b).forEach(fn => { if (fn !== 'notifications') { const v = { t: Date.now(), d: b[fn], j: JSON.stringify(b[fn]), fn, a: [], used: Date.now() }; CACHE.set(fn + '[]@' + curVt(), v); PC.set(fn + '[]@' + curVt(), v); } }); // v7.3 คีย์ตรงกับ apiC → หน้าแรกแสดงทันทีไม่ต้องโหลดซ้ำ
+  try { store.set('cp_me', JSON.stringify({ user: res.user, config: S.config, classes: S.classes, maxUploadMB: S.maxMB, at: Date.now() })); } catch (x) {}
   S.bootNotifs = b.notifications;
   enterApp();
 }
@@ -2860,7 +2865,7 @@ async function doLogout() {
 }
 function localLogout() {
   chatStop(); CHAT.room = null; CHAT.contacts = null; $('#chatPanel').classList.add('hidden'); closeTool();
-  S.token = null; S.user = null; store.del('cp_token'); store.del('cp_exp'); S.viewTerm = null; S.viewAll = false; try { applyBrand(); } catch (e) {}
+  S.token = null; S.user = null; store.del('cp_token'); store.del('cp_exp'); store.del('cp_me'); S.viewTerm = null; S.viewAll = false; try { applyBrand(); } catch (e) {}
   stopTimers();
   document.body.className = 'auth';
   $('#appView').classList.add('hidden'); $('#authView').classList.remove('hidden');
@@ -3042,6 +3047,7 @@ const secHead = (icon, title, goTo, tab, label = 'ดูทั้งหมด') 
 PAGES.home = { async render(el) {
   const d = await apiC('studentHome', ...viewArg()), s = d.stats, u = S.user;
   S.lsItems = d.latestScores; // v6.7 คลิกคะแนนล่าสุด → การ์ดรายละเอียด
+  if (d.totalPending) apiQ('myTotal').then(t => { d.total = t; d.totalPending = false; const b = $('#rcBox'); if (b) b.innerHTML = resultCard(t); }).catch(() => { const b = $('#rcBox'); if (b) b.innerHTML = resultCard(null); }); // v7.3 โหลดคะแนนรวมแยก (หน้าหลักเปิดเร็วขึ้น)
   const ann = d.announcements;
   el.innerHTML = heroHtml(u.role !== 'student' ? 'กำลังดูในมุมมองนักเรียน' : '') + pastBanner() + `<div class="card-x ann-top mb-3"><div class="d-flex gap-3 align-items-center mb-3"><div class="ann-ic"><i class="fa-solid fa-bullhorn"></i></div>
     <div class="flex-fill"><h4 class="fw-bold m-0">ประกาศล่าสุด</h4><small class="text-muted">ข่าวสารและกำหนดการจากครูผู้สอน</small></div><button class="btn btn-soft" data-go="announcements">ดูทั้งหมด <i class="fa-solid fa-chevron-right"></i></button></div>
@@ -3054,7 +3060,7 @@ PAGES.home = { async render(el) {
     ${statCard('fa-circle-play', s.videosDone, 'วิดีโอที่ดูครบ', 'background:#ede9fe;color:#7c3aed', 'courses')}
     ${statCard('fa-hourglass-half', s.pending, 'งานค้างส่ง', 'background:#fef3c7;color:#b45309', 'assignments', 'todo')}
     ${statCard('fa-paper-plane', s.submitted, 'งานที่ส่งแล้ว', 'background:#dcfce7;color:#15803d', 'assignments', 'sent')}
-    ${resultCard(d.total)}
+    <div id="rcBox" style="display:contents">${d.totalPending ? `<div class="card-x stat"><div class="ic" style="background:#fee2e2;color:#b91c1c"><i class="fa-solid fa-trophy"></i></div><div><b class="skel d-inline-block" style="width:48px;height:1.2em"></b><small>รวมคะแนนทั้งหมด</small></div></div>` : resultCard(d.total)}</div>
   </div>
   <div class="grid g2">
     <div class="card-x">${secHead('<i class="fa-solid fa-book me-2 text-primary"></i>', 'วิชาที่กำลังเรียน', 'courses')}
@@ -4873,6 +4879,10 @@ function drawTermDbs(B, s) {
     <p class="small text-muted">ข้อมูลทั้งหมดของแต่ละภาคเรียน (นักเรียน ชั้นเรียน หมวดหมู่ ประเภทงาน รายวิชา บทเรียน งาน งานที่ส่ง ประกาศ แจ้งเตือน แชท Log กิจกรรม) เก็บในไฟล์ Google Sheet และโฟลเดอร์ Drive ของภาคเรียนนั้นแยกกัน · ฐานข้อมูลหลักเก็บเฉพาะการตั้งค่าระบบและบัญชีผู้ดูแลระบบ/ครู ·
       ภาคเรียนใหม่ดึงนักเรียน/รายวิชา/หมวดหมู่/ประเภทงาน/ประกาศจากภาคเรียนก่อนได้ที่ปุ่ม "ดึงข้อมูลจากภาคเรียนที่..." ในแต่ละหน้า ·
       ระบบสลับไปใช้ไฟล์ของภาคเรียนปัจจุบันให้อัตโนมัติ และเมื่อเลือกดูภาคเรียนย้อนหลังจะอ่านจากไฟล์ของภาคเรียนนั้น · ภาคเรียนที่ไม่ได้ตั้งไว้ใช้ฐานข้อมูลหลัก · URL เว็บแอปไม่เปลี่ยน</p>
+    ${(() => { const cur = s.curTerm, hit = list.find(t => t.key === cur), keys = [...new Set(terms.map(t => tk(t)).concat(list.map(t => t.key), cur ? [cur] : []))].sort().reverse(); // v7.3 ภาคเรียนปัจจุบัน + ไฟล์ที่ใช้บันทึกตอนนี้
+      return `<div class="card-x mb-3 cur-term"><div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label small fw-bold" for="tdCur"><i class="fa-solid fa-calendar-check text-primary"></i> ภาคเรียนปัจจุบันของโรงเรียน</label><select class="form-select" id="tdCur"><option value="">อัตโนมัติตามวันที่ (${esc(lab(s.autoTerm || cur))})</option>${keys.map(k => `<option value="${esc(k)}" ${s.curTermOverride === k ? 'selected' : ''}>${lab(k)}${list.some(t => t.key === k) ? ' — มีฐานข้อมูล' : ''}</option>`).join('')}</select></div>
+        <div class="col-md-7 small">${hit ? `<span class="chip ok"><i class="fa-solid fa-circle-check"></i> ตอนนี้บันทึกข้อมูลลงไฟล์ของ ${esc(lab(cur))}</span> <a href="${safeUrl(hit.sheetUrl)}" target="_blank" rel="noopener">เปิดชีต</a>${hit.driveUrl ? ` · <a href="${safeUrl(hit.driveUrl)}" target="_blank" rel="noopener">เปิดโฟลเดอร์</a>` : ''}` : `<span class="chip warn"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(lab(cur))} ยังไม่มีฐานข้อมูลของภาคเรียน — ข้อมูลใหม่บันทึกลงฐานข้อมูลหลัก</span> <a href="${safeUrl(s.sheetUrl)}" target="_blank" rel="noopener">เปิดชีตหลัก</a>`}
+        <div class="text-muted mt-1">นักเรียนและหน้าเริ่มต้นของครูใช้ภาคเรียนนี้ · บัญชีครู/ผู้ดูแลระบบเก็บในฐานข้อมูลหลักเสมอ (ใช้ได้ทุกภาคเรียน)</div></div></div></div>`; })()}
     ${list.length ? tableHtml(['ภาคเรียน', 'Google Sheet', 'Google Drive', 'สถานะ', ''], list.map(t => [`<b>${lab(t.key)}</b>`, `<a href="${safeUrl(t.sheetUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-table"></i> เปิดชีต</a>`,
       t.driveUrl ? `<a href="${safeUrl(t.driveUrl)}" target="_blank" rel="noopener"><i class="fa-brands fa-google-drive"></i> เปิดโฟลเดอร์</a>` : '<span class="text-muted">ใช้โฟลเดอร์หลัก</span>', t.current ? '<span class="chip ok">ใช้งานอยู่ (ภาคปัจจุบัน)</span>' : '<span class="chip">พร้อมใช้</span>',
       `<div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-icon btn-soft" data-tdedit="${esc(t.key)}" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-tddel="${esc(t.key)}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div>`])) : '<div class="text-muted small mb-2">ยังไม่ได้แยกฐานข้อมูล — ทุกภาคเรียนใช้ฐานข้อมูลหลัก</div>'}
@@ -4882,6 +4892,8 @@ function drawTermDbs(B, s) {
       <div class="col-md-5"><label class="form-label small" for="tdD">Google Drive Folder ID หรือ URL (เก็บไฟล์/รูป) — เว้นว่างได้</label><input class="form-control" id="tdD" placeholder="https://drive.google.com/drive/folders/..."></div>
       <div class="col-md-6"><label class="form-label small" for="tdC">คัดลอกข้อมูลทั้งหมดจาก (ครั้งแรก)</label><select class="form-select" id="tdC"><option value="">ไม่คัดลอก — เริ่มภาคเรียนใหม่ว่าง ๆ</option><option value="main">ฐานข้อมูลหลัก (ข้อมูลเดิมก่อนแยกภาคเรียน)</option>${list.map(t => `<option value="${esc(t.key)}">${lab(t.key)}</option>`).join('')}</select></div></div>
       <div class="d-flex flex-nowrap gap-2 mt-3 td-acts"><button class="btn btn-primary" id="tdSave" title="ทดสอบและบันทึก"><i class="fa-solid fa-plug"></i> ทดสอบและบันทึก</button><button class="btn btn-success" id="tdNew" title="สร้างไฟล์ชีต + โฟลเดอร์ใหม่ให้อัตโนมัติ"><i class="fa-solid fa-wand-magic-sparkles"></i> สร้างอัตโนมัติ</button></div></div>`;
+    $('#tdCur', box).onchange = async e => { const v = e.target.value; const r = await apiMsg('กำลังบันทึก...', 'setCurTerm', v); S.config.curTermOverride = r.override; s.curTerm = r.curTerm; s.curTermOverride = r.override; S.viewTerm = null; S.viewAll = false; CACHE.clear(); PC.clear();
+      toast(v ? 'ตั้งภาคเรียนปัจจุบันเป็น ' + lab(v) + ' แล้ว' : 'ใช้ภาคเรียนตามวันที่อัตโนมัติ'); draw(r.termDbs); try { renderShell(); } catch (x) {} };
     const defCopy = () => { $('#tdC').value = $('#tdK').value === s.curTerm && !list.some(t => t.key === s.curTerm) ? 'main' : ''; }; $('#tdK').onchange = defCopy; defCopy(); // ภาคปัจจุบัน: คัดลอกข้อมูลเดิมมาด้วยเพื่อให้นักเรียนเข้าสู่ระบบได้ต่อ
     $('#tdSave', box).onclick = async () => { const d = { key: $('#tdK').value, sheetId: $('#tdS').value.trim(), driveId: $('#tdD').value.trim(), copyFrom: $('#tdC').value };
       if (!d.sheetId) return toast('กรุณาใส่ Google Sheet ID หรือ URL', 'warning');
@@ -8232,7 +8244,12 @@ PAGES.attend = { async render(el) {
   try {
     if (hasTok && !pin) { // เข้าสู่ระบบค้างไว้: เรียก me ครั้งเดียว (ได้ข้อมูลระบบมาด้วย) ไม่ต้องรอ bootstrap
       S.token = token; S.expiresAt = exp;
-      try { const me = await apiQ('me'); S.user = me.user; S.config = me.config; S.classes = me.classes; S.maxMB = me.maxUploadMB || S.maxMB; if (cached) S.webAppUrl = cached.webAppUrl || ''; done(); enterApp(); apiQ('bootstrap').then(useBoot).catch(() => {}); return; }
+      // v7.3 เปิดแอปทันทีจากข้อมูลบัญชีที่จำไว้ แล้วตรวจสอบกับเซิร์ฟเวอร์เบื้องหลัง (ไม่ต้องรอ)
+      const meC = J(store.get('cp_me'), null), keepMe = me => { try { store.set('cp_me', JSON.stringify({ user: me.user, config: me.config, classes: me.classes, maxUploadMB: me.maxUploadMB, at: Date.now() })); } catch (x) {} };
+      if (meC && meC.user && Date.now() - (meC.at || 0) < 7 * 864e5) { S.user = meC.user; S.config = meC.config; S.classes = meC.classes || []; S.maxMB = meC.maxUploadMB || S.maxMB; if (cached) S.webAppUrl = cached.webAppUrl || ''; done(); Loader.hide(); enterApp();
+        apiQ('me').then(me => { keepMe(me); const chg = JSON.stringify(me.user) !== JSON.stringify(S.user) || JSON.stringify(me.config) !== JSON.stringify(S.config); S.user = me.user; S.config = me.config; S.classes = me.classes; S.maxMB = me.maxUploadMB || S.maxMB; if (chg) { try { applyBrand(); renderShell(); } catch (x) {} } })
+          .catch(e => { if (e.code === 'AUTH') { localLogout(); renderLogin(); } }); return; }
+      try { const me = await apiQ('me'); keepMe(me); S.user = me.user; S.config = me.config; S.classes = me.classes; S.maxMB = me.maxUploadMB || S.maxMB; if (cached) S.webAppUrl = cached.webAppUrl || ''; done(); enterApp(); apiQ('bootstrap').then(useBoot).catch(() => {}); return; }
       catch (e) { if (e.code === 'AUTH') { store.del('cp_token'); } S.token = null; }
     }
     useBoot(await apiQ('bootstrap')); done();
