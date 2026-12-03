@@ -333,7 +333,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   ok((await page.textContent('#sfCnt')).includes('6'), 'slot form pulls students');
   await page.click('#sfOk'); await idle(); await page.waitForTimeout(400); ok(await page.isVisible('[data-slot]'), 'slot shown in timetable');
   await page.evaluate(() => localLogout()); await idle(); await page.fill('#lgCode', '43002'); await page.click('#loginForm button[type=submit]'); await idle();
-  await page.evaluate(() => go('attend')); await idle(); ok(await page.isVisible('.qr-box svg'), 'student QR');
+  await page.evaluate(() => go('attend')); await idle(); ok(!(await page.$('.qr-box svg')) && await page.isVisible('.scan-cta'), 'v7.5 student: big scan button replaces personal QR');
   ok(await page.isVisible('#aqScan') && await page.evaluate(() => typeof attQrDo === 'function' && typeof attParam === 'function'), 'v7.4 student: scan class QR button');
   ok(await page.isVisible('.att-now') && !(await page.$('[data-ci]')), 'student sees "กำลังเรียน" (no self check-in)');
   await page.screenshot({ path: SHOT + '/41-student-attend.png' });
@@ -341,7 +341,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.evaluate(() => localLogout()); await idle();
   await page.click('[data-tab=admin]'); await page.fill('#lgUser', 'admin'); await page.fill('#lgPass', 'admin123'); await page.click('#loginForm button[type=submit]'); await idle();
   await page.evaluate(() => go('attendance')); await idle(); await page.click('[data-slot]'); await page.waitForSelector('[data-bulk]');
-  ok(await page.isVisible('#mhTools #atScan') && await page.isVisible('#mhTools #atCopy') && await page.isVisible('#mhTools #atSet'), 'att modal top tools');
+  ok(await page.isVisible('#mhTools #atQr') && !(await page.$('#atScan')) && await page.isVisible('#mhTools #atCopy') && await page.isVisible('#mhTools #atSet'), 'att modal top tools');
   await page.click('[data-bulk=late]'); ok((await page.$$eval('tr[data-u] input[value=late]:checked', x => x.length)) === 6, 'all late');
   await page.click('[data-bulk=late]'); ok((await page.$$eval('tr[data-u] input:checked', x => x.length)) === 0, 'toggle off all');
   await page.click('[data-bulk=present]'); await page.click('#atSave'); await confirm(); await page.waitForTimeout(500);
@@ -631,7 +631,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.screenshot({ path: SHOT + '/74-qr-view.png' }); await page.click('#qvEdit'); await page.waitForTimeout(800); ok(await page.evaluate(() => !document.querySelector('#qrEdit').hidden && !!document.querySelector('#qrLgNow img')), 'v7.4 edit saved QR restores uploaded logo');
   await page.click('[data-tvclose] >> nth=0');
   // v7.4 คลิกผู้ใช้ → ดูรูป/ข้อมูล · ปุ่มถ่ายภาพในฟอร์ม
-  await page.evaluate(() => go('users')); await idle(); await page.click('[data-uinfo] >> nth=0'); await page.waitForSelector('#modal.show .ui-wrap'); ok((await page.textContent('#modal .ui-grid')).length > 10, 'v7.4 click a user → profile details');
+  await page.evaluate(() => go('users')); await idle(); await page.click('[data-uinfo] >> nth=0'); await page.waitForSelector('#modal.show .ui-card'); ok((await page.textContent('#modal .ui-grid')).length > 10, 'v7.4 click a user → profile details');
   await page.screenshot({ path: SHOT + '/74-user-info.png' }); await page.click('#uiEdit').catch(() => {}); await page.waitForTimeout(700); ok(await page.isVisible('#modal [data-cam=avatar]'), 'v7.4 profile photo: camera button');
   await page.evaluate(() => document.querySelectorAll('.modal.show [data-bs-dismiss=modal]').forEach(b => b.click())); await page.waitForTimeout(500);
   // ตารางสอน: สีเช็คชื่อ
