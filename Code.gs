@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.5.0';
+const APP_VERSION = '7.6.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -113,7 +113,7 @@ function rpc(fn, token, args, vt) {
     if (ctx.user && tenant_().unset && !SETUP_OK[fn]) throw err_('กรุณาตั้งค่าฐานข้อมูล (Google Sheet และ Google Drive) ของคุณก่อนใช้งาน — ไปที่ ตั้งค่าระบบ → ฐานข้อมูล', 'TENANT_SETUP');
     if (vt && ctx.user && staff_(ctx.user)) useTerm_(String(vt)); // นักเรียนใช้ภาคเรียนของบัญชีตนเองเสมอ
     let data = route[1].apply(null, [ctx].concat(args || []));
-    flushLogs_(); try { flushPurge_(); } catch (e) {} // v7.0 ลบไฟล์ที่ไม่มีข้อมูลใดอ้างถึงแล้ว (ย้ายลงถังขยะ)
+    flushLogs_(); try { flushPurge_(); } catch (e) {} try { if (ctx.user && staff_(ctx.user)) ensureDbTriggers_(); } catch (e) {} // v7.0 · v7.6 ทริกเกอร์อัปเดตเรียลไทม์ ลบไฟล์ที่ไม่มีข้อมูลใดอ้างถึงแล้ว (ย้ายลงถังขยะ)
     if (isDemo_(ctx.user)) data = demoMask_(fn, data);
     return JSON.parse(JSON.stringify({ ok: true, data: data === undefined ? null : data }));
   } catch (e) {
@@ -132,7 +132,7 @@ function markDemo_(u) { const l = demoIds_().concat([u.id]).slice(-50); props_()
 function rawUser_(pred) { try { return prows_('Users', 'g').find(pred) || (tenant_().unset ? null : prows_('Users', split_() ? 't' : 'c').find(pred)) || null; } catch (e) { return null; } }
 const DEMO_OK = {}; ('me logout evList evDue studentHome listCourses getCourse getLesson listAssignments listAnnouncements search notifications groupCandidates batch myTeachers staffContact '
   + 'adminDashboard list listSubmissions report classSummary listUsers listTeachers chatContacts chatList chatMessages chatUnread chatTeamMembers getSettings auditLog listBackups '
-  + 'liveList liveGet liveStatus termSources peekTerm fileData fileChunk myTotal scoreTest scoreBooks scoreBook attExport ttGet attOpen attHistory attSummary attDecode myAttend myScores toolLogList qrList paperList examAll examGet examResults').split(' ').forEach(k => DEMO_OK[k] = 1);
+  + 'liveList liveGet liveStatus termSources peekTerm fileData fileChunk myTotal syncStamp scoreTest scoreBooks scoreBook attExport ttGet attOpen attHistory attSummary attDecode myAttend myScores toolLogList qrList paperList examAll examGet examResults').split(' ').forEach(k => DEMO_OK[k] = 1);
 const DEMO_SOFT = { markRead: 1, saveProgress: 1, discardUploads: 1, toolLogAdd: 1 }; // คำสั่งเบื้องหลังที่หน้าเว็บเรียกอัตโนมัติ → ข้ามเงียบ ๆ
 function demoMask_(fn, data) {
   if (!data) return data;
@@ -190,7 +190,7 @@ const ROUTES = {
   listBackups: ['admin', listBackups_], liveList: ['staff', liveList_], liveGet: ['staff', liveGet_], liveSave: ['staff', liveSave_], liveRemove: ['staff', liveRemove_],
   liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
   fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
-  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
+  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
   ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
@@ -320,6 +320,43 @@ function ensureSheet_(ss, name) {
 /* แคชข้อมูลชีตใน CacheService (เร็วกว่าอ่านชีตทุกครั้งมาก) — เปลี่ยนเวอร์ชันทุกครั้งที่เขียน */
 const NO_CACHE = { Sessions: 1 };
 function cache_() { return CacheService.getScriptCache(); }
+/* ---------- v7.6 อัปเดตแบบเรียลไทม์ ----------
+ * 1) แก้ข้อมูลใน Google Sheet โดยตรง → ทริกเกอร์ onChange ของไฟล์นั้น (onDbChange) ล้างแคชทุกตารางของไฟล์ทันที
+ * 2) ไฟล์คะแนน (ที่มาของคะแนน) แก้ไข → ล้างแคชคะแนน (SCORE_V) · สำรอง: ตรวจเวลาแก้ไขไฟล์ทุก 20 วินาที
+ * 3) หน้าเว็บถาม syncStamp ทุก ~40 วินาที → มีการเปลี่ยนแปลงจึงโหลดหน้าปัจจุบันใหม่เบื้องหลัง */
+function chg_() { try { cache_().put('CHG_' + (tenant_().id || ''), id_(), 21600); } catch (e) {} }
+function syncStamp_(ctx) { return { s: String(cache_().get('CHG_' + (tenant_().id || '')) || ''), sc: String(props_().getProperty('SCORE_V') || '') }; }
+/** ล้างแคชทุกตารางของ Google Sheet ไฟล์หนึ่ง (ทุกรูปแบบคีย์: ไฟล์หลัก/ไฟล์ผู้ดูแล/ไฟล์ภาคเรียน) */
+function bumpSheet_(id) { id = String(id || ''); if (!id) return; const o = {};
+  Object.keys(SCHEMA).forEach(n => { if (NO_CACHE[n]) return; if (id === mainSheetId_()) o['v_' + mainSheetId_().slice(-8) + '!' + n] = id_(); o['v_' + id.slice(-10) + '#' + n] = id_(); o['v_' + id.slice(-10) + ':' + n] = id_(); });
+  try { cache_().putAll(o, 21600); } catch (e) {} }
+/** ทริกเกอร์ onChange ของไฟล์ข้อมูล/ไฟล์คะแนน (ทำงานเมื่อมีคนแก้ไขในชีตโดยตรง) */
+function onDbChange(e) {
+  try { const id = e && e.source && e.source.getId ? e.source.getId() : ''; if (!id) return;
+    const lu = 'lu_' + id; cache_().remove(lu);
+    if (scoreSheetIds_().indexOf(id) >= 0) props_().setProperty('SCORE_V', id_().slice(0, 6));
+    bumpSheet_(id); ['', ...Object.keys(tenants_())].forEach(t => cache_().put('CHG_' + t, id_(), 21600));
+  } catch (err) { console.error('onDbChange', err); }
+}
+/** Google Sheet ID ของที่มาของคะแนนทุกแหล่ง (ผู้ดูแลระบบ + ครู) */
+function scoreSheetIds_() { const out = [], add = u => { const m = String(u || '').match(/\/d\/([\w-]{20,})/) || String(u || '').match(/^([\w-]{25,})$/); if (m && out.indexOf(m[1]) < 0) out.push(m[1]); };
+  try { json_(cfg_().scoreSources, []).forEach(x => add(x && x.url)); } catch (e) {}
+  try { prows_('Users', 'g').forEach(u => { const p = json_(u.prefs, {}) || {}; (p.scoreSources || []).forEach(x => add(x && x.url)); }); } catch (e) {}
+  return out; }
+/** ติดตั้งทริกเกอร์ onChange ให้ไฟล์ข้อมูลทุกไฟล์ (ไฟล์หลัก ผู้ดูแลระบบแยก ภาคเรียน) + ไฟล์คะแนน — สูงสุด 16 ไฟล์ (ข้อจำกัด 20 ทริกเกอร์ของ Apps Script) */
+function ensureDbTriggers_(force) {
+  if (!force && cache_().get('TRG_OK')) return null;
+  const ids = [mainSheetId_()], add = x => { if (x && ids.indexOf(x) < 0) ids.push(x); };
+  try { Object.keys(tenants_()).forEach(t => add(tenants_()[t].sheetId)); } catch (e) {}
+  try { const keys = Object.keys(props_().getProperties()).filter(k => /^DB_MAP/.test(k)); keys.forEach(k => { const m = json_(props_().getProperty(k), {}) || {}; Object.keys(m).sort().reverse().forEach(t => add(m[t] && m[t].sheetId)); }); } catch (e) {}
+  scoreSheetIds_().forEach(add);
+  const want = ids.slice(0, 16), out = { added: 0, kept: 0, failed: 0 };
+  try { const have = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'onDbChange'), src = {};
+    have.forEach(t => { const sid = t.getTriggerSourceId(); if (want.indexOf(sid) < 0 || src[sid]) ScriptApp.deleteTrigger(t); else { src[sid] = 1; out.kept++; } });
+    want.forEach(id => { if (src[id]) return; try { ScriptApp.newTrigger('onDbChange').forSpreadsheet(id).onChange().create(); out.added++; } catch (e) { out.failed++; } });
+  } catch (e) { out.error = e.message; }
+  cache_().put('TRG_OK', '1', 6 * 3600); return out;
+}
 /** v7.3 อ่านเวอร์ชัน/จำนวนชิ้นแคชของทุกตารางในคำขอเดียว (getAll ครั้งเดียว แทนการเรียกทีละตาราง → เปิดหน้าเร็วขึ้น) */
 let VC_ = null;
 function verPrefetch_() { if (VC_) return; VC_ = {}; try { const parts = ['g', 'c'].concat(split_() ? ['t'] : []), ks = [];
@@ -327,7 +364,7 @@ function verPrefetch_() { if (VC_) return; VC_ = {}; try { const parts = ['g', '
     const got = cache_().getAll(ks); Object.keys(got).forEach(k => { if (got[k]) VC_[k] = got[k]; });
     const nk = Object.keys(VC_).map(k => 'n_' + k.slice(2) + VC_[k]), ng = nk.length ? cache_().getAll(nk) : {}; Object.keys(ng).forEach(k => { if (ng[k]) VC_[k] = ng[k]; }); } catch (e) {} }
 function ver_(name, part) { const k = 'v_' + ck_(name, part); verPrefetch_(); let v = VC_[k] || cache_().get(k); if (!v) { v = id_(); cache_().put(k, v, 21600); } VC_[k] = v; return v; }
-function bump_(name, part) { try { (part ? [part] : name === 'Users' ? ['g', split_() ? 't' : 'c'] : [partOf_(name)]).forEach(p => { const k = 'v_' + ck_(name, p), v = id_(); cache_().put(k, v, 21600); if (VC_) VC_[k] = v; }); } catch (e) {} }
+function bump_(name, part) { try { (part ? [part] : name === 'Users' ? ['g', split_() ? 't' : 'c'] : [partOf_(name)]).forEach(p => { const k = 'v_' + ck_(name, p), v = id_(); cache_().put(k, v, 21600); if (VC_) VC_[k] = v; }); if (!NO_CACHE[name] && name !== 'AuditLog' && name !== 'Notifications') chg_(); } catch (e) {} }
 function cacheGet_(name, part) {
   if (NO_CACHE[name]) return null;
   try {
@@ -903,7 +940,7 @@ function totalScore_(u) {
   // 2) แบบเดิม: เมนูลิงก์ชื่อ "ผลการเรียน"
   const menus = out ? [] : sys.concat(teacherMenus_(u)).filter(m => ok(m) && /ผลการเรียน|รวมคะแนน|คะแนนรวม/.test(m.name || '') && /docs\.google\.com\/spreadsheets\/d\//.test(m.url || ''));
   for (let i = 0; i < menus.length && !out; i++) { try { out = sheetTotal_(menus[i].url, u); if (out) out.menu = menus[i].name; } catch (e) {} }
-  try { cache_().put(ck, JSON.stringify(out), out ? 600 : 180); } catch (e) {}
+  try { cache_().put(ck, JSON.stringify(out), out ? 180 : 120); } catch (e) {} // v7.6 สั้นลง (ไฟล์คะแนนมีแคชตามเวลาแก้ไขอยู่แล้ว)
   return out;
 }
 /** หาคอลัมน์ "รวมคะแนนทั้งหมด" (หัวตารางกี่แถวก็ได้ / เซลล์รวม) แล้วหาแถวของนักเรียนจากรหัสนักเรียน (เซลล์ใดก็ได้ในแถว) หรือชื่อ-สกุล */
@@ -1005,7 +1042,7 @@ function sheetTotal_(url, u) {
   const id = (url.match(/\/d\/([\w-]{20,})/) || [])[1], gid = '';
   if (!id) return null;
   let tables = [], names = [];
-  let skey = ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : ''; if (lt) cache_().put('lu_' + id, lt, 60); } if (lt) skey = 'sht_' + id + '_' + lt; } catch (e) {} // v7.3 จำเวลาแก้ไขไฟล์ 60 วินาที (ลดการเรียก Drive) // v6.8 แคชตามเวลาแก้ไขไฟล์ (นักเรียนหลายคนอ่านไฟล์เดียวกันเร็วขึ้นมาก · แก้คะแนนแล้วเห็นทันที)
+  let skey = ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : ''; if (lt) cache_().put('lu_' + id, lt, 20); } if (lt) skey = 'sht_' + id + '_' + lt; } catch (e) {} // v7.3 จำเวลาแก้ไขไฟล์ 60 วินาที (ลดการเรียก Drive) // v6.8 แคชตามเวลาแก้ไขไฟล์ (นักเรียนหลายคนอ่านไฟล์เดียวกันเร็วขึ้นมาก · แก้คะแนนแล้วเห็นทันที)
   const hit = skey ? json_(getBig_(skey), null) : null;
   if (hit) { tables = hit.t; names = hit.n; }
   else try { const ss = SpreadsheetApp.openById(id), shs = ss.getSheets(); names = shs.map(sh => sh.getName()); tables = shs.map(sh => sh.getDataRange().getDisplayValues()); if (skey) putBig_(skey, JSON.stringify({ t: tables, n: names }), 3600); }
@@ -2590,7 +2627,7 @@ function saveSettings_(ctx, d) {
         if (k === 'logo' && v && !(imgOk_(v) || /^data:image\/svg\+xml;base64,/.test(v))) throw err_('โลโก้ไม่ถูกต้อง');
         if (k === 'themeColor' && !/^#[0-9a-f]{6}$/i.test(v)) throw err_('รหัสสีไม่ถูกต้อง');
         if (k === 'studentMenus') v = menus_(d.config[k]);
-        if (k === 'scoreSources') { v = scoreSources_(d.config[k]); props_().setProperty('SCORE_V', id_().slice(0, 6)); }
+        if (k === 'scoreSources') { v = scoreSources_(d.config[k]); props_().setProperty('SCORE_V', id_().slice(0, 6)); try { cache_().remove('TRG_OK'); } catch (e) {} }
         if (k === 'assignmentTypes') v = v.split(',').map(cleanSeg_).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 30).join(',') || CONFIG_DEFAULTS.assignmentTypes;
         const old = cfg_()[k];
         setCfg_(k, v);
@@ -2656,7 +2693,7 @@ function saveTermDb_(ctx, d) {
   if (did) { try { DriveApp.getFolderById(did).getName(); } catch (e) { throw err_('เปิดโฟลเดอร์ Google Drive นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); } }
   return lock_(() => {
     const m = dbMap_(); m[k] = { sheetId: sid, driveId: did, createdAt: (m[k] && m[k].createdAt) || now_() };
-    props_().setProperty(dbKey_(), JSON.stringify(m)); setupTermSheets_(sid);
+    props_().setProperty(dbKey_(), JSON.stringify(m)); setupTermSheets_(sid); try { cache_().remove('TRG_OK'); } catch (e) {}
     let copied = 0; if (from && from !== k) copied = copyAllTerm_(from, k);
     log_(ctx.user.id, 'term_db', k + ' ' + sid + (copied ? ' copied ' + copied : '')); settingsChanged_(ctx.user, 'ฐานข้อมูลภาคเรียน ' + k, 'db');
     const out = termDbList_(); out.copied = copied; return out;
@@ -3008,6 +3045,7 @@ function installTriggers_() {
   ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'eventJob').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('eventJob').timeBased().everyMinutes(10).create();
+  try { ensureDbTriggers_(true); } catch (e) {}
   return { ok: true };
 }
 /** Trigger รายวัน: เตือนงานใกล้ครบกำหนด, สำรองข้อมูล, ล้างเซสชันหมดอายุ */
@@ -3279,6 +3317,10 @@ function fileMeta_(id) {
 function fileData_(ctx, id) {
   id = str_(id, 80); const ck = 'fd_' + id, c = getBig_(ck); if (c) return c;
   const m = fileMeta_(id); if (!/^image\//.test(m.mime)) throw err_('ไม่ใช่ไฟล์รูปภาพ');
+  // v7.6 รูปใหญ่ (> 350 KB): ใช้ภาพย่อคุณภาพสูงจาก Drive (กว้างสุด 1600 px) → ขนาดเล็กลงมาก โหลดเร็ว และเก็บแคชได้
+  if (m.size > 350 * 1024 && !/svg|gif/.test(m.mime)) { try { const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + id + '?fields=thumbnailLink&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+      const tl = r.getResponseCode() < 300 ? (json_(r.getContentText(), {}) || {}).thumbnailLink : ''; if (tl) { const t = UrlFetchApp.fetch(tl.replace(/=s\d+$/, '') + '=s1600', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+        if (t.getResponseCode() < 300 && t.getBlob().getBytes().length > 2000) { const b = t.getBlob(), o2 = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()); putBig_(ck, o2, 21600); return o2; } } } catch (e) {} }
   if (m.size > 6 * 1024 * 1024) throw err_('ไฟล์รูปใหญ่เกินไป');
   const out = 'data:' + m.mime + ';base64,' + Utilities.base64Encode(m.f.getBlob().getBytes());
   putBig_(ck, out, 21600);
@@ -3286,7 +3328,9 @@ function fileData_(ctx, id) {
 }
 /** v6.9 ส่งไฟล์ทีละส่วน (5 MB) ผ่านระบบ → นักเรียนเปิด PDF/วิดีโอได้แม้ Google Workspace ห้ามแชร์สาธารณะ และไม่ต้องลงชื่อเข้าใช้ Google */
 function fileChunk_(ctx, id, start) {
-  const m = fileMeta_(id), CH = 5 * 1024 * 1024, st = Math.max(0, Math.floor(Number(start) || 0));
+  id = str_(id, 80); const mk = 'fm_' + id; let m = json_(cache_().get(mk), null); // v7.6 จำข้อมูลไฟล์ 10 นาที (ชิ้นถัดไปไม่ต้องตรวจซ้ำ) · ชิ้นละ 8 MB
+  if (!m) { const x = fileMeta_(id); m = { mime: x.mime, size: x.size, name: x.name, id: x.f.getId() }; cache_().put(mk, JSON.stringify(m), 600); } m.f = { getId: () => m.id };
+  const CH = 8 * 1024 * 1024, st = Math.max(0, Math.floor(Number(start) || 0));
   if (m.size > 600 * 1048576) throw err_('ไฟล์ใหญ่เกิน 600 MB — กรุณาดาวน์โหลดแทน');
   if (st >= m.size) return { data: '', start: st, size: m.size, mime: m.mime, name: m.name };
   const end = Math.min(m.size, st + CH) - 1;
@@ -3314,7 +3358,7 @@ function myScoreSources_(me) {
 function scoreBooks_(ctx) { const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c); return myScoreSources_(ctx.user).map(x => ({ id: x.id, name: x.name, terms: x.terms || [], courseNames: x.courseNames, areas: [...new Set((x.courseIds || []).map(c => cs[c] ? catArea_(cs[c].category) : '').filter(Boolean))], grades: x.grades || [], rooms: x.rooms || [], scope: x.scope, by: x.by || '' })); }
 function scoreBook_(ctx, id, refresh) {
   const x = myScoreSources_(ctx.user).find(y => y.id === String(id)); if (!x) throw err_('ไม่พบที่มาของคะแนนนี้', 'NOTFOUND');
-  const ck = 'sb_' + (props_().getProperty('SCORE_V') || '') + x.id; if (!refresh) { const c = getBig_(ck); if (c) return json_(c, null); }
+  const ck = 'sb_' + (props_().getProperty('SCORE_V') || '') + x.id + '_' + luOf_(srcUrl_(x.url)); if (!refresh) { const c = getBig_(ck); if (c) return json_(c, null); } // v7.6 แก้ไขไฟล์คะแนน → อ่านใหม่อัตโนมัติ
   const t = sheetTables_(srcUrl_(x.url), true), sheets = [];
   t.tables.forEach((tb, i) => { const b = parseBook_(tb); if (b && b.students.length) sheets.push(Object.assign({ name: (t.names || [])[i] || 'แผ่นงาน ' + (i + 1) }, b, { fxCols: fxCols_(b, t.fx && t.fx[i]) })); });
   // รหัสนักเรียนจากข้อมูลผู้ใช้งาน (จับคู่ชื่อ-สกุล) เมื่อในชีตไม่มีรหัส
@@ -3324,6 +3368,8 @@ function scoreBook_(ctx, id, refresh) {
   const out = { id: x.id, name: x.name, file: t.name, url: srcUrl_(x.url), editable: !!t.editable, courseNames: (x.courseIds || []).map(c => (cs[c] || {}).name).filter(Boolean), terms: x.terms || [], sheets: sheets, at: now_() };
   putBig_(ck, JSON.stringify(out), 900); return out;
 }
+/** v7.6 เวลาแก้ไขล่าสุดของไฟล์ (จำ 20 วินาที) */
+function luOf_(url) { const id = (String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/^([\w-]{25,})$/) || [])[1]; if (!id) return ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : '0'; cache_().put('lu_' + id, lt, 20); } return lt; } catch (e) { return ''; } }
 /** v7.1 คอลัมน์ที่เป็นสูตร (≥ ครึ่งหนึ่งของแถวนักเรียน) → แก้ไขในระบบไม่ได้ (คำนวณใหม่ในชีตอัตโนมัติ) */
 function fxCols_(b, fx) { if (!fx || !b) return []; const out = [], n = b.students.length;
   b.columns.forEach(c => { let k = 0; b.students.forEach(st => { const r = fx[st.row - 1]; if (r && r[c.j]) k++; }); if (n && k * 2 >= n) out.push(c.j); }); return out; }
@@ -3354,7 +3400,7 @@ function scoreBookEdit_(ctx, id, d) {
     if (out) { const byName = {}; rows_('Users').forEach(u => { if (u.role === 'student' && u.fullName) byName[nmKey_(u.fullName)] = u; });
       out.students.forEach(st => { if (st.code) return; const m = byName[nmKey_(st.name)] || byName[nmKey_(st.prefix + st.name)]; if (m) st.code = m.studentCode; }); }
     // ล้างแคชตารางคะแนนนี้ + แคชคะแนนรวมของนักเรียน (อ่านใหม่จากชีต)
-    try { const c = cache_(), k = 'sb_' + (props_().getProperty('SCORE_V') || '') + x.id; c.remove(k + '#n'); } catch (e) {}
+    try { cache_().remove('lu_' + fid); props_().setProperty('SCORE_V', id_().slice(0, 6)); chg_(); } catch (e) {} // v7.6 คะแนนเปลี่ยน → แคชคะแนนทุกแหล่งอ่านใหม่
     log_(ctx.user.id, d.del ? 'scoreRowDelete' : 'scoreEdit', x.name + ' · ' + sh.getName() + ' แถว ' + row + (d.name ? ' · ' + d.name : ''));
     return { sheet: out, changed: n, skipped: skipped }; });
 }

@@ -739,6 +739,16 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .att-dash{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--border)}.att-dash .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#dcfce7;color:#15803d;font-size:1.4rem;flex:none}
 .att-big{font-size:2rem;color:#15803d;line-height:1.1}
 .att-today-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:16px;margin-bottom:8px;background:var(--surface)}
+.att-page{display:flex;flex-direction:column;gap:16px;max-width:1100px}.att-sec{margin:0}.att-sec-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}.att-sec-h h5{font-weight:800;margin:0}.att-sec-h small{color:var(--muted)}
+.att-sec-ic{--ic:var(--blue);width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ic) 14%,transparent);color:var(--ic);font-size:1.15rem;flex:none}
+.att-tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}.att-tl .att-today-row{margin:0}.att-today-row .t{display:flex;flex-direction:column;line-height:1.15;min-width:72px}.att-today-row .t small{font-weight:600;opacity:.8;font-size:.75rem}.att-today-row.done{background:color-mix(in srgb,#16a34a 4%,var(--surface))}.att-st{flex:none}
+.att-scan{display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:22px;color:#fff;background:linear-gradient(120deg,var(--blue),color-mix(in srgb,var(--blue) 50%,#06b6d4));box-shadow:0 10px 30px color-mix(in srgb,var(--blue) 30%,transparent)}
+.att-scan.live{background:linear-gradient(120deg,#15803d,#22c55e);box-shadow:0 10px 30px rgba(22,163,74,.3)}.as-ic{position:relative;flex:none;width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:2.4rem}
+.as-ic .sm{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--blue);font-size:1rem;display:grid;place-items:center}.att-scan.live .as-ic .sm{color:#15803d}.as-tx{flex:1;min-width:0}.as-tx b{display:block;font-size:1.35rem;font-weight:800}.as-tx small{opacity:.92}
+.as-btn{flex:none;font-weight:800;border-radius:16px;padding:12px 22px;color:var(--blue)!important}.att-scan.live .as-btn{color:#15803d!important}
+.att-week{display:flex;flex-direction:column}.att-wday.is-today{background:color-mix(in srgb,var(--blue) 6%,transparent);border-radius:12px;padding-left:6px;padding-right:6px}.att-wslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;flex:1;min-width:0}.att-wslot{display:flex;flex-direction:column;min-width:0}
+.att-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.att-sec .empty{padding:14px 10px!important;min-height:0!important;flex-direction:row!important;gap:10px;justify-content:center}.att-sec .empty i{font-size:1.5rem!important;margin:0!important}.att-sec .empty .mb-3{margin:0!important}.att-sec .empty{display:flex;align-items:center}
+@media (max-width:767.98px){.att-scan{flex-wrap:wrap;padding:16px;gap:12px}.as-ic{width:60px;height:60px;font-size:1.9rem}.as-tx b{font-size:1.15rem}.as-btn{width:100%;padding:14px}.att-tl{grid-template-columns:1fr}.att-wday{flex-direction:column;gap:6px}.att-wday .wd{min-width:0;align-self:flex-start}.att-wslots{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .att-today-row.now{border:2px solid #16a34a;background:color-mix(in srgb,#16a34a 6%,var(--surface))}
 .att-today-row .t{text-align:center;padding:8px 10px;border-radius:12px;background:var(--blue-light);color:var(--blue);font-weight:800;font-size:.9rem;white-space:nowrap}
 .att-now{font-size:.85rem;padding:6px 12px}.att-now i{font-size:.6rem}
@@ -2768,8 +2778,16 @@ const HIDDEN_TITLES = { course: 'รายวิชา', lesson: 'บทเร�
 /** เมนูฝั่งครู: ผู้ดูแลระบบเห็นทุกเมนู · ครูผู้สอนไม่มีเมนูผู้ใช้งาน และ "ตั้งค่า" = บัญชีของฉัน */
 const staffNav = () => { const o = (J(S.config && S.config.staffMenus, {}) || {}).order || [], pos = (k, i) => { const j = o.indexOf(k); return j < 0 ? 1000 + i : j; };
   return NAV.admin.map((n, i) => [n, i]).sort((a, b) => pos(a[0][0], a[1]) - pos(b[0][0], b[1])).map(x => x[0]).map(n => !isAdm() && n[0] === 'settings' ? ['settings', 'ตั้งค่า', 'fa-gear', 1, 'ตั้งค่า'] : n); }; // v6.4 เรียงตามที่แอดมินตั้งค่า
+/** v7.6 อัปเดตเรียลไทม์: ถามเซิร์ฟเวอร์ทุก ~40 วินาทีว่ามีข้อมูลเปลี่ยน (รวมการแก้ไขใน Google Sheet โดยตรง) → โหลดหน้าปัจจุบันใหม่เบื้องหลัง */
+let SYNC = { t: 0, s: null, sc: null };
+function syncStart() { if (SYNC.t || (location.protocol === 'file:' && !window.CP_SYNC_TEST)) return; const tick = async () => { SYNC.t = setTimeout(tick, 38000 + Math.random() * 8000);
+    if (!S.user || !S.token || document.hidden || isDemo()) return;
+    try { const r = await call('syncStamp', [], { loader: false, retry: 0 }); const changed = SYNC.s !== null && (r.s !== SYNC.s || r.sc !== SYNC.sc); SYNC.s = r.s; SYNC.sc = r.sc;
+      if (changed) { CACHE.forEach(v => { v.t = 0; }); PC.clear(); if (!document.querySelector('.modal.show,.swal2-container,.aq-ov,.qr-ov') && !document.activeElement?.matches('input,textarea,select,[contenteditable]')) rerender(); } } catch (e) {} };
+  SYNC.t = setTimeout(tick, 6000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) { clearTimeout(SYNC.t); SYNC.t = setTimeout(tick, 800); } }); }
 function enterApp() {
-  LoginMusic.stop();
+  LoginMusic.stop(); syncStart();
   setTimeout(() => { let t = ''; try { t = sessionStorage.getItem('cp_att') || ''; } catch (e) {} if (t && S.user) attQrDo(t); }, 900); // v7.4 สแกน QR เช็คชื่อก่อนเข้าสู่ระบบ → เช็คชื่อให้หลังเข้าสู่ระบบ
   document.body.className = 'app' + (store.get('cp_side') === '0' ? ' collapsed' : '');
   $('#authView').classList.add('hidden'); $('#appView').classList.remove('hidden');
@@ -3025,13 +3043,13 @@ const DIMG = new Map();
 /* v6.8 รูปจาก Google Drive ที่เปิดไม่ได้ (ไม่ได้แชร์สาธารณะ / ย้ายภาคเรียน) → โหลดผ่านระบบแทนอัตโนมัติ */
 document.addEventListener('error', e => { const img = e.target; if (!img || img.tagName !== 'IMG' || img.dataset.dfb) return; const src = img.getAttribute('src') || '';
   const id = (src.match(/(?:\/d\/|[?&]id=|googleusercontent\.com\/d\/)([-\w]{25,})/) || [])[1]; if (!id || !/google/.test(src)) return; img.dataset.dfb = '1';
-  const hit = DIMG.get(id); const p = typeof hit === 'string' ? Promise.resolve(hit) : hit instanceof Promise ? hit : apiQ('fileData', id).catch(() => ''); DIMG.set(id, p);
+  const hit = DIMG.get(id); const p = typeof hit === 'string' ? Promise.resolve(hit) : hit instanceof Promise ? hit : fileDataC(id).catch(() => ''); DIMG.set(id, p);
   Promise.resolve(p).then(u => { if (u) { DIMG.set(id, u); img.src = u; } }); }, true);
 function hydrateImgs(root = document) {
   $$('img[data-dimg]:not([data-dl])', root).forEach(img => { const id = img.dataset.dimg; img.dataset.dl = '1';
     const hit = DIMG.get(id) || dimgLocal(id); if (typeof hit === 'string') { img.src = hit; return; }
     // 1) ลองรูปย่อของ Drive (เร็ว — ใช้ได้เมื่อผู้ชมมีสิทธิ์ในไฟล์) 2) ไม่ได้ → โหลดผ่านระบบ แล้วจำไว้ในเครื่อง
-    const viaApi = () => { const p = DIMG.get(id) instanceof Promise ? DIMG.get(id) : apiQ('fileData', id).catch(() => ''); DIMG.set(id, p);
+    const viaApi = () => { const p = DIMG.get(id) instanceof Promise ? DIMG.get(id) : fileDataC(id).catch(() => ''); DIMG.set(id, p);
       p.then(src => { if (src) { img.src = src; DIMG.set(id, src); dimgSave(id, src); } else img.closest('.cover')?.classList.add('noimg'); }); };
     if (hit instanceof Promise) return viaApi();
     const t = new Image(); let done = false; const to = setTimeout(() => { if (!done) { done = true; viaApi(); } }, 2500);
@@ -3678,7 +3696,7 @@ function swapModal(fn) {
   if (inst && el.classList.contains('show')) { el.addEventListener('hidden.bs.modal', () => setTimeout(fn, 0), { once: true }); inst.hide(); } else fn();
 }
 /** v7.4 ข้อมูลผู้ใช้รายบุคคล (รูปใหญ่ คลิกดูเต็ม + ข้อมูลทั้งหมด) */
-function userInfo(u, adm) {
+function userInfo(u, adm, onBack) {
   const age = d => { const b = toDate(d); if (!b || isNaN(b)) return ''; const n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 ? ` · อายุ ${a} ปี` : ''; };
   const R = (ic, k, v) => v ? `<div class="ui-r"><span class="ui-ic"><i class="fa-solid ${ic}"></i></span><div style="min-width:0"><small>${k}</small><b>${v}</b></div></div>` : '';
   const stu = u.role === 'student', ST2 = { active: ['ใช้งาน', 'ok'], pending: ['รออนุมัติ', 'warn'], disabled: ['ระงับ', 'danger'] }[u.status] || [esc(u.status || '-'), ''];
@@ -3694,7 +3712,8 @@ function userInfo(u, adm) {
     <div class="ui-sec"><div class="ui-sec-t"><i class="fa-solid fa-address-book"></i> ช่องทางการติดต่อ</div>${hasCt ? contactListHtml(u.contacts, u.email) : '<div class="ui-none"><i class="fa-regular fa-address-card"></i> ยังไม่ได้เพิ่มข้อมูลการติดต่อ</div>'}</div></div>`,
     `<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button>${adm || stu ? `<button class="btn btn-primary" id="uiEdit"><i class="fa-solid fa-pen"></i> แก้ไขข้อมูล</button>` : ''}`, 'modal-lg');
   const avb = $('[data-uiav]', m.body); if (avb) avb.onclick = () => { const src = $('img', avb).src; const ov = document.createElement('div'); ov.className = 'qr-ov ui-full'; ov.innerHTML = `<img src="${src}" alt="รูปโปรไฟล์ขนาดเต็ม"><button type="button" class="btn btn-light btn-icon ui-x" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>`; ov.onclick = () => ov.remove(); document.body.appendChild(ov); };
-  const ed = $('#uiEdit'); if (ed) ed.onclick = () => swapModal(() => userForm(u));
+  let leaving = false; const ed = $('#uiEdit'); if (ed) ed.onclick = () => { leaving = true; swapModal(() => userForm(u)); };
+  if (onBack) { const back = $('#modalFoot [data-bs-dismiss=modal]'); if (back) back.innerHTML = '<i class="fa-solid fa-arrow-left"></i> กลับไปหน้าห้อง'; $('#modal').addEventListener('hidden.bs.modal', () => { if (!leaving) setTimeout(onBack, 0); }, { once: true }); }
 }
 function showContacts(u) { modal('ข้อมูลการติดต่อ: ' + (u.prefix || '') + u.fullName, `<div class="d-flex gap-3 align-items-center mb-3">${avatarHtml(u, 64)}<div><b class="fs-5">${esc((u.prefix || '') + u.fullName)}</b><div class="text-muted small">${esc(roleTh(u))}${u.role === 'student' ? ` · ${esc(u.grade || '')}/${esc(u.room || '')} เลขที่ ${esc(u.classNo || '-')}` : ''}</div></div></div>${contactListHtml(u.contacts, u.email)}`, '', 'modal-md'); }
 
@@ -3773,7 +3792,7 @@ PAGES.users = { admin: true, async render(el, p = {}) {
     if (e.target.matches('[data-pick],[data-pickall]')) syncPick(root); };
   const handle = async e => {
     const t = k => e.target.closest(`[data-${k}]`)?.dataset[k];
-    const ui = t('uinfo'); if (ui && !e.target.closest('button,a,input')) { const u = find(ui); if (u) { const inM = !!e.target.closest('.modal'); return inM ? swapModal(() => userInfo(u, adm)) : userInfo(u, adm); } }
+    const ui = t('uinfo'); if (ui && !e.target.closest('button,a,input')) { const u = find(ui); if (u) { const inM = !!e.target.closest('.modal'); if (inM && S.uRoom) { const [g, r] = S.uRoom; return swapModal(() => userInfo(u, adm, () => { openRoom(g, r); setTimeout(() => { const x = $(`#modal [data-uinfo="${CSS.escape(u.id)}"]`); if (x) { x.scrollIntoView({ block: 'center' }); x.closest('tr')?.classList.add('att-hit'); setTimeout(() => x.closest('tr')?.classList.remove('att-hit'), 1500); } }, 450); })); } return inM ? swapModal(() => userInfo(u, adm)) : userInfo(u, adm); } } // v7.6 ปิดข้อมูลรายบุคคล → กลับไปหน้าห้องเดิม
     const rp = t('rprint'); if (rp) { const [g, r] = rp.split('|'); return printRooms([[g, r]]); }
     const pg = t('pg'); if (pg && e.target.closest('#uTbl')) { upage = +pg; draw(true); return $('#ul').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     const uv = t('uview'); if (uv) { S.uAll = uv === 'all'; $$('[data-uview]').forEach(b => { b.classList.toggle('btn-primary', b.dataset.uview === uv); b.classList.toggle('btn-soft', b.dataset.uview !== uv); }); return draw(); }
@@ -4490,7 +4509,7 @@ function pvToPng(svgEl, wpx, hpx) { return new Promise(res => { try { const c = 
 const pvImgData0 = src => new Promise(res => { if (/^data:/.test(src)) return res(src); fetch(src).then(r => r.ok ? r.blob() : null).then(b => { if (!b || !/^image\//.test(b.type)) return res(''); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(b); }).catch(() => res('')); });
 /** v6.9 รูปจาก Google Drive (เช่น โลโก้โรงเรียน) โหลดผ่านระบบเมื่อดึงตรงไม่ได้ → ฝังในไฟล์ Word/Google Doc ได้ */
 const pvImgData = async src => { const u = await pvImgData0(src); if (u) return u; const id = (String(src).match(/(?:\/d\/|[?&]id=|googleusercontent\.com\/d\/|^drive:)([-\w]{20,})/) || [])[1]; if (!id) return '';
-  const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const d = await (hit instanceof Promise ? hit : apiQ('fileData', id)); if (d) DIMG.set(id, d); return d || ''; } catch (e) { return ''; } };
+  const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const d = await (hit instanceof Promise ? hit : fileDataC(id)); if (d) DIMG.set(id, d); return d || ''; } catch (e) { return ''; } };
 /* ===== v7.2 ตัวสร้างไฟล์ Word (.docx) ในเครื่อง — ข้อความ/ตาราง/รูป/ระยะ/แบบอักษรตรงหน้าตัวอย่าง (ฝังแบบอักษรให้ Word) ===== */
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const DX = (() => {
@@ -5153,14 +5172,24 @@ const KIND_TH = { image: 'รูปภาพ', video: 'วิดีโอ', audi
 const thumbUrl = f => { const id = f.id || driveId(f.url); return id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w480` : ''; };
 /* ====== v6.9 เปิดไฟล์จาก Google Drive ผ่านระบบ (ไม่ต้องแชร์สาธารณะ / ไม่ต้องลงชื่อเข้าใช้ Google) ======
  * PDF → แสดงด้วย pdf.js (ทุกอุปกรณ์รวมมือถือ) · วิดีโอ/เสียง → เล่นจากไฟล์ที่โหลดผ่านระบบ · ดาวน์โหลดผ่านระบบ */
+/* v7.6 แคชไฟล์ถาวรในเครื่อง (IndexedDB): รูป/PDF/วิดีโอที่เคยเปิด เปิดซ้ำได้ทันทีแม้ปิดเว็บไปแล้ว (เก็บ 7 วัน) */
+const IDB = (() => { let dbp = null; const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open('cp_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+  const tx = (m, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('f', m), q = fn(t.objectStore('f')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
+  return { get: k => tx('readonly', st => st.get(k)).then(v => v && Date.now() - (v.t || 0) < 7 * 864e5 ? v : null).catch(() => null), set: (k, v) => tx('readwrite', st => st.put(Object.assign({ t: Date.now() }, v), k)).catch(() => null), del: k => tx('readwrite', st => st.delete(k)).catch(() => null) }; })();
+const FDI = new Map();
+function fileDataC(id) { if (FDI.has(id)) return FDI.get(id);
+  const p = (async () => { const h = await IDB.get('d_' + id); if (h && h.data) return h.data; const d = await apiQ('fileData', id); if (d) IDB.set('d_' + id, { data: d }); return d; })();
+  FDI.set(id, p); p.catch(() => FDI.delete(id)); return p; }
 const PXY = new Map();
 const b64u8 = b => { const s = atob(b || ''), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 function driveBlob(id, onp) { if (PXY.has(id)) return PXY.get(id);
-  const p = (async () => { const first = await call('fileChunk', [id, 0], { loader: false, retry: 2 }); const p0 = b64u8(first.data), step = p0.length || 1; let got = p0.length; onp && onp(got / (first.size || 1));
+  const p = (async () => { const hit = await IDB.get('b_' + id); if (hit && hit.blob) { onp && onp(1); return { url: URL.createObjectURL(hit.blob), mime: hit.mime, name: hit.name, size: hit.size, cached: true }; }
+    const first = await call('fileChunk', [id, 0], { loader: false, retry: 2 }); const p0 = b64u8(first.data), step = p0.length || 1; let got = p0.length; onp && onp(got / (first.size || 1));
     const starts = []; for (let s0 = got; s0 < first.size; s0 += step) starts.push(s0); const res = new Array(starts.length); let k = 0;
     const worker = async () => { while (k < starts.length) { const i = k++; const r = await call('fileChunk', [id, starts[i]], { loader: false, retry: 2 }); res[i] = b64u8(r.data); got += res[i].length; onp && onp(got / first.size); } };
-    await Promise.all([worker(), worker(), worker()]);
-    return { url: URL.createObjectURL(new Blob([p0].concat(res), { type: first.mime || 'application/octet-stream' })), mime: first.mime, name: first.name, size: first.size }; })();
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    const blob = new Blob([p0].concat(res), { type: first.mime || 'application/octet-stream' }); if (first.size <= 80 * 1048576) IDB.set('b_' + id, { blob, mime: first.mime, name: first.name, size: first.size });
+    return { url: URL.createObjectURL(blob), mime: first.mime, name: first.name, size: first.size }; })();
   PXY.set(id, p); p.catch(() => PXY.delete(id)); return p; }
 let PDFJS = null;
 const loadPdfJs = () => PDFJS || (PDFJS = new Promise((res, rej) => { const B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', sc = document.createElement('script'); sc.src = B + 'pdf.min.js';
@@ -6112,7 +6141,7 @@ function toolQr(B) {
   const pick = (accept, cb) => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); };
   const lgNow = () => { const n = $('#qrLgNow'); if (n) n.innerHTML = st.logoUrl ? `<img src="${st.logoUrl}" alt="">` : ''; };
   const setLogo = async src => { try { st.logo = await loadImg(src); st.logoUrl = src; lgNow(); draw(); } catch (e) { toast('ใช้รูปนี้ไม่ได้', 'warning'); } };
-  const srcOf = async v => { v = String(v || ''); if (/^drive:[\w-]{20,}$/.test(v)) { try { return await apiQ('fileData', v.slice(6)); } catch (e) { return ''; } } return v; }; // v7.4 โลโก้/กรอบที่เก็บใน Drive
+  const srcOf = async v => { v = String(v || ''); if (/^drive:[\w-]{20,}$/.test(v)) { try { return await fileDataC(v.slice(6)); } catch (e) { return ''; } } return v; }; // v7.4 โลโก้/กรอบที่เก็บใน Drive
   B.onclick = async e => {
     const d = e.target.closest('[data-dot]'); if (d) { st.dot = d.dataset.dot; $$('[data-dot]', B).forEach(b => b.classList.toggle('on', b === d)); persist(); return draw(); }
     const id = e.target.closest('button')?.id;
@@ -6357,7 +6386,7 @@ async function fontEmbedCss(fam) { fam = docFontOk(fam); if (/^TH /.test(fam)) f
   FONT_CSS.set(fam, p); return p; }
 const embedSvgFont = (svg, css) => css ? svg.replace(/(<svg[^>]*>)/, `$1<defs><style>${css.replace(/</g, '')}</style></defs>`) : svg;
 async function logoData() { const lg = effCfg().logo || ''; if (!lg || /^data:/.test(lg)) return lg; const id = driveId(lg) || (String(lg).match(/^drive:([-\w]{20,})/) || [])[1] || (String(lg).match(/googleusercontent\.com\/d\/([-\w]{20,})/) || [])[1];
-  if (id) { const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const u = await (hit instanceof Promise ? hit : apiQ('fileData', id)); if (u) { DIMG.set(id, u); return u; } } catch (e) {} }
+  if (id) { const hit = DIMG.get(id); if (typeof hit === 'string') return hit; try { const u = await (hit instanceof Promise ? hit : fileDataC(id)); if (u) { DIMG.set(id, u); return u; } } catch (e) {} }
   try { const u = await pvImgData(lg); if (u) return u; } catch (e) {} return ''; }
 async function sheetHtmlF(ex, copies = 1) { const lg = await logoData(); return sheetHtml(ex, copies, lg); }
 /** v7.2 QR รหัสข้อสอบเป็นภาพ (ใช้ในไฟล์ Word แทนจุดเล็ก ๆ หลายร้อยจุด) */
@@ -8347,15 +8376,19 @@ const tDot = t => esc(String(t || '').replace(':', '.'));
 PAGES.attend = { async render(el) {
   const d = await apiQ('myAttend'), today = d.slots.filter(x => x.today);
   const stTxt = x => x.rec ? attChip(x.rec.st) + (x.rec.at ? ` <small class="text-muted">${esc(String(x.rec.at).slice(11, 16))} น.</small>` : '') : x.open ? '' : x.past ? '<span class="chip">หมดเวลาเช็คชื่อ</span>' : '<span class="chip">ยังไม่ถึงเวลา</span>';
-  el.innerHTML = `<div class="page-head"><h3>เช็คชื่อ<small class="d-block fs-6 text-muted fw-semibold mt-1">วัน${DAY_TH[d.today.dow]}ที่ ${thDate(d.today.date)} · สแกน QR ของคาบบนหน้าจอครู เพื่อเช็คชื่อด้วยตนเอง</small></h3></div>
-    <div class="row g-3"><div class="col-lg-8">
-      <div class="card-x mb-3"><h5 class="fw-bold mb-3"><i class="fa-solid fa-calendar-day text-primary me-2"></i>รายวิชาวันนี้</h5>
-      ${today.length ? today.map(x => `<div class="att-today-row ${x.open ? 'now' : ''}"><div class="t">${tDot(x.start)} - ${tDot(x.end)} น.</div><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ครู${esc(x.ownerName)}${x.open ? ' · <b class="text-success">กำลังเรียน</b>' : ''}</small></div>
-        <div class="text-end">${x.rec ? stTxt(x) : x.open ? '<span class="chip ok att-now"><i class="fa-solid fa-circle fa-beat-fade"></i> กำลังเรียน</span>' : stTxt(x)}</div></div>`).join('') : empty('fa-mug-hot', 'วันนี้ไม่มีรายวิชาในตารางเรียน')}</div>
-      <div class="card-x mb-3"><h5 class="fw-bold mb-3"><i class="fa-solid fa-table-cells text-primary me-2"></i>ตารางเรียนของฉัน</h5>
-      ${d.slots.length ? [1, 2, 3, 4, 5, 6, 7].filter(dw => d.slots.some(x => x.day === dw)).map(dw => `<div class="att-wday"><b class="wd d${dw}">${DAY_TH[dw]}</b><div class="d-flex flex-wrap gap-2">${d.slots.filter(x => x.day === dw).map(x => `<span class="att-wslot"><small>${tDot(x.start)} - ${tDot(x.end)} น.</small> ${esc(x.courseName)}</span>`).join('')}</div></div>`).join('') : '<div class="text-muted small">ครูยังไม่ได้จัดตารางสอนที่มีชื่อของคุณ</div>'}</div>
-    </div><div class="col-lg-4 order-first order-lg-0"><button type="button" class="card-x scan-cta" id="aqScan" aria-label="สแกน QR เช็คชื่อ"><span class="scan-ic"><i class="fa-solid fa-qrcode"></i><i class="fa-solid fa-camera sm"></i></span><b>สแกน QR เช็คชื่อ</b><small>แตะเพื่อเปิดกล้อง แล้วสแกน QR ของคาบบนหน้าจอครู</small>${today.some(x => x.open && !x.rec) ? '<span class="chip ok mt-1"><i class="fa-solid fa-circle fa-beat-fade"></i> มีคาบที่กำลังเรียนอยู่ตอนนี้</span>' : ''}</button></div>
-      <div class="col-12"><div class="card-x"><h5 class="fw-bold mb-2"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>ประวัติการเช็คชื่อ</h5><div class="d-flex flex-wrap gap-1 mb-2">${ATT_KEYS.map(k => attChip(k, d.summary[k])).join('')}</div><div id="ahBox"></div></div></div></div>`;
+  // v7.6 ลำดับ: รายวิชาวันนี้ → สแกน QR เช็คชื่อ → ตารางเรียนของฉัน → ประวัติการเช็คชื่อ
+  const nowC = today.find(x => x.open && !x.rec), doneN = today.filter(x => x.rec).length;
+  el.innerHTML = `<div class="page-head"><h3>เช็คชื่อ<small class="d-block fs-6 text-muted fw-semibold mt-1">วัน${DAY_TH[d.today.dow]}ที่ ${thDate(d.today.date)}</small></h3></div>
+    <div class="att-page">
+    <section class="card-x att-sec"><div class="att-sec-h"><span class="att-sec-ic"><i class="fa-solid fa-calendar-day"></i></span><div class="flex-fill"><h5>รายวิชาวันนี้</h5><small>${today.length ? `${today.length} คาบ · เช็คชื่อแล้ว ${doneN}/${today.length}` : 'ไม่มีคาบเรียนวันนี้'}</small></div></div>
+      ${today.length ? `<div class="att-tl">${today.map(x => `<div class="att-today-row ${x.open ? 'now' : ''} ${x.rec ? 'done' : ''}"><div class="t"><b>${tDot(x.start)}</b><small>${tDot(x.end)} น.</small></div><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ครู${esc(x.ownerName)}</small></div>
+        <div class="text-end att-st">${x.rec ? stTxt(x) : x.open ? '<span class="chip ok att-now"><i class="fa-solid fa-circle fa-beat-fade"></i> กำลังเรียน</span>' : stTxt(x)}</div></div>`).join('')}</div>` : empty('fa-mug-hot', 'วันนี้ไม่มีรายวิชาในตารางเรียน')}</section>
+    <section class="att-scan ${nowC ? 'live' : ''}"><div class="as-ic"><i class="fa-solid fa-qrcode"></i><i class="fa-solid fa-camera sm"></i></div><div class="as-tx"><b>สแกน QR เช็คชื่อ</b><small>${nowC ? `กำลังเรียน <b>${esc(nowC.courseName)}</b> · สแกน QR บนหน้าจอครูเพื่อเช็คชื่อ` : 'สแกน QR ของคาบบนหน้าจอครู เพื่อเช็คชื่อด้วยตนเอง'}</small></div>
+      <button type="button" class="btn btn-light btn-lg as-btn" id="aqScan"><i class="fa-solid fa-camera"></i> เปิดกล้องสแกน</button></section>
+    <section class="card-x att-sec"><div class="att-sec-h"><span class="att-sec-ic" style="--ic:#7c3aed"><i class="fa-solid fa-table-cells"></i></span><div class="flex-fill"><h5>ตารางเรียนของฉัน</h5><small>${d.slots.length} คาบต่อสัปดาห์</small></div></div>
+      ${d.slots.length ? `<div class="att-week">${[1, 2, 3, 4, 5, 6, 7].filter(dw => d.slots.some(x => x.day === dw)).map(dw => `<div class="att-wday ${dw === d.today.dow ? 'is-today' : ''}"><b class="wd d${dw}">${DAY_TH[dw]}</b><div class="att-wslots">${d.slots.filter(x => x.day === dw).map(x => `<span class="att-wslot"><small>${tDot(x.start)} - ${tDot(x.end)}</small><span class="text-truncate">${esc(x.courseName)}</span></span>`).join('')}</div></div>`).join('')}</div>` : '<div class="text-muted small">ครูยังไม่ได้จัดตารางสอนที่มีชื่อของคุณ</div>'}</section>
+    <section class="card-x att-sec"><div class="att-sec-h"><span class="att-sec-ic" style="--ic:#0e7490"><i class="fa-solid fa-clock-rotate-left"></i></span><div class="flex-fill"><h5>ประวัติการเช็คชื่อ</h5><small>${d.history.length} รายการ</small></div></div><div class="att-sum">${ATT_KEYS.map(k => attChip(k, d.summary[k])).join('')}</div><div id="ahBox"></div></section>
+    </div>`;
   // v6.1 ประวัติการเช็คชื่อ: หน้าละ 3 รายการ
   let hp = 1; const HPP = 3, drawH = () => { const B = $('#ahBox'); if (!B) return; const n = d.history.length, pages = Math.max(1, Math.ceil(n / HPP)); hp = Math.min(Math.max(1, hp), pages);
     B.innerHTML = n ? tableHtml(['วันที่', 'คาบ', 'รายวิชา', 'สถานะ', 'หมายเหตุ'], d.history.slice((hp - 1) * HPP, hp * HPP).map(h => [thDate(h.date), esc(h.period), esc(h.courseName), attChip(h.st), esc(h.note || '-')]))
