@@ -31,6 +31,7 @@
       getValues() { const d = data(), out = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push(((d[r-1+i]||[])[c-1+j]) ?? ''); out.push(row); } return out; },
       setValues(v) { const d = data(); for (let i = 0; i < nr; i++) { d[r-1+i] = d[r-1+i] || []; for (let j = 0; j < nc; j++) { let x = v[i][j]; if (typeof x === 'string' && x[0] === "'") x = x.slice(1); d[r-1+i][c-1+j] = x; } } persist(); return self; },
       setValue(x) { return self.setValues([[x]]); },
+      getFormulas() { return self.getValues().map(r => r.map(x => typeof x === 'string' && x[0] === '=' ? x : '')); },
       setNumberFormat() { return self; }, setFontWeight() { return self; }, setBackground() { return self; }
     };
     return self;
@@ -46,6 +47,7 @@
       getDataRange() { return Range(name, 1, 1, Math.max(lastRow(), 1), Math.max(this.getLastColumn(), 1), bid); },
       appendRow(row) { const a = d(), n = lastRow(); a[n] = row.map(x => typeof x === 'string' && x[0] === "'" ? x.slice(1) : x); a.length = n + 1; persist(); },
       deleteRow(r) { d().splice(r - 1, 1); persist(); },
+      deleteRows(r, n) { d().splice(r - 1, n); persist(); },
       setFrozenRows() {}, clearContents() { BK(bid)[name] = []; persist(); }
     };
   }
@@ -53,9 +55,9 @@
     return { getId: () => id, getName: () => 'Classroom PLus DB', getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id,
       getSheets: () => Object.keys(BK(id)).map(n => Sheet(n, id)), getSheetByName: n => BK(id)[n] ? Sheet(n, id) : null, insertSheet: n => { BK(id)[n] = []; persist(); return Sheet(n, id); }, deleteSheet: sh => { delete BK(id)[sh.getName()]; persist(); } };
   }
-  G.SpreadsheetApp = { openById: id => { if (/^bad/.test(id)) throw new Error('not found'); return Spreadsheet(id); },
+  G.SpreadsheetApp = { flush: () => {}, openById: id => { if (/^bad/.test(id)) throw new Error('not found'); return Spreadsheet(id); },
     create: n => { const id = 'book' + Math.random().toString(36).slice(2, 12) + 'xxxxxxxxxxxxxxxxxx'; DB.books = DB.books || {}; DB.books[id] = {}; persist(); return Spreadsheet(id); } };
-  G.PropertiesService = { getScriptProperties: () => ({ getProperty: k => DB.props[k] ?? null, setProperty: (k, v) => { DB.props[k] = String(v); persist(); }, setProperties: o => { Object.assign(DB.props, o); persist(); } }) };
+  G.PropertiesService = { getScriptProperties: () => ({ getProperty: k => DB.props[k] ?? null, setProperty: (k, v) => { DB.props[k] = String(v); persist(); }, setProperties: o => { Object.assign(DB.props, o); persist(); }, deleteProperty: k => { delete DB.props[k]; persist(); } }) };
   const cache = {};
   G.CacheService = { getScriptCache: () => ({ get: k => cache[k] && cache[k].e > Date.now() ? cache[k].v : null, put: (k, v, s) => { if (String(v).length > 100000) throw new Error('cache value too large'); cache[k] = { v: String(v), e: Date.now() + (s || 600) * 1000 }; }, remove: k => { delete cache[k]; },
     getAll: ks => { const o = {}; ks.forEach(k => { if (cache[k] && cache[k].e > Date.now()) o[k] = cache[k].v; }); return o; },
@@ -73,17 +75,19 @@
     DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
     computeDigest: (a, s) => sha256(utf8(s)).map(b => b > 127 ? b - 256 : b),
     base64EncodeWebSafe: bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_'),
+    base64Encode: b => { const a = (b && b.getBytes ? b.getBytes() : b) || []; if (typeof Buffer !== 'undefined') return Buffer.from(a).toString('base64'); let x = ''; a.forEach(c => x += String.fromCharCode(c & 255)); return btoa(x); },
     base64Decode: s => Array.from(typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'), ch => ch.charCodeAt(0)),
     parseCsv: t => String(t).split(/\r?\n/).filter(Boolean).map(l => l.split(',')),
     newBlob: (bytes, mime, name) => ({ bytes, mime, name, getContentType: () => mime })
   };
   const file = (id, name, size) => ({ getId: () => id, getName: () => name, getUrl: () => 'https://drive.google.com/file/d/' + id + '/view', getSize: () => size,
     setSharing() {}, setDescription(d) { if (DB.files[id]) { DB.files[id].desc = d; persist(); } }, getDescription: () => (DB.files[id] || {}).desc || '', setTrashed() { delete DB.files[id]; persist(); }, getDateCreated: () => new Date(DB.files[id] ? DB.files[id].at : Date.now()),
+    getParents() { const p = (DB.files[id] || {}).folder; let d = !p; return { hasNext: () => !d, next: () => { d = true; return folder(p); } }; }, isTrashed: () => false, getMimeType: () => (DB.files[id] || {}).mime || 'image/png', getBlob: () => ({ getBytes: () => (DB.files[id] || {}).bytes || [137, 80, 78, 71], getContentType: () => (DB.files[id] || {}).mime || 'image/png' }), getOwner: () => null, getSharingAccess: () => 1,
     moveTo() {}, makeCopy(n, folder) { return folder.createFile({ bytes: [], name: n, mime: 'application/vnd.google-apps.spreadsheet' }); } });
   const folder = (path) => ({
-    getName: () => path, getId: () => path, getFoldersByName: n => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder(path + '/' + n); } }; },
+    getName: () => path, getId: () => path.split('/').length > 1 ? path : path, getParents() { const i = path.lastIndexOf('/'); let d = i < 0; return { hasNext: () => !d, next: () => { d = true; return folder(path.slice(0, i)); } }; }, getFoldersByName: n => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folder(path + '/' + n); } }; },
     createFolder: n => folder(path + '/' + n),
-    createFile(blob) { const id = 'f' + Math.random().toString(36).slice(2, 14) + 'xxxxxxxxxxxxxxxx'; DB.files[id] = { name: blob.name, folder: path, size: blob.bytes.length, at: Date.now() }; persist(); return file(id, blob.name, blob.bytes.length); },
+    createFile(blob) { const id = 'f' + Math.random().toString(36).slice(2, 14) + 'xxxxxxxxxxxxxxxx'; DB.files[id] = { name: blob.name, folder: path, size: blob.bytes.length, at: Date.now(), mime: blob.mime, bytes: blob.bytes.length < 400000 ? Array.from(blob.bytes) : null }; persist(); return file(id, blob.name, blob.bytes.length); },
     getFiles() { const ids = Object.keys(DB.files).filter(k => DB.files[k].folder === path); let i = 0; return { hasNext: () => i < ids.length, next: () => { const k = ids[i++]; return file(k, DB.files[k].name, DB.files[k].size); } }; }
   });
   G.DriveApp = { getFolderById: id => folder(id), getFileById: id => DB.files[id] ? file(id, DB.files[id].name, DB.files[id].size) : (id.length > 30 ? file(id, 'sheet', 0) : (() => { throw new Error('not found'); })()), Access: { ANYONE_WITH_LINK: 1 }, Permission: { VIEW: 1 } };
@@ -102,7 +106,7 @@
   } };
   const triggers = [];
   G.ScriptApp = { getOAuthToken: () => 'fake-token', getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/DEMO/exec' }), getProjectTriggers: () => triggers, deleteTrigger: t => triggers.splice(triggers.indexOf(t), 1),
-    newTrigger: fn => { const t = { getHandlerFunction: () => fn }; const ch = { timeBased: () => ch, everyDays: () => ch, atHour: () => ch, inTimezone: () => ch, create: () => { triggers.push(t); return t; } }; return ch; } };
+    newTrigger: fn => { let src = ''; const t = { getHandlerFunction: () => fn, getTriggerSourceId: () => src }; const ch = { forSpreadsheet: id => { src = String(id && id.getId ? id.getId() : id); return ch; }, onChange: () => ch, onEdit: () => ch, timeBased: () => ch, everyDays: () => ch, everyMinutes: () => ch, atHour: () => ch, inTimezone: () => ch, create: () => { triggers.push(t); return t; } }; return ch; } };
   G.ContentService = { MimeType: { JSON: 'json' }, createTextOutput: s => ({ content: s, setMimeType() { return this; }, getContent() { return s; } }) };
   G.HtmlService = { createHtmlOutputFromFile: () => ({ setTitle() { return this; }, addMetaTag() { return this; } }) };
 })(typeof window !== 'undefined' ? window : globalThis);

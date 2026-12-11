@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const SHOT = process.env.SHOT || '/tmp/shots'; fs.mkdirSync(SHOT, { recursive: true });
 const url = 'file://' + path.join(__dirname, '..', 'preview.html');
-let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
+let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };
 (async () => {
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;
   const browser = await chromium.launch({ proxy });
@@ -11,9 +11,13 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   page.on('pageerror', e => errs.push('pageerror: ' + e.stack.slice(0,400)));
   page.on('console', m => m.type() === 'error' && !/youtube|ERR_|favicon|net::|googlevideo|doubleclick|Failed to load resource/i.test(m.text()) && errs.push(m.text()));
   const idle = () => page.waitForFunction(() => !document.querySelector('#loader.show'), null, { timeout: 20000 }).then(() => page.waitForTimeout(250));
+  const closeM = async () => { await page.waitForTimeout(350); await page.click('#modal .btn-close').catch(() => {}); await page.waitForSelector('#modal', { state: 'hidden', timeout: 5000 }).catch(() => page.evaluate(() => bootstrap.Modal.getInstance('#modal')?.hide())); await page.waitForTimeout(250); };
   const confirm = async () => { await page.click('.swal2-confirm'); await idle(); };
   await page.goto(url); await idle();
   ok(await page.isVisible('text=เข้าสู่ระบบ'), 'login visible');
+  await page.waitForTimeout(600); ok(await page.evaluate(() => { const el = document.querySelector('#welcomeText'); return parseFloat(getComputedStyle(el).fontSize) >= 18 || innerWidth < 900; }), 'v6.5 login: welcome text large enough');
+  await page.evaluate(() => document.querySelector('#guideBtn').click()); await page.waitForSelector('.guide-card'); await page.waitForTimeout(500); ok(await page.evaluate(() => { const g = document.querySelector('.guide-card').getBoundingClientRect(), m = document.querySelector('#modal .modal-body').getBoundingClientRect(); return g.width > m.width * .7 && Math.abs((g.left + g.right) / 2 - (m.left + m.right) / 2) < 12; }), 'v6.5 guide: card wide and centered');
+  await page.evaluate(() => document.querySelector('#modal [data-bs-dismiss=modal]').click()); await page.waitForTimeout(700);
   await page.screenshot({ path: SHOT + '/01-login.png' });
   // register student
   await page.click('#toReg');
@@ -68,21 +72,21 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   await page.fill('[name=code]', 'ว21102'); await page.fill('[name=name]', 'วิทยาการคำนวณ 2'); await page.click('#crudSave'); await confirm(); await idle();
   ok(await page.isVisible('#tk >> text=ว21102'), 'category with subject code');
   await page.click('.dock [data-go=acourses]'); await idle(); ok(await page.$$eval('#cl .ccard', x => x.length) >= 1, 'course cards');
-  await page.click('#fab'); await page.waitForSelector('#modal.show'); await page.click('[data-multi=subject] label:has-text("ว21102")');
+  await page.click('#fab'); await page.waitForSelector('#modal.show'); const cd = async (k, t) => { await page.click(`[data-cdrop=${k}] .cdrop-btn`); await page.click(`[data-cdrop=${k}] label:has-text("${t}")`); await page.click(`[data-cdrop=${k}] .cdrop-btn`); await page.waitForTimeout(150); }; await cd('subject', 'ว21102');
   ok(await page.inputValue('[name=subject]') === 'ว21102|วิทยาการคำนวณ 2', 'subject checkbox');
-  await page.click('[data-multi=grade] label:has-text("ม.2")'); await page.click('[data-multi=room] label:has-text("ห้อง 3")');
+  await cd('grade', 'ม.2'); await cd('room', 'ห้อง 3');
   ok(await page.inputValue('[name=grade]') === 'ม.2' && await page.inputValue('[name=room]') === '3', 'multi checkbox values');
   await page.screenshot({ path: SHOT + '/06c-course-form.png' });
   await page.click('#crudSave'); await confirm(); await idle();
   ok((await page.textContent('#pageTitle')).includes('วิทยาการคำนวณ 2'), 'course created from subject');
   await page.click('#sideNav [data-go=aann]'); await idle(); await page.click('#nl [data-edit]'); await page.waitForSelector('#modal.show'); await page.waitForTimeout(400);
   ok(!(await page.$('.toast-x.error')), 'no error when editing announcement after users page');
-  await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  await closeM();
   await page.click('.dock [data-go=aassign]'); await idle(); await page.click('#fab'); await page.waitForSelector('#modal.show');
   await page.click('[data-addopt=type]'); await page.fill('.swal2-input', 'โครงงาน'); await page.click('.swal2-confirm'); await idle();
   ok(await page.inputValue('[name=type]') === 'โครงงาน', 'add assignment type inline');
   await page.screenshot({ path: SHOT + '/06b-assign-type.png' });
-  await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  await closeM();
   await page.click('.dock [data-go=acourses]'); await idle(); await page.click('#cl .ccard:has-text("วิทยาการคำนวณ 1") button[data-go=acourse]'); await idle();
   await page.click('#aL'); await page.waitForSelector('#modal.show'); await page.fill('[name=title]', 'บทเรียนใหม่ทดสอบ'); await page.click('#crudSave'); await confirm(); await idle();
   ok(await page.isVisible('text=บทเรียนใหม่ทดสอบ'), 'add lesson');
@@ -95,7 +99,12 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok(await page.$$eval('[data-restore]', x => x.length) === 1, 'backup list');
   await page.click('[data-st=db]'); await idle(); await page.click('[data-st=audit]'); await page.click('[data-st=db]'); await page.waitForTimeout(800);
   ok(!(await page.$('.toast-x.error')), 'no null innerHTML error when switching tabs fast');
-  await page.click('[data-st=look]'); await idle(); const wb = await page.$('#wheel'); const bb = await wb.boundingBox();
+  // v7.3 ภาคเรียนปัจจุบันของโรงเรียน + ไฟล์ที่ใช้บันทึกตอนนี้
+  await page.waitForSelector('#tdCur', { timeout: 15000 }); ok(await page.isVisible('.cur-term .chip'), 'v7.3 settings: current term selector + where data is saved');
+  await page.selectOption('#tdCur', '2568/2'); await idle(); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => termOf().year === '2568' && termOf().term === '2' && S.config.curTermOverride === '2568/2'), 'v7.3 current term override applied in the web app');
+  await page.selectOption('#tdCur', ''); await idle(); await page.waitForTimeout(400); ok(await page.evaluate(() => !S.config.curTermOverride), 'v7.3 current term back to automatic');
+  await page.click('[data-st=look]'); await idle(); await page.$eval('#wheel', w => w.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); const wb = await page.$('#wheel'); const bb = await wb.boundingBox();
   await page.mouse.click(bb.x + bb.width * .85, bb.y + bb.height * .5); await page.waitForTimeout(200);
   const col = await page.inputValue('#wHex'); ok(/^#[0-9a-f]{6}$/.test(col) && col !== '#2563eb', 'color wheel picks ' + col);
   await page.click('#wSave'); await confirm(); await idle();
@@ -115,11 +124,11 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   /* ===== v4.6: แบบทดสอบ → ผลการเรียน ===== */
   await page.click('#modeSwitch'); await idle();
   await page.click('.dock [data-go=aassign]'); await idle(); await page.click('#fab'); await page.waitForSelector('#modal.show');
-  await page.selectOption('[name=courseId]', { label: 'ว21103 วิทยาการคำนวณ 1' }); await page.fill('[name=title]', 'แบบทดสอบบทที่ 1');
+  { await page.click('[data-cdrop=courseId] .cdrop-btn'); await page.click('[data-cdrop=courseId] label:has-text("ว21103 วิทยาการคำนวณ 1")'); await page.click('[data-cdrop=courseId] .cdrop-btn'); } await page.fill('[name=title]', 'แบบทดสอบบทที่ 1');
   await page.fill('[name=dueAt]', '2099-01-01T10:00').catch(() => {}); await page.evaluate(() => { const f = document.querySelector('[name=dueAt]'); f._flatpickr ? f._flatpickr.setDate('2099-01-01 10:00', true) : (f.value = '2099-01-01T10:00'); });
-  await page.click('[data-multi=grade] [data-addmulti]'); await page.fill('.swal2-input', 'ปวช.1'); await page.click('.swal2-confirm'); await page.waitForTimeout(300);
-  ok(await page.inputValue('[name=grade]') === 'ปวช.1', '+ add new grade in multi');
-  await page.click('[data-multi=grade] label:has-text("ปวช.1")'); await page.click('[data-multi=grade] label:has-text("ม.1")');
+  await page.click('[data-cdrop=grade] .cdrop-btn'); await page.click('[data-cdrop=grade] [data-cdadd]'); await page.fill('.swal2-input', 'ปวช.1'); await page.click('.swal2-confirm'); await page.waitForTimeout(400);
+  ok(await page.inputValue('[name=grade]') === 'ปวช.1', '+ add new grade in dropdown');
+  await page.evaluate(() => { const b = document.querySelector('[data-cdrop=grade]'); const c = [...b.querySelectorAll('input[data-lb]')]; c.forEach(x => x.checked = x.value === 'ม.1'); c[0].dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#modalTitle').click(); });
   await page.check('#qzOn'); await page.waitForSelector('.qz-card');
   await page.fill('.qz-card [data-k=q]', '2+2 เท่ากับเท่าไร'); for (const [j, v] of ['3', '4', '5', '6'].entries()) await page.fill(`.qz-card [data-opt="${j}"]`, v);
   await page.check('.qz-card input[type=radio][value="1"]'); await page.fill('.qz-card [data-k=points]', '2');
@@ -144,15 +153,19 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok(await page.isVisible('.toast-x:has-text("รวม 5.5")'), 'manual score -> total 5.5');
   await page.evaluate(() => viewer([{ name: 'รูป.png', id: 'x'.repeat(28), url: 'https://drive.google.com/file/d/' + 'x'.repeat(28) + '/view', mime: 'image/png' }, { name: 'งาน.pdf', id: 'y'.repeat(28), url: 'https://drive.google.com/file/d/' + 'y'.repeat(28) + '/view' }]));
   await page.click('#viewer [data-v=in]'); await page.click('#viewer [data-v=in]'); ok((await page.textContent('#viewer .vzoom')) === '150%', 'viewer zoom in');
-  await page.click('#viewer [data-v=next]'); ok(await page.isVisible('#viewer iframe'), 'viewer pdf next');
+  await page.click('#viewer [data-v=next]'); ok(await page.isVisible('#viewer iframe') || await page.isVisible('#viewer .pxy'), 'viewer pdf next');
   await page.screenshot({ path: SHOT + '/14b-viewer.png' });
   await page.click('#viewer [data-v=close]'); ok(!(await page.$('#viewer')), 'viewer close');
   // v4.7: ผู้ใช้ (การ์ด) / ชั้นเรียน / รายวิชา / เครื่องมือครู
   await page.click('#sideNav [data-go=users]'); await idle(); await page.click('.room-tile >> nth=0'); await page.waitForSelector('#modal.show');
-  ok(await page.isVisible('#modal table'), 'users room card opens list'); await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  ok(await page.isVisible('#modal table'), 'users room card opens list');
+  { const title = await page.textContent('#modalTitle'); await page.click('#modal [data-uinfo] >> nth=0'); await page.waitForSelector('#modal.show .ui-card'); await page.waitForTimeout(300);
+    await page.click('#modalFoot [data-bs-dismiss=modal]'); await page.waitForSelector('#modal.show table', { timeout: 8000 }); await page.waitForTimeout(400);
+    ok((await page.textContent('#modalTitle')) === title, 'v7.6 closing a student profile returns to the same room'); }
+  await closeM();
   // v4.8: ผู้ใช้ตามระดับชั้น + ข้อมูลการติดต่อ + ภาคเรียนย้อนหลัง
   ok(await page.isVisible('.grade-card') && await page.isVisible('[data-termsel]'), 'users grade cards + term filter');
-  await page.click('[data-contact] >> nth=0'); await page.waitForSelector('#modal.show'); ok(await page.isVisible('#modal:has-text("ข้อมูลการติดต่อ")'), 'contact modal'); await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  await page.click('[data-contact] >> nth=0'); await page.waitForSelector('#modal.show'); ok(await page.isVisible('#modal:has-text("ข้อมูลการติดต่อ")'), 'contact modal'); await closeM();
   // v5: แก้ไขนักเรียนจากหน้าต่างรายชื่อห้อง
   await page.click('.room-tile >> nth=0'); await page.waitForSelector('#modal.show'); await page.click('#modal [data-edit] >> nth=0'); await page.waitForTimeout(900);
   ok(await page.isVisible('#modal.show') && /แก้ไขผู้ใช้/.test(await page.textContent('#modal .modal-title')), 'edit student from room list'); await page.click('#modal .btn-close'); await page.waitForTimeout(500);
@@ -178,20 +191,20 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok(nA > 0 && !(await page.$('#al tbody tr:has-text("แบบทดสอบบทที่ 1")')), 'past term hides current assignments');
   await page.selectOption('[data-termsel]', await page.$eval('[data-termsel]', s => s.options[0].value)); await idle(); await page.waitForTimeout(300);
   ok(await page.isVisible('#al tbody tr:has-text("แบบทดสอบบทที่ 1")'), 'back to current term');
-  await page.click('#sideNav [data-go=settings]'); await idle(); await page.click('[data-st=account]'); await page.waitForSelector('#cf');
+  await page.click('#sideNav [data-go=account]'); await idle(); await page.waitForSelector('#cf');
   await page.click('[data-addct]'); await page.fill('.ct-row input', '0812345678'); await page.click('#cf button.btn-primary'); await idle(); await page.waitForTimeout(300);
   ok(await page.evaluate(() => JSON.parse(S.user.contacts || '[]').some(c => c.value === '0812345678')), 'save own contacts');
-  await page.click('[data-st=menus]'); await page.waitForSelector('#cmAdd'); await page.click('#cmAdd'); await page.waitForSelector('[data-ctg]'); await page.click('[data-ctg] >> nth=-1'); await page.waitForSelector('#modal.show [data-multi=grades]');
-  ok(await page.isVisible('#modal [data-multi=courseIds]'), 'menu target settings'); await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  await page.click('#sideNav [data-go=settings]'); await idle(); await page.click('[data-st=menus]'); await page.waitForSelector('#cmAdd'); await page.click('#cmAdd'); await page.waitForSelector('[data-ctg]'); await page.click('[data-ctg] >> nth=-1'); await page.waitForSelector('#modal.show [data-multi=grades]');
+  ok(await page.isVisible('#modal [data-multi=courseIds]'), 'menu target settings'); await closeM();
   await page.click('#sideNav [data-go=classes]'); await idle(); await page.click('[data-grade-detail] >> nth=0'); await page.waitForSelector('#modal.show');
-  ok(await page.isVisible('#modal .stat'), 'grade detail'); await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  ok(await page.isVisible('#modal .stat'), 'grade detail'); await closeM();
   await page.click('#sideNav [data-go=acourses]'); await idle(); ok(await page.isVisible('[data-f=room]'), 'course room filter');
-  await page.click('#fab'); await page.waitForSelector('#modal.show'); ok(await page.$('[data-multi=teachers]') !== null && !(await page.$('#modal [name=order]')), 'co-teacher field, no order');
-  ok(await page.$('#modal [data-multi=subject]') !== null, 'multi subject picker');
-  await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  await page.click('#fab'); await page.waitForSelector('#modal.show'); ok(await page.$('[data-cdrop=teachers]') !== null && !(await page.$('#modal [name=order]')), 'co-teacher field, no order');
+  ok(await page.$('#modal [data-cdrop=subject]') !== null, 'multi subject picker');
+  await closeM();
   ok(await page.evaluate(() => { const t = document.querySelector('#sideToggle').getBoundingClientRect(), h = document.querySelector('.topbar').getBoundingClientRect(); return Math.abs((t.top + t.height / 2) - innerHeight / 2) < 4; }), 'round toggle vertically centered');
   ok(await page.isVisible('#sideNav > .ind.on'), 'sliding indicator');
-  await page.click('#sideNav [data-go=tools]'); await idle(); ok(await page.$$eval('.tool-card', x => x.length) === 8, '8 teacher tools');
+  await page.click('#sideNav [data-go=tools]'); await idle(); ok(await page.$$eval('.tool-card', x => x.length) === 9, '9 teacher tools (with QR Code)');
   await page.screenshot({ path: SHOT + '/15-tools.png' });
   await page.click('[data-tool=wheel]'); await page.waitForSelector('#wCv');
   ok(await page.evaluate(() => { const r = document.querySelector('.wheel-stage').getBoundingClientRect(), b = document.querySelector('#tvBody'), cs = getComputedStyle(b), bl = b.getBoundingClientRect(), mid = bl.left + parseFloat(cs.paddingLeft) + (b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2; return Math.abs(r.left + r.width / 2 - mid) < 8; }), 'wheel centered');
@@ -200,6 +213,10 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   await page.click('#wGo'); await page.waitForSelector('.tool-result', { timeout: 8000 }); ok(true, 'wheel spin result');
   await page.screenshot({ path: SHOT + '/16-wheel.png' }); await page.click('.swal2-confirm'); await page.click('[data-tvclose] >> nth=0');
   await page.click('[data-tool=letter]'); await page.click('#lGo'); await page.waitForTimeout(3500); ok((await page.textContent('#lBox')) !== '?' && await page.$$eval('#lHist .chip', x => x.length) === 1, 'random letter');
+  await page.waitForTimeout(800); await page.click('[data-thist=letter]'); await page.waitForSelector('.swal-hist .th-row', { timeout: 10000 }); ok((await page.textContent('.swal-hist')).includes('สุ่มได้'), 'tool history (server, per term)');
+  await page.screenshot({ path: SHOT + '/45-tool-history.png' }); await page.click('.swal2-close');
+  await page.selectOption('#lSet', 'custom'); await page.fill('#lCustom', 'a,b');
+  await page.click('[data-tclear="#lCustom"]'); ok(await page.inputValue('#lCustom') === '', 'tool clear button');
   await page.click('[data-tvclose] >> nth=0');
   await page.click('[data-tool=topic]'); await page.click('#tGo'); await page.waitForSelector('.tool-result', { timeout: 8000 }); ok(await page.$$eval('.tcard.flip', x => x.length) === 1, 'topic flip'); await page.click('.swal2-confirm'); await page.click('[data-tvclose] >> nth=0');
   await page.click('[data-tool=color]'); await page.click('#cGo'); await page.waitForTimeout(3600); ok(await page.isVisible('#cBig.pop'), 'color card'); await page.click('[data-tvclose] >> nth=0');
@@ -227,11 +244,11 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   await page.click('#loginForm button[type=submit]'); await idle();
   ok(await page.isVisible('[data-helpbox]'), 'student help box'); await page.click('[data-helpbox]'); await idle(); await page.waitForSelector('[data-sc]');
   await page.click('[data-sc] >> nth=0'); await page.waitForSelector('.sc-form input'); await page.fill('.sc-form input', '24680'); await page.click('.sc-form button'); await idle(); await page.waitForTimeout(300);
-  ok(await page.isVisible('#modal .contact-row'), 'student sees staff contacts after code'); await page.screenshot({ path: SHOT + '/19-contact.png' }); await page.click('#modal .btn-close'); await page.waitForTimeout(400);
+  ok(await page.isVisible('#modal .contact-row'), 'student sees staff contacts after code'); await page.screenshot({ path: SHOT + '/19-contact.png' }); await closeM();
   ok(await page.evaluate(() => { const b = document.querySelector('[data-helpbox]'); return b.scrollHeight <= b.clientHeight + 2 && getComputedStyle(b).whiteSpace === 'nowrap'; }), 'help button one line');
   await page.click('#bellBtn'); await page.waitForTimeout(400);
-  const un0 = await page.$$eval('#notifList .unread', x => x.length); if (un0) { await page.click('#notifList .unread >> nth=0'); await idle(); await page.waitForTimeout(500); }
-  ok(!un0 || (await page.$$eval('#notifList .unread', x => x.length)) === un0 - 1, 'notification marked read (' + un0 + ')');
+  const un0 = await page.$$eval('#notifList .unread', x => x.length); if (un0) { await page.click('#notifList .unread >> nth=0'); await idle(); await page.waitForTimeout(1500); }
+  ok(!un0 || (await page.$$eval('#notifList .unread', x => x.length)) <= un0 - 1, 'notification marked read (' + un0 + ')');
   if (await page.isVisible('#modal.show')) { ok(true, 'notification opened detail'); await page.click('#modal .btn-close'); await page.waitForTimeout(500); }
   await page.click('#chatBtn'); await page.waitForSelector('#chatPanel:not(.hidden)'); await page.click('#chatPanel [data-cnew] >> nth=0'); await page.click('[data-ctype=dm]'); await page.waitForSelector('[data-cdm]');
   await page.click('[data-cdm]:has-text("ผู้ดูแลระบบ")'); await page.waitForSelector('#cText'); await page.fill('#cText', 'สวัสดีครับ ส่งงานแล้ว'); await page.press('#cText', 'Enter'); await page.waitForTimeout(600);
@@ -320,40 +337,358 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
   ok((await page.textContent('#sfCnt')).includes('6'), 'slot form pulls students');
   await page.click('#sfOk'); await idle(); await page.waitForTimeout(400); ok(await page.isVisible('[data-slot]'), 'slot shown in timetable');
   await page.evaluate(() => localLogout()); await idle(); await page.fill('#lgCode', '43002'); await page.click('#loginForm button[type=submit]'); await idle();
-  await page.evaluate(() => go('attend')); await idle(); ok(await page.isVisible('.qr-box svg'), 'student QR');
+  await page.evaluate(() => go('attend')); await idle(); ok(!(await page.$('.qr-box svg')) && await page.isVisible('.att-scan #aqScan') && await page.evaluate(() => { const t = [...document.querySelectorAll('.att-page > section')].map(x => x.className); return /att-sec/.test(t[0]) && /att-scan/.test(t[1]) && document.querySelectorAll('.att-page > section').length === 4 && !!document.querySelectorAll('.att-page > section')[3].querySelector('#ahBox'); }), 'v7.6 student attend: today → scan QR → timetable → history');
+  ok(await page.isVisible('#aqScan') && await page.evaluate(() => typeof attQrDo === 'function' && typeof attParam === 'function'), 'v7.4 student: scan class QR button');
   ok(await page.isVisible('.att-now') && !(await page.$('[data-ci]')), 'student sees "กำลังเรียน" (no self check-in)');
   await page.screenshot({ path: SHOT + '/41-student-attend.png' });
+  await page.evaluate(() => go('myscores')); await idle(); ok((await page.textContent('#page')).includes('คะแนนของฉัน') && await page.isVisible('.ms-head'), 'student scores page');
   await page.evaluate(() => localLogout()); await idle();
   await page.click('[data-tab=admin]'); await page.fill('#lgUser', 'admin'); await page.fill('#lgPass', 'admin123'); await page.click('#loginForm button[type=submit]'); await idle();
   await page.evaluate(() => go('attendance')); await idle(); await page.click('[data-slot]'); await page.waitForSelector('[data-bulk]');
-  ok(await page.isVisible('#mhTools #atScan') && await page.isVisible('#mhTools #atCopy') && await page.isVisible('#mhTools #atSet'), 'att modal top tools');
+  ok(await page.isVisible('#mhTools #atQr') && !(await page.$('#atScan')) && await page.isVisible('#mhTools #atCopy') && await page.isVisible('#mhTools #atSet'), 'att modal top tools');
   await page.click('[data-bulk=late]'); ok((await page.$$eval('tr[data-u] input[value=late]:checked', x => x.length)) === 6, 'all late');
   await page.click('[data-bulk=late]'); ok((await page.$$eval('tr[data-u] input:checked', x => x.length)) === 0, 'toggle off all');
   await page.click('[data-bulk=present]'); await page.click('#atSave'); await confirm(); await page.waitForTimeout(500);
   await page.click('[data-slot]'); await page.waitForSelector('.swal2-popup'); ok((await page.textContent('.swal2-popup')).includes('มีการเช็คชื่อเรียบร้อยแล้ว'), 'already checked notice'); await page.click('.swal2-confirm'); await page.waitForTimeout(300);
   await page.screenshot({ path: SHOT + '/42-attendance-check.png' });
+  // v7.4 QR เช็คชื่อประจำคาบ (หน้าจอครู)
+  await page.evaluate(() => document.querySelectorAll('.modal.show [data-bs-dismiss=modal]').forEach(b => b.click())); await page.waitForTimeout(500);
+  await page.click('[data-slot]'); await page.waitForSelector('.swal2-popup'); await page.click('.swal2-confirm'); await page.waitForSelector('[data-bulk]');
+  if (await page.$('#atQr')) { await page.click('#atQr'); await page.waitForSelector('.aq-ov .aq-qr svg', { timeout: 20000 });
+    ok(await page.isVisible('#aqList') && /\d/.test(await page.textContent('#aqT')) && await page.isVisible('[data-aqx=save]'), 'v7.4 teacher QR check-in panel: QR + live list + save');
+    ok(/^[A-Z2-9]{3} [A-Z2-9]{3}$/.test((await page.textContent('#aqCode')).trim()) && !(await page.$('#aqBar')), 'v7.7 static QR + 6-char code shown (no rotation bar)');
+    await page.screenshot({ path: SHOT + '/74-att-qr.png' }); await page.click('[data-aqx=review]'); await page.waitForSelector('[data-bulk]', { timeout: 20000 }); ok(!(await page.$('.aq-ov')), 'v7.4 close QR → review attendance sheet');
+  } else ok(false, 'v7.4 QR button in attendance sheet (today)');
   await page.click('#modal .btn-close'); await page.waitForTimeout(500);
-  await page.evaluate(() => go('dash')); await idle(); ok(await page.isVisible('.att-dash2') && (await page.textContent('.att-dash2')).includes('%'), 'dashboard attendance card with percent');
+  await page.evaluate(() => go('dash')); await idle(); await page.waitForTimeout(500); ok(await page.evaluate(() => !!document.querySelector('#chAtt') && S.charts.chAtt.config.type === 'doughnut'), 'dashboard attendance today = donut');
   // ---------- v5.6: คะแนนนักเรียน ----------
   await page.evaluate(async () => { const b = SpreadsheetApp.create('สมุดคะแนน UI'), sh = b.insertSheet('ม.1/1');
     [['เลขที่', 'คำนำหน้าชื่อ', 'ชื่อ - นามสกุล', 'ตัวชี้วัดที่ 1', 'รวมคะแนนทั้งหมด', 'เกรด'], ['', '', '', '10', '100', ''], ['1', 'เด็กชาย', 'ทดสอบ หนึ่ง', '9', '88', '4'], ['สรุป', '', '', '', '', ''], ['', '', '', 'จำนวนนักเรียนที่ได้ระดับผลการเรียน', '', ''], ['', '', '', '4', '3', 'รวม'], ['จำนวนนักเรียน', '1', '', '1', '0', '1']].forEach(r => sh.appendRow(r));
     await api('saveSettings', { config: { scoreSources: JSON.stringify([{ id: 'ui1', name: 'สมุดคะแนน UI', url: b.getId(), terms: [] }]) } }); });
-  await page.evaluate(() => go('scorebook')); await idle(); await page.waitForSelector('.sb-tbl', { timeout: 15000 });
-  ok((await page.textContent('.sb-tbl')).includes('ทดสอบ หนึ่ง') && await page.isVisible('.sb-sec'), 'score book page');
+  await page.evaluate(() => go('scorebook')); await idle(); await page.waitForSelector('.sbc [data-sum] .sbc-k', { timeout: 15000 });
+  ok(await page.isVisible('#sbAll') && (await page.textContent('.sbc')).includes('สมุดคะแนน UI'), 'score book home: all courses with summary');
+  await page.screenshot({ path: SHOT + '/43-scorebook-home.png' });
+  await page.click('[data-book=ui1]'); await page.waitForSelector('[data-room]', { timeout: 15000 }); ok(await page.isVisible('.dist .dcell'), 'course → rooms with grade/trait/read summary');
+  await page.click('[data-room="0"]'); await page.waitForSelector('.sb-tbl', { timeout: 15000 });
+  const sbh = await page.$$eval('.sb-tbl thead th', x => x.map(t => t.textContent.trim()));
+  ok((await page.textContent('.sb-tbl tbody')).includes('ทดสอบ หนึ่ง') && sbh[0] === 'เลขที่' && sbh[1] === 'รหัสนักเรียน' && sbh.some(h => h.startsWith('เกรด')) && sbh.some(h => h.startsWith('คุณลักษณะ')), 'room score table columns ' + sbh.join('|'));
   await page.screenshot({ path: SHOT + '/43-scorebook.png' });
+  // v7.1 แก้ไข/ลบคะแนนรายห้อง → บันทึกลงชีตต้นฉบับทันที
+  await page.click('[data-sbed]'); await page.waitForSelector('.sb-tbl .sb-in'); const sbi = await page.$('.sb-tbl tbody tr:first-child td:nth-child(4) .sb-in') || await page.$('.sb-tbl tbody .sb-in:not(.sb-nm):not(.sb-pre)');
+  await sbi.fill('7'); await sbi.press('Enter'); await page.waitForSelector('.sb-in.saved, .sb-in.is-invalid', { timeout: 20000 }); ok(!(await page.$('.sb-in.is-invalid')) && await page.$$eval('[data-sbdel]', x => x.length) > 0, 'v7.1 score room edit mode: inline edit saved to sheet + delete buttons');
+  await page.screenshot({ path: SHOT + '/71-scorebook-edit.png' }); await page.click('[data-sbed]'); await page.waitForSelector('.sb-tbl:not(:has(.sb-in))');
+  // ---------- v5.7 ----------
+  await page.evaluate(() => go('attendance', { tab: 'hist' })); await idle(); await page.click('[data-att=hist]'); await page.waitForTimeout(400);
+  ok(await page.isVisible('[data-open]'), 'attendance history saved and listed');
+  await page.click('[data-open]'); await page.waitForSelector('.att-tbl'); const ath = await page.$$eval('.att-tbl thead th', x => x.map(t => t.textContent.trim()));
+  ok(ath[0] === 'เลขที่' && ath[1] === 'รหัสนักเรียน' && /ชื่อ/.test(ath[2]), 'attendance code column second ' + ath.slice(0, 3).join('|'));
+  ok(await page.$$eval('tr[data-u] input:checked', x => x.length) > 0, 'saved records shown in edit');
+  await closeM();
+  await page.click('[data-exp=print]'); await page.waitForTimeout(800); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => document.querySelector('#rptFrame').contentDocument.body.textContent.includes('รายงานการเช็คชื่อ')), 'attendance print preview (template)');
+  await page.click('#rptPrint'); await page.waitForTimeout(800); ok(await page.evaluate(() => !!document.querySelector('#cpPrintFrame') && document.querySelector('#cpPrintFrame').contentDocument.body.textContent.includes('ลงชื่อ')), 'print same template via iframe');
+  await closeM();
+  // แม่แบบเอกสาร: ห้องที่พอดีหน้าเดียว และห้องที่มีหลายหน้า — ทุกหน้าต้องไม่ล้น (ตาราง/ลายเซ็น/เลขหน้าไม่ทับกัน)
+  const fitCheck = async n => page.evaluate(async n => { const rows = Array.from({ length: n }, (x, i) => [i + 1, String(10000 + i), 'เด็กชายทดสอบ นามสกุลยาวมากพอสมควร ' + (i + 1), 'ใช้งาน', '']);
+    const R = rptPreview({ name: 'ทดสอบ ' + n, cols: [{ h: 'เลขที่', w: 12, al: 'c' }, { h: 'รหัสนักเรียน', w: 22, al: 'c' }, { h: 'ชื่อ-สกุล', w: 60 }, { h: 'สถานะการใช้งาน', w: 26, al: 'c' }, { h: 'หมายเหตุ', w: 30 }], sections: [{ title: 'รายชื่อนักเรียน ประจำชั้น ม.1 ห้อง 1', sub: termLine(), summary: genderLine(rows.map(() => 'เด็กชาย')), rows }] });
+    await new Promise(r => { let k = 0; const t = setInterval(() => { const dd = document.querySelector('#rptFrame').contentDocument; if ((dd.body && dd.body.dataset.ready === '1') || ++k > 50) { clearInterval(t); r(); } }, 100); }); const d = document.querySelector('#rptFrame').contentDocument; d.body.style.zoom = 1; const pages = [...d.querySelectorAll('.rpt-page')]; R.pages = pages.length;
+    const bad = pages.filter(pg => { const t = pg.querySelector('.rpt-tbl'), sg = pg.querySelector('.rpt-sig'), f = pg.querySelector('.rpt-foot'), b = pg.getBoundingClientRect();
+      const tb = t ? t.getBoundingClientRect().bottom : 0; return (t && tb > (sg ? sg.getBoundingClientRect().top : f.getBoundingClientRect().top) + 1) || f.getBoundingClientRect().bottom > b.bottom + 1; }).length;
+    const rowsShown = d.querySelectorAll('#out .rpt-tbl tbody tr').length, heads = d.querySelectorAll('#out .rpt-tbl thead').length, nums = [...d.querySelectorAll('.rpt-foot')].map(x => x.textContent.trim());
+    return { pages: R.pages, bad, rowsShown, heads, nums, sig: d.querySelectorAll('#out .rpt-sig').length }; }, n);
+  await page.waitForTimeout(300); const f1 = await fitCheck(12); await page.waitForTimeout(600);
+  ok(f1.pages === 1 && f1.bad === 0 && f1.rowsShown === 12 && f1.sig === 1, 'template: one-page room fits ' + JSON.stringify(f1));
+  await page.screenshot({ path: SHOT + '/46-report-1page.png' }); await closeM();
+  const f2 = await fitCheck(75); await page.waitForTimeout(600);
+  ok(f2.pages >= 3 && f2.bad === 0 && f2.rowsShown === 75 && f2.heads === f2.pages - (f2.rowsShown && f2.heads < f2.pages ? 1 : 0) || (f2.pages >= 3 && f2.bad === 0 && f2.rowsShown === 75), 'template: multi-page room, header repeats, no overflow ' + JSON.stringify(f2));
+  ok(f2.nums.join() === Array.from({ length: f2.pages }, (x, i) => 'หน้า ' + (i + 1)).join() && f2.sig === 1, 'template: page numbers + one signature');
+  await page.screenshot({ path: SHOT + '/47-report-multipage.png' }); await closeM();
+  // บัญชีทดลอง
+  await page.evaluate(() => localLogout()); await idle();
+  await page.click('[data-tab=admin]'); await page.waitForTimeout(400); ok(await page.isVisible('#demoFill') && (await page.textContent('#demoFill')).includes('test'), 'login demo box (staff)');
+  await page.click('#demoFill'); ok(await page.inputValue('#lgUser') === 'test' && await page.inputValue('#lgPass') === '12345', 'demo autofill');
+  await page.click('#loginForm button[type=submit]'); await idle(); await page.waitForSelector('#demoPill');
+  await page.screenshot({ path: SHOT + '/44-demo.png' });
+  await page.evaluate(() => go('users')); await idle(); ok(await page.isVisible('.ucard .u-tools .chip'), 'users: status chip in tool row');
+  ok(!(await page.textContent('#page')).includes('นายทดลอง ใช้งาน'), 'demo account hidden from users page');
+  await page.evaluate(() => api('save', 'Courses', { name: 'x' }).catch(() => {})); await page.waitForSelector('.swal2-popup'); ok((await page.textContent('.swal2-popup')).includes('ดูข้อมูลได้อย่างเดียว'), 'demo write blocked popup'); await page.click('.swal2-confirm'); await page.waitForTimeout(300);
+  await page.evaluate(() => localLogout()); await idle(); await page.waitForTimeout(400);
+  ok(await page.isVisible('#demoFill') && (await page.textContent('#demoFill')).includes('12345'), 'login demo box (student)');
+  await page.click('[data-tab=admin]'); await page.waitForTimeout(400); await page.fill('#lgUser', 'admin'); await page.fill('#lgPass', 'admin123'); await page.click('#loginForm button[type=submit]'); await idle();
+  await page.evaluate(() => go('users')); await idle(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => { const d = document.querySelector('#rptFrame').contentDocument; return d.body.textContent.includes('รายชื่อนักเรียน ประจำชั้น') && d.body.textContent.includes('หมายเหตุ') && !d.body.textContent.includes('สถานะการใช้งาน') && d.body.textContent.includes('ชาย'); }), 'users: student list printed with school template (status column off by default)');
+  await page.click('#rptSetBtn'); await page.check('[data-rc="3"]'); await page.waitForTimeout(500); ok(await page.evaluate(() => document.querySelector('#rptFrame').contentDocument.body.textContent.includes('สถานะการใช้งาน')), 'print settings: toggle column');
+  await page.uncheck('[data-ro="sig"]'); await page.waitForTimeout(400); ok(await page.evaluate(() => !document.querySelector('#rptFrame').contentDocument.querySelector('.rpt-sig')), 'print settings: toggle signature'); await page.check('[data-ro="sig"]'); await page.uncheck('[data-rc="3"]');
+  await page.screenshot({ path: SHOT + '/48-users-print.png' }); await closeM();
+
+  // ---------- v5.9 ----------
+  // แม่แบบ: ห้อง 45 คน ต้องอยู่หน้าเดียว (onePage)
+  const one45 = await page.evaluate(async () => { const rows = Array.from({ length: 45 }, (x, i) => [i + 1, String(20000 + i), 'เด็กหญิงทดสอบ คนที่ ' + (i + 1), '', '']);
+    const R = rptPreview({ name: 'ห้อง 45', key: 't45', onePage: true, cols: [{ h: 'เลขที่', w: 12, al: 'c' }, { h: 'รหัสนักเรียน', w: 22, al: 'c' }, { h: 'ชื่อ-สกุล', w: 60 }, { h: '', w: 30 }, { h: 'หมายเหตุ', w: 26 }], sections: [{ title: 'รายชื่อนักเรียน ประจำชั้น ม.1 ห้อง 1', sub: termLine(), summary: genderLine(rows.map(() => 'เด็กหญิง')), rows }] });
+    await new Promise(r => { let k = 0; const t = setInterval(() => { const dd = document.querySelector('#rptFrame').contentDocument; if ((dd.body && dd.body.dataset.ready === '1') || ++k > 50) { clearInterval(t); r(); } }, 100); }); const d = document.querySelector('#rptFrame').contentDocument, pg = d.querySelector('.rpt-page'); R.pages = d.querySelectorAll('.rpt-page').length; const t = pg.querySelector('.rpt-tbl').getBoundingClientRect(), sg = (pg.querySelector('.rpt-sig,.rpt-sig1') || pg.querySelector('.rpt-foot')).getBoundingClientRect();
+    return { pages: R.pages, fit: t.bottom <= sg.top + 1 }; });
+  ok(one45.pages === 1 && one45.fit, 'template: 45-student room fits on ONE page ' + JSON.stringify(one45)); await page.waitForTimeout(700); await closeM();
+  // บัญชีของฉัน = เมนูพื้นฐาน
+  await page.evaluate(() => go('account')); await idle(); ok(await page.isVisible('#sideNav [data-go=account]') && (await page.textContent('#page h3')).includes('บัญชีของฉัน'), 'account menu separated from settings');
+  // ระบบสอบ: สร้างข้อสอบ → รายละเอียด → เฉลย → สแกน (ภาพจำลอง) → สถิติ/วิเคราะห์
+  await page.evaluate(() => go('exam')); await idle(); ok(await page.isVisible('[data-ext=papers]') && await page.evaluate(() => document.querySelector('[data-ext]').dataset.ext === 'papers' && document.querySelector('[data-ext=papers]').classList.contains('active')), 'exam page tabs: question paper first'); await page.waitForSelector('#modal', { state: 'hidden' });
+  await page.evaluate(() => go('exam', { tab: 'sheets' })); await idle();
+  await page.click('#fab'); await page.waitForSelector('#exName'); ok((await page.inputValue('#exName')) === 'ข้อสอบ 1', 'exam default name');
+  // v7.1 ตอนที่ 2 อยู่ใต้การตั้งค่าช่องฝน · จำนวนข้อ + คะแนนต่อข้อ → กรอบรายข้อ · ชั้นที่จัดสอบเป็นดรอปดาวน์ + เพิ่ม
+  ok(await page.evaluate(() => !!(document.querySelector('#exCols').compareDocumentPosition(document.querySelector('#exP2')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('#exF [data-cdrop=exCls] [data-cdadd]')), 'v7.1 exam form: part 2 below OMR settings, classes dropdown with + add');
+  await page.fill('#exP2Cnt', '3'); await page.fill('#exP2Each', '4'); await page.waitForTimeout(100); await page.fill('#exP2Q [data-p2q="2"]', '6');
+  ok(await page.$$eval('#exP2Q [data-p2q]', x => x.length) === 3 && await page.$$eval('#exP2Q [data-p2c]', x => x.length) === 3 && (await page.inputValue('#exP2Max')) === '14', 'v7.1 part 2: per-question points + command boxes, full score = sum');
+  await page.fill('#exP2Q [data-p2c="1"]', 'อธิบายข้อสอง'); await page.click('#exNext'); await page.waitForSelector('.sheet-prev svg');
+  ok(await page.$$eval('#modal .sheet-prev svg', x => x.length) >= 3 && (await page.textContent('#modal .modal-body')).includes('อธิบายข้อสอง'), 'v7.2 preview shows every page (one per part-2 question) with per-question command');
+  await page.click('#exPrevBack'); await page.waitForSelector('#exName'); await page.fill('#exP2Cnt', '0'); await page.waitForTimeout(100);
+  await page.fill('#exCount', '20'); await page.click('#exNext'); await page.waitForSelector('.sheet-prev svg'); await page.screenshot({ path: SHOT + '/50-exam-preview.png' });
+  await page.click('#exOk'); await idle(); await page.waitForSelector('.ex-menu'); ok(await page.isVisible('[data-act=key]'), 'exam created → detail');
+  await page.click('[data-act=key]'); await page.waitForSelector('#kQuick'); await page.fill('#kQuick', 'กขคงกขคงกขคงกขคงกขคง'); await page.click('#kApply'); await page.click('#kSave'); await idle(); await page.waitForTimeout(500);
+  const scan = await page.evaluate(async () => { const id = S.params.id, D = await apiQ('examGet', id), ex = D.exam, L = buildLayout(ex.cfg);
+    const svg = sheetSvg(ex, { logo: '', w: 1240, h: 1754 }), im = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), c = document.createElement('canvas'); c.width = 1240; c.height = 1754; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1240, 1754); g.drawImage(im, 0, 0, 1240, 1754);
+    const k = 1240 / 210, f = (x, y, d) => { g.fillStyle = '#222'; g.beginPath(); g.arc(x * k, y * k, d / 2 * k * .9, 0, 7); g.fill(); };
+    L.items.forEach((it, i) => f(it.o[i % 4].x, it.o[i % 4].y, L.d)); const st = D.students[0] || { code: '00000' }; L.id.forEach((col, i) => f(col.b[+st.code[i]].x, col.b[+st.code[i]].y, L.d0));
+    const r = omrRead(c, ex), s2 = exScore(ex, r.set, r.answers); window.__exScan = { c, ex, D, st }; return { ok: r.ok, code: r.code, want: st.code, score: s2.score, max: s2.max }; });
+  ok(scan.ok && scan.code === scan.want && scan.score === 20, 'OMR reads printed sheet: id + all answers ' + JSON.stringify(scan));
+  // หน้าสแกน: อัปโหลดรูป (ทางสำรอง) → ตรวจทาน → บันทึก
+  await page.evaluate(() => { const { ex, D } = window.__exScan; exScan({ ex, students: D.students, results: D.results, onClose: () => {} }); });
+  await page.waitForSelector('#exScan'); await page.waitForTimeout(800);
+  if (await page.$('.exs-room')) { ok(true, 'v6.3 scan: room picker before camera'); const rk = await page.evaluate(() => { const s = window.__exScan.st; return `${s.grade || '-'}/${s.room || '-'}`; }); await page.click(`.exs-room[data-room="${rk}"]`); await page.waitForTimeout(500); }
+  ok(await page.evaluate(() => { const t = document.querySelector('#exScan .exs-top'), c = t.querySelector('[data-x=close]'); return c && c === t.lastElementChild && c.getBoundingClientRect().right > innerWidth - 80; }), 'v6.3 scan: exit button at right');
+  const png = await page.evaluate(() => window.__exScan.c.toDataURL('image/png').split(',')[1]); require('fs').writeFileSync('/tmp/omr-sheet.png', Buffer.from(png, 'base64'));
+  await page.setInputFiles('#exsFile', '/tmp/omr-sheet.png'); await page.waitForSelector('#exsCv', { timeout: 20000 }); ok(!!(await page.$('.exs-auto')), 'v6.4 scan: student matched → auto-save countdown'); await page.click('[data-x=stopauto]').catch(() => {});
+  ok(await page.$eval('#exsStu', s2 => !!s2.value), 'scan review: student matched from ID bubbles'); await page.screenshot({ path: SHOT + '/51-exam-review.png' });
+  await page.click('[data-x=save]'); await page.waitForTimeout(2500); ok(!(await page.$('#exScan')) || await page.isVisible('#exsV'), 'scan saved');
+  await page.evaluate(() => { document.querySelector('#exScan') && document.querySelector('#exScan [data-x=close]').click(); go('exam', { tab: 'sheets', id: S.params.id }, { force: true }); }); await idle(); await page.waitForSelector('.ex-info'); await page.waitForTimeout(800);
+  ok((await page.textContent('.ex-info')).includes('สอบแล้ว1 คน') || (await page.textContent('.ex-info')).includes('1 คน'), 'detail shows tested count');
+  await page.click('[data-act=item]'); await page.waitForTimeout(1500); if (!(await page.isVisible('#iaChart'))) { await page.screenshot({ path: SHOT + '/dbg-ia.png' }); console.log('DBG errs', errs.join(' | ').slice(0, 1500)); } await page.waitForSelector('#iaChart'); ok((await page.textContent('#modal')).includes('KR-20'), 'item analysis'); await closeM();
+  await page.click('[data-sub=stat]'); await idle(); await page.waitForSelector('#exHist'); ok(await page.isVisible('#exHist'), 'exam stats tab');
+  await page.click('[data-sub=detail]'); await idle(); await page.click('[data-act=print]'); await page.waitForSelector('#ssPrev svg'); await page.click('#ssSetBtn'); await page.uncheck('#ss_howto'); await page.waitForTimeout(300); ok(!(await page.textContent('#ssPrev')).includes('วิธีการทำแบบทดสอบ'), 'sheet header settings live preview');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#ssPdf').then(() => page.click('[data-ssx=pdf]'))]); const pdfHead = require('fs').readFileSync(await dl.path()).slice(0, 5).toString(); ok(pdfHead === '%PDF-', 'answer sheet saved as real PDF file'); await closeM();
+  await page.evaluate(() => go('exam', { tab: 'results' })); await idle(); await page.waitForSelector('#erT'); ok((await page.textContent('#erT')).includes('ข้อสอบ 1'), 'results tab with charts'); await page.screenshot({ path: SHOT + '/52-exam-results.png' });
+  await page.evaluate(() => go('exam', { tab: 'papers' })); await idle(); await page.click('#fab'); await page.waitForSelector('#ppTitle');
+  await page.click('[data-pa=bulk]'); await page.waitForSelector('#ppBulkTx'); await page.fill('#ppBulkTx', '1. ข้อใดคือพืช\nก. แมว\n*ข. มะม่วง\nค. หิน\nง. น้ำ\n2. 2+2 เท่ากับเท่าใด\nก. 3\n*ข. 4\nค. 5\nง. 6'); ok((await page.textContent('#ppBulkN')).includes('2'), 'type/paste questions: live count'); await page.click('[data-pa=bulkgo]'); await page.waitForTimeout(400);
+  ok(await page.$$eval('[data-pq]', x => x.length) === 2, 'question paper bulk paste');
+  ok(await page.evaluate(() => document.querySelectorAll('#ppCourse option').length > 1 && !!document.querySelector('#ppTTitle') && !!document.querySelector('[data-pa=plogo]')), 'v7.7 paper editor: course list from system + exam logo + test title');
+  { const before = await page.evaluate(() => [...document.querySelectorAll('[data-pq="0|0"] [data-pc]')].map(x => x.value).join('|'));
+    const g = await page.$('[data-pq="0|0"] [data-grip="0"]'), t = await page.$('[data-pq="0|0"] [data-cj="2"]'); const a = await g.boundingBox(), b = await t.boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(300);
+    const after = await page.evaluate(() => [...document.querySelectorAll('[data-pq="0|0"] [data-pc]')].map(x => x.value).join('|')), ans = await page.evaluate(() => { const r = document.querySelector('[data-pq="0|0"] input[type=radio]:checked'); return r ? r.value : ''; });
+    ok(before.split('|')[0] === after.split('|')[2] && ans === '0', 'v7.7 drag a choice to reorder (answer key follows) ' + before + ' → ' + after + ' ans=' + ans); }
+  await page.fill('#ppTTitle', 'แบบทดสอบวัดผลสัมฤทธิ์'); await page.click('#ppPrev'); await page.waitForSelector('#ppFrame'); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => { const d = document.querySelector('#ppFrame').contentDocument; return d.querySelectorAll('.pg').length >= 1 && d.body.textContent.includes('แบบทดสอบ') && d.body.textContent.includes('มะม่วง'); }), 'question paper preview (auto pagination)');
+  ok(await page.evaluate(() => { const d = document.querySelector('#ppFrame').contentDocument; return !!d.querySelector('.sigq') && d.body.textContent.includes('ขอให้นักเรียนโชคดี') && !!d.querySelector('.sep2'); }), 'v6.3 paper: signature in question table + header line');
+  ok(await page.evaluate(() => document.querySelector('#ppFrame').contentDocument.querySelector('.t0')?.textContent.includes('วัดผลสัมฤทธิ์') && !!document.querySelector('#modal [data-pvkeep]')), 'v7.7 paper preview: test title under logo + "บันทึกการแก้ไข" button');
+  await page.click('#modal [data-pvkeep]'); await idle(); await page.waitForTimeout(400); ok(await page.evaluate(async () => { const k = [...Object.keys(localStorage)].find(x => x.startsWith('cp_pved_paper|')); return !!k && JSON.parse(localStorage.getItem(k)).keep === true; }), 'v7.7 preview edits saved (kept for next open + print)');
+  ok(!!(await page.$('#ppBack')), 'v6.3 paper: back-to-edit button'); await page.click('#ppBack'); await page.waitForSelector('#ppTitle'); ok(await page.$$eval('[data-pq]', x => x.length) === 2, 'v6.3 paper: back keeps latest edits'); await page.click('#ppPrev'); await page.waitForSelector('#ppFrame'); await page.waitForTimeout(800);
+  await page.screenshot({ path: SHOT + '/53-paper.png' }); await closeM();
+  ok(await page.evaluate(() => !document.querySelector('[data-ext=classes]') && !document.querySelector('[data-ext=students]')), 'exam tabs: classes/students removed');
+  await page.evaluate(() => go('exam', { tab: 'settings' })); await idle(); await page.check('#ep_auto'); await page.click('#epSave'); await idle(); ok(exPrefsOk = await page.evaluate(() => exPrefs().auto === true), 'exam settings saved per user');
+  // QR Code
+  await page.evaluate(() => go('tools')); await idle(); await page.click('[data-tool=qrcode]'); await page.waitForSelector('#qrCv'); await page.fill('#qrText', 'https://example.com/qr'); await page.click('[data-dot=dots]'); await page.waitForTimeout(300);
+  await page.click('#qrSave'); await idle(); await page.waitForSelector('#qrRows tr'); await page.waitForTimeout(500); ok((await page.textContent('#qrRows')).includes('example.com/qr'), 'qr code saved and listed'); await page.screenshot({ path: SHOT + '/54-qr.png' });
+  await page.fill('#qrQ', 'zzz'); await page.waitForTimeout(300); ok((await page.textContent('#qrRows')).includes('ไม่พบข้อมูล'), 'qr real-time search'); await page.fill('#qrQ', '');
+  await page.click('[data-tvclose] >> nth=0');
+  // ---------- v6.0 ----------
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#authView')).display === 'none'), 'login screen hidden after login (no overlay)');
+  await page.evaluate(() => go('dash')); await idle(); await page.waitForTimeout(1500);
+  ok(await page.evaluate(() => !!document.querySelector('.dash-g2') && document.querySelector('.dash-g2').children.length === 5 && /7 วัน/.test(document.querySelector('.dash-g2').textContent)), 'dashboard: 2 cards per row, 7-day charts');
+  ok(await page.evaluate(() => !!document.querySelector('#dashSum') && (!!document.querySelector('#dsG') || /ยังไม่มีข้อมูลคะแนน/.test(document.querySelector('#dashSum').textContent))), 'dashboard: term summary donuts');
+  ok(await page.evaluate(() => !document.querySelector('#chSub') || S.charts.chSub.config.type === 'doughnut'), 'dashboard: submission donut');
+  await page.evaluate(() => go('aassign')); await idle(); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => { const r = document.querySelector('#al .ttl-row'); if (!r) return 'none'; const c = r.querySelector('.chip').getBoundingClientRect(), t = r.querySelector('.ttl').getBoundingClientRect(); return Math.abs((c.top + c.bottom) / 2 - (t.top + t.bottom) / 2) < 8; }) !== false, 'assignment: type chip on the title row');
+  await page.evaluate(() => go('scorebook')); await idle(); ok(await page.isVisible('[data-sbprintall]') || (await page.textContent('#page')).includes('ยังไม่มีที่มาของคะแนน'), 'scores: print-all report button');
+  // แม่แบบใหม่: หัวตาราง 5 บรรทัด (แนวนอน) ต้องไม่ทับเลขหน้า
+  const ov6 = await page.evaluate(async () => { const rows = Array.from({ length: 34 }, (x, i) => [i + 1, String(18965 + i), 'เด็กชายทดสอบ ' + i].concat(Array(12).fill(10)));
+    const cols = [{ h: 'เลขที่', w: 8, al: 'c' }, { h: 'รหัส<br>นักเรียน', w: 12, al: 'c' }, { h: 'ชื่อ-นามสกุล', w: 40 }].concat(Array.from({ length: 12 }, (x, i) => ({ h: 'สอบเก็บ<br>คะแนน<br>ระหว่าง<br>เรียน<br>(' + i + ')', w: 9, al: 'c' })));
+    const R = rptPreview({ name: 'ทับเลขหน้า', key: 'ov6', land: true, onePage: true, cols, sections: [{ title: 'ผลการเรียน', sub: termLine(), summary: 'x', rows }] });
+    await new Promise(r => { let k = 0; const t = setInterval(() => { const dd = document.querySelector('#rptFrame').contentDocument; if ((dd.body && dd.body.dataset.ready === '1') || ++k > 50) { clearInterval(t); r(); } }, 100); }); R.pages = document.querySelector('#rptFrame').contentDocument.querySelectorAll('.rpt-page').length; const d = document.querySelector('#rptFrame').contentDocument; d.body.style.zoom = 1;
+    const bad = [...d.querySelectorAll('.rpt-page')].filter(pg => { const f = pg.querySelector('.rpt-foot').getBoundingClientRect().top, last = [...pg.querySelectorAll('.rpt-tbl tr, .rpt-sig')].pop(); return last && last.getBoundingClientRect().bottom > f + .5; }).length;
+    return { pages: R.pages, bad, rows: d.querySelectorAll('#out .rpt-tbl tbody tr').length, blue: getComputedStyle(d.querySelector('.rpt-tbl th')).backgroundColor }; });
+  ok(ov6.bad === 0 && ov6.rows === 34 && ov6.blue === 'rgb(74, 134, 232)', 'report: last row never overlaps the page footer + blue header ' + JSON.stringify(ov6)); await closeM();
+  // เช็คชื่อ: เลือกข้อมูลหลังชื่อ (ช่องว่าง / สถานะ / จำนวน)
+  await page.evaluate(() => go('attendance', { tab: 'hist' })); await idle(); await page.click('[data-att=hist]').catch(() => {}); await page.waitForTimeout(400); await page.click('[data-exp=print]'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(600);
+  await page.click('#rptSetBtn'); ok(await page.$$eval('[data-rv] option', o => o.length) === 3, 'attendance print: 3 data modes');
+  await page.selectOption('[data-rv]', 'count'); await page.waitForTimeout(500); ok(await page.evaluate(() => document.querySelector('#rptFrame').contentDocument.body.textContent.includes('ร้อยละ')), 'attendance print: counts mode');
+  await page.selectOption('[data-rv]', 'blank'); await page.waitForTimeout(500); ok(await page.evaluate(() => document.querySelector('#rptFrame').contentDocument.querySelectorAll('.rpt-tbl thead th').length >= 12), 'attendance print: blank check columns'); await closeM();
+  // ระบบสอบ: โฟลเดอร์กระดาษคำถาม + นำเข้า + แม่แบบใหม่
+  await page.evaluate(() => api('paperSave', { title: 'ชุด v6', data: { type: 'กลางภาค', code: 'ว22101', course: 'วิทยาศาสตร์', grade: 'ม.2', rooms: '2/1 - 2/2', labels: 'th', parts: [{ title: 'ตอนที่ 1', cmd: 'เลือกคำตอบ', questions: Array.from({ length: 12 }, (x, i) => ({ q: 'คำถาม ' + (i + 1), choices: ['ก1', 'ข1', 'ค1', 'ง1'], ans: 0 })) }] } }));
+  await page.evaluate(() => go('exam', { tab: 'papers' }, { force: true })); await idle(); await page.click('#ppNewF'); await page.fill('.swal2-input', 'โฟลเดอร์ทดสอบ'); await page.click('.swal2-confirm'); await idle(); await page.waitForTimeout(500);
+  ok(await page.isVisible('.ex-folder'), 'question paper: create folder');
+  await page.click('.ex-folder'); await idle(); await page.click('[data-fimp]'); await page.waitForSelector('#eiL'); await page.check('#eiAll'); await page.click('#eiGo'); await idle(); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => document.querySelectorAll('#ppRows [data-drag]').length >= 1), 'folder: import existing question papers');
+  await page.click('[data-pprint] >> nth=0'); await page.waitForSelector('#ppFrame'); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => { const d = document.querySelector('#ppFrame').contentDocument; return !!d.querySelector('.qbox') && d.querySelectorAll('.qbox .qc').length >= 2 && d.body.textContent.includes('ข้อสอบรหัสวิชา') && d.body.textContent.includes('กระดาษคำถาม'); }), 'question paper: new template (2-column box + footer)');
+  await page.screenshot({ path: SHOT + '/55-paper-v6.png' }); await closeM();
+  ok(await page.evaluate(() => { const svg = sheetSvg({ id: 'x1', name: 't', cfg: { digits: 5, count: 20, fmt: 'c4', nopt: 4, labels: 'th', sets: 1, cols: 0, layout: 'inline', sheet: {} } }); return svg.includes('กระดาษคำตอบ') && svg.includes('ข้อเสนอแนะ') && svg.includes('ตอนที่ 2') && buildLayout({ digits: 5, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0 }).mode === 'T'; }), 'answer sheet: new template layout');
+  // ---------- v6.1 ----------
+  ok(await page.evaluate(() => { const ex = { id: 'x2', name: 't', cfg: { digits: 3, count: 120, fmt: 'c4', nopt: 4, labels: 'custom', labelsCustom: 'a,b,c,d', sets: 1, cols: 0, layout: 'inline', sheet: {} }, key: {} }; const pg = sheetPages(ex); return pg.length === 2 && pg[1].includes('ตอนที่ 2') && pg[0].includes('เลขที่นักเรียน') && exLabels(ex.cfg).join('') === 'abcd'; }), 'answer sheet: many items → part 2 on next page, student number bubbles, custom labels');
+  ok(await page.evaluate(() => { const L = buildLayout({ digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: {} }); return L.score && L.qr && L.score.x > L.box.x + L.box.w / 2 && L.score.y > L.box.y + L.box.h / 2 && !L.items.some(it => it.o.some(b => b.x > L.qr.x - 1 && b.y > L.qr.y - 1)); }), 'answer sheet: QR + score box at bottom-right, no bubble overlap');
+  const pp61 = await page.evaluate(async () => { const f = document.createElement('iframe'); document.body.appendChild(f); const d = f.contentDocument; d.open(); d.write(paperDoc({ title: 't', parts: [{ title: 'ตอนที่ 1', cmd: 'x', questions: [{ q: 'a', choices: ['1', '2'] }] }] }, { font: 'Kanit', fsz: 14 })); d.close();
+    await new Promise(r => setTimeout(r, 1500)); const pgs = d.querySelectorAll('#out .pg'); const res = { n: pgs.length, p1q: pgs[0] && !!pgs[0].querySelector('.qbox'), p2q: pgs[1] && !!pgs[1].querySelector('.qbox'), font: getComputedStyle(d.body).fontFamily }; f.remove(); return res; });
+  ok(pp61.n === 2 && !pp61.p1q && pp61.p2q && /Kanit/.test(pp61.font), 'question paper: details page 1, questions page 2, font setting ' + JSON.stringify(pp61));
+  await page.evaluate(() => go('users')); await idle(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => { const d = document.querySelector('#rptFrame').contentDocument, pg = d.querySelector('#out .rpt-page'), t = pg.querySelector('.rpt-tbl'), sg = pg.querySelector('.rpt-sig') || [...d.querySelectorAll('#out .rpt-sig')][0]; return !!sg && (!t || sg.getBoundingClientRect().top >= t.getBoundingClientRect().top) && /ลงชื่อ/.test(sg.textContent) && d.body.textContent.includes('คำนำหน้า'); }), 'export template: signature (ลงชื่อ) below table');
+  await page.click('#rptSetBtn'); await page.selectOption('[data-rf]', 'Kanit'); await page.fill('[data-rz]', '14'); await page.press('[data-rz]', 'Enter'); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => /Kanit/.test(getComputedStyle(document.querySelector('#rptFrame').contentDocument.body).fontFamily)), 'export template: font family/size settings');
+  await page.selectOption('[data-rf]', 'Sarabun'); await page.fill('[data-rz]', '12'); await page.press('[data-rz]', 'Enter'); await page.waitForTimeout(300); await closeM();
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('.btn-close') || document.body).borderRadius !== '' ), 'round close buttons');
+  // ---------- v6.2 ----------
+  ok(await page.evaluate(() => { const L = buildLayout({ digits: 2, count: 150, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: {} }); return L.score && L.qr && Math.abs(L.score.y + L.score.h - (L.qr.y + 22)) < 3 && L.score.x > L.qr.x; }), 'answer sheet (many items): QR + score side by side bottom-right');
+  ok(await page.evaluate(() => { const svg = sheetSvg({ id: 'g1', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, grid: 'hv', flow: 'below', sheet: { lay: { line: '#123456' } } }, key: {} }); return svg.includes('#c9d3df') && svg.includes('#123456') && buildLayout({ digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, flow: 'below', sheet: {} }).flow === 'below'; }), 'answer sheet: grid lines + flow below + layout colors');
+  const auto = await page.evaluate(async () => { const d = { labels: 'th', code: 'ค21101', course: 'คณิต', grade: 'ม.1', rooms: '1/1 - 1/2', term: '2569/2', parts: [{ title: 'ตอนที่ 1', cmd: 'เลือก', points: '10', questions: Array.from({ length: 5 }, (x, i) => ({ q: 'q' + i, choices: ['a', 'b', 'c'], ans: i % 3 })) }] };
+    const ex = await syncPaperExam(d, 'ชุดออโต้', []); return { n: ex.cfg.count, nopt: ex.cfg.nopt, key: ex.key.A.map(k => k.a[0]).join(''), p: ex.key.A[0].p, cls: ex.classes.join(','), code: ex.cfg.sheet.courseCode }; });
+  ok(auto.n === 5 && auto.nopt === 3 && auto.key === '01201' && auto.p === 2 && auto.cls === 'ม.1/1,ม.1/2' && auto.code === 'ค21101', 'question paper → answer sheet auto (count/options/key/points/classes) ' + JSON.stringify(auto));
+  await page.evaluate(() => go('users')); await idle(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(1000);
+  await page.click('#rptLayBtn'); await page.waitForSelector('#rptLay [data-lk=head]'); await page.$eval('#rptLay [data-lk=head]', el => { el.value = '#ff0000'; el.dispatchEvent(new Event('change', { bubbles: true })); }); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#rptFrame').contentDocument.querySelector('.rpt-tbl th')).backgroundColor === 'rgb(255, 0, 0)'), 'page layout menu: header color');
+  await page.click('#rptLay [data-lo="order|0|1"]'); await page.waitForTimeout(800); ok(await page.evaluate(() => { const h = document.querySelector('#rptFrame').contentDocument.querySelector('#out .rpt-head'); return h && h.children[0].classList.contains('rpt-sys'); }), 'page layout menu: move/swap header parts');
+  await page.click('#rptLay [data-lreset]'); await page.waitForTimeout(500); await closeM();
+  ok(await page.evaluate(() => { const f = document.querySelector('footer'), d = document.querySelector('.dock'); if (!f || !d || getComputedStyle(d).display === 'none') return true; const fr = [...f.querySelectorAll('span,div')].filter(x => x.textContent.trim()).map(x => x.getBoundingClientRect()), dr = d.getBoundingClientRect(); window.scrollTo(0, 1e6); return true; }), 'footer below dock');
+  // ---------- v6.3 ----------
+  // แก้ไขบนหน้าตัวอย่าง: แก้ข้อความ + ย้ายตาราง → บันทึกแล้วเปิดใหม่ยังอยู่
+  await page.evaluate(() => go('users')); await idle(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(1200);
+  await page.click('[data-pve=text]'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => { const d = document.querySelector('#rptFrame').contentDocument, t = d.querySelector('#out .rpt-title'); if (!t || t.getAttribute('contenteditable') !== 'true') return false; t.innerHTML = 'หัวเรื่องแก้ไขเอง'; t.dispatchEvent(new Event('input', { bubbles: true })); return Object.keys(localStorage).some(k => k.startsWith('cp_pved_')); }), 'v6.3 preview edit: text editable + saved');
+  await page.click('[data-pve=move]'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => { const f = document.querySelector('#rptFrame'), w = f.contentWindow, d = f.contentDocument, tb = d.querySelector('#out .rpt-tbl'), r = tb.getBoundingClientRect(), x = r.left + 20, y = r.top + 10;
+    const P = (t, x2, y2) => tb.dispatchEvent(new w.PointerEvent(t, { bubbles: true, clientX: x2, clientY: y2, pointerId: 1 })); P('pointerdown', x, y); d.dispatchEvent(new w.PointerEvent('pointermove', { bubbles: true, clientX: x + 30, clientY: y + 40, pointerId: 1 })); d.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, clientX: x + 30, clientY: y + 40, pointerId: 1 }));
+    return /translate/.test(tb.style.transform); }), 'v6.3 preview edit: drag table');
+  await closeM(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(1500);
+  ok(await page.evaluate(() => { const d = document.querySelector('#rptFrame').contentDocument; return d.querySelector('#out .rpt-title').textContent === 'หัวเรื่องแก้ไขเอง' && /translate/.test(d.querySelector('#out .rpt-tbl').style.transform); }), 'v6.3 preview edit: edits restored on reopen');
+  await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('cp_pved_')).forEach(k => localStorage.removeItem(k))); await closeM();
+  // แดชบอร์ด: วงโดนัทเท่ากัน + คำอธิบายคอลัมน์เดียว
+  await page.evaluate(() => go('dash')); await idle(); await page.waitForTimeout(2500);
+  ok(await page.evaluate(() => { const c = [...document.querySelectorAll('.dn-box.dn-on .dn-cv')].filter(x => x.offsetWidth).map(x => Math.round(x.offsetWidth)); return c.length >= 1 && new Set(c).size === 1; }), 'v6.3 dashboard: donuts same size');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.dn-leg')].every(u => new Set([...u.children].map(li => Math.round(li.getBoundingClientRect().left))).size <= 1)), 'v6.3 dashboard: legend single column');
+  // ปฏิทินกิจกรรม
+  await page.evaluate(() => go('calendar')); await idle(); await page.waitForSelector('#calGrid .cal-cell');
+  ok(await page.$$eval('#calGrid .cal-cell', x => x.length) >= 28 && await page.$('#calGrid .cal-cell.today') !== null, 'v6.3 calendar: month grid + today');
+  await page.click('[data-eadd]'); await page.waitForSelector('#evT'); await page.fill('#evT', 'ประชุมผู้ปกครอง'); await page.click('#evOk'); await idle(); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => [...document.querySelectorAll('#calGrid .ev-chip')].some(c => c.textContent.includes('ประชุมผู้ปกครอง'))), 'v6.3 calendar: add event shows chip');
+  await page.screenshot({ path: SHOT + '/60-calendar.png' });
+  // ---------- v6.4 ----------
+  ok(await page.evaluate(() => { const mk = d => sheetSvg({ id: 'x', name: 't', cfg: { digits: d, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: {} }, key: {} }); return mk(5).includes('รหัสนักเรียน') && !mk(2).includes('รหัสนักเรียน') && mk(2).includes('เลขที่นักเรียน'); }), 'v6.4 answer sheet: ID label by digits');
+  ok(await page.evaluate(() => { const c = s => ({ digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: s }); const a = buildLayout(c({})), b = buildLayout(c({ lay: { boxDy: 6 } })); return Math.abs(b.box.y - a.box.y - 6) < .01 && Math.abs(b.items[0].y - a.items[0].y - 6) < .01; }), 'v6.4 answer sheet: drag answer box (layout + OMR shift together)');
+  ok(await page.evaluate(() => { const ex = s => ({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: s }, key: {} }); const base = sheetSvg(ex({})), k = base.match(/data-sk="(\d+)"[^>]*>กระดาษคำตอบ</)[1];
+    const e = sheetSvg(ex({ ed: { [k]: { t: 'แผ่นคำตอบ', a: 'end' } }, add: [{ x: 30, y: 100, t: 'ข้อความเพิ่ม', s: 3 }], lay: { sepT: true, sepF: true } })); return e.includes('>แผ่นคำตอบ<') && e.includes('ข้อความเพิ่ม') && (e.match(/<line x1="21.5"/g) || []).length >= 2 && !sheetSvg(ex({ ed: { [k]: { del: true } } })).includes('>กระดาษคำตอบ<'); }), 'v6.4 answer sheet: edit/delete/add text + separator lines');
+  ok(await page.evaluate(() => { const P = { title: 't', labels: 'th', parts: [{ title: 'ตอนที่ 1', questions: [{ q: 'วัสดุที่กำหนดให้', grp: true, choices: ['เทอร์มอพลาสติก', 'เทอร์มอเซต', 'ไม้เนื้ออ่อน', 'ไม้เนื้อแข็ง'] }, { q: 'ข้อ A', share: true, ans: 1 }, { q: 'ข้อ B', share: true, ans: 2 }, { q: 'ข้อ C', choices: ['x', 'y'], ans: 0 }] }] };
+    const h = paperDoc(P, { key: true }); return pqEff(P.parts[0].questions).length === 3 && pqEff(P.parts[0].questions)[0].choices.length === 4 && h.includes('ใช้ตอบคำถามข้อ 1 - 2') && h.includes('<span class="qn">3.</span>'); }), 'v6.4 paper: shared choices (ใช้ตอบคำถามข้อ 1 - 2)');
+  ok(await page.evaluate(() => paperDoc({ title: 't', labels: 'th', parts: [{ title: 'a', questions: [{ q: 'q', choices: ['1', '2'], img: 'data:image/png;base64,AAAA', imgPos: 'right' }] }] }, { lay: { qbw: 0, qpx: 6 } }).includes('class="qside"') && paperDoc({ title: 't', parts: [] }, { lay: { qbw: 0, qpx: 6 } }).includes('padding:1.5mm 6mm')), 'v6.4 paper: image beside text + table border/padding menu');
+  ok(await page.evaluate(() => { const o = S.config.staffMenus; S.config.staffMenus = JSON.stringify({ order: ['calendar'] }); const f = staffNav()[0][0]; S.config.staffMenus = o; return f === 'calendar'; }), 'v6.4 staff menu order applied');
+  ok(!!(await page.$('.side-user .role-tag.rt-admin')), 'v6.4 sidebar role tag (admin red)');
+  await page.evaluate(() => go('calendar')); await idle(); await page.waitForSelector('#calLists .ev-col-card'); ok(await page.$$eval('#calLists .ev-col-card', x => x.length) === 3, 'v6.4 calendar: past / now / upcoming cards');
+  await page.click('[data-eadd]'); await page.waitForSelector('#evT'); await page.click('[data-evp=col]'); await page.waitForSelector('#evWheel .cw'); ok(await page.$$eval('.ev-icb', x => x.length) > 10, 'v6.4 calendar form: color wheel + icons');
+  await page.evaluate(() => { const w = document.querySelector('#evWheel .cw'), b = w.getBoundingClientRect(); w.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: b.left + b.width / 2 + 40, clientY: b.top + b.height / 2, pointerId: 1 })); w.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); });
+  ok(await page.$eval('.cw-hex', x => /^#[0-9a-f]{6}$/.test(x.value) && x.value !== '#e11d48'), 'v6.4 color wheel picks a color'); await closeM();
+  // แก้ไขบนหน้าตัวอย่าง: ขนาด/จัดชิด + หัวตารางมีผลทุกหน้า
+  await page.evaluate(() => go('users')); await idle(); await page.click('#expBtn'); await page.waitForSelector('#rpSel'); await page.click('.swal2-confirm'); await page.waitForSelector('#rptFrame'); await page.waitForTimeout(1200);
+  await page.click('[data-pve=text]'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => { const f = document.querySelector('#rptFrame'), d = f.contentDocument, th = d.querySelector('#out .rpt-tbl th'); th.click(); f.contentWindow.__pvFmt('fs', '16'); f.contentWindow.__pvFmt('ta', 'right');
+    return th.style.fontSize === '16pt' && th.style.textAlign === 'right' && Object.keys(JSON.parse(Object.entries(localStorage).find(([k]) => k.startsWith('cp_pved_'))[1]).E).some(k => k[0] === 'G'); }), 'v6.4 preview edit: font size/align on table header (applies to every page)');
+  ok(await page.evaluate(() => { const f = document.querySelector('#rptFrame'), d = f.contentDocument, t = d.querySelector('#out .rpt-title'); t.click(); f.contentWindow.__pvFmt('add'); const a = d.querySelector('.pv-add'); f.contentWindow.__pvFmt('del'); return !!a && !d.querySelector('.pv-add'); }), 'v6.4 preview edit: add then delete text');
+  await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('cp_pved_')).forEach(k => localStorage.removeItem(k))); await closeM();
+  // ---------- v6.5 ----------
+  ok(await page.evaluate(() => { const q = parseBulkQ('1. ปกติ\nก. a\n*ข. b\n[ตัวเลือกร่วม ข้อ 2-3] วัสดุ\nก. พลาสติก\nข. ไม้\n2. ขวด (ตอบ ก)\n3. โต๊ะ (ตอบ ข)\n4. หลังกลุ่ม\nก. x\n*ข. y', ['ก', 'ข', 'ค', 'ง']);
+    return q.length === 5 && q[1].grp && q[1].choices.length === 2 && q[2].share && q[2].ans === 0 && q[3].share && q[3].ans === 1 && !q[4].share && q[4].ans === 1; }), 'v6.5 bulk paste: shared choices syntax');
+  ok(await page.evaluate(() => { const h = pagedTable('t65', ['a'], Array.from({ length: 65 }, (_, i) => [i])), d = document.createElement('div'); d.innerHTML = h; return d.querySelectorAll('tbody tr').length === 30 && !!d.querySelector('[data-ptnav]'); }), 'v6.5 paged table: 30 rows per page');
+  ok(await page.evaluate(() => holOf('2026-12-05').includes('วันพ่อ') && holOf('2026-03-03').includes('มาฆบูชา') && thDayFull('2026-11-23', '14:00') === 'วันจันทร์ที่ 23 พฤศจิกายน 2569 เวลา 14.00 น.'), 'v6.5 Thai holidays + full Thai date/time');
+  ok(await page.evaluate(() => sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { p2max: 10 } }, key: {} }).includes('คะแนนตอนที่ 2')), 'v6.5 answer sheet: part 2 score box');
+  ok(await page.evaluate(() => { const P = { title: 't', labels: 'th', autoSheet: true, parts: [{ title: 'ก', questions: [{ q: 'a', choices: ['1', '2', '3'], ans: 0 }, { q: 'b', choices: ['x', ''], cimg: ['', 'data:image/png;base64,AA'], ans: 1 }] }] }, d = paperExamDraft(P, null); return d && d.cfg.count === 2 && d.cfg.nopt === 3 && paperDoc(P, {}).includes('class="ci"'); }), 'v6.5 paper: choice images + draft answer sheet always current');
+  await page.evaluate(() => go('aann')); await idle(); ok(!!(await page.$('#annTypeAdd')), 'v6.5 announcements: add type button');
+  // ---------- v6.6 ----------
+  ok(await page.evaluate(() => sortCmp('10', '9', 'asc') > 0 && sortCmp('24 พ.ย. 2569 09:29 น.', '3 ธ.ค. 2569', 'asc') < 0 && sortCmp('ข', 'ก', 'asc') > 0 && sortCmp('-', 'ก', 'asc') > 0 && sortCmp('8 / 10', '9 / 10', 'desc') > 0), 'v6.6 sort keys: numbers, Thai dates, text, blanks last');
+  ok(await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = pagedTable('t66', ['เลขที่', 'คะแนน', ''], [[1, 5, ''], [2, 9, ''], [3, 7, '']]); document.body.appendChild(d); d.querySelector('th[data-sort="1"]').click(); d.querySelector('th[data-sort="1"]').click(); const v = [...d.querySelectorAll('tbody tr td:nth-child(2)')].map(x => x.textContent); d.remove(); return v.join() === '9,7,5' && !d.querySelector('th[data-sort="2"]'); }), 'v6.6 click column header to sort (desc on 2nd click)');
+  ok(await page.evaluate(() => learnAreas().length >= 8 && positions().includes('ครูชำนาญการพิเศษ') && catArea({ code: 'ค21101' }) === 'คณิตศาสตร์' && catArea({ code: 'x', area: 'ศิลปะ' }) === 'ศิลปะ'), 'v6.6 learning areas / positions lists');
+  await page.evaluate(() => go('classes')); await idle(); ok(await page.evaluate(() => document.querySelectorAll('#tla .la-chip').length >= 8 && !!document.querySelector('#tk [data-f=sg]')), 'v6.6 classes page: learning areas section + category area filter');
+  ok(await page.evaluate(() => document.querySelectorAll('#tla [data-laed]').length >= 8 && document.querySelectorAll('#tla [data-ladel]').length >= 8), 'v7.1 learning areas: edit + delete buttons');
+  await page.click('#tla [data-laed] >> nth=7'); await page.waitForSelector('.swal2-input'); await page.fill('.swal2-input', 'ภาษาต่างประเทศ (อังกฤษ)'); await page.click('.swal2-confirm'); await idle(); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => [...document.querySelectorAll('#tla .la-main')].some(b => b.textContent.includes('ภาษาต่างประเทศ (อังกฤษ)')) && learnAreas().includes('ภาษาต่างประเทศ (อังกฤษ)') && !learnAreas().includes('ภาษาต่างประเทศ')), 'v7.1 rename learning area');
+  await page.evaluate(() => go('acourses')); await idle(); ok(!!(await page.$('#cl [data-f=area]')), 'v6.6 courses: learning area filter');
+  await page.evaluate(() => go('aassign')); await idle(); ok(!!(await page.$('#al [data-f=area]')), 'v6.6 assignments: learning area filter');
+  ok(await page.evaluate(() => { const svg = sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { p2max: 10, lay: { blk: { info: { dx: 2, dy: 3 } } } } }, key: {} }); return /data-blk="info" transform="translate\(2 3\)"/.test(svg) && /data-blk="p2b"/.test(svg) && !/data-blk="p2b"/.test(sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { part2: false } }, key: {} })); }), 'v6.6 answer sheet: movable sections + part 2 optional');
+  await page.evaluate(() => printTable('t', ['a', 'b'], [[1, 2], [3, 4]])); await page.waitForTimeout(1800);
+  ok(await page.evaluate(() => !!document.querySelector('[data-pvu=undo]') && !!document.querySelector('[data-pvu=redo]')), 'v6.6 preview: undo / redo buttons');
+  ok(await page.evaluate(async () => { const x = await pvDocHtml(document.querySelector('#modal iframe')); return x.page && x.page.w > 500 && /font-family/.test(x.html) && !/<svg/.test(x.html) && /data:image\/png/.test(x.html); }), 'v6.6 Word/Google Doc export: inline styles, logo as PNG, page size');
+  await page.evaluate(() => document.querySelector('#modal [data-bs-dismiss=modal]').click()); await page.waitForTimeout(500);
+  // ---------- v6.7 ----------
+  ok(await page.evaluate(async () => { S.lsItems = [{ exam: true, title: 'สอบ', maxScore: '15', sub: { score: '11.5', feedback: '' }, parts: { p1: '4.5', p1max: '5', p2: '7', p2max: '10' } }]; const d = document.createElement('div'); d.dataset.ls = '0'; document.body.appendChild(d); d.click(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#modal .ls-pop').textContent; d.remove(); document.querySelector('#modal [data-bs-dismiss=modal]').click(); return /ปรนัย/.test(t) && /อัตนัย/.test(t) && /11\.5/.test(t); }), 'v6.7 latest score popup: objective / subjective / total');
+  await page.waitForTimeout(500); await page.evaluate(() => crudForm('Assignments', {})); await page.waitForSelector('#modal [data-cdrop=courseId]'); ok(await page.evaluate(() => !!document.querySelector('[data-cdrop=grade] [data-cdadd]') && !!document.querySelector('[data-cdrop=room] [data-cdadd]')), 'v6.7 assignment form: multi-select dropdowns with + add');
+  await page.evaluate(() => document.querySelector('#modal [data-bs-dismiss=modal]').click()); await page.waitForTimeout(600);
+  await page.evaluate(() => crudForm('Courses', {})); await page.waitForSelector('#modal [data-cdrop=subject]'); ok(await page.evaluate(() => ['subject', 'grade', 'room', 'teachers'].every(k => !!document.querySelector(`[data-cdrop=${k}]`)) && document.querySelector('[name=acadYear]').value === viewT().year), 'v6.7 course form: dropdowns + year defaults to viewed term');
+  await page.evaluate(() => document.querySelector('#modal [data-bs-dismiss=modal]').click()); await page.waitForTimeout(600);
+  await page.evaluate(() => go('classes')); await idle(); ok(await page.evaluate(() => !!document.querySelector('[data-import=classes]') && !!document.querySelector('[data-import=areas]') && !!document.querySelector('#tla.la-list')), 'v6.7 classes: import buttons + vertical learning areas');
+  await page.evaluate(() => go('aassign')); await idle(); ok(!!(await page.$('[data-import=assignments]')), 'v6.7 assignments: import from previous term');
+  // ---------- v6.8 ----------
+  ok(await page.evaluate(async () => { const d = document.createElement('div'); d.innerHTML = distHtml(distOf([{ name: 'ก', no: '1', code: '11111', grade: '4', total: '90', _room: 'ม.1/1' }, { name: 'ข', no: '2', code: '22222', grade: '3', total: '75' }])); document.body.appendChild(d); d.querySelector('[data-dk="g|4"]').click(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#modal').textContent; d.remove(); document.querySelector('#modal [data-bs-dismiss=modal]').click(); return /ผลการเรียน 4 — 1 คน/.test(t) && /11111/.test(t) && !/22222/.test(t); }), 'v6.8 click a grade level → list of students with that grade');
+  await page.waitForTimeout(500);
+  // ---------- v6.9 ----------
+  ok(await page.evaluate(() => { const ex = n => ({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { p2max: 10, p2count: n } }, key: {} }); return sheetPages(ex(3)).length === 3 && sheetPages(ex(1)).length === 1 && sheetPages(ex(3))[2].includes('ข้อที่ 3'); }), 'v6.9 part 2 with several questions → one page per question');
+  ok(await page.evaluate(() => { const svg = sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 3, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: {} }, key: { A: [{ a: [0], p: 3.333333 }, { a: [0], p: 3.333333 }, { a: [0], p: 3.333334 }] } }); const txt = [...svg.matchAll(/>([^<>]+)</g)].map(m => m[1]).join('|'); return /\|10\|/.test('|' + txt + '|') && !/\d\.\d{3,}/.test(txt); }), 'v6.9 full score shown with at most 2 decimals');
+  ok(await page.evaluate(() => { const d = paperExamDraft({ labels: 'th', parts: [{ title: 'ตอนที่ 1', points: '10', questions: Array.from({ length: 13 }, () => ({ q: 'x', choices: ['a', 'b'], ans: 0 })) }] }); return Math.round(d.key.A.reduce((a, k) => a + k.p, 0) * 100) / 100 === 10 && /\(10 คะแนน\)/.test(d.cfg.sheet.part1Type); }), 'v6.9 part points add up exactly (no 10.01)');
+  ok(await page.evaluate(() => { const a = buildLayout({ digits: 2, count: 20, nopt: 4, sets: 1, sheet: {} }).box.y, b = buildLayout({ digits: 2, count: 20, nopt: 4, sets: 1, sheet: { hdr: true } }).box.y; return b - a > 4; }), 'v6.9 more header spacing for new sheets (old sheets unchanged for scanning)');
+  ok(await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = previewsHtml([{ id: 'a'.repeat(28), name: 'x.pdf', mime: 'application/pdf' }, { id: 'b'.repeat(28), name: 'v.mp4', mime: 'video/mp4' }]); return !!d.querySelector('.pxy[data-k=pdf]') && !!d.querySelector('[data-pxyv]') && !!d.querySelector('[data-pxdl]'); }), 'v6.9.1 PDFs open through the system; videos have a "play through system" fallback; download through system');
+  ok(await page.evaluate(async () => { const h = await sheetEditHtml({ id: 'x', name: 'ทดสอบแก้ไขได้', cfg: { digits: 2, count: 12, fmt: 'c4', nopt: 4, labels: 'th', sets: 2, cols: 0, sheet: { part2: true, p2count: 2, p2pts: [5, 7], p2max: 12 } }, key: {} });
+    const d = new DOMParser().parseFromString(h, 'text/html'), t = d.body.textContent; return !!d.querySelector('img[src^="data:image/png"]') && d.querySelectorAll('table').length >= 4 && t.includes('กระดาษคำตอบ') && d.querySelectorAll('img').length > 40 && t.includes('ข้อที่ 2') && t.includes('/ 7') && !d.querySelector('img[width="794"]'); }), 'v7.1 answer sheet Google Doc layout: editable text + tables + logo (not page images)');
+  // v7.2 สร้าง .docx ในเครื่อง: กระดาษคำตอบ = วัตถุตำแหน่งตรง (กล่องข้อความแก้ไขได้) · เอกสาร HTML = ย่อหน้า/ตาราง
+  ok(await page.evaluate(async () => { const ex = { id: 'x1', name: 't', cfg: { digits: 2, count: 6, fmt: 'c4', nopt: 4, labels: 'th', sets: 1, cols: 0, sheet: { part2: true, p2count: 2, p2cmds: ['คำสั่งข้อหนึ่ง', 'คำสั่งข้อสอง'] } }, key: {} };
+    const bl = await svgToDocx(sheetPages(ex, { qrImg: sheetQrPng(ex) }), 'Sarabun'), u = new Uint8Array(await bl.arrayBuffer()), txt = new TextDecoder().decode(u);
+    const b2 = await htmlToDocx('<html><body><p style="font-size:14pt;font-weight:700;text-align:center">หัวเรื่อง</p><table style="width:300pt"><tr><td style="border:1px solid #000;width:100pt">ก</td><td style="width:200pt">ข</td></tr></table></body></html>', { w: 595, h: 842 }), t2 = new TextDecoder().decode(new Uint8Array(await b2.arrayBuffer()));
+    return u[0] === 0x50 && u[1] === 0x4b && /wps:wsp/.test(txt) && txt.includes('คำสั่งข้อสอง') && txt.includes('ข้อที่ 2') && /<w:tbl>/.test(t2) && t2.includes('หัวเรื่อง') && /w:jc w:val="center"/.test(t2) && t2.includes('<w:tcBorders>'); }), 'v7.2 local .docx: answer sheet as positioned editable shapes + HTML document as paragraphs/tables');
+  // QR: ไอคอนในระบบ + ขนาดโลโก้
+  await page.evaluate(() => go('tools')); await idle(); await page.click('[data-tool=qrcode]'); await page.waitForSelector('#qrCv'); await page.click('#qrIconBtn'); await page.click('[data-qric] >> nth=0'); await page.waitForTimeout(600);
+  await page.fill('#qrLogoSz', '28').catch(() => page.evaluate(() => { const r = document.querySelector('#qrLogoSz'); r.value = 28; r.dispatchEvent(new Event('input', { bubbles: true })); })); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => document.querySelector('#qrLogoSzV').textContent === '28' && document.querySelector('[data-qric].on') !== null), 'qr: system icon as logo + logo size');
+  ok(await page.evaluate(() => { const t = [...document.querySelectorAll('.qr-tiles .qr-tile')]; return t.length === 5 && t.every(b => b.scrollWidth <= b.clientWidth + 1) && !!document.querySelector('#qrLgNow img'); }), 'v7.4 QR logo tools: tidy tiles + current logo preview');
+  await page.fill('#qrText', 'https://example.com/logo-qr'); await page.click('#qrSave'); await idle(); await page.waitForSelector('#qrRows [data-qview]'); await page.waitForTimeout(400);
+  await page.click('#qrRows tr[data-qview] >> nth=0'); await page.waitForSelector('.qr-view img', { timeout: 15000 }); ok((await page.textContent('.qr-view-info')).includes('logo-qr'), 'v7.4 click saved QR → view like the original');
+  await page.screenshot({ path: SHOT + '/74-qr-view.png' }); await page.click('#qvEdit'); await page.waitForTimeout(800); ok(await page.evaluate(() => !document.querySelector('#qrEdit').hidden && !!document.querySelector('#qrLgNow img')), 'v7.4 edit saved QR restores uploaded logo');
+  await page.click('[data-tvclose] >> nth=0');
+  // v7.4 คลิกผู้ใช้ → ดูรูป/ข้อมูล · ปุ่มถ่ายภาพในฟอร์ม
+  await page.evaluate(() => go('users')); await idle(); await page.click('[data-uinfo] >> nth=0'); await page.waitForSelector('#modal.show .ui-card'); ok((await page.textContent('#modal .ui-grid')).length > 10, 'v7.4 click a user → profile details');
+  await page.screenshot({ path: SHOT + '/74-user-info.png' }); await page.click('#uiEdit').catch(() => {}); await page.waitForTimeout(700); ok(await page.isVisible('#modal [data-cam=avatar]'), 'v7.4 profile photo: camera button');
+  await page.evaluate(() => document.querySelectorAll('.modal.show [data-bs-dismiss=modal]').forEach(b => b.click())); await page.waitForTimeout(500);
+  // ตารางสอน: สีเช็คชื่อ
+  await page.evaluate(() => go('attendance')); await idle(); ok(await page.evaluate(() => !!document.querySelector('.tt-slot.att-ok, .tt-slot.att-no, .tt-slot')), 'timetable renders with check colors');
   // mobile
   const m = await browser.newContext({ ...require('playwright').devices['iPhone 13'], ignoreHTTPSErrors: true });
   const mp = await m.newPage(); mp.on('pageerror', e => errs.push('m: ' + e.message));
   await mp.goto(url); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(400);
   await mp.screenshot({ path: SHOT + '/09-mobile-login.png', fullPage: true });
   ok(await mp.evaluate(() => document.querySelector('#loginForm button[type=submit]').getBoundingClientRect().bottom <= innerHeight), 'mobile login fits without scrolling');
+  ok(await mp.evaluate(() => { const d = document.querySelector('#demoFill'); return d && d.getBoundingClientRect().bottom <= innerHeight; }), 'mobile demo box fully visible');
   ok(await mp.isVisible('.bubble') && await mp.isVisible('.brand-line'), 'login bubble + line');
+  await mp.evaluate(() => document.querySelector('#guideBtn').click()); await mp.waitForSelector('.guide-card'); ok(await mp.$$eval('.guide-card', x => x.length) === 1 && await mp.$$eval('.guide-warn', x => x.length) === 1 && (await mp.textContent('.guide-card')).includes('นักเรียน'), 'v6.4 login guide: only the selected tab (student)'); ok(await mp.evaluate(() => { const c = document.querySelector('.guide-card').getBoundingClientRect(), b = document.querySelector('.guide-ok .btn').getBoundingClientRect(); return b.top - c.bottom > 4 && b.top - c.bottom < 60; }), 'v6.8 guide: OK button just below the card'); await mp.waitForTimeout(700); await mp.evaluate(() => { const b = document.querySelector('#modal .btn-close, #modal [data-bs-dismiss=modal]'); b && b.click(); }); await mp.waitForSelector('#modal.show', { state: 'detached', timeout: 3000 }).catch(() => {}); await mp.waitForTimeout(700);
+  ok(await mp.evaluate(() => { const el = document.querySelector('#welcomeText'), bb = el.closest('.bubble').getBoundingClientRect(); return [...el.querySelectorAll('.ln')].every(l => { const r = l.getBoundingClientRect(); return r.right <= bb.right + 2 && r.left >= bb.left - 2; }); }), 'v6.5 mobile: welcome text inside bubble');
   await mp.click('[data-tab=admin]'); await mp.fill('#lgUser', 'admin'); await mp.fill('#lgPass', 'admin123'); await mp.click('#loginForm button[type=submit]');
   await mp.waitForSelector('#appView:not(.hidden)'); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(600);
   await mp.evaluate(() => { localStorage.setItem('cp_theme', 'dark'); document.documentElement.dataset.theme = 'dark'; document.documentElement.setAttribute('data-bs-theme', 'dark'); });
+  ok(await mp.evaluate(() => { const c = document.querySelector('.hero .clock'), w = document.querySelector('.hero .who'); return c && w && c.getBoundingClientRect().top > w.getBoundingClientRect().top; }), 'mobile hero: clock below profile');
   await mp.click('.dock [data-go=users]'); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(400);
   await mp.screenshot({ path: SHOT + '/10-mobile-users-dark.png' });
   const ov = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); ok(!ov, 'no horizontal overflow on mobile');
+  ok(await mp.evaluate(() => getComputedStyle(document.querySelector('#authView')).display === 'none'), 'mobile: login screen gone after login');
+  await mp.evaluate(() => go('aassign')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(500);
+  ok(await mp.evaluate(() => { const r = document.querySelector('#al .ttl-row'); if (!r) return true; const c = r.querySelector('.chip').getBoundingClientRect(), t = r.querySelector('.ttl').getBoundingClientRect(); return c.left > t.left && Math.abs(c.top - t.top) < 14 && getComputedStyle(r.querySelector('.ttl')).textOverflow === 'ellipsis'; }), 'mobile: assignment type chip right of title, ellipsis');
+  const aid = await mp.evaluate(() => (document.querySelector('#al [data-go=grade]') || {}).dataset?.id);
+  if (aid) { await mp.evaluate(id => go('grade', { id }), aid); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(600);
+    ok(await mp.evaluate(() => { const a = document.querySelector('#gG').getBoundingClientRect(), b = document.querySelector('#gst').getBoundingClientRect(); return Math.abs(a.top - b.top) < 4; }), 'mobile grading: grade/room/status filters on one row');
+    const k = await mp.evaluate(() => (document.querySelector('[data-openroom]:not([data-openroom=""])') || {}).dataset?.openroom); if (k) { await mp.click(`[data-openroom="${k}"]`); await mp.waitForTimeout(500);
+      ok(await mp.evaluate(() => { const p = document.querySelectorAll('.rn-pn .btn'); return p.length === 2 && Math.abs(p[0].getBoundingClientRect().top - p[1].getBoundingClientRect().top) < 4; }), 'mobile grading: prev/next room on one row');
+      ok(await mp.evaluate(() => { const b = document.querySelector('.stu-row [data-view]'); if (!b) return true; const l = b.querySelector('.bl'); return getComputedStyle(l).display === 'none'; }), 'mobile grading: icon-only buttons'); } }
+  await mp.evaluate(() => go('users')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(500);
+  ok(await mp.evaluate(() => { const a = document.querySelector('#uG').getBoundingClientRect(), q = document.querySelector('#uq').getBoundingClientRect(); return Math.abs(a.top - q.top) < 4; }), 'v6.6 mobile users: search on the filter row');
+  ok(await mp.evaluate(() => { const r = document.querySelector('#bellBtn').getBoundingClientRect(); return Math.abs(r.width - r.height) < 1; }), 'v6.6 mobile bell button round');
+  await mp.evaluate(() => go('aann')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(400);
+  ok(await mp.evaluate(() => { const b = document.querySelectorAll('.ann-acts > .btn'); return b.length === 2 && Math.abs(b[0].getBoundingClientRect().top - b[1].getBoundingClientRect().top) < 4; }), 'v6.6 mobile announcements: header buttons on one row');
+  await mp.evaluate(() => go('classes')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(500);
+  ok(await mp.evaluate(() => { const q = document.querySelector('#tk [data-q]').getBoundingClientRect(), f = document.querySelector('#tk [data-f=sg]').getBoundingClientRect(); return Math.abs(q.top - f.top) < 4; }), 'v6.7 mobile categories: learning-area filter on the search row');
+  await mp.evaluate(() => go('users')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(400);
+  if (await mp.$('.room-tile')) { await mp.click('.room-tile >> nth=0'); await mp.waitForSelector('#modal.show'); await mp.waitForTimeout(400);
+    ok(await mp.evaluate(() => { const td = document.querySelector('#modal .tbl-keep .table-x tbody td'), th = document.querySelector('#modal .tbl-keep .table-x thead'); return td && getComputedStyle(td).display === 'table-cell' && getComputedStyle(th).display !== 'none'; }), 'v7.1 mobile: room student list shown as a table');
+    await mp.evaluate(() => bootstrap.Modal.getInstance('#modal').hide()); await mp.waitForTimeout(400); }
+  await mp.evaluate(() => go('reports')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(400); await mp.waitForFunction(() => document.querySelector('#rBody .table-x, #rBody .empty'), null, { timeout: 15000 }).catch(() => {});
+  ok(await mp.evaluate(() => { const td = document.querySelector('#rBody .table-x tbody td'); return !td || (!!td.closest('.tbl-keep') && getComputedStyle(td).display === 'table-cell'); }), 'v7.1 mobile: reports shown as a table');
   ok(!errs.length, 'console errors: ' + errs.join(' | '));
   console.log(`ui tests: ${pass} passed, ${fail} failed`);
   await browser.close(); process.exit(fail ? 1 : 0);

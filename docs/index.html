@@ -56,7 +56,7 @@ a{color:var(--blue)}
 
 /* ---------- Loader ---------- */
 #loader{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:rgba(15,23,42,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity var(--t)}
-#loader.show{opacity:1;pointer-events:auto}
+#loader.show{opacity:1;pointer-events:auto}#loader .lskip{margin-top:10px;border-radius:12px;font-weight:600}
 .glass{width:min(280px,82vw);padding:28px 24px 22px;border-radius:28px;text-align:center;color:#fff;
   background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.45);
   backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
@@ -704,7 +704,7 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .vw-top{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px}.vw-ans{border:1px solid var(--border);border-radius:16px;padding:12px 14px;background:var(--surface-2)}
 .vw-ans-h{font-weight:800;color:var(--blue);margin-bottom:6px}.vw-ans-b{white-space:pre-wrap;word-break:break-word}
 @media(max-width:767px){.vw-top{grid-template-columns:1fr}}
-.p2q-list{display:flex;flex-direction:column;gap:6px}.p2q-row{display:grid;grid-template-columns:52px 90px 1fr;gap:6px;align-items:center}.p2q-pt{text-align:center}@media (max-width:575.98px){.p2q-row{grid-template-columns:44px 74px 1fr}}.cdrop-btn{min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdrop-menu{max-height:300px;overflow:auto;min-width:100%}
+.p2q-list{display:flex;flex-direction:column;gap:6px}.p2q-row{display:grid;grid-template-columns:52px 90px 1fr auto;gap:6px;align-items:center}.p2q-row .p2q-im{grid-column:1/-1}.p2q-pt{text-align:center}@media (max-width:575.98px){.p2q-row{grid-template-columns:44px 74px 1fr auto}}.cdrop-btn{min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdrop-menu{max-height:300px;overflow:auto;min-width:100%}
 .cdrop-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;margin:0}.cdrop-it:hover{background:var(--surface-2)}.cdrop-it.all{font-weight:700}
 /* ---------- v5.4 เช็คชื่อ ---------- */
 .att-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);white-space:nowrap}
@@ -852,6 +852,21 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .aq-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:52vh;padding-right:2px}.aq-it{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:6px 10px;animation:aqIn .35s ease}.aq-it.by-t{opacity:.75}
 @keyframes aqIn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}.aq-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
 @media (max-width:767.98px){.aq-body{grid-template-columns:1fr}.aq-list{max-height:none}.aq-foot .btn{flex:1 1 auto}.aq-foot .bt{font-size:.85rem}}
+/* v7.7 เช็คชื่อ: ไม่ล้นกรอบบนมือถือ + QR คงที่ อ่านง่าย */
+.att-tl{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}.att-tl>*,.att-page>*{min-width:0}.att-page{width:100%;overflow-x:clip}
+.att-today-row{position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}.att-today-row:hover{box-shadow:var(--shadow)}.att-today-row.now::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#16a34a}
+.att-today-row .att-st{flex:none;max-width:45%}.att-today-row .att-st .chip{white-space:nowrap}
+.as-acts{display:flex;flex-direction:column;gap:8px;flex:none}.as-code{border:2px solid rgba(255,255,255,.65);color:#fff!important;border-radius:14px;font-weight:700;background:rgba(255,255,255,.08)}.as-code:hover{background:rgba(255,255,255,.2)}
+.att-scan{position:relative;overflow:hidden}.att-scan::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}.att-scan>*{position:relative;z-index:1}
+.as-btn{background:#fff!important;border:0}.as-btn:hover{filter:brightness(.96)}
+.aq-code{display:flex;flex-direction:column;align-items:center;line-height:1.1}.aq-code small{color:var(--muted);font-weight:600}.aq-code b{font:800 clamp(1.9rem,5vw,2.8rem)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--blue)}
+.aq-meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.aq-qr{cursor:zoom-in;padding:6px}
+.aq-full .aq-card{width:100%;height:100%}.aq-full .aq-body{grid-template-columns:1fr}.aq-full .aq-right,.aq-full .aq-hint{display:none}.aq-full .aq-qr{width:min(calc(100vh - 260px),100%);cursor:zoom-out}.aq-full .aq-code b{font-size:clamp(2.4rem,7vw,4.4rem)}
+.att-code-in{text-align:center;font:800 1.8rem ui-monospace,Consolas,monospace!important;letter-spacing:.3em;text-transform:uppercase}
+@media (max-width:575.98px){.att-sum.mb-3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.att-sum.mb-3 .att-stat{flex-direction:column;gap:4px;padding:8px 4px;text-align:center;border-radius:14px}.att-sum.mb-3 .att-stat>i{width:30px;height:30px;border-radius:10px}.att-sum.mb-3 .att-stat b{font-size:1.1rem}.att-sum.mb-3 .att-stat small{font-size:.7rem}
+  .att-today-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px}.att-today-row .t{grid-row:span 2;align-self:center}.att-today-row .att-st{grid-column:2;max-width:none;text-align:left!important}
+  .att-scan{flex-direction:column;text-align:center;align-items:center;padding:20px 16px}.att-scan .as-tx small{display:block}.as-acts{width:100%}.as-acts .btn{width:100%}.as-ic{margin-bottom:4px}
+  .aq-ov{padding:0}.aq-card{border-radius:0;height:100%}.aq-top{padding:10px 12px}.aq-body{padding:12px;gap:12px}.aq-qr{width:min(78vw,100%)}}
 .qr-ov{position:fixed;inset:0;z-index:3100;background:rgba(2,6,23,.6);display:grid;place-items:center;padding:14px}
 .qr-ov-card{background:var(--surface);color:var(--text);border-radius:22px;padding:16px;width:min(420px,100%);box-shadow:var(--shadow-lg)}
 .qs-log{max-height:110px;overflow:auto;font-size:.85rem;margin-top:6px;display:grid;gap:2px}
@@ -1349,6 +1364,11 @@ body.auth .chat-btn,body.auth .chat-panel{display:none!important}
 .ia-dist{display:flex;flex-wrap:wrap;gap:3px}.ia-dist span{font-size:.75rem;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--text)}.ia-dist span.k{background:#dcfce7;color:#14532d;font-weight:800}
 .ex-opt{padding:8px 0;border-bottom:1px dashed var(--border)}.ex-opt:last-of-type{border-bottom:0}
 .es-grp summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.es-grp summary::before{content:"\f054";font-family:"Font Awesome 6 Free";font-weight:900;font-size:.8rem;transition:transform .15s}.es-grp[open] summary::before{transform:rotate(90deg)}.es-grp[open] summary{margin-bottom:10px}
+.p2q-imb{flex:none}.p2q-im{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border:1px dashed var(--border);border-radius:10px;background:var(--surface-2)}.p2q-im img{height:40px;max-width:70px;object-fit:contain;border-radius:6px;background:#fff}.p2q-im label{display:flex;align-items:center;gap:4px;font-size:.8rem}.p2q-im input{width:68px}
+.pv-keep.pv-dirty{box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 35%,transparent);animation:pvPulse 1.6s ease-in-out infinite}@keyframes pvPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,#16a34a 15%,transparent)}}
+.pp-logo-row{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--border);border-radius:16px;background:var(--surface-2)}.pp-logo{width:92px;height:92px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;padding:6px}.pp-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.pq-grip{flex:none;cursor:grab;color:var(--muted);padding:0 3px;touch-action:none;user-select:none;opacity:.55}.pq-grip:hover{opacity:1;color:var(--blue)}.pq-dnd{cursor:grabbing}.pq-dragging{opacity:.45;outline:2px dashed var(--blue);border-radius:10px}.pq-drop{outline:2px solid var(--blue);border-radius:10px;background:var(--blue-light)}
+.pq-ch.pq-ch-s{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}.pq-ch-s .pq-c-s{flex:1 1 0;min-width:64px;max-width:180px;white-space:nowrap;overflow:hidden}.pq-ch-s .pq-c-s .text-truncate{min-width:0}
 .pq{border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:8px;background:var(--surface)}.pq-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:8px 0 0 40px}
 .pq-c{display:flex;align-items:center;gap:6px;margin:0}.pq-c.on b{color:#16a34a}.pq-c .form-control{flex:1}
 @media (max-width:575.98px){.pq-ch{margin-left:0}}
@@ -1617,6 +1637,7 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
     <div class="pct" id="lPct">0%</div>
     <div class="pbar"><i id="lBar"></i></div>
     <div class="lmsg" id="lMsg">กำลังโหลดข้อมูล...</div>
+    <button type="button" class="btn btn-sm btn-light lskip" id="lSkip" hidden>ซ่อนหน้าต่างนี้ (ทำงานต่อเบื้องหลัง)</button>
   </div>
 </div>
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
@@ -1741,6 +1762,11 @@ const SFX = {
     const r = $('#robot'); r && r.classList.add('talk');
     [[700, 1400, .12, 0], [1400, 900, .1, .14], [900, 1800, .14, .26], [1200, 1600, .08, .44], [1600, 2200, .1, .54]].forEach(([a, b, d, w]) => this.sweep(a, b, d, w, w > .4 ? 'triangle' : 'sine', .05));
     const done = () => { r && r.classList.remove('talk'); };
+    // v7.7 เสียงเดียวกันทุกอุปกรณ์: ไฟล์เสียงที่ผู้ดูแลระบบอัปโหลด → เสียงภาษาไทยของ Google (เหมือนมือถือ) → เสียงพูดของเครื่อง (สำรอง)
+    { greetAudioPlay().then(ok => { if (ok) { setTimeout(done, 4200); return; } this.speak(done); }); return; }
+    this.speak(done);
+  },
+  speak(done) {
     try {
       const ss = window.speechSynthesis; if (!ss) { setTimeout(done, 900); return; }
       ss.cancel();
@@ -1760,6 +1786,15 @@ const SFX = {
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, go, true)); // เบราว์เซอร์อนุญาตให้เล่นเสียงหลังผู้ใช้แตะหน้าจอครั้งแรก
   }
 };
+/** v7.7 เล่นเสียงทักทาย (ไฟล์ของโรงเรียน หรือเสียง Google ภาษาไทย) — คืน true เมื่อเล่นได้ */
+const GREET_TXT = 'ยินดีต้อนรับทุกท่าน สู่ห้องเรียนออนไลน์ แห่งอนาคต';
+let GREET_SRC = null;
+function greetAudioPlay() {
+  const tryPlay = (src, rate) => new Promise(res => { if (!src) return res(false); let ok = false; try { const a = new Audio(); a.preload = 'auto'; try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
+      a.playbackRate = rate; a.defaultPlaybackRate = rate; a.onplaying = () => { ok = true; res(true); }; a.onerror = () => res(false); a.src = src; const p = a.play(); if (p && p.catch) p.catch(() => res(false)); setTimeout(() => { if (!ok) { try { a.pause(); } catch (e) {} res(false); } }, 3500); } catch (e) { res(false); } });
+  if (!GREET_SRC) GREET_SRC = (S.config && S.config.greetAudio ? call('greetAudio', [], { loader: false, retry: 0 }).catch(() => '') : Promise.resolve(''));
+  return GREET_SRC.then(own => own ? tryPlay(own, 1) : tryPlay('https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&ttsspeed=0.9&q=' + encodeURIComponent(GREET_TXT), 1.16));
+}
 /* v6.5 เสียงหุ่นยนต์เด็ก: ใช้เสียงพูดภาษาไทยของเครื่อง (ชัดเจน ถูกต้อง) ปรับโทนเด็ก ไม่แหลม + เสียงกลไกหุ่นยนต์ประกอบ */
 /* v6.2 เพลงประกอบหน้า Login: ซินธ์แนวเทคโนโลยี จังหวะสนุก เล่นวนซ้ำเฉพาะหน้า Login (สร้างด้วย Web Audio ไม่ต้องโหลดไฟล์) */
 const LoginMusic = {
@@ -1794,28 +1829,35 @@ const LoginMusic = {
 const Loader = {
   n: 0, p: 0, real: false, t: null, at: 0, hideT: null,
   el: () => $('#loader'),
-  show(msg) {
+  // v7.7 ไม่ค้าง 90%: ขยับช้า ๆ ต่อถึง 99% ตามเวลาจริง · แจ้งสถานะเมื่อช้า · แตะซ่อนได้หลัง 12 วินาที · กันค้างถาวร (watchdog)
+  msg0: '', show(msg) {
     this.n++;
-    $('#lMsg').textContent = msg || 'กำลังโหลดข้อมูล...';
+    this.msg0 = msg || 'กำลังโหลดข้อมูล...'; $('#lMsg').textContent = this.msg0;
     if (this.n === 1) {
-      clearTimeout(this.hideT); this.at = Date.now(); this.p = 0; this.real = false; this.render();
+      clearTimeout(this.hideT); this.at = Date.now(); this.p = 0; this.real = false; this.render(); $('#lSkip').hidden = true;
       this.el().classList.add('show'); SFX.load();
       clearInterval(this.t);
-      this.t = setInterval(() => { if (!this.real && this.p < 90) { this.p += (90 - this.p) * 0.07 + 0.3; this.render(); } }, 120);
+      this.t = setInterval(() => { const el = (Date.now() - this.at) / 1000;
+        if (!this.real) { this.p += this.p < 80 ? (80 - this.p) * 0.09 + 0.4 : (99 - this.p) * 0.012; this.render(); }
+        if (el > 8 && el < 8.2) $('#lMsg').textContent = this.msg0 + ' (เซิร์ฟเวอร์กำลังประมวลผล)';
+        if (el > 12 && $('#lSkip').hidden) { $('#lSkip').hidden = false; $('#lMsg').textContent = this.msg0 + ' — ใช้เวลานานกว่าปกติ'; }
+        if (el > 330) this.reset(); }, 120);
     }
   },
+  reset() { this.n = 1; this.hide(); },
   set(percent, msg) { this.real = true; this.p = Math.max(0, Math.min(100, percent)); if (msg) $('#lMsg').textContent = msg; this.render(); },
   render() { const v = Math.round(this.p); $('#lPct').textContent = v + '%'; $('#lBar').style.width = v + '%'; },
   hide() {
     this.n = Math.max(0, this.n - 1);
     if (this.n) return;
     this.p = 100; this.render(); clearInterval(this.t);
-    const wait = Math.max(0, 400 - (Date.now() - this.at)) + 180;
+    const wait = Math.max(0, 250 - (Date.now() - this.at)) + 120; // v7.7 ปิดเร็วขึ้น
     this.hideT = setTimeout(() => { if (!this.n) { this.el().classList.remove('show'); this.real = false;
       setTimeout(() => { if (!S.booting && $('#loader .lrobot') && !this.n) applyBrand(); }, 350); } }, wait); // หุ่นยนต์ค้างไว้จนหน้าโหลดหายไป แล้วจึงเปลี่ยนเป็นโลโก้ของระบบ
   }
 };
 
+document.addEventListener('click', e => { if (e.target.id === 'lSkip') Loader.reset(); });
 /* ---------------- Toast / Confirm ---------------- */
 function toast(msg, type = 'success') {
   if (!msg) return; // เช่น คำสั่งที่บัญชีทดลองใช้งานถูกกัน (แจ้งเตือนแยกแล้ว)
@@ -1983,7 +2025,7 @@ function fieldHtml(f, v) {
       <input type="file" accept="image/*" class="form-control" id="${id}" data-image="${f.k}" data-w="${f.w || 1280}" data-h="${f.h || 720}" data-png="${f.png ? 1 : ''}" data-crop="${f.crop ? 1 : ''}" data-folder="${esc(f.folder || 'รูปภาพ')}"><button type="button" class="btn btn-soft flex-none" data-cam="${f.k}" data-face="${f.k === 'avatar' ? 'user' : 'environment'}" data-portrait="${f.k === 'avatar' ? 1 : ''}" title="ถ่ายภาพด้วยกล้อง" aria-label="ถ่ายภาพ"><i class="fa-solid fa-camera"></i><span class="d-none d-md-inline"> ถ่ายภาพ</span></button>${f.crop ? `<button type="button" class="btn btn-soft flex-none hidden" data-recrop="${f.k}" title="ปรับตำแหน่งรูป"><i class="fa-solid fa-up-down-left-right"></i><span class="d-none d-md-inline"> ปรับตำแหน่ง</span></button>` : ''}<button type="button" class="img-del" data-clear-img="${f.k}" title="ลบรูป" aria-label="ลบรูป"><i class="fa-solid fa-trash-can"></i></button></div><input type="hidden" name="${f.k}" value="${esc(v)}">`; break;
     case 'files': input = `<div class="drop" data-drop="${f.k}" data-folder="${esc(f.folder || '')}" tabindex="0" role="button" aria-label="อัปโหลดไฟล์"><i class="fa-solid fa-cloud-arrow-up fa-xl mb-2 d-block"></i>ลากไฟล์มาวาง หรือแตะเพื่อเลือก<br><small>ไฟล์ละไม่เกิน ${fmtSize(S.maxMB * 1048576)} · บันทึกลง Google Drive อัตโนมัติ</small><input type="file" multiple class="hidden"></div><div data-files="${f.k}"></div><input type="hidden" name="${f.k}" value="${esc(JSON.stringify(J(v)))}">`; break;
     case 'links': input = `<textarea class="form-control" id="${id}" name="${f.k}" rows="3" placeholder="ชื่อลิงก์ | https://...">${esc(J(v).map(l => l.name + ' | ' + l.url).join('\n'))}</textarea><div class="form-text">บรรทัดละ 1 ลิงก์ รูปแบบ: ชื่อ | URL</div>`; break;
-    case 'video': input = `<div class="input-group"><input class="form-control" id="${id}" name="${f.k}" value="${esc(v)}" placeholder="ลิงก์ YouTube / Vimeo / Google Drive / ไฟล์ .mp4"><button type="button" class="btn btn-soft" data-upvideo="${f.k}" data-folder="${esc(f.folder || 'วิดีโอ')}"><i class="fa-solid fa-upload"></i> อัปโหลด</button><input type="file" accept="video/*" class="hidden"></div>`; break;
+    case 'video': input = `<div class="input-group"><input class="form-control" id="${id}" name="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph || 'ลิงก์ YouTube / Vimeo / Google Drive / ไฟล์ .mp4')}"><button type="button" class="btn btn-soft" data-upvideo="${f.k}" data-folder="${esc(f.folder || 'วิดีโอ')}"><i class="fa-solid fa-upload"></i> อัปโหลด</button><input type="file" accept="${f.accept || 'video/*'}" class="hidden"></div>`; break;
     case 'datetime': case 'date': input = `<input class="form-control" data-fp="${f.type}" id="${id}" name="${f.k}" value="${esc(v)}" placeholder="แตะเพื่อเลือก${f.type === 'date' ? 'วันที่' : 'วันและเวลา'}">`; break;
     case 'multi': { const ops = (typeof f.opts === 'function' ? f.opts() : f.opts).map(o => Array.isArray(o) ? o : [o, o]), sel = String(v || '').split(',').map(x => x.trim()).filter(Boolean);
       const extra = f.noAdd ? [] : sel.filter(x => !ops.some(o => String(o[0]) === x)).map(x => [x, x]);
@@ -3395,11 +3437,11 @@ PAGES.web = { async render(el, p) {
 /* ---------------- โปรไฟล์ ---------------- */
 PAGES.profile = { async render(el) {
   const u = S.user, stu = u.role === 'student';
-  const F = [{ k: 'avatar', label: 'รูปโปรไฟล์', type: 'image', w: 400, h: 400, crop: true, folder: 'รูปภาพ/โปรไฟล์' }, { k: 'prefix', label: 'คำนำหน้าชื่อ', req: true, col: 'col-md-4' }, { k: 'fullName', label: 'ชื่อ-สกุล', req: true, col: 'col-md-8' },
+  const F = [{ k: 'avatar', label: 'รูปโปรไฟล์', type: 'image', w: 400, h: 400, crop: true, folder: 'รูปภาพ/โปรไฟล์' }, { k: 'prefix', label: 'คำนำหน้าชื่อ', req: true, col: 'col-md-3' }, { k: 'fullName', label: 'ชื่อ-สกุล', req: true, col: 'col-md-6' }, { k: 'nickname', label: 'ชื่อเล่น', col: 'col-md-3', attrs: 'maxlength="40"' },
     { k: 'email', label: 'อีเมล (สำหรับรับการแจ้งเตือน)', type: 'email', valid: v => v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? 'อีเมลไม่ถูกต้อง' : '' }]
     .concat(stu ? [{ k: 'classNo', label: 'เลขที่', type: 'number', col: 'col-md-4', valid: v => v && !/^\d{1,3}$/.test(v) ? 'ตัวเลขเท่านั้น' : '' }, { k: 'studentCode', col: 'col-md-8', label: 'รหัสนักเรียน (ใช้เข้าสู่ระบบ)', req: true, attrs: 'inputmode="numeric" maxlength="5"', valid: v => /^\d{5}$/.test(v) ? '' : 'ต้องเป็นตัวเลข 5 หลัก' }] : [{ k: 'birthDate', label: 'วัน/เดือน/ปีเกิด', type: 'date', help: 'ใช้ยืนยันตัวตนเมื่อลืมรหัสผ่าน (ชื่อ-สกุล + วันเกิด)' }])
     .concat([{ k: 'contacts', label: '<i class="fa-solid fa-address-book me-1"></i> ข้อมูลการติดต่อ', type: 'contacts', help: 'เพิ่มเบอร์โทร อีเมล LINE Facebook หรือช่องทางอื่น ๆ — แสดงให้ครู/นักเรียนที่เกี่ยวข้องกดติดต่อได้ทันที' }]);
-  el.innerHTML = `<div class="page-head"><h3>โปรไฟล์ของฉัน</h3></div><div class="row g-3"><div class="col-lg-4"><div class="card-x text-center">${avatarHtml(u, 96)}<h5 class="fw-bold mt-2 mb-0">${esc(u.prefix + u.fullName)}</h5>
+  el.innerHTML = `<div class="page-head"><h3>โปรไฟล์ของฉัน</h3></div><div class="row g-3"><div class="col-lg-4"><div class="card-x text-center">${avatarHtml(u, 96)}<h5 class="fw-bold mt-2 mb-0">${esc(u.prefix + u.fullName)}</h5>${u.nickname ? `<div class="fw-semibold" style="color:var(--primary)">(${esc(u.nickname)})</div>` : ''}
     <div class="text-muted">${stu ? `นักเรียน · ชั้น ${esc(u.grade || '-')}${u.room ? '/' + esc(u.room) : ''} · เลขที่ ${esc(u.classNo || '-')} · รหัส ${esc(u.studentCode)}` : (roleTh(u) || '') + ' · ' + esc(u.username)}</div><div class="small text-muted mt-2">${stu ? '' : `วันเกิด ${thDate(u.birthDate)}<br>`}เข้าระบบล่าสุด ${thDate(u.lastLoginAt, true)}</div>
     ${!stu ? '<button class="btn btn-soft mt-3" data-go="settings" data-tab="account"><i class="fa-solid fa-key"></i> เปลี่ยน Username/รหัสผ่าน</button>' : ''}</div></div>
     <div class="col-lg-8"><div class="card-x"><form id="pf">${formHtml(F, u)}<button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button></form></div></div></div>`;
@@ -4497,7 +4539,7 @@ window.__afterGo=function(){apply();if(MODE!=='off')set(MODE);};
 var st=document.createElement('style');st.textContent='.pv-on .pv-u{outline:1px dashed rgba(37,99,235,.35);outline-offset:1px}.pv-tx .pv-u:hover,.pv-tx .pv-u:focus{outline:2px solid #2563eb;background:rgba(59,130,246,.06)}.pv-mv .pv-u,.pv-mv table{cursor:move}.pv-mv table:hover{outline:2px dashed #f59e0b}.pv-drag{opacity:.75;outline:2px solid #f59e0b!important}.pv-sel{outline:2px solid #2563eb!important;background:rgba(59,130,246,.08)}.pv-add{min-height:1em}#pvBox{position:fixed;z-index:99;border:1.5px solid #2563eb;pointer-events:none;display:none;box-sizing:border-box}#pvBox>*{pointer-events:auto;position:absolute;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}#pvBox b{left:-13px;top:-13px;width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/20px sans-serif;text-align:center;cursor:move}#pvBox i[data-h=e]{right:-6px;top:50%;width:11px;height:22px;margin-top:-11px;border-radius:6px;cursor:ew-resize}#pvBox i[data-h=s]{bottom:-6px;left:50%;width:22px;height:11px;margin-left:-11px;border-radius:6px;cursor:ns-resize}#pvBox i[data-h=se]{right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;cursor:nwse-resize}#pvBox.nosz i{display:none}@media print{.pv-u,.pv-sel{outline:none!important;background:none!important}#pvBox{display:none!important}}';document.head.appendChild(st);
 document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('click',click);document.addEventListener('dblclick',dbl);document.addEventListener('input',input);document.addEventListener('paste',paste);})();`;
 /** v6.5 เมนู "บันทึก" (PDF / Word / Google Doc) แยกจาก "พิมพ์" */
-const pvSaveMenu = id => `<div class="btn-group dropup"><button class="btn btn-soft dropdown-toggle" data-bs-toggle="dropdown" id="${id}" aria-expanded="false"><i class="fa-solid fa-floppy-disk"></i><span class="bt"> บันทึก</span></button><ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-pvx="pdf"><i class="fa-solid fa-file-pdf text-danger me-2"></i>PDF</button></li><li><button class="dropdown-item" data-pvx="docx"><i class="fa-solid fa-file-word text-primary me-2"></i>Word (.docx)</button></li><li><button class="dropdown-item" data-pvx="gdoc"><i class="fa-brands fa-google-drive text-success me-2"></i>Google Doc</button></li></ul></div>`;
+const pvSaveMenu = id => `<button type="button" class="btn btn-success pv-keep" data-pvkeep title="บันทึกการแก้ไขทั้งหมดบนหน้านี้ (ข้อความ รูปแบบ การจัดหน้า การตั้งค่า) — เปิดครั้งต่อไปแสดงฉบับล่าสุด พิมพ์ได้ตรงกัน"><i class="fa-solid fa-floppy-disk"></i><span class="bt"> บันทึกการแก้ไข</span></button><div class="btn-group dropup"><button class="btn btn-soft dropdown-toggle" data-bs-toggle="dropdown" id="${id}" aria-expanded="false"><i class="fa-solid fa-floppy-disk"></i><span class="bt"> บันทึก</span></button><ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-pvx="pdf"><i class="fa-solid fa-file-pdf text-danger me-2"></i>PDF</button></li><li><button class="dropdown-item" data-pvx="docx"><i class="fa-solid fa-file-word text-primary me-2"></i>Word (.docx)</button></li><li><button class="dropdown-item" data-pvx="gdoc"><i class="fa-brands fa-google-drive text-success me-2"></i>Google Doc</button></li></ul></div>`;
 /* v6.6 ส่งออก Word / Google Doc ให้เหมือนหน้าตัวอย่าง: ฝังสไตล์จริงทุกจุด (แบบอักษร ขนาด ระยะบรรทัด เส้นตาราง สี จัดชิด)
  * · แปลง SVG (โลโก้/กระดาษคำตอบ) และรูปเป็น PNG ฝังในไฟล์ · ขึ้นหน้าใหม่ตามหน้าตัวอย่าง · ส่งขนาดกระดาษ/ระยะขอบไปตั้งค่าในเอกสาร */
 const PV_PROPS = ['font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration-line', 'text-align', 'line-height', 'color', 'background-color', 'vertical-align', 'border-top', 'border-right', 'border-bottom', 'border-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-bottom', 'margin-left', 'text-indent', 'white-space'];
@@ -4756,11 +4798,12 @@ function pvBindSave(root, f, name, printFn) { root.addEventListener('click', asy
 const pvSig = h => { let x = 0; for (let i = 0; i < h.length; i++) x = (x * 31 + h.charCodeAt(i)) | 0; return (x >>> 0).toString(36) + h.length; };
 /** ผูกเครื่องมือแก้ไขบนหน้าให้ iframe ตัวอย่าง · คืน { inject(html) } ใช้ทั้งตอนแสดงและตอนพิมพ์
  *  v6.4: คลิกข้อความ → ปรับแบบอักษร ขนาด หนา/เอียง/ขีดเส้นใต้ จัดชิดซ้าย-กลาง-ขวา ลบ เพิ่มข้อความ · แก้หัวกระดาษ/ท้ายหน้า/เลขหน้า/หัวตาราง = มีผลทุกหน้า */
-function pvEditBind(f, key, toolsEl) {
-  const sk = 'cp_pved_' + String(key).slice(0, 90); let st = { sig: '', E: {} }, mode = 'off', sig = '';
+function pvEditBind(f, key, toolsEl, xo = {}) {
+  const sk = 'cp_pved_' + String(key).slice(0, 90), svKey = 'pv|' + String(key).slice(0, 190); let st = { sig: '', E: {} }, mode = 'off', sig = '', dirty = false;
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(sk) || '{}')); } catch (e) {}
-  const store = () => { try { if (Object.keys(st.E).length) localStorage.setItem(sk, JSON.stringify(st)); else localStorage.removeItem(sk); } catch (e) {} upd(); };
-  const inject = html => { sig = pvSig(html); if (st.sig !== sig) st.E = st.sig ? {} : st.E, st.sig = sig;
+  const store = () => { try { if (Object.keys(st.E).length || st.keep) localStorage.setItem(sk, JSON.stringify(st)); else localStorage.removeItem(sk); } catch (e) {} upd(); try { kbUpd(); } catch (e) {} };
+  // v7.7 การแก้ไขที่กด "บันทึกการแก้ไข" แล้ว (st.keep) จะไม่ถูกล้างเมื่อข้อมูลเปลี่ยน และโหลดจากเซิร์ฟเวอร์ได้ทุกเครื่อง
+  const inject = html => { sig = pvSig(html); if (st.sig !== sig) { if (!st.keep) st.E = st.sig ? {} : st.E; st.sig = sig; }
     const fonts = [...new Set(Object.values(st.E).map(e => e && e.s && e.s.ff).filter(Boolean))].map(x => docFontLink(x)).join('');
     return html.replace('</head>', fonts + '</head>').replace('<div id="out">', `<script>window.__EDITS=${JSON.stringify(st.E).replace(/</g, '\\u003c')};${PV_ED_JS.replace(/<\/script/gi, '<\\/script')}<\/script><div id="out">`); };
   const B = (a, ic, t, cls = 'pv-fmt') => `<button type="button" class="btn btn-sm btn-soft ${cls}" ${a} title="${t}" aria-label="${t}"><i class="fa-solid ${ic}"></i></button>`;
@@ -4777,7 +4820,7 @@ function pvEditBind(f, key, toolsEl) {
     G.querySelectorAll('[data-pve]').forEach(b => b.classList.toggle('active', b.dataset.pve === mode)); G.querySelectorAll('.pv-fmt').forEach(b => b.disabled = mode !== 'text' || !selI);
     if (selI) { const ff = G.querySelector('[data-pvs=ff]'), fs = G.querySelector('[data-pvs=fs]'); ff.value = [...ff.options].some(o => o.value === selI.ff) ? selI.ff : ''; fs.value = [...fs.options].some(o => +o.value === +selI.fs) ? String(+selI.fs) : '';
       G.querySelectorAll('[data-pvf=ta]').forEach(b => b.classList.toggle('active', (selI.ta === 'start' ? 'left' : selI.ta === 'end' ? 'right' : selI.ta) === b.dataset.v)); G.querySelector('[data-pvf=add]').disabled = selI.svg; } };
-  const hook = () => { const w = W(); if (!w) return; w.__pvSave = E => { const now = Date.now(); if (now - lastPush > 800) { hist.push(snap()); if (hist.length > 80) hist.shift(); } fut = []; lastPush = now; st.E = JSON.parse(JSON.stringify(E)); st.sig = sig; store(); };
+  const hook = () => { const w = W(); if (!w) return; w.__pvSave = E => { const now = Date.now(); if (now - lastPush > 800) { hist.push(snap()); if (hist.length > 80) hist.shift(); } fut = []; lastPush = now; st.E = JSON.parse(JSON.stringify(E)); st.sig = sig; dirty = true; store(); };
     w.__pvUndo = r => r ? redo() : undo();
     w.__pvSel = i => { selI = i; upd(); };
     w.__pvAsk = v => Sw.fire({ title: 'แก้ไขข้อความ', input: 'text', inputValue: v, showCancelButton: true, confirmButtonText: 'ตกลง', cancelButtonText: 'ยกเลิก' }).then(r => r.isConfirmed ? r.value : null);
@@ -4788,8 +4831,17 @@ function pvEditBind(f, key, toolsEl) {
     if (b.dataset.pve) { mode = mode === b.dataset.pve ? 'off' : b.dataset.pve; selI = null; hook(); upd(); return; }
     if (b.dataset.pvu) return b.dataset.pvu === 'redo' ? redo() : undo();
     if (b.dataset.pvf && w && w.__pvFmt) { w.__pvFmt(b.dataset.pvf, b.dataset.v); return; }
-    if (b.dataset.pvr !== undefined) { if (!await confirmBox({ title: 'ล้างการแก้ไขบนหน้า?', html: 'ข้อความ/ตำแหน่ง/รูปแบบที่แก้ไว้จะกลับเป็นค่าเดิม', danger: true, confirmText: 'ล้าง' })) return; hist.push(snap()); fut = []; st.E = {}; store(); toolsEl.dispatchEvent(new CustomEvent('pv-repaint')); } });
-  upd(); return { inject, hook, get edits() { return st.E; } };
+    if (b.dataset.pvr !== undefined) { if (!await confirmBox({ title: 'ล้างการแก้ไขบนหน้า?', html: 'ข้อความ/ตำแหน่ง/รูปแบบที่แก้ไว้จะกลับเป็นค่าเดิม' + (st.keep ? '<br><small>รวมถึงฉบับที่บันทึกการแก้ไขไว้</small>' : ''), danger: true, confirmText: 'ล้าง' })) return; hist.push(snap()); fut = []; st.E = {};
+      if (st.keep) { st.keep = false; st.at = ''; call('pvSave', [svKey, null], { loader: false }).catch(() => {}); } store(); toolsEl.dispatchEvent(new CustomEvent('pv-repaint')); } });
+  // v7.7 ปุ่ม "บันทึกการแก้ไข" (ข้างปุ่มบันทึกไฟล์)
+  const KB = () => { const md = toolsEl.closest('.modal'); return md && md.querySelector('[data-pvkeep]'); };
+  const kbUpd = () => { const k = KB(); if (!k) return; k.classList.toggle('pv-dirty', dirty); k.title = st.keep && !dirty ? 'บันทึกการแก้ไขล่าสุดแล้ว' + (st.at ? ' (' + thDate(st.at, true) + ')' : '') : 'บันทึกการแก้ไขทั้งหมดบนหน้านี้ — เปิดครั้งต่อไปแสดงฉบับล่าสุด พิมพ์ได้ตรงกัน'; };
+  setTimeout(() => { const k = KB(); if (!k) return; kbUpd(); k.onclick = async () => {
+    try { const r = await apiMsg('กำลังบันทึกการแก้ไข...', 'pvSave', svKey, { sig: st.sig, E: st.E, x: xo.get ? xo.get() : {} }); st.keep = true; st.at = (r && r.at) || ''; dirty = false; store(); kbUpd(); if (xo.saved) await xo.saved();
+      toast('บันทึกการแก้ไขแล้ว — เปิดครั้งต่อไปจะแสดงฉบับนี้ และพิมพ์ได้ตรงกัน'); } catch (e) { toast(e.message, 'error'); } }; }, 0);
+  call('pvGet', [svKey], { loader: false, retry: 0 }).then(d => { if (!d || !d.at || (st.at && String(d.at) <= String(st.at) && st.keep)) return;
+    st = { sig: d.sig || st.sig, E: d.E || {}, keep: true, at: d.at }; try { localStorage.setItem(sk, JSON.stringify(st)); } catch (e) {} if (xo.set && d.x) xo.set(d.x); upd(); kbUpd(); toolsEl.dispatchEvent(new CustomEvent('pv-repaint')); }).catch(() => {});
+  upd(); return { inject, hook, markDirty() { dirty = true; kbUpd(); }, get edits() { return st.E; } };
 }
 function rptPreview(spec) {
   const base = spec, key = 'cp_rpt_' + (spec.key || spec.cols.map(x => String(x.h).replace(/<[^>]+>/g, '')).join('|')).slice(0, 80);
@@ -4813,7 +4865,7 @@ function rptPreview(spec) {
     `<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button>${pvSaveMenu('rptSave')}<button class="btn btn-primary" id="rptPrint"><i class="fa-solid fa-print"></i> พิมพ์</button>`, 'modal-xl modal-wide');
   const f = $('#rptFrame');
   const fit = () => { try { const pw = (R.land ? RPT.ph : RPT.pw) * 3.7795 + 24, sc = Math.min(1, (f.parentElement.clientWidth - 4) / pw); f.contentDocument.body.style.zoom = sc; f.style.height = Math.min(innerHeight * .72, f.contentDocument.documentElement.scrollHeight + 20) + 'px'; } catch (e) {} };
-  const PE = pvEditBind(f, key + '|' + (show.v || ''), $('#rptSetBtn').closest('.pv-tools')); $('#rptSetBtn').closest('.pv-tools').addEventListener('pv-repaint', () => paint());
+  const PE = pvEditBind(f, key + '|' + (show.v || ''), $('#rptSetBtn').closest('.pv-tools'), { get: () => ({ show }), set: x => { if (!x.show) return; Object.assign(show, x.show); if (V && !V.some(v => v.id === show.v)) show.v = V[0].id; try { localStorage.setItem(key, JSON.stringify(show)); } catch (e) {} try { $('#rptSet').innerHTML = setHtml(); } catch (e) {} R = rptBuild(cur(), vShow()); } }); $('#rptSetBtn').closest('.pv-tools').addEventListener('pv-repaint', () => paint());
   const paint = () => { const doc = f.contentDocument; doc.open(); doc.write(PE.inject(R.html)); doc.close(); PE.hook();
     const upd = () => { try { R.pages = +f.contentDocument.body.dataset.pages || R.pages; const n = $('#rptN'); if (n) n.textContent = R.pages; fit(); } catch (e) {} };
     const rep = () => { try { const w = f.contentWindow; if (w.__repaginate && f.offsetHeight) w.__repaginate(); } catch (e) {} upd(); };
@@ -4848,7 +4900,7 @@ PAGES.settings = { admin: true, async render(el, p) {
   let tab = s.needsDb && p.tab !== 'account' ? 'db' : p.tab || 'general';
   el.innerHTML = `<div class="page-head"><h3>${p.only ? 'บัญชีของฉัน' : 'ตั้งค่าระบบ'}</h3></div><ul ${p.only ? 'hidden' : ''} class="nav nav-pills gap-2 mb-3 flex-nowrap overflow-auto pb-1">${tabs.map(t => `<li class="nav-item"><button class="nav-link text-nowrap" data-st="${t[0]}"><i class="fa-solid ${t[2]}"></i> ${t[1]}</button></li>`).join('')}</ul><div class="card-x" id="sBody"></div>`;
   const GF = {
-    general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }],
+    general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 1.5 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'เสียง', help: 'ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
     system: [{ k: 'allowAdminSignup', label: 'เปิดให้สมัครบัญชีครูผู้สอนเองได้', type: 'check' }, { k: 'demoEnabled', label: 'เปิดบัญชีทดลองใช้งาน (test / 12345 · นักเรียน 12345 — ดูข้อมูลได้อย่างเดียว)', type: 'check' }, { k: 'requireApproval', label: 'ต้องให้ Admin อนุมัติก่อนใช้งาน (บัญชีครูที่สมัครเอง)', type: 'check', help: 'แนะนำให้เปิด หากเปิดให้สมัครบัญชีครูเอง เพราะ Admin เข้าถึงข้อมูลทั้งหมดได้' },
       { k: 'sessionHours', label: 'อายุเซสชันปกติ (ชั่วโมง)', type: 'number', col: 'col-md-6' }, { k: 'rememberDays', label: 'อายุเซสชัน "จดจำฉัน" (วัน)', type: 'number', col: 'col-md-6' }],
     notify: [{ k: 'webNotify', label: 'แจ้งเตือนบนเว็บ (Web Notification + กระดิ่ง)', type: 'check' }, { k: 'emailNotify', label: 'ส่งอีเมลแจ้งเตือน (ถึงผู้ใช้ที่กรอกอีเมลไว้, โควตา Gmail ~100 ฉบับ/วัน)', type: 'check' },
@@ -6108,7 +6160,8 @@ async function faIconImg(cls, color) {
 const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 const fileToDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
 function toolQr(B) {
-  const st = { text: toolStore('qrText') || 'https://', fg: toolStore('qrFg') || '#0f172a', bg: toolStore('qrBg') || '#ffffff', eye: toolStore('qrEye') || '', dot: toolStore('qrDot') || 'rounded', frame: toolStore('qrFrame') || 'none', label: toolStore('qrLabel') || '', size: +(toolStore('qrSize') || 1000), logoSize: +(toolStore('qrLogoSz') || 22), logo: null, logoUrl: '', frameImg: null, frameUrl: '', file: null, editId: '', status: 'active' };
+  const st = { text: 'https://', // v7.7 เปิดหน้าใหม่ = เริ่ม QR ใหม่เสมอ (ไม่ค้าง QR เดิม)
+     fg: toolStore('qrFg') || '#0f172a', bg: toolStore('qrBg') || '#ffffff', eye: toolStore('qrEye') || '', dot: toolStore('qrDot') || 'rounded', frame: toolStore('qrFrame') || 'none', label: toolStore('qrLabel') || '', size: +(toolStore('qrSize') || 1000), logoSize: +(toolStore('qrLogoSz') || 22), logo: null, logoUrl: '', frameImg: null, frameUrl: '', file: null, editId: '', status: 'active' };
   let data = { items: [], total: 0, active: 0, cancel: 0 };
   B.innerHTML = `<div class="tool-2col qr-tool"><div class="qr-main"><div class="qr-stage"><canvas id="qrCv" width="600" height="600" aria-label="ตัวอย่าง QR Code"></canvas><div class="qr-badge" id="qrEdit" hidden></div></div>
       <div class="qr-acts mt-3"><button class="btn btn-lg btn-light fw-bold" id="qrDl" title="ดาวน์โหลด PNG" aria-label="ดาวน์โหลด PNG"><i class="fa-solid fa-download"></i><span class="bt"> ดาวน์โหลด PNG</span></button><button class="btn btn-lg btn-warning fw-bold" id="qrSave" title="บันทึกลงระบบ" aria-label="บันทึกลงระบบ"><i class="fa-solid fa-floppy-disk"></i><span class="bt"> บันทึกลงระบบ</span></button><button class="btn btn-lg btn-light" id="qrNew" title="สร้างใหม่" aria-label="สร้างใหม่"><i class="fa-solid fa-plus"></i><span class="bt"> สร้างใหม่</span></button></div>
@@ -6162,11 +6215,16 @@ function toolQr(B) {
         style: { fg: st.fg, bg: st.bg, eye: st.eye, dot: st.dot, frame: st.frame === 'custom' && !st.frameUrl ? 'none' : st.frame, label: st.label, logo: st.logoUrl, logoSize: st.logoSize, frameImg: st.frame === 'custom' ? st.frameUrl : '' }, png: c2.toDataURL('image/png') });
       toast(st.editId ? 'บันทึกการแก้ไขแล้ว' : 'บันทึก QR Code แล้ว'); toolLog('qrcode', { action: st.editId ? 'edit' : 'add', text: st.text.slice(0, 120) }); resetForm(); return loadList(); }
   };
-  const resetForm = () => { st.editId = ''; st.file = null; $('#qrNote').value = ''; $('#qrDate').iso = ''; $('#qrActive').checked = true; $('#qrFileName').innerHTML = ''; $('#qrEdit').hidden = true; };
-  const thumb = x => { const c2 = document.createElement('canvas'); qrRender(c2, Object.assign({ text: x.text, fg: '#0f172a', bg: '#fff', dot: 'square', frame: 'none' }, x.style || {}, { logo: null, frameImg: null, size: 160 })); return c2.toDataURL('image/png'); };
+  // v7.7 "สร้างใหม่"/หลังบันทึก: ล้างทั้งข้อความ โลโก้ ภาพกรอบ แล้ววาด QR ใหม่ทันที
+  const resetForm = () => { Object.assign(st, { editId: '', file: null, text: 'https://', label: '', logo: null, logoUrl: '', frameImg: null, frameUrl: '' }); if (st.frame === 'custom') st.frame = 'none';
+    $('#qrText').value = st.text; $('#qrLabel').value = ''; $('#qrFrame').value = st.frame; $('#qrFrameUp').classList.add('d-none'); $('#qrLabel').classList.toggle('d-none', !['scan', 'ticket'].includes(st.frame)); $$('[data-qric]', B).forEach(x => x.classList.remove('on')); lgNow();
+    $('#qrNote').value = ''; $('#qrDate').iso = ''; $('#qrDate').value = ''; $('#qrActive').checked = true; $('#qrFileName').innerHTML = ''; $('#qrEdit').hidden = true; toolStore('qrText', ''); draw(); };
+  const TH = new Map(), thumb = x => { const k = x.id + '|' + (x.updatedAt || ''); if (TH.has(k)) return TH.get(k); const c2 = document.createElement('canvas'); qrRender(c2, Object.assign({ text: x.text, fg: '#0f172a', bg: '#fff', dot: 'square', frame: 'none' }, x.style || {}, { logo: null, frameImg: null, size: 140 })); const u = c2.toDataURL('image/png'); TH.set(k, u); return u; };
+  const fillThumbs = () => { const im = $$('img[data-qth]', B); let i = 0; const step = () => { const t0 = performance.now(); while (i < im.length && performance.now() - t0 < 12) { const el = im[i++], x = data.items.find(y => y.id === el.dataset.qth); if (x) el.src = thumb(x); el.removeAttribute('data-qth'); } if (i < im.length) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const tmo = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(''), ms))]);
   /** v7.4 ดู QR ที่บันทึกไว้ — แสดงเหมือนต้นฉบับ (สี ลวดลาย กรอบ โลโก้/ภาพกรอบที่อัปโหลด) */
   const qrView = async x => { if (!x) return; Loader.show('กำลังเปิด QR Code...'); const o = Object.assign({ text: x.text, fg: '#0f172a', bg: '#ffffff', dot: 'square', frame: 'none', logoSize: 22 }, x.style || {}); let logo = null, frameImg = null;
-    try { const lu = await srcOf(o.logo); if (lu) logo = await loadImg(lu); } catch (er) {} try { const fu = await srcOf(o.frameImg); if (fu) frameImg = await loadImg(fu); } catch (er) {} Loader.hide();
+    try { const [lu, fu] = await Promise.all([tmo(srcOf(o.logo), 8000), tmo(srcOf(o.frameImg), 8000)]); if (lu) logo = await tmo(loadImg(lu).catch(() => null), 5000) || null; if (fu) frameImg = await tmo(loadImg(fu).catch(() => null), 5000) || null; } catch (er) {} finally { Loader.hide(); }
     const big = document.createElement('canvas'); qrRender(big, Object.assign({}, o, { logo, frameImg, size: 900 }));
     const m = modal('QR Code · ID ' + x.id.slice(-6), `<div class="qr-view"><div class="qr-view-img"><img src="${big.toDataURL('image/png')}" alt="QR Code"></div><div class="qr-view-info">
       <div class="small text-muted">ข้อความ / URL</div><div class="fw-semibold text-break mb-2">${/^https?:\/\//.test(x.text) ? `<a href="${safeUrl(x.text)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</div>
@@ -6180,10 +6238,10 @@ function toolQr(B) {
   const drawRows = () => { if (!$('#qrRows')) return; const rows = listHtml(); $('#qrRows').innerHTML = rows.length ? rows.map(x => `<tr class="qr-row" data-qview="${esc(x.id)}"><td class="small text-muted">${esc(x.id.slice(-6))}</td><td class="text-nowrap">${thDateShort(x.createdAt)}${x.useDate ? `<div class="small text-muted">ใช้ ${thDateShort(x.useDate)}</div>` : ''}</td>
       <td style="max-width:260px"><div class="text-truncate">${/^https?:\/\//.test(x.text) ? `<a href="${safeUrl(x.text)}" target="_blank" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</div>${x.note ? `<small class="text-muted d-block text-truncate">${esc(x.note)}</small>` : ''}</td>
       <td>${x.file ? `<a class="chip info" href="${safeUrl(x.file.url)}" target="_blank" rel="noopener"><i class="fa-solid ${fileIcon(x.file.name)}"></i> ${esc(String(x.file.name).slice(0, 18))}</a>` : '<span class="text-muted">-</span>'}</td>
-      <td><button type="button" class="qr-thumb-btn" data-qview="${esc(x.id)}" title="ดู QR Code" aria-label="ดู QR Code ${esc(x.id.slice(-6))}"><img class="qr-thumb" ${x.imgId ? imgSrc('drive:' + x.imgId, 400) : `src="${thumb(x)}"`} alt="QR ${esc(x.id.slice(-6))}" loading="lazy"><i class="fa-solid fa-magnifying-glass-plus"></i></button></td>
+      <td><button type="button" class="qr-thumb-btn" data-qview="${esc(x.id)}" title="ดู QR Code" aria-label="ดู QR Code ${esc(x.id.slice(-6))}"><img class="qr-thumb" data-qth="${esc(x.id)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="QR ${esc(x.id.slice(-6))}" width="56" height="56"><i class="fa-solid fa-magnifying-glass-plus"></i></button></td>
       <td><button class="chip ${x.status === 'cancel' ? 'danger' : 'ok'} border-0" data-qst="${esc(x.id)}" title="แตะเพื่อเปลี่ยนสถานะ">${x.status === 'cancel' ? 'ยกเลิก' : 'ใช้งาน'}</button></td>
       <td><div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-icon btn-soft" data-qed="${esc(x.id)}" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-qdel="${esc(x.id)}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('')
-      : '<tr><td colspan="7" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; };
+      : '<tr><td colspan="7" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'; fillThumbs(); };
   const loadList = async () => { const L = $('#qrList', B); if (!L) return; L.innerHTML = '<div class="skel"></div>';
     try { data = await apiQ('qrList'); } catch (e) { L.innerHTML = `<div class="text-danger">${esc(e.message)}</div>`; return; }
     L.innerHTML = `<div class="grid g3 mb-3">${statCard('fa-qrcode', data.total, 'QR Code ทั้งหมด')}${statCard('fa-circle-check', data.active, 'เปิดใช้งาน', 'background:#dcfce7;color:#15803d')}${statCard('fa-ban', data.cancel, 'ยกเลิก', 'background:#fee2e2;color:#b91c1c')}</div>
@@ -6231,16 +6289,17 @@ function buildLayout(cfg) {
   const BDY = Math.max(-6, Math.min(20, +((sh.lay || {}).boxDy) || 0)) + (sh.hdr && sh.logo !== false ? 4.5 : 0), bdh = Math.max(0, BDY); // v6.4 เลื่อนกรอบฝนคำตอบขึ้น/ลง (มม.) · v6.9 +4.5 มม. เว้นระยะหัวกระดาษ
   const BOX = [{ m: 'T', x: 90, y: 61 + BDY, w: 101, h: 116 }, { m: 'T2', x: 90, y: 61 + BDY, w: 101, h: 211 - bdh }, { m: 'F', x: 12, y: 58 + band + BDY, w: 186, h: 214 - band - bdh }, { m: 'F0', x: 12, y: 58 + BDY, w: 186, h: 214 - bdh }];
   const strip = cfg.digits * DX + (cfg.sets > 1 ? DX + 1 : 0) + 1, sw = Math.max(strip, 14), resv = sh.qr !== false || sh.score !== false, below = cfg.flow === 'below', idH = 16.5 + 9 * P + 4;
-  const fit = (bx, rhMin) => { const wide = bx.m[0] === 'F', R = below ? { x: bx.x + 9.5, y: bx.y + idH + 1.5, w: 0, h: bx.h - idH - 4.5 } : { x: bx.x + 9.5 + sw + 2.5, y: bx.y + 3, w: 0, h: bx.h - 6 }; R.w = bx.x + bx.w - 9.5 - R.x;
+  // v7.7 "เริ่มแถวใหม่ (ใต้เลขที่)": คอลัมน์แรกเริ่มใต้ช่องเลขที่ · คอลัมน์ถัดไปขึ้นไปอยู่ข้างช่องเลขที่ (ใช้พื้นที่เต็มกรอบ) · QR + คะแนน มุมขวาล่าง
+  const fit = (bx, rhMin) => { const wide = bx.m[0] === 'F', R = below ? { x: bx.x + 9.5, y: bx.y + 3, w: 0, h: bx.h - 6 } : { x: bx.x + 9.5 + sw + 2.5, y: bx.y + 3, w: 0, h: bx.h - 6 }; R.w = bx.x + bx.w - 9.5 - R.x;
+    const idR = bx.x + 9.5 + sw + 1.5, yoOf = x => below && x < idR ? idH - 1.5 : 0;
     let Q = null; if (resv) { const qh = sh.qr !== false ? 24 : 0, sc = sh.score !== false ? 15 : 0;
-      if (below) { Q = { w: Math.min(bx.x + bx.w - 9.5 - (bx.x + 9.5 + sw + 4), 56), h: Math.max(qh, sc) }; Q.x = bx.x + bx.w - 9.5 - Q.w; Q.y = bx.y + 4; Q.top = true; Q.horiz = true; }
-      else if (wide) { Q = { w: (qh ? 21 : 0) + (sc ? 33 : 0) + (qh && sc ? 2 : 0), h: Math.max(qh, sc ? 14 : 0), horiz: true }; Q.x = R.x + R.w - Q.w; Q.y = R.y + R.h - Q.h; }
+      if (wide) { Q = { w: (qh ? 21 : 0) + (sc ? 33 : 0) + (qh && sc ? 2 : 0), h: Math.max(qh, sc ? 14 : 0), horiz: true }; Q.x = R.x + R.w - Q.w; Q.y = R.y + R.h - Q.h; }
       else { Q = { w: 27, h: qh + sc }; Q.x = R.x + R.w - Q.w; Q.y = R.y + R.h - Q.h; } }
     const Qb = Q && !Q.top ? Q : null;
     for (let rh = 5.2; rh >= rhMin - 1e-6; rh -= .1) for (let p = 5.6; p >= 4.19; p -= .2) {
       const colW = 7 + no * p + 2, maxCols = Math.floor((R.w + 2) / colW), rows = Math.floor((R.h - (side ? rh : 0)) / rh); if (maxCols < 1) continue;
-      const tryCols = c => { const gapX = c > 1 ? Math.min(10, (R.w - c * colW) / (c - 1) + 2) : 0, xs = Array.from({ length: c }, (_, i) => R.x + i * (colW + gapX - 2));
-        const lim = xs.map(x => Qb && x + colW - 2 > Qb.x - .5 ? Math.max(0, Math.floor((Qb.y - 1.5 - R.y - (side ? rh : 0)) / rh)) : rows); return { xs, lim, cap: lim.reduce((a, b) => a + b, 0), gapX }; };
+      const tryCols = c => { const gapX = c > 1 ? Math.min(10, (R.w - c * colW) / (c - 1) + 2) : 0, xs = Array.from({ length: c }, (_, i) => R.x + i * (colW + gapX - 2)), yo = xs.map(yoOf);
+        const lim = xs.map((x, i) => Math.max(0, Qb && x + colW - 2 > Qb.x - .5 ? Math.floor((Qb.y - 1.5 - R.y - yo[i] - (side ? rh : 0)) / rh) : Math.floor((R.h - yo[i] - (side ? rh : 0)) / rh))); return { xs, yo, lim, cap: lim.reduce((a, b) => a + b, 0), gapX }; };
       let use = null; const cmax = cfg.cols ? Math.min(cfg.cols, maxCols) : maxCols;
       for (let c = cfg.cols ? cmax : 1; c <= cmax; c++) { const t = tryCols(c); if (t.cap >= n) { use = Object.assign({ c }, t); break; } }
       if (use) return { R, Q, rh, p, colW, rows, use, cap: tryCols(maxCols).cap }; }
@@ -6248,7 +6307,7 @@ function buildLayout(cfg) {
   let bx = null, best = null;
   for (const b of BOX) { best = fit(b, b.m[0] === 'F' ? 4.0 : 4.2); if (best) { bx = b; break; } }
   if (!best) { bx = BOX[3]; best = fit(Object.assign({}, bx), 4.0) || (() => { const R = { x: bx.x + 9.5 + sw + 2.5, y: bx.y + 3, h: bx.h - 6 }; R.w = bx.x + bx.w - 9.5 - R.x; const rh = 4, p = 4.2, colW = 7 + no * p + 2, rows = Math.floor((R.h - (side ? rh : 0)) / rh), c = Math.max(1, Math.floor((R.w + 2) / colW));
-    return { R, Q: null, rh, p, colW, rows, use: { c, xs: Array.from({ length: c }, (_, i) => R.x + i * colW), lim: Array(c).fill(rows), cap: c * rows }, cap: c * rows, over: true }; })(); }
+    return { R, Q: null, rh, p, colW, rows, use: { c, xs: Array.from({ length: c }, (_, i) => R.x + i * colW), yo: Array(c).fill(0), lim: Array(c).fill(rows), cap: c * rows }, cap: c * rows, over: true }; })(); }
   const L = { w: 210, h: 297, mode: bx.m, box: bx, fs, band: bx.m === 'F' ? band : 0 };
   const fx0 = bx.x + 2.5, fx1 = bx.x + bx.w - 2.5 - fs, fy0 = bx.y + 2.5, fy1 = bx.y + bx.h - 2.5 - fs;
   L.fid = [[fx0, fy0], [fx1, fy0], [fx0, fy1], [fx1, fy1]]; L.fidMid = [[fx0, bx.y + bx.h / 2 - fs / 2], [fx1, bx.y + bx.h / 2 - fs / 2]];
@@ -6273,8 +6332,8 @@ function buildLayout(cfg) {
   for (let c = 0; c < cols && left > 0; c++) { const add = Math.min(left, U.lim[c] - take[c]); take[c] += add; left -= add; }
   L.cap = best.cap; L.over = !!best.over && L.cap < n;
   L.items = []; L.cols = []; L.d = Math.min(best.p, best.rh) * .8; L.rh = best.rh; L.p = best.p; L.side = side;
-  let i = 0; for (let c = 0; c < cols; c++) { const cx = U.xs[c]; L.cols.push({ x: cx, w: best.colW - 2, rows: take[c] });
-    for (let r = 0; r < take[c] && i < n; r++, i++) { const y = R.y + (side ? best.rh : 0) + r * best.rh + best.rh / 2;
+  let i = 0; for (let c = 0; c < cols; c++) { const cx = U.xs[c], yo = (U.yo || [])[c] || 0; L.cols.push({ x: cx, w: best.colW - 2, rows: take[c], yo });
+    for (let r = 0; r < take[c] && i < n; r++, i++) { const y = R.y + yo + (side ? best.rh : 0) + r * best.rh + best.rh / 2;
       L.items.push({ n: i + 1, nx: cx + 6, y, o: Array.from({ length: no }, (_, k) => ({ x: cx + 7 + best.p / 2 + k * best.p, y })) }); } }
   L.region = R; L.optHead = side ? R.y + best.rh / 2 : 0;
   return L;
@@ -6335,8 +6394,8 @@ function sheetSvg(ex, o = {}) {
   if (sh.qr && ex.id && !L.qr.off) { if (o.qrImg) t.push(`<image href="${o.qrImg}" x="${L.qr.x}" y="${L.qr.y}" width="${L.qr.s}" height="${L.qr.s}" preserveAspectRatio="none"/>`); else try { const q = qrcode(0, 'M'); q.addData('CPX:' + ex.id); q.make(); const nm = q.getModuleCount(), cs = L.qr.s / nm; for (let r = 0; r < nm; r++) for (let c = 0; c < nm; c++) if (q.isDark(r, c)) t.push(`<rect x="${(L.qr.x + c * cs).toFixed(2)}" y="${(L.qr.y + r * cs).toFixed(2)}" width="${(cs + .02).toFixed(2)}" height="${(cs + .02).toFixed(2)}" fill="#000"/>`); } catch (e) {}
     T(L.qr.x + L.qr.s / 2, L.qr.y + L.qr.s + 2.8, 2.1, 'รหัสข้อสอบ ' + String(ex.id).slice(-6).toUpperCase(), 'middle', 700); }
   if (sh.score && L.score) { const S2 = L.score; t.push(`<rect x="${S2.x}" y="${S2.y}" width="${S2.w}" height="${S2.h}" fill="none" stroke="${LC.line}" stroke-width=".35"/>`); T(S2.x + 1.5, S2.y + 3.4, 2.3, 'คะแนนที่ได้', 'start', 700, '#333'); const mw = String(maxS).length * 2.9 * K; t.push(`<text x="${S2.x + S2.w - 1.5}" y="${S2.y + S2.h - 2.3}" font-size="${(5.4 * K).toFixed(2)}" font-weight="800" text-anchor="end" fill="${LC.text}">${maxS}</text>`); T(S2.x + S2.w - 2.5 - mw, S2.y + S2.h - 2.6, 2.9, '........ /', 'end', 700); }
-  if (L.side) L.cols.forEach(c => lb.forEach((l, k) => T(c.x + 7 + L.p / 2 + k * L.p, L.optHead + 1, 2.5, l, 'middle', 700, '#333')));
-  L.cols.forEach((c, i) => { if (i) t.push(`<line x1="${c.x - 1.5}" y1="${L.region.y}" x2="${c.x - 1.5}" y2="${L.region.y + (c.rows + (L.side ? 1 : 0)) * L.rh}" stroke="#ddd" stroke-width=".25"/>`); });
+  if (L.side) L.cols.forEach(c => { if (c.rows) lb.forEach((l, k) => T(c.x + 7 + L.p / 2 + k * L.p, L.optHead + (c.yo || 0) + 1, 2.5, l, 'middle', 700, '#333')); });
+  L.cols.forEach((c, i) => { if (i && c.rows) t.push(`<line x1="${c.x - 1.5}" y1="${L.region.y + (c.yo || 0)}" x2="${c.x - 1.5}" y2="${L.region.y + (c.yo || 0) + (c.rows + (L.side ? 1 : 0)) * L.rh}" stroke="#ddd" stroke-width=".25"/>`); });
   if (L.grid !== 'none') { const gc = '#c9d3df'; L.cols.forEach(c => { const its = L.items.filter(it => it.nx === c.x + 6); if (!its.length) return; const y0g = its[0].y - L.rh / 2, y1g = its[its.length - 1].y + L.rh / 2, x0g = c.x + .5, x1g = c.x + 7 + L.p * cfg.nopt + .5;
     if (/h/.test(L.grid)) for (let i = 0; i <= its.length; i++) { const yy2 = y0g + i * L.rh; t.push(`<line x1="${x0g}" y1="${yy2}" x2="${x1g}" y2="${yy2}" stroke="${gc}" stroke-width=".2"/>`); }
     if (/v/.test(L.grid)) for (let k2 = 0; k2 <= cfg.nopt; k2++) { const xx = c.x + 7 + k2 * L.p; t.push(`<line x1="${xx}" y1="${y0g}" x2="${xx}" y2="${y1g}" stroke="${gc}" stroke-width=".2"/>`); } }); }
@@ -6352,12 +6411,21 @@ function sheetSvg(ex, o = {}) {
 const sheetFoot = (ex, sh, yy, tt) => `ข้อสอบ${sh.examType ? sh.examType + ' ' : ''}รหัสวิชา ${sh.courseCode || '-'} รายวิชา ${sh.courseName || ex.name || '-'} ชั้น${gradeWord(sh.grade) || '-'} ภาคเรียนที่ ${tt || '-'} ปีการศึกษา ${yy || '-'}`;
 function part2Box(t, T, wrap, sh, py, bottom, lc = '#000', LC = {}, G0 = () => {}, G1 = () => {}, q = 1) {
   const HG = Math.max(.8, Math.min(1.6, +LC.hgap || 1)), PG = Math.max(5, Math.min(14, +LC.p2gap || 8)), NQ = Math.max(1, Math.min(20, +sh.p2count || 1)); // v6.9 หลายข้อ = ข้อละหน้า
-  G0('p2t'); T(25.4, py, 3.1, (sh.part2Title || 'ตอนที่ 2 : อัตนัย') + (NQ > 1 ? ` — ข้อที่ ${q}` : ''), 'start', 700); T(25.4, py + 5.5 * HG, 3.1, 'คำสั่ง :', 'start', 700); T(37.5, py + 5.5 * HG, 3.1, (Array.isArray(sh.p2cmds) && sh.p2cmds[q - 1]) || sh.part2Cmd || '.................................................................................................................................................'); G1();
-  const by = py + 5.5 * HG + 3.5, bh = bottom - by; G0('p2b'); t.push(`<rect x="25.4" y="${by}" width="164.2" height="${bh}" fill="none" stroke="${lc}" stroke-width=".9"/>`);
+  // v7.7 หัวตอนที่ 2 แสดงครั้งเดียว (ข้อแรก) · ใต้หัวตอน = "ข้อที่ N (X คะแนน)" · ข้อถัดไปแสดงเฉพาะ "ข้อที่ N"
+  const qpt = NQ > 1 ? (+(sh.p2pts || [])[q - 1] || +sh['p2q' + q] || 0) : (Math.round((+sh.p2max || 0) * 100) / 100), qLbl = `ข้อที่ ${q}${qpt ? ` (${qpt} คะแนน)` : ''}`; let yy = py;
+  G0('p2t'); if (q === 1) { T(25.4, yy, 3.1, sh.part2Title || 'ตอนที่ 2 : อัตนัย', 'start', 700); yy += 5.5 * HG; } T(25.4, yy, 3.1, qLbl, 'start', 700); yy += 5.5 * HG;
+  T(25.4, yy, 3.1, 'คำสั่ง :', 'start', 700); T(37.5, yy, 3.1, (Array.isArray(sh.p2cmds) && sh.p2cmds[q - 1]) || sh.part2Cmd || '.................................................................................................................................................'); G1();
+  const by = yy + 3.5, bh = bottom - by; G0('p2b'); t.push(`<rect x="25.4" y="${by}" width="164.2" height="${bh}" fill="none" stroke="${lc}" stroke-width=".9"/>`);
   { const p2 = +sh.p2max || 0, sx = 189.6 - 34, sy = by + bh - 15.5; t.push(`<rect x="${sx - 1.5}" y="${sy - 1.5}" width="35" height="16" fill="#fff"/><rect x="${sx}" y="${sy}" width="32" height="13.5" fill="none" stroke="${lc}" stroke-width=".35"/>`); // v6.5 ช่องคะแนนตอนที่ 2
     T(sx + 1.5, sy + 3.4, 2.3, NQ > 1 ? `คะแนนข้อที่ ${q}` : 'คะแนนตอนที่ 2', 'start', 700, '#333'); t.push(`<text x="${sx + 30}" y="${sy + 11}" font-size="3.4" font-weight="700" text-anchor="end" fill="#111">........ / ${NQ > 1 ? (+(sh.p2pts || [])[q - 1] || sh['p2q' + q] || '....') : (Math.round(p2 * 100) / 100 || '......')}</text>`); }
   // v6.6 เส้นบรรทัดหยุดก่อนถึงช่องคะแนน (ไม่วิ่งเข้าไปในกล่อง)
-  const sx2 = 189.6 - 34 - 3, sy2 = by + bh - 15.5 - 2.5; const tx = wrap(sh.part2Text, 92); if (tx.length) tx.slice(0, Math.floor((bh - 4) / (5 * HG))).forEach((l, i) => T(28, by + 6 + i * 5 * HG, 3, l)); else for (let y = by + PG + 1; y < by + bh - 2; y += PG) t.push(`<line x1="29" y1="${y.toFixed(2)}" x2="${y > sy2 ? sx2 : 186}" y2="${y.toFixed(2)}" stroke="#bbb" stroke-width=".2" stroke-dasharray=".6 .8"/>`);
+  const sx2 = 189.6 - 34 - 3, sy2 = by + bh - 15.5 - 2.5; const tx = wrap(sh.part2Text, 92);
+  // v7.7 รูปประกอบรายข้อ (ย้ายตำแหน่ง/ปรับขนาดได้) · เส้นบรรทัดเว้นช่วงที่มีรูป (ไม่ทับเส้นประ)
+  const im = (Array.isArray(sh.p2imgs) ? sh.p2imgs[q - 1] : null), IM = im && im.src ? (() => { const w = Math.max(10, Math.min(160, +im.w || 45)), h = Math.max(6, Math.min(bh - 4, w * (+im.r || .75))), x = Math.max(27, Math.min(188 - w, 25.4 + (+im.x || 0))), ssx = 189.6 - 35.5, ssy = by + bh - 17; let y = Math.max(by + 2, Math.min(by + bh - 2 - h, by + (+im.y || 0))); if (x + w > ssx && y + h > ssy) y = Math.max(by + 2, ssy - 1 - h); return { x, y, w, h }; })() : null;
+  if (IM) t.push(`<image data-p2img="${q}" href="${esc(im.src)}" x="${IM.x.toFixed(2)}" y="${IM.y.toFixed(2)}" width="${IM.w.toFixed(2)}" height="${IM.h.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`);
+  const LN = (y, x1, x2) => { if (x2 - x1 > 4) t.push(`<line x1="${x1.toFixed(2)}" y1="${y.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y.toFixed(2)}" stroke="#bbb" stroke-width=".2" stroke-dasharray=".6 .8"/>`); };
+  if (tx.length) tx.slice(0, Math.floor((bh - 4) / (5 * HG))).forEach((l, i) => T(28, by + 6 + i * 5 * HG, 3, l)); else for (let y = by + PG + 1; y < by + bh - 2; y += PG) { const xe = y > sy2 ? sx2 : 186;
+    if (IM && y > IM.y - 1.5 && y < IM.y + IM.h + 1.5) { LN(y, 29, Math.min(xe, IM.x - 2)); LN(y, Math.max(29, IM.x + IM.w + 2), xe); } else LN(y, 29, xe); }
   G1();
 }
 /** ทุกหน้าของกระดาษคำตอบ: หน้าแรก (ฝนคำตอบ) + หน้า "ตอนที่ 2" เมื่อกรอบคำตอบใหญ่จนไม่มีที่ */
@@ -6534,6 +6602,11 @@ function findMarks(G, ratio) {
     const sc = par * 3 + side + arErr * 2 - Math.log(area / (W * H)) * .15; if (par > .25 || arErr > .35) return; if (!best || sc < best.sc) best = { sc, q }; }))));
   return best ? best.q : null;
 }
+/** v7.7 หาจุดกึ่งกลางของสี่เหลี่ยมทึบรอบตำแหน่ง (x,y) ภายในรัศมี r (พิกเซล) — ถ่วงน้ำหนักตามความมืด */
+function omrRefine(G, x, y, r) { const { W, H, g } = G, x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(W - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(H - 1, Math.ceil(y + r)); if (x1 - x0 < 3 || y1 - y0 < 3) return null;
+  let mn = 255, mx = 0; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const v = g[j * W + i]; if (v < mn) mn = v; if (v > mx) mx = v; } if (mx - mn < 45) return null;
+  const th = (mn + mx) / 2; let sw = 0, sx = 0, sy = 0, n = 0; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const v = g[j * W + i]; if (v < th) { const w2 = th - v; sw += w2; sx += i * w2; sy += j * w2; n++; } }
+  if (!sw || n < 6) return null; return { x: sx / sw, y: sy / sw, s: Math.sqrt(n) }; }
 /** อ่านกระดาษคำตอบจากภาพ */
 function omrRead(src, ex, opts = {}) {
   const cfg = ex.cfg, L = buildLayout(cfg), G = grayOf(src, opts.max || 1600), { W, H, g } = G;
@@ -6541,7 +6614,9 @@ function omrRead(src, ex, opts = {}) {
   // ความสว่าง / ความคมชัด
   let sum = 0, lap = 0, cnt = 0; for (let y = 2; y < H - 2; y += 4) for (let x = 2; x < W - 2; x += 4) { const v = g[y * W + x]; sum += v; const l = 4 * v - g[y * W + x - 2] - g[y * W + x + 2] - g[(y - 2) * W + x] - g[(y + 2) * W + x]; lap += l * l; cnt++; }
   const bright = sum / cnt, sharp = lap / cnt;
-  const marks = findMarks(G, L.box.w / L.box.h);
+  let marks = findMarks(G, L.box.w / L.box.h);
+  if (!marks && Math.max(W, H) > 1100) { const G2 = grayOf(src, 1000), m2 = findMarks(G2, L.box.w / L.box.h), k2 = W / G2.W; if (m2) marks = m2.map(m => ({ x: m.x * k2, y: m.y * k2, s: m.s * k2, fill: m.fill })); } // v7.7 ลองอีกขนาดภาพ (กระดาษเล็ก/ใหญ่ในภาพ)
+  if (marks) marks = marks.map(m => omrRefine(G, m.x, m.y, m.s * .7) || m); // v7.7 จุดกึ่งกลางเครื่องหมายละเอียดระดับเศษพิกเซล → ตำแหน่งฟองแม่นขึ้น
   if (!marks) return { ok: false, err: 'ไม่พบเครื่องหมาย 4 มุมของกรอบคำตอบ — ถ่ายให้เห็นกรอบคำตอบครบทั้ง 4 มุม', bright, sharp };
   const P = marks.map(m => [m.x, m.y]), C = L.fidC, rots = [[0, 1, 2, 3], [2, 0, 3, 1], [3, 2, 1, 0], [1, 3, 0, 2]]; // กระดาษ TL,TR,BL,BR → มุมภาพ
   const meanAt = (map, x, y, r) => { let s2 = 0, n = 0; for (let dy = -r; dy <= r; dy += r / 3) for (let dx = -r; dx <= r; dx += r / 3) { if (dx * dx + dy * dy > r * r) continue; const [u, v] = map(x + dx, y + dy); s2 += at(u, v); n++; } return s2 / n; };
@@ -6551,7 +6626,12 @@ function omrRead(src, ex, opts = {}) {
     const dark = meanAt(map, ox, oy, 1), others = Math.min(meanAt(map, 2 * mcx - ox, oy, 1), meanAt(map, ox, 2 * mcy - oy, 1), meanAt(map, 2 * mcx - ox, 2 * mcy - oy, 1)), sc = others - dark;
     if (!best || sc > best.sc) best = { sc, map, rt }; });
   if (best.sc < 40) return { ok: false, err: 'ไม่พบเครื่องหมายทิศทางของกระดาษ — ตรวจว่าเป็นกระดาษคำตอบของระบบ', bright, sharp };
-  const map = best.map, black = meanAt(map, C[0][0], C[0][1], 2);
+  // v7.7 แก้กระดาษโค้ง/งอ: วัดเครื่องหมายกลางด้านซ้าย-ขวาจริง แล้วชดเชยตำแหน่ง (มากสุดกลางกระดาษ ลดลงถึง 0 ที่มุม)
+  let map = best.map; try { const m0 = best.map, pxmm = Math.hypot(m0(1, 0)[0] - m0(0, 0)[0], m0(1, 0)[1] - m0(0, 0)[1]), FM = L.fidMid.map(([x, y]) => [x + L.fs / 2, y + L.fs / 2]);
+    const err = FM.map(([x, y]) => { const [u, v] = m0(x, y), r = omrRefine(G, u, v, L.fs * pxmm * .8); if (!r) return null; const dx = r.x - u, dy = r.y - v; return Math.hypot(dx, dy) < L.fs * pxmm * .9 ? [dx, dy] : null; });
+    if (err[0] || err[1]) { const eL = err[0] || err[1], eR = err[1] || err[0], x0 = FM[0][0], x1 = FM[1][0], yM = L.center[1], hh = L.box.h / 2;
+      map = (x, y) => { const [u, v] = m0(x, y), t = Math.max(0, Math.min(1, (x - x0) / (x1 - x0))), w = Math.max(0, 1 - Math.abs(y - yM) / hh); return [u + (eL[0] * (1 - t) + eR[0] * t) * w, v + (eL[1] * (1 - t) + eR[1] * t) * w]; }; } } catch (e) {}
+  const black = meanAt(map, C[0][0], C[0][1], 2);
   // ความขาวอ้างอิงเฉพาะที่: เปอร์เซ็นไทล์ที่ 80 ของจุดรอบฟอง (ทนต่อแสงไม่สม่ำเสมอ และไม่ถูกรบกวนจากฟองข้างเคียง)
   const whiteAt = (x, y, span) => { const v = []; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const [u, w] = map(x + i * span / 3, y + j * span / 3); v.push(at(u, w)); } v.sort((a, b) => a - b); return v[Math.floor(v.length * .8)]; };
   const fillAt = (x, y, d, span) => { const r = d / 2 * .55, m = meanAt(map, x, y, r), wRef = whiteAt(x, y, span || d * 2.2);
@@ -6627,10 +6707,10 @@ async function exScan(ctx, mode = 'result') {
     try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) {}
     track = stream.getVideoTracks()[0]; const v = $('#exsV', ov); v.srcObject = stream; await v.play().catch(() => {});
     try { const cap = track.getCapabilities ? track.getCapabilities() : {}; $('#exsTorch', ov).hidden = !cap.torch; } catch (e) {}
-    st.textContent = 'วางกระดาษคำตอบให้เห็นครบ 4 มุมในกรอบ'; timer = setInterval(analyze, 380);
+    st.textContent = 'วางกระดาษคำตอบให้เห็นครบ 4 มุมในกรอบ'; timer = setInterval(analyze, 300);
   };
   const camFail = msg => { const st = $('#exsSt', ov); if (st) st.innerHTML = `<div class="exs-fail"><b><i class="fa-solid fa-triangle-exclamation"></i> ${esc(msg)}</b><div class="small mt-1">วิธีเปิดสิทธิ์กล้อง: แตะไอคอนแม่กุญแจ/การตั้งค่าเว็บไซต์บนแถบที่อยู่ → อนุญาต "กล้อง" แล้วโหลดหน้าใหม่ · หากเปิดผ่าน Apps Script ให้ใช้ลิงก์ GitHub Pages แทน หรือ<br><b>ถ่ายรูป/อัปโหลดรูปแทน</b> (เลือกได้หลายไฟล์)</div><button class="btn btn-light btn-lg mt-2" data-x="file"><i class="fa-solid fa-camera"></i> ถ่ายรูป / เลือกรูป</button></div>`; };
-  const analyze = () => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; const G = grayOf(v, 760), m = findMarks(G, RAT), st = $('#exsSt', ov);
+  const analyze = () => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; const G = grayOf(v, 600), m = findMarks(G, RAT), st = $('#exsSt', ov);
     let s = 0, n = 0; for (let i = 0; i < G.g.length; i += 37) { s += G.g[i]; n++; } const br = s / n, msgs = [];
     if (P.light && br < 70) msgs.push('<i class="fa-solid fa-moon"></i> แสงน้อย'); if (P.light && br > 235) msgs.push('<i class="fa-solid fa-sun"></i> แสงจ้าเกินไป');
     const ok = !!m; ov.classList.toggle('found', ok);
@@ -6808,19 +6888,23 @@ async function exForm(ex, all, fid = '') {
   let dirty = false;
   const fillCs = () => { const a = $('#exArea').value, keep = $('#exCourse').value || sh0.courseId || ''; $('#exCourse').innerHTML = '<option value="">— เลือกรายวิชา —</option>' + cs.filter(c => !a || courseArea(c) === a || c.id === keep).map(c => `<option value="${esc(c.id)}" ${c.id === keep ? 'selected' : ''}>${esc((c.code ? c.code + ' ' : '') + c.name)}</option>`).join(''); }; fillCs();
   const read = () => { const p2 = $('#exP2').checked, p2count = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), p2pts = p2count ? $$('#exP2Q [data-p2q]').slice(0, p2count).map(x => Math.max(0, +x.value || 0)) : [], p2cmds = p2count ? $$('#exP2Q [data-p2c]').slice(0, p2count).map(x => x.value.trim()) : [], p2max = p2pts.length && p2pts.some(x => x > 0) ? Math.round(p2pts.reduce((t, x) => t + x, 0) * 100) / 100 : Math.max(0, +$('#exP2Max').value || 0);
-    const sheet = Object.assign({ hdr: true }, ex ? ex.cfg.sheet : {}, { examType: $('#exEType').value.trim(), term: $('#exTerm').value.trim(), area: $('#exArea').value, courseId: $('#exCourse').value, courseCode: $('#exCCode').value.trim(), courseName: $('#exCName').value.trim(), grade: $('#exGrade').value.trim(), part2: p2, p2max: p2 ? p2max : 0, p2count: p2 ? p2count : 0, p2pts: p2 && p2pts.some(x => x > 0) ? p2pts : [], p2cmds: p2 && p2cmds.some(Boolean) ? p2cmds : [] });
+    const sheet = Object.assign({ hdr: true }, ex ? ex.cfg.sheet : {}, { examType: $('#exEType').value.trim(), term: $('#exTerm').value.trim(), area: $('#exArea').value, courseId: $('#exCourse').value, courseCode: $('#exCCode').value.trim(), courseName: $('#exCName').value.trim(), grade: $('#exGrade').value.trim(), part2: p2, p2max: p2 ? p2max : 0, p2count: p2 ? p2count : 0, p2pts: p2 && p2pts.some(x => x > 0) ? p2pts : [], p2cmds: p2 && p2cmds.some(Boolean) ? p2cmds : [], p2imgs: p2 && p2count && p2im.slice(0, p2count).some(Boolean) ? p2im.slice(0, p2count).map(x => x || null) : [] });
     if (p2 && (p2max || p2count) && (!sheet.part2Title || /^ตอนที่ 2 : อัตนัย( \d+ ข้อ)?( \(.*\))?$/.test(sheet.part2Title))) sheet.part2Title = `ตอนที่ 2 : อัตนัย${p2count ? ' ' + p2count + ' ข้อ' : ''}${p2max ? ' (' + p2max + ' คะแนน)' : ''}`;
     return { digits: +$('#exDigits').value, count: +$('#exCount').value, fmt: $('#exFmt').value, nopt: +$('#exNopt').value, labels: $('#exLbl').value, labelsCustom: $('#exLblC').value.trim(), sets: +$('#exSets').value, layout: $('#exLayout').value, cols: +$('#exCols').value, grid: $('#exGrid').value, flow: $('#exFlow').value, sheet }; };
   const capChk = () => { const cf = read(); if (cf.fmt === 'tf') cf.nopt = 2; else if (cf.fmt !== 'custom') cf.nopt = +cf.fmt.slice(1); const L = buildLayout(cf); $('#exCap').innerHTML = L.over ? `<i class="fa-solid fa-triangle-exclamation text-danger"></i><div>กระดาษ 1 แผ่นรองรับได้สูงสุด <b>${L.cap}</b> ข้อ สำหรับ ${cf.nopt} ตัวเลือก — ลดจำนวนข้อหรือจำนวนตัวเลือก</div>` : `<i class="fa-solid fa-circle-info"></i><div>จัดวาง ${L.cols.length} คอลัมน์ · ระยะฟอง ${r2(L.p)} มม. · รองรับสูงสุด ${L.cap} ข้อ</div>`; return !L.over; };
   const tagsDraw = () => $('#exTags').innerHTML = tags.map((t, i) => `<span class="chip info">#${esc(t)} <button type="button" class="btn-close btn-close-sm" data-tdel="${i}" aria-label="ลบแท็ก ${esc(t)}"></button></span>`).join('');
   // v7.1 ตอนที่ 2: จำนวนข้อ + คะแนนต่อข้อ → สร้างช่องคะแนนรายข้อ (แก้ทีละข้อได้) · คะแนนเต็ม = ผลรวม
-  const p2cmd0 = Array.isArray(sh0.p2cmds) ? sh0.p2cmds : [];
+  const p2cmd0 = Array.isArray(sh0.p2cmds) ? sh0.p2cmds : [], p2im = (Array.isArray(sh0.p2imgs) ? sh0.p2imgs : []).map(x => x && x.src ? Object.assign({}, x) : null); // v7.7 รูปประกอบรายข้อ
   const p2Draw = (keep = true) => { const n = Math.min(20, Math.max(0, Math.floor(+$('#exP2Cnt').value || 0))), each = $('#exP2Each').value, old = keep ? $$('#exP2Q [data-p2q]').map(x => x.value) : [], oc = keep ? $$('#exP2Q [data-p2c]').map(x => x.value) : [];
-    $('#exP2Q').innerHTML = n ? `<div class="small text-muted mb-1">ตั้งค่ารายข้อ — คะแนนเต็ม และคำสั่งของแต่ละข้อ (ระบบสร้างกรอบคำตอบให้ข้อละ 1 หน้า/กรอบ)</div><div class="p2q-list">${Array.from({ length: n }, (_, i) => `<div class="p2q-row"><b class="p2q-n">ข้อ ${i + 1}</b><input class="form-control form-control-sm p2q-pt" type="number" min="0" max="200" step="0.5" data-p2q="${i}" value="${esc(old[i] !== undefined && old[i] !== '' ? old[i] : (p2pts0[i] !== undefined && keep === 'init' ? p2pts0[i] : each))}" aria-label="คะแนนเต็มข้อ ${i + 1}" placeholder="คะแนน"><input class="form-control form-control-sm" maxlength="300" data-p2c="${i}" value="${esc(oc[i] !== undefined ? oc[i] : (keep === 'init' ? (p2cmd0[i] || '') : ''))}" placeholder="คำสั่งข้อ ${i + 1} เช่น จงอธิบาย..." aria-label="คำสั่งข้อ ${i + 1}"></div>`).join('')}</div>` : '';
+    $('#exP2Q').innerHTML = n ? `<div class="small text-muted mb-1">ตั้งค่ารายข้อ — คะแนนเต็ม และคำสั่งของแต่ละข้อ (ระบบสร้างกรอบคำตอบให้ข้อละ 1 หน้า/กรอบ)</div><div class="p2q-list">${Array.from({ length: n }, (_, i) => `<div class="p2q-row"><b class="p2q-n">ข้อ ${i + 1}</b><input class="form-control form-control-sm p2q-pt" type="number" min="0" max="200" step="0.5" data-p2q="${i}" value="${esc(old[i] !== undefined && old[i] !== '' ? old[i] : (p2pts0[i] !== undefined && keep === 'init' ? p2pts0[i] : each))}" aria-label="คะแนนเต็มข้อ ${i + 1}" placeholder="คะแนน"><input class="form-control form-control-sm" maxlength="300" data-p2c="${i}" value="${esc(oc[i] !== undefined ? oc[i] : (keep === 'init' ? (p2cmd0[i] || '') : ''))}" placeholder="คำสั่งข้อ ${i + 1} เช่น จงอธิบาย..." aria-label="คำสั่งข้อ ${i + 1}"><button type="button" class="btn btn-sm ${p2im[i] ? 'btn-primary' : 'btn-soft'} p2q-imb" data-p2img="${i}" title="${p2im[i] ? 'ตั้งค่า/เปลี่ยนรูปประกอบ' : 'เพิ่มรูปประกอบในกรอบคำตอบ'}" aria-label="รูปประกอบข้อ ${i + 1}"><i class="fa-solid fa-image"></i></button>
+      ${p2im[i] ? `<div class="p2q-im"><img src="${esc(safeUrl(p2im[i].src))}" alt=""><label>ซ้าย <input type="number" class="form-control form-control-sm" min="0" max="150" step="1" data-p2ix="${i}" data-k="x" value="${esc(p2im[i].x || 0)}"></label><label>บน <input type="number" class="form-control form-control-sm" min="0" max="200" step="1" data-p2ix="${i}" data-k="y" value="${esc(p2im[i].y || 0)}"></label><label>กว้าง <input type="number" class="form-control form-control-sm" min="10" max="160" step="1" data-p2ix="${i}" data-k="w" value="${esc(p2im[i].w || 45)}"></label><small class="text-muted">มม.</small><button type="button" class="btn btn-sm btn-soft text-danger" data-p2idel="${i}" aria-label="ลบรูป"><i class="fa-solid fa-trash"></i></button></div>` : ''}</div>`).join('')}</div><div class="small text-muted"><i class="fa-solid fa-circle-info"></i> รูปประกอบ: ตำแหน่งวัดจากมุมซ้ายบนของกรอบคำตอบ — เส้นบรรทัดจะเว้นช่วงที่มีรูปให้อัตโนมัติ (ดูผลได้ที่ "ดูตัวอย่าง")</div>` : '';
     p2Sum(); };
   const p2Sum = () => { const v = $$('#exP2Q [data-p2q]').map(x => +x.value || 0); if (v.length && v.some(x => x > 0)) { $('#exP2Max').value = Math.round(v.reduce((t, x) => t + x, 0) * 100) / 100; $('#exP2Max').readOnly = true; } else $('#exP2Max').readOnly = false; };
   p2Draw('init');
-  m.body.addEventListener('input', e => { if (e.target.id === 'exP2Cnt') p2Draw(); else if (e.target.id === 'exP2Each') { $$('#exP2Q [data-p2q]').forEach(x => x.value = e.target.value); p2Sum(); } else if (e.target.dataset.p2q !== undefined) p2Sum(); });
+  m.body.addEventListener('click', e => { const a = e.target.closest('[data-p2img]'), d = e.target.closest('[data-p2idel]');
+    if (d) { p2im[+d.dataset.p2idel] = null; p2Draw(); return; }
+    if (a) { const i = +a.dataset.p2img; ppPickImg(1000, 1000, v => { const im = new Image(); im.onload = () => { const r = im.naturalWidth ? im.naturalHeight / im.naturalWidth : .75; p2im[i] = Object.assign({ x: 110, y: 6, w: 50 }, p2im[i] || {}, { src: v, r: Math.round(r * 1000) / 1000 }); p2Draw(); }; im.onerror = () => { p2im[i] = Object.assign({ x: 110, y: 6, w: 50, r: .75 }, p2im[i] || {}, { src: v }); p2Draw(); }; im.src = v; }); } });
+  m.body.addEventListener('input', e => { if (e.target.dataset.p2ix !== undefined) { const i = +e.target.dataset.p2ix; if (p2im[i]) p2im[i][e.target.dataset.k] = Math.max(0, +e.target.value || 0); return; } if (e.target.id === 'exP2Cnt') p2Draw(); else if (e.target.id === 'exP2Each') { $$('#exP2Q [data-p2q]').forEach(x => x.value = e.target.value); p2Sum(); } else if (e.target.dataset.p2q !== undefined) p2Sum(); });
   bindCdAdd(m.body);
   tagsDraw(); capChk();
   m.body.addEventListener('input', () => { dirty = true; capChk(); });
@@ -7039,10 +7123,11 @@ const gradePre = g => { const m = String(g || '').match(/^(ม|ป|อ)/); retur
 /** "ชั้นมัธยมศึกษาปีที่ 2/1 - 2/5" */
 const paperClassTxt = P => { const r = String(P.rooms || '').trim(); if (r && /\d\s*\/\s*\w/.test(r) && gradePre(P.grade)) return 'ชั้น' + gradePre(P.grade) + r; return 'ชั้น' + (gradeWord(P.grade) || '-') + (r ? '/' + r : ''); };
 const paperFootTxt = P => { const [yy, tt] = String(P.term || curVt() || tk(termOf())).split('/'); return `ข้อสอบรหัสวิชา ${P.code || '-'} รายวิชา ${P.course || '-'} ${paperClassTxt(P)} ภาคเรียนที่ ${tt || '-'} ปีการศึกษา ${yy || '-'}`; };
-const PAPER_LAY = { mx: 18, my: 8, align: 'center', logo: 23, lh: 1.42, qgap: 1.6, text: '#000000', line: '#000000', order: ['logo', 'school', 'rows', 'intro', 'ind'], qbw: 1, qbs: 'solid', qpx: 3, qpy: 1.5, qmid: true };
+const PAPER_LAY = { mx: 18, my: 8, align: 'center', logo: 23, lh: 1.42, qgap: 1.6, text: '#000000', line: '#000000', order: ['logo', 'school', 'rows', 'intro', 'ind'], qbw: 1, qbs: 'solid', qpx: 3, qpy: 1.5, qmid: true, qns: 1.5, qwrap: 'flush' };
 const LAY_PAPER_DEFS = [{ t: 'h', label: 'ขอบตาราง / ระยะห่างขอบตาราง (ข้อคำถาม)', ic: 'fa-table-cells' }, { t: 'num', k: 'qbw', label: 'ความหนาเส้นขอบ (px · 0 = ไม่มีเส้น)', min: 0, max: 4, step: .5, ph: '1' }, { t: 'sel', k: 'qbs', label: 'รูปแบบเส้น', opts: [['solid', 'เส้นทึบ'], ['dashed', 'เส้นประ'], ['dotted', 'จุด'], ['double', 'เส้นคู่']] }, { t: 'chk', k: 'qmid', label: 'เส้นคั่นกลางระหว่าง 2 คอลัมน์' }, { t: 'num', k: 'qpx', label: 'ระยะห่างขอบซ้าย-ขวา (มม.)', min: 0, max: 12, step: .5, ph: '3' }, { t: 'num', k: 'qpy', label: 'ระยะห่างขอบบน-ล่าง (มม.)', min: 0, max: 12, step: .5, ph: '1.5' },
   { t: 'h', label: 'ขอบกระดาษ / ระยะ', ic: 'fa-ruler-combined' }, { t: 'num', k: 'my', label: 'ขอบบน-ล่าง (มม.)', min: 4, max: 30, step: .5 }, { t: 'num', k: 'mx', label: 'ขอบซ้าย-ขวา (มม.)', min: 5, max: 30, step: .5 },
   { t: 'num', k: 'lh', label: 'ระยะห่างบรรทัด (เท่า)', min: 1, max: 2.5, step: .05 }, { t: 'num', k: 'qgap', label: 'ระยะห่างระหว่างข้อ (มม.)', min: 0, max: 10, step: .2 },
+  { t: 'h', label: 'เลขข้อ / คำถาม', ic: 'fa-list-ol' }, { t: 'num', k: 'qns', label: 'ระยะห่างเลขข้อ – คำถาม (มม.)', min: 0, max: 12, step: .5 }, { t: 'sel', k: 'qwrap', label: 'บรรทัดที่ขึ้นใหม่ของคำถามยาว', opts: [['flush', 'ชิดซ้าย ตรงกับเลขข้อ'], ['hang', 'เยื้อง ตรงกับคำถาม']] },
   { t: 'h', label: 'หน้ารายละเอียด (ย้าย-สลับตำแหน่ง)', ic: 'fa-arrow-down-up-across-line' }, { t: 'order', k: 'order', def: ['logo', 'school', 'rows', 'intro', 'ind'] }, { t: 'sel', k: 'align', label: 'จัดชิดโลโก้/ชื่อโรงเรียน', opts: [['center', 'กึ่งกลาง'], ['left', 'ซ้าย'], ['right', 'ขวา']] }, { t: 'num', k: 'logo', label: 'ขนาดโลโก้ (มม.)', min: 8, max: 45 },
   { t: 'h', label: 'สี', ic: 'fa-palette' }, { t: 'color', k: 'text', label: 'ตัวอักษร' }, { t: 'color', k: 'line', label: 'เส้นกรอบ / เส้นตาราง' }];
 const PAPER_SHOW = { logo: true, head: true, intro: true, ind: true, page: true, foot: true, sheet: true, key: false, sig: true, split: true, font: 'Sarabun', fsz: 12.5 };
@@ -7053,13 +7138,13 @@ const labelsOf = (k, custom) => k === 'custom' && customLabels(custom).length ? 
 const LABEL_OPTS = [['th', 'ก ข ค ง'], ['en', 'A B C D'], ['low', 'a b c d'], ['num', '1 2 3 4'], ['rom', 'I II III IV'], ['custom', 'เพิ่มเติม (กำหนดเอง)...']];
 function paperDoc(P, show, ex) {
   show = Object.assign({}, PAPER_SHOW, show || {});
-  const c = effCfg(), logo = c.logo ? `<img src="${esc(safeUrl(c.logo))}" alt="">` : DOC_LOGO(), L = labelsOf(P.labels, P.labelsCustom);
+  const c = effCfg(), logo = P.logo ? `<img src="${esc(safeUrl(P.logo))}" alt="">` : c.logo ? `<img src="${esc(safeUrl(c.logo))}" alt="">` : DOC_LOGO(), L = labelsOf(P.labels, P.labelsCustom);
   const font = docFontOk(show.font), k = Math.max(.75, Math.min(1.45, (+show.fsz || 12.5) / 12.5)) * docFontK(font), Z = v => (v * k).toFixed(2) + 'pt', LY0 = Object.assign({}, PAPER_LAY, show.lay || {});
   const [yy, tt] = String(P.term || curVt() || tk(termOf())).split('/'), B = [], F = h => B.push(['f', h]), Q = h => B.push(['q', h]), hr = '<div class="hr"></div>';
   // ส่วนที่ 1: รายละเอียดข้อสอบ (หน้าแรก) — ลำดับย้ายได้ในเมนู "จัดวางรูปแบบหน้ากระดาษ" · คำชี้แจง/ตัวชี้วัดแสดงตามที่พิมพ์ (ไม่รันเลขอัตโนมัติ)
   const LY = Object.assign({}, PAPER_LAY, show.lay || {}), raw = s => String(s || '').replace(/\s+$/, '').split('\n').filter((x, i, a) => x.trim() || (i > 0 && i < a.length - 1));
   const inds = raw(P.inds).some(x => x.trim()) ? raw(P.inds) : [...new Set(P.parts.map(p => String(p.ind || '').trim()).filter(Boolean))], nInd = inds.filter(x => x.trim()).length;
-  const cover = { logo: show.head && show.logo ? `<div class="cv"><div class="lg">${logo}</div></div>` : '', school: show.head ? `<div class="cv"><div class="t1">${esc(c.schoolName || 'Classroom +')}</div></div>` : '',
+  const tt0 = String(P.testTitle || '').trim(), cover = { logo: show.head && (show.logo || tt0) ? `<div class="cv">${show.logo ? `<div class="lg">${logo}</div>` : ''}${tt0 ? `<div class="t0">${esc(tt0).replace(/\n/g, '<br>')}</div>` : ''}</div>` : '', school: show.head ? `<div class="cv"><div class="t1">${esc(c.schoolName || 'Classroom +')}</div></div>` : '',
     rows: show.head ? `<div class="row2"><span>แบบทดสอบ ${esc(P.type || 'กลางภาค')}</span><span>ภาคเรียนที่ ${esc(tt || '-')} ปีการศึกษา ${esc(yy || '-')}</span></div>
     <div class="row2"><span>รหัสวิชา ${esc(P.code || '-')} รายวิชา ${esc(P.course || '-')}</span><span>${esc(paperClassTxt(P))}</span></div>
     ${P.time || P.score ? `<div class="row2 sm"><span>${P.time ? 'เวลา ' + esc(P.time) + ' นาที' : ''}</span><span>${P.score ? 'คะแนนเต็ม ' + esc(P.score) + ' คะแนน' : ''}</span></div>` : ''}<div class="sep2"></div>` : '',
@@ -7077,7 +7162,7 @@ function paperDoc(P, show, ex) {
     pt.questions.forEach((q, qi) => { if (q.grp) { let n2 = 0; for (let j = qi + 1; j < pt.questions.length && pt.questions[j].share; j++) n2++; const ch0 = (q.choices || []).filter(x => String(x).trim() !== '');
         Q(`<div class="q grp"><div class="gstem">${esc(q.q || 'ตัวเลือกที่กำหนดให้ต่อไปนี้').replace(/\n/g, '<br>')} ${n2 ? `ใช้ตอบคำถามข้อ ${no + 1}${n2 > 1 ? ' - ' + (no + n2) : ''}` : ''}</div>${chHtml(ch0)}</div>`); return; }
       no++; const ch = q.share ? [] : (q.choices || []).filter(x => String(x).trim() !== ''), mx = Math.max(0, ...ch.map(x => String(x).length)), cols = !ch.length ? 1 : mx <= 14 ? 2 : 1;
-      const ip = ['above', 'left', 'right'].includes(q.imgPos) ? q.imgPos : 'below', im = q.img ? `<img class="qi qi-${ip}" src="${esc(safeUrl(q.img))}" alt="" style="${+q.imgW ? `width:${Math.min(100, +q.imgW)}%` : ''}">` : '', qq = `<div class="qq"><span class="qn">${no}.</span><span>${esc(q.q).replace(/\n/g, '<br>')}</span></div>`;
+      const ip = ['above', 'left', 'right'].includes(q.imgPos) ? q.imgPos : 'below', im = q.img ? `<img class="qi qi-${ip}" src="${esc(safeUrl(q.img))}" alt="" style="${+q.imgW ? `width:${Math.min(100, +q.imgW)}%` : ''}">` : '', qq = `<div class="qq"><span class="qn">${no}.</span><span class="qt">${esc(q.q).replace(/\n/g, '<br>')}</span></div>`;
       const top = ip === 'above' ? im + qq : ip === 'left' || ip === 'right' ? `<div class="qside">${ip === 'left' ? im : ''}<div class="qtx">${qq}</div>${ip === 'right' ? im : ''}</div>` : qq + im;
       if (q.share) { Q(`<div class="q sh">${top}</div>`); return; }
       const chI = (q.choices || []).map((x, j) => ({ x, im: (q.cimg || [])[j] })).filter(o => String(o.x).trim() !== '' || o.im), cols2 = chI.some(o => o.im) ? Math.min(2, chI.length) : cols;
@@ -7095,7 +7180,7 @@ function paperDoc(P, show, ex) {
     .sec b{display:block}.ind-l{padding-left:12mm}.ttl{text-align:center;font-weight:700;font-size:${Z(14)};margin-top:2mm}.part{margin:1mm 0 0}.cmd{margin:0}
     .bot{margin-top:auto!important}.sep{border-top:1px solid ${LY0.line};margin:2mm 0 1mm}
     .qbox{flex:1 1 auto!important;min-height:14mm;display:flex;border:${LY0.qbw === '' || LY0.qbw === undefined ? 1 : +LY0.qbw}px ${['solid', 'dashed', 'dotted', 'double'].includes(LY0.qbs) ? LY0.qbs : 'solid'} ${LY0.line}}.qbox.done{flex:0 0 auto!important}.qc{flex:1;min-width:0;overflow:hidden;padding:${LY0.qpy === '' || LY0.qpy === undefined ? 1.5 : +LY0.qpy}mm ${LY0.qpx === '' || LY0.qpx === undefined ? 3 : +LY0.qpx}mm;display:flex;flex-direction:column}.qc>div{flex:none}.sigq{margin-top:auto!important;text-align:center;line-height:1.7;padding:4mm 0 2mm}.sigq .luck{font-weight:700;margin-bottom:3mm}.qc+.qc{border-left:${LY0.qmid === false ? 0 : (LY0.qbw === '' || LY0.qbw === undefined ? 1 : +LY0.qbw || 1)}px ${['solid', 'dashed', 'dotted', 'double'].includes(LY0.qbs) ? LY0.qbs : 'solid'} ${LY0.line}}
-    .q{padding:.8mm 0 ${+LY0.qgap >= 0 ? +LY0.qgap : 1.6}mm}.qq{display:flex;gap:1.5mm}.qn{font-weight:700;min-width:7mm}.ch{display:grid;gap:0 4mm;padding-left:9mm}.qi{max-width:100%;max-height:45mm;margin:1mm 0 1mm 9mm;display:block;object-fit:contain}.qside{display:flex;gap:2mm;align-items:flex-start}.ci{display:block;max-width:90%;max-height:28mm;margin:.5mm 0 1mm 5mm;object-fit:contain}.qside .qtx{flex:1;min-width:0}.qside .qi{max-width:42%;margin:0}.qi-above{margin-bottom:1.5mm}.q.grp{padding-left:0}.gstem{font-weight:700;margin-bottom:.5mm}.q.grp .ch{padding-left:9mm}.ln{border-bottom:.6px dotted #555;height:6mm;margin-left:9mm}
+    .q{padding:.8mm 0 ${+LY0.qgap >= 0 ? +LY0.qgap : 1.6}mm}${LY0.qwrap === 'hang' ? `.qq{display:flex;gap:${+LY0.qns >= 0 ? +LY0.qns : 1.5}mm}.qn{font-weight:700;min-width:7mm}` : `.qq{display:block}.qn{font-weight:700;display:inline-block;margin-right:${+LY0.qns >= 0 ? +LY0.qns : 1.5}mm}`}.t0{font-weight:700;font-size:${Z(15)};margin:.5mm 0 1mm;line-height:1.3}.qc{position:relative}.ch{display:grid;gap:0 4mm;padding-left:9mm}.qi{max-width:100%;max-height:45mm;margin:1mm 0 1mm 9mm;display:block;object-fit:contain}.qside{display:flex;gap:2mm;align-items:flex-start}.ci{display:block;max-width:90%;max-height:28mm;margin:.5mm 0 1mm 5mm;object-fit:contain}.qside .qtx{flex:1;min-width:0}.qside .qi{max-width:42%;margin:0}.qi-above{margin-bottom:1.5mm}.q.grp{padding-left:0}.gstem{font-weight:700;margin-bottom:.5mm}.q.grp .ch{padding-left:9mm}.ln{border-bottom:.6px dotted #555;height:6mm;margin-left:9mm}
     .sig{margin:8mm 0 0 auto;width:110mm;text-align:center;line-height:2}.key table{width:100%;border-collapse:collapse;margin-top:2mm;font-size:${Z(11.5)}}.key th,.key td{border:1px solid #000;text-align:center;padding:.5mm}.key th{background:#dbeafe}
     @media print{html,body{background:#fff}.pg{margin:0;box-shadow:none}}`;
   const script = `(function(){var out=document.getElementById('out'),src=document.getElementById('src'),PG=${show.page ? 1 : 0},FT=${JSON.stringify(show.foot ? paperFootTxt(P) : '')},SPLIT=${show.split ? 1 : 0};
@@ -7103,19 +7188,22 @@ function paperDoc(P, show, ex) {
     function over(e){return e.scrollHeight>e.clientHeight+1;}
     function go(){out.innerHTML='';var b=mk(),box=null,col=0;
       function nb(){box=document.createElement('div');box.className='qbox';box.innerHTML='<div class="qc"></div><div class="qc"></div>';b.appendChild(box);col=0;if(over(b)&&b.children.length>1){b.removeChild(box);b=mk();b.appendChild(box);}}
-      function close(){if(box){box.classList.add('done');box=null;}}
+      function ch(c){var l=c.lastElementChild;return l?l.offsetTop+l.offsetHeight:0;}
+      function bal(bx){var a=bx.children[0],z=bx.children[1];while(z.firstElementChild)a.appendChild(z.firstElementChild);while(a.children.length>1){var m0=Math.max(ch(a),ch(z)),l=a.lastElementChild;z.insertBefore(l,z.firstElementChild);if(Math.max(ch(a),ch(z))>m0+.5){a.appendChild(l);break;}}}
+      function close(){if(box){box.classList.add('done');if(box.children[0].children.length>1)bal(box);box=null;}}
       [].slice.call(src.children).forEach(function(x){var k=x.dataset.k,c=x.cloneNode(true);
         if(k==='b'){close();if(b.children.length)b=mk();return;}
         if(k==='h'){close();c.classList.add('bot');b.appendChild(c);if(over(b)&&b.children.length>1){b.removeChild(c);b=mk();b.appendChild(c);}return;}
         if(k==='q'){if(!box)nb();var cl=box.children[col];cl.appendChild(c);if(!over(cl))return;cl.removeChild(c);
           if(col===0&&box.children[0].children.length){col=1;cl=box.children[1];cl.appendChild(c);if(!over(cl))return;cl.removeChild(c);}
           if(!box.children[0].children.length){box.children[0].appendChild(c);return;}
-          box.classList.add('done');b=mk();nb();box.children[0].appendChild(c);return;}
+          box.classList.add('full');b=mk();nb();box.children[0].appendChild(c);return;}
         close();b.appendChild(c);if(over(b)&&b.children.length>1){b.removeChild(c);b=mk();b.appendChild(c);}});
       close();var ps=out.querySelectorAll('.pg'),n=ps.length,shs=document.querySelectorAll('#after .sheet');
       for(var i=0;i<n;i++)ps[i].querySelector('.run').textContent=PG&&!(SPLIT&&i===0)?'หน้า '+(i+1):'';
       var a=document.getElementById('shPage'),a2=document.getElementById('shPage2');if(a)a.textContent=PG?'หน้า '+(n+1):'';if(a2)a2.textContent=PG?'หน้า '+(n+2):'';
       document.body.dataset.pages=n+shs.length;if(window.__afterGo)window.__afterGo();document.body.dataset.ready='1';}
+    var T=0;function later(){clearTimeout(T);T=setTimeout(go,150);}[].forEach.call(src.querySelectorAll('img'),function(im){if(!im.complete)im.addEventListener('load',later);});
     go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);window.addEventListener('load',go);window.__repaginate=go;})();`;
   return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(P.title || 'แบบทดสอบ')}</title>${docFontLink(font)}<style>${css}</style></head>
     <body><div id="src">${B.map(x => `<div data-k="${x[0]}">${x[1]}</div>`).join('')}</div><div id="out"></div><div id="after">${sheet}</div><script>${script}<\/script></body></html>`;
@@ -7128,14 +7216,19 @@ async function paperPreview(P, opt2 = {}) {
   const O = [['logo', 'โลโก้'], ['head', 'หัวกระดาษ (วิชา ภาคเรียน ชั้น)'], ['intro', 'คำชี้แจง'], ['ind', 'ตัวชี้วัด'], ['page', 'เลขหน้า (มุมขวาบน)'], ['foot', 'ข้อความท้ายหน้า'], ['sheet', 'แนบกระดาษคำตอบท้ายชุด' + (ex ? '' : ' (ยังไม่ได้ผูก)')], ['sig', 'ลงชื่อผู้ออกข้อสอบ'], ['key', 'หน้าเฉลย (ท้ายเอกสาร)']];
   const m = modal('ดูตัวอย่างก่อนพิมพ์ — ' + (P.title || ''), `<div class="d-flex flex-wrap gap-2 align-items-center mb-2"><div class="small text-muted flex-fill"><i class="fa-solid fa-circle-info"></i> A4 แนวตั้ง · จัดหน้าอัตโนมัติ · ทั้งหมด <b id="ppN">…</b> หน้า</div>
     <div class="pv-tools">${layBtn('ppLay')}<div class="dropdown"><button class="btn btn-sm btn-soft dropdown-toggle text-nowrap" data-bs-toggle="dropdown" data-bs-auto-close="outside" title="ตั้งค่า" aria-label="ตั้งค่า"><i class="fa-solid fa-sliders"></i><span class="bt"> ตั้งค่า</span></button><div class="dropdown-menu dropdown-menu-end p-3 rpt-set" id="ppSet">${O.map(o => `<label class="form-check m-0"><input class="form-check-input" type="checkbox" data-po="${o[0]}" ${show[o[0]] ? 'checked' : ''} ${o[0] === 'sheet' && !ex ? 'disabled' : ''}> ${o[1]}</label>`).join('')}
+      <b class="small d-block mt-2 mb-1"><i class="fa-solid fa-heading"></i> โลโก้ / หัวข้อแบบทดสอบ</b><div class="d-flex gap-1 mb-1"><button type="button" class="btn btn-sm btn-soft flex-fill" data-plogo><i class="fa-solid fa-upload"></i> อัปโหลดโลโก้</button><button type="button" class="btn btn-sm btn-soft" data-plogodel title="ใช้โลโก้โรงเรียน" aria-label="ใช้โลโก้โรงเรียน"><i class="fa-solid fa-rotate-left"></i></button></div><input class="form-control form-control-sm" data-ptt value="${esc(P.testTitle || '')}" placeholder="หัวข้อใต้โลโก้ เช่น แบบทดสอบวัดผลสัมฤทธิ์" aria-label="หัวข้อแบบทดสอบ">
       <b class="small d-block mt-2 mb-1"><i class="fa-solid fa-font"></i> ตัวอักษร</b>${docFontSel('data-pf2', show.font)}<label class="d-flex align-items-center gap-2 small mt-1">ขนาด <input type="number" class="form-control form-control-sm" style="width:76px" min="9" max="18" step=".5" data-pz value="${show.fsz}"> pt</label></div></div></div></div>
     <div class="rpt-frame-wrap"><iframe id="ppFrame" title="ตัวอย่างข้อสอบ"></iframe></div>`, `${opt2.onBack ? '<button class="btn btn-soft me-auto" id="ppBack"><i class="fa-solid fa-arrow-left"></i> ย้อนกลับไปแก้ไข</button>' : ''}<button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button>${pvSaveMenu('ppSave')}<button class="btn btn-primary" id="ppPrint"><i class="fa-solid fa-print"></i> พิมพ์</button>`, 'modal-xl modal-wide');
   if (opt2.onBack) $('#ppBack').onclick = () => opt2.onBack();
-  const f = $('#ppFrame'); let html = ''; const PT = $('#ppLay').closest('.pv-tools'), PE = pvEditBind(f, 'paper|' + (P.title || '') + '|' + (P.subject || ''), PT); PT.addEventListener('pv-repaint', () => paint());
+  const f = $('#ppFrame'); let html = ''; const PT = $('#ppLay').closest('.pv-tools'), PE = pvEditBind(f, 'paper|' + (opt2.rec ? opt2.rec.id : opt2.keyId || (P.title || '') + '|' + (P.subject || '')), PT, { get: () => ({ show }), set: x => { if (x.show) { Object.assign(show, x.show); try { localStorage.setItem(key, JSON.stringify(show)); } catch (e) {} } },
+    saved: async () => { if (opt2.rec && pDirty) { const d = Object.assign({}, P); delete d.title; await api('paperSave', { id: opt2.rec.id, title: opt2.rec.title, data: d }); opt2.rec.data = d; pDirty = false; } } });
+  let pDirty = false; PT.addEventListener('pv-repaint', () => paint());
   const paint = () => { html = PE.inject(paperDoc(P, show, ex)); const d = f.contentDocument; d.open(); d.write(html); d.close(); PE.hook();
     const fit = () => { try { const sc = Math.min(1, (f.parentElement.clientWidth - 4) / (210 * 3.7795 + 24)); f.contentDocument.body.style.zoom = sc; f.style.height = Math.min(innerHeight * .72, f.contentDocument.documentElement.scrollHeight + 20) + 'px'; $('#ppN').textContent = f.contentDocument.body.dataset.pages || '-'; } catch (e) {} };
     fit(); setTimeout(fit, 120); setTimeout(fit, 900); };
-  paint(); $('#ppSet').addEventListener('change', e => { const t = e.target; if (t.dataset.po) show[t.dataset.po] = t.checked; if (t.dataset.pf2 !== undefined) show.font = t.value; if (t.dataset.pz !== undefined) show.fsz = Math.max(9, Math.min(18, +t.value || 12.5)); try { localStorage.setItem(key, JSON.stringify(show)); } catch (x) {} paint(); });
+  paint(); $('#ppSet').addEventListener('input', debounce(e => { if (e.target.dataset.ptt === undefined) return; P.testTitle = e.target.value; pDirty = true; PE.markDirty(); opt2.onP && opt2.onP(P); paint(); }, 400));
+  $('#ppSet').addEventListener('click', e => { if (e.target.closest('[data-plogo]')) ppPickImg(600, 600, v => { P.logo = v; pDirty = true; PE.markDirty(); opt2.onP && opt2.onP(P); paint(); }); if (e.target.closest('[data-plogodel]')) { delete P.logo; pDirty = true; PE.markDirty(); opt2.onP && opt2.onP(P); paint(); } });
+  $('#ppSet').addEventListener('change', e => { const t = e.target; if (t.dataset.ptt !== undefined) return; if (t.dataset.po) show[t.dataset.po] = t.checked; if (t.dataset.pf2 !== undefined) show.font = t.value; if (t.dataset.pz !== undefined) show.fsz = Math.max(9, Math.min(18, +t.value || 12.5)); try { localStorage.setItem(key, JSON.stringify(show)); } catch (x) {} paint(); });
   $('#ppLay').innerHTML = layHtml(LAY_PAPER_DEFS, Object.assign({}, PAPER_LAY, show.lay || {}));
   layBind($('#ppLay'), () => Object.assign({}, PAPER_LAY, show.lay || {}), L => { show.lay = L; }, LAY_PAPER_DEFS, PAPER_LAY, () => ({}), () => { try { localStorage.setItem(key, JSON.stringify(show)); } catch (x) {} paint(); });
   $('#ppPrint').onclick = () => printHtml(P.title || 'แบบทดสอบ', html);
@@ -7193,7 +7286,7 @@ async function exPapers(B, p = {}) {
   exFolderDnD(B, 'paper', () => reload());
   $('#ppNewF').onclick = async () => { const n = await exFolderName(); if (n) { await api('examFolderSave', { name: n, kind: 'paper' }); reload(); } };
   B.onclick = async e => { const g = k => e.target.closest(`[data-${k}]`)?.dataset[k], x = id => list.find(y => y.id === id);
-    if (g('pprint') !== undefined) { const r = x(g('pprint')); return paperPreview(Object.assign({ title: r.title }, r.data)); }
+    if (g('pprint') !== undefined) { const r = x(g('pprint')); return paperPreview(Object.assign({ title: r.title }, r.data), { rec: r }); }
     if (g('pedit') !== undefined) return paperEditor(x(g('pedit')));
     if (g('pmove') !== undefined) { const r = x(g('pmove')); return exMovePick('paper', [r.id], folders, r.folderId, () => reload()); }
     if (g('pcopy') !== undefined) { const r = x(g('pcopy')); await api('paperSave', { title: r.title + ' (สำเนา)', data: r.data, folderId: r.folderId || '' }); toast('ทำสำเนาแล้ว'); return reload(); }
@@ -7241,7 +7334,13 @@ async function syncPaperExam(d, title, exs) {
   const old = exs.find(e => e.id === d.examId), x = paperExamDraft(d, old); if (!x) return null;
   return api('examSave', { id: old ? old.id : '', name: old ? old.name : title + ' (กระดาษคำตอบ)', folderId: old ? old.folderId : '', cfg: x.cfg, key: x.key, classes: x.classes, tags: old ? old.tags : ['จากกระดาษคำถาม'] });
 }
+/** v7.7 เลือกรูป → อัปโหลด Drive (ลิงก์แชร์) หรือฝังรูปย่อ */
+function ppPickImg(w, h, cb) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { Loader.show('กำลังเพิ่มรูป...'); let d = await resizeImage(f, w, h); let v = '';
+      try { const up = await apiQ('uploadFile', { name: 'ข้อสอบ_' + Date.now() + '.jpg', mime: 'image/jpeg', data: dataUrlB64(d), folder: 'ข้อสอบ' }); if (up && up.shared && up.displayUrl) v = up.displayUrl; } catch (x) {}
+      if (!v) { d = await resizeImage(f, Math.min(w, 420), Math.min(h, 420)); if (d.length > 30000) d = await resizeImage(f, 300, 300); v = d; } cb(v); } catch (x) { toast('เพิ่มรูปไม่สำเร็จ', 'error'); } finally { Loader.hide(); } }; inp.click(); }
 async function paperEditor(row, fid = '', st = null) {
+  if (!(S.cache && S.cache.courses && S.cache.courses.length)) await lists().catch(() => {}); // v7.7 รายวิชา (ดึงจากระบบ) ต้องมีข้อมูลเสมอ
   const cs = (S.cache && S.cache.courses) || [], tkey = curVt() || tk(termOf()), exs = ((await apiQ('examAll').catch(() => ({ exams: [] }))).exams || []);
   const P = Object.assign({ type: 'กลางภาค', term: tkey, courseId: '', code: '', course: '', grade: '', rooms: '', time: 60, score: '', labels: 'th', inds: '', examId: '', intro: '1. ข้อสอบมีทั้งหมด ... ข้อ ... หน้า\n2. ให้นักเรียนเลือกคำตอบที่ถูกที่สุดเพียงคำตอบเดียว แล้วระบายลงในกระดาษคำตอบ\n3. ห้ามนำเอกสารใด ๆ เข้าห้องสอบ',
     parts: [{ title: 'ตอนที่ 1 แบบปรนัย', ind: '', cmd: 'ให้นักเรียนเลือกคำตอบที่ถูกที่สุด', points: '', questions: [{ q: '', choices: ['', '', '', ''], ans: '' }] }] }, row ? JSON.parse(JSON.stringify(row.data || {})) : {});
@@ -7251,20 +7350,23 @@ async function paperEditor(row, fid = '', st = null) {
   const qnum = (pi, qi) => { let n = 0; for (let j = 0; j <= qi; j++) if (!P.parts[pi].questions[j].grp) n++; return n; };
   const grpOf = (pi, qi) => { const qs = P.parts[pi].questions; for (let j = qi - 1; j >= 0; j--) { if (qs[j].grp) return qs[j]; if (!qs[j].share) return null; } return null; };
   const qBtns = (q, cls = '') => `<button type="button" class="btn btn-sm btn-icon btn-soft ${cls}" data-pa="${q.img ? 'qimgdel' : 'qimg'}" title="${q.img ? 'ลบรูปของข้อ' : 'เพิ่มรูปในโจทย์'}" aria-label="${q.img ? 'ลบรูป' : 'เพิ่มรูป'}"><i class="fa-solid ${q.img ? 'fa-image text-danger' : 'fa-image'}"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft" data-pa="sym" title="สัญลักษณ์คณิตศาสตร์/วิทยาศาสตร์ (แทรกในช่องที่เลือกไว้)" aria-label="สัญลักษณ์"><i class="fa-solid fa-square-root-variable"></i></button>`;
-  const chHtml = (pi, qi, q, c, j) => `<label class="pq-c ${String(q.ans) === String(j) ? 'on' : ''}"><input type="radio" name="pa_${pi}_${qi}" value="${j}" ${String(q.ans) === String(j) ? 'checked' : ''} data-pf="ans" aria-label="เฉลย ${L()[j]}"><b>${L()[j]}.</b><span class="pq-cin"><input class="form-control form-control-sm" data-pc="${j}" value="${esc(c)}" placeholder="ตัวเลือก ${L()[j]}">${(q.cimg || [])[j] ? `<img class="pq-cthumb" src="${esc(safeUrl(q.cimg[j]))}" alt="">` : ''}<button type="button" class="pq-cb" data-pa="${(q.cimg || [])[j] ? 'cimgdel' : 'cimg'}" data-j="${j}" title="${(q.cimg || [])[j] ? 'ลบรูปตัวเลือก' : 'เพิ่มรูปในตัวเลือก'}" aria-label="รูปตัวเลือก"><i class="fa-solid ${(q.cimg || [])[j] ? 'fa-xmark' : 'fa-image'}"></i></button><button type="button" class="pq-cb" data-pa="csym" data-j="${j}" title="สัญลักษณ์" aria-label="สัญลักษณ์ในตัวเลือก"><i class="fa-solid fa-square-root-variable"></i></button></span></label>`;
+  const chHtml = (pi, qi, q, c, j) => `<label class="pq-c ${String(q.ans) === String(j) ? 'on' : ''}" data-cj="${j}"><span class="pq-grip" data-grip="${j}" title="ลากเพื่อสลับลำดับตัวเลือก" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span><input type="radio" name="pa_${pi}_${qi}" value="${j}" ${String(q.ans) === String(j) ? 'checked' : ''} data-pf="ans" aria-label="เฉลย ${L()[j]}"><b>${L()[j]}.</b><span class="pq-cin"><input class="form-control form-control-sm" data-pc="${j}" value="${esc(c)}" placeholder="ตัวเลือก ${L()[j]}">${(q.cimg || [])[j] ? `<img class="pq-cthumb" src="${esc(safeUrl(q.cimg[j]))}" alt="">` : ''}<button type="button" class="pq-cb" data-pa="${(q.cimg || [])[j] ? 'cimgdel' : 'cimg'}" data-j="${j}" title="${(q.cimg || [])[j] ? 'ลบรูปตัวเลือก' : 'เพิ่มรูปในตัวเลือก'}" aria-label="รูปตัวเลือก"><i class="fa-solid ${(q.cimg || [])[j] ? 'fa-xmark' : 'fa-image'}"></i></button><button type="button" class="pq-cb" data-pa="csym" data-j="${j}" title="สัญลักษณ์" aria-label="สัญลักษณ์ในตัวเลือก"><i class="fa-solid fa-square-root-variable"></i></button></span></label>`;
   const imgTools = q => !q.img ? '' : `<div class="pq-img mt-2"><div class="pq-qimg-w" style="${q.imgW ? `width:${+q.imgW}%` : ''}"><img src="${esc(safeUrl(q.img))}" alt="รูปประกอบโจทย์" class="pq-qimg"></div><div class="pq-imgbar"><span class="small text-muted"><i class="fa-solid fa-sliders"></i> ตั้งค่ารูป</span>${q.img ? `<select class="form-select form-select-sm" data-pf="imgPos" style="width:auto" aria-label="ตำแหน่งรูป">${opt([['below', 'รูปใต้โจทย์'], ['above', 'รูปเหนือโจทย์'], ['left', 'รูปซ้ายข้อความ'], ['right', 'รูปขวาข้อความ']], q.imgPos || 'below')}</select><select class="form-select form-select-sm" data-pf="imgW" style="width:auto" aria-label="ขนาดรูป">${opt([['', 'ขนาดอัตโนมัติ'], ['25', '25%'], ['35', '35%'], ['50', '50%'], ['70', '70%'], ['100', '100%']], String(q.imgW || ''))}</select><button type="button" class="btn btn-sm btn-soft" data-pa="qimg" title="เปลี่ยนรูป" aria-label="เปลี่ยนรูป"><i class="fa-solid fa-arrows-rotate"></i></button><button type="button" class="btn btn-sm btn-soft text-danger" data-pa="qimgdel" aria-label="ลบรูป"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div>`;
   const qHtml = (pi, qi, q) => q.grp ? `<div class="pq pq-grp" data-pq="${pi}|${qi}"><div class="d-flex gap-2 align-items-start"><span class="chip info flex-none">ตัวเลือกร่วม</span><textarea class="form-control" rows="2" data-pf="q" placeholder="เช่น วัสดุประเภทพลาสติกและไม้ ที่กำหนดให้ต่อไปนี้ (ระบบเติม &quot;ใช้ตอบคำถามข้อ ...&quot; ให้อัตโนมัติ)">${esc(q.q)}</textarea>${qBtns({}, 'd-none')}<button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-pa="qdel" aria-label="ลบชุดตัวเลือก"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="pq-ch">${q.choices.map((c, j) => `<label class="pq-c"><b>${L()[j]}.</b><input class="form-control form-control-sm" data-pc="${j}" value="${esc(c)}" placeholder="ตัวเลือก ${L()[j]}"></label>`).join('')}
+    <div class="pq-ch">${q.choices.map((c, j) => `<label class="pq-c" data-cj="${j}"><span class="pq-grip" data-grip="${j}" title="ลากเพื่อสลับลำดับตัวเลือก" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span><b>${L()[j]}.</b><input class="form-control form-control-sm" data-pc="${j}" value="${esc(c)}" placeholder="ตัวเลือก ${L()[j]}"></label>`).join('')}
       <span class="d-flex gap-1 flex-nowrap align-items-center pq-gctl"><button type="button" class="btn btn-sm btn-soft" data-pa="cadd" ${q.choices.length >= 8 ? 'disabled' : ''}>+ ตัวเลือก</button><button type="button" class="btn btn-sm btn-soft" data-pa="cdel" ${q.choices.length ? '' : 'disabled'}>− ตัวเลือก</button><label class="d-inline-flex align-items-center gap-1 small ms-1 text-nowrap">ใช้ตอบ <input type="number" class="form-control form-control-sm" style="width:64px" min="1" max="50" data-gn value="${(() => { let n = 0; const qs = P.parts[pi].questions; for (let j = qi + 1; j < qs.length && qs[j].share; j++) n++; return n; })()}"> ข้อ <span class="text-muted d-none d-sm-inline">(ข้อ ${qnum(pi, qi) + 1}–${qnum(pi, qi) + (() => { let n = 0; const qs = P.parts[pi].questions; for (let j = qi + 1; j < qs.length && qs[j].share; j++) n++; return n; })()})</span></label></span></div></div>`
     : q.share ? `<div class="pq pq-sh" data-pq="${pi}|${qi}"><div class="d-flex gap-2 align-items-start"><span class="qno">${qnum(pi, qi)}</span><textarea class="form-control" rows="2" data-pf="q" placeholder="โจทย์ (ใช้ตัวเลือกร่วมด้านบน)">${esc(q.q)}</textarea>${qBtns(q)}<button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-pa="qdel" aria-label="ลบข้อ"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="pq-ch"><span class="small text-muted me-1">คำตอบ:</span>${((grpOf(pi, qi) || { choices: [] }).choices).map((c, j) => `<label class="pq-c pq-c-s ${String(q.ans) === String(j) ? 'on' : ''}" title="${esc(c)}"><input type="radio" name="pa_${pi}_${qi}" value="${j}" ${String(q.ans) === String(j) ? 'checked' : ''} data-pf="ans" aria-label="เฉลย ${L()[j]}"><b>${L()[j]}.</b> <span class="text-truncate">${esc(c || '-')}</span></label>`).join('')}</div>${imgTools(q)}</div>`
+      <div class="pq-ch pq-ch-s"><span class="small text-muted flex-none">คำตอบ:</span>${((grpOf(pi, qi) || { choices: [] }).choices).map((c, j) => `<label class="pq-c pq-c-s ${String(q.ans) === String(j) ? 'on' : ''}" title="${esc(c)}"><input type="radio" name="pa_${pi}_${qi}" value="${j}" ${String(q.ans) === String(j) ? 'checked' : ''} data-pf="ans" aria-label="เฉลย ${L()[j]}"><b>${L()[j]}.</b> <span class="text-truncate">${esc(c || '-')}</span></label>`).join('')}</div>${imgTools(q)}</div>`
     : `<div class="pq" data-pq="${pi}|${qi}"><div class="d-flex gap-2 align-items-start"><span class="qno">${qnum(pi, qi)}</span><textarea class="form-control" rows="2" data-pf="q" placeholder="โจทย์">${esc(q.q)}</textarea>${qBtns(q)}<button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-pa="qdel" aria-label="ลบข้อ"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="pq-ch">${q.choices.map((c, j) => chHtml(pi, qi, q, c, j)).join('')}
       <span class="d-flex gap-1"><button type="button" class="btn btn-sm btn-soft" data-pa="cadd" ${q.choices.length >= 8 ? 'disabled' : ''}>+ ตัวเลือก</button><button type="button" class="btn btn-sm btn-soft" data-pa="cdel" ${q.choices.length ? '' : 'disabled'}>− ตัวเลือก</button></span></div>${imgTools(q)}</div>`;
   const partHtml = (pt, pi) => `<div class="card-x pp-part mb-3" data-pi="${pi}"><div class="row g-2 mb-2"><div class="col-md-6"><input class="form-control fw-bold" data-pt="title" value="${esc(pt.title)}" placeholder="ตอนที่ 1" aria-label="ชื่อตอน"></div><div class="col-md-3"><input class="form-control" data-pt="points" value="${esc(pt.points)}" placeholder="คะแนนของตอน" aria-label="คะแนนของตอน"></div><div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-soft flex-fill" data-pa="bulk"><i class="fa-solid fa-keyboard"></i> พิมพ์/วางข้อสอบ</button><button type="button" class="btn btn-icon btn-soft text-danger" data-pa="pdel" aria-label="ลบตอน"><i class="fa-solid fa-trash"></i></button></div>
       <div class="col-md-6"><input class="form-control" data-pt="ind" value="${esc(pt.ind)}" placeholder="ตัวชี้วัด เช่น ว 4.2 ม.2/1" aria-label="ตัวชี้วัด"></div><div class="col-md-6"><input class="form-control" data-pt="cmd" value="${esc(pt.cmd)}" placeholder="คำสั่ง" aria-label="คำสั่ง"></div></div>
     ${pt.questions.map((q, qi) => qHtml(pi, qi, q)).join('')}<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-sm btn-primary" data-pa="qadd"><i class="fa-solid fa-plus"></i> เพิ่มข้อ</button><button type="button" class="btn btn-sm btn-soft" data-pa="gadd" title="ตัวเลือกชุดเดียวใช้ตอบหลายข้อ — ประหยัดพื้นที่"><i class="fa-solid fa-list-ol"></i> เพิ่มชุดตัวเลือกร่วม</button></div></div>`;
-  const body = () => `<div class="row g-2 mb-3"><div class="col-md-6"><label class="form-label small" for="ppTitle">ชื่อชุดข้อสอบ</label><input class="form-control" id="ppTitle" value="${esc(title)}"></div>
+  const body = () => `<div class="pp-logo-row mb-3"><div class="pp-logo">${P.logo ? `<img src="${esc(safeUrl(P.logo))}" alt="โลโก้แบบทดสอบ">` : `<span class="text-muted small text-center"><i class="fa-solid fa-image fa-lg d-block mb-1"></i>โลโก้โรงเรียน<br>(ค่าเริ่มต้น)</span>`}</div>
+    <div class="flex-fill" style="min-width:0"><div class="d-flex flex-wrap gap-1 mb-2"><button type="button" class="btn btn-sm btn-soft" data-pa="plogo"><i class="fa-solid fa-upload"></i> ${P.logo ? 'เปลี่ยนโลโก้' : 'อัปโหลดโลโก้แบบทดสอบ'}</button>${P.logo ? '<button type="button" class="btn btn-sm btn-soft text-danger" data-pa="plogodel"><i class="fa-solid fa-xmark"></i> ใช้โลโก้โรงเรียน</button>' : ''}</div>
+      <label class="form-label small mb-1" for="ppTTitle">หัวข้อแบบทดสอบ <small class="text-muted">(แสดงใต้โลโก้ — เว้นว่างได้)</small></label><input class="form-control fw-semibold" id="ppTTitle" data-pm="testTitle" value="${esc(P.testTitle || '')}" placeholder="เช่น แบบทดสอบวัดผลสัมฤทธิ์ทางการเรียน"></div></div>
+    <div class="row g-2 mb-3"><div class="col-md-6"><label class="form-label small" for="ppTitle">ชื่อชุดข้อสอบ</label><input class="form-control" id="ppTitle" value="${esc(title)}"></div>
     <div class="col-6 col-md-3"><label class="form-label small" for="ppType">แบบทดสอบ</label><input class="form-control" id="ppType" data-pm="type" list="ppTypes" value="${esc(P.type)}"><datalist id="ppTypes"><option>กลางภาค</option><option>ปลายภาค</option><option>ระหว่างภาค</option><option>ก่อนเรียน</option><option>หลังเรียน</option></datalist></div>
     <div class="col-6 col-md-3"><label class="form-label small" for="ppTerm">ภาคเรียน/ปี</label><input class="form-control" id="ppTerm" data-pm="term" value="${esc(P.term)}" placeholder="2568/2"></div>
     <div class="col-5 col-md-3"><label class="form-label small" for="ppArea">กลุ่มสาระฯ</label><select class="form-select" id="ppArea" data-pm="area"><option value="">ทุกกลุ่มสาระ</option>${learnAreas().map(a => `<option ${a === P.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
@@ -7297,6 +7399,16 @@ async function paperEditor(row, fid = '', st = null) {
     if (t.id === 'ppLblC') redraw();
     if (t.id === 'ppCourse') { const c = cs.find(x => x.id === t.value); P.courseId = t.value; if (c) { P.code = c.code || ''; P.course = c.name || ''; if (!P.area) P.area = courseArea(c); const gs = String(c.grade || '').split(',').filter(Boolean), rs = String(c.room || '').split(',').filter(Boolean).sort(natural);
       P.grade = gs[0] || P.grade; const gn = String(P.grade).replace(/\D/g, ''); P.rooms = rs.length ? (rs.length > 1 ? `${gn}/${rs[0]} - ${gn}/${rs[rs.length - 1]}` : `${gn}/${rs[0]}`) : P.rooms; redraw(); } } });
+  // v7.7 ลาก-วางสลับลำดับตัวเลือกภายในข้อ (เมาส์/นิ้ว) — เฉลย รูปตัวเลือก และข้อที่ใช้ตัวเลือกร่วมปรับตามอัตโนมัติ
+  const moveChoice = (pi, qi, from, to) => { if (from === to) return; const qs = P.parts[pi].questions, q = qs[qi], mv = a => { if (!a) return a; const x = a.splice(from, 1)[0]; a.splice(to, 0, x); return a; };
+    const remap = v => { if (v === '' || v === undefined || v === null) return v; v = +v; if (v === from) return to; if (from < to && v > from && v <= to) return v - 1; if (from > to && v >= to && v < from) return v + 1; return v; };
+    while (q.cimg && q.cimg.length < q.choices.length) q.cimg.push(''); mv(q.choices); if (q.cimg) mv(q.cimg); if (!q.grp) q.ans = remap(q.ans); else for (let j = qi + 1; j < qs.length && qs[j].share; j++) qs[j].ans = remap(qs[j].ans); redraw(); };
+  m.body.addEventListener('click', e => { if (e.target.closest('[data-grip]')) e.preventDefault(); }, true);
+  m.body.addEventListener('pointerdown', e => { const g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); const lab = g.closest('[data-cj]'), box = lab.parentElement, { pi, qi } = at(lab), from = +lab.dataset.cj; let to = from;
+    lab.classList.add('pq-dragging'); box.classList.add('pq-dnd');
+    const mvH = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest('[data-cj]'); $$('.pq-drop', box).forEach(x => x.classList.remove('pq-drop')); if (t && t.parentElement === box) { to = +t.dataset.cj; if (t !== lab) t.classList.add('pq-drop'); } };
+    const up = () => { document.removeEventListener('pointermove', mvH); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); lab.classList.remove('pq-dragging'); box.classList.remove('pq-dnd'); $$('.pq-drop', box).forEach(x => x.classList.remove('pq-drop')); moveChoice(pi, qi, from, to); };
+    document.addEventListener('pointermove', mvH); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); });
   m.body.addEventListener('click', async e => { const b = e.target.closest('[data-pa]'); if (!b) return; const a = b.dataset.pa, { pi, qi } = at(b);
     if (a === 'padd') P.parts.push({ title: 'ตอนที่ ' + (P.parts.length + 1), ind: '', cmd: '', points: '', questions: [{ q: '', choices: ['', '', '', ''], ans: '' }] });
     if (a === 'pdel') { if (P.parts.length < 2) return toast('ต้องมีอย่างน้อย 1 ตอน', 'warning'); P.parts.splice(pi, 1); }
@@ -7311,6 +7423,8 @@ async function paperEditor(row, fid = '', st = null) {
       inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { Loader.show('กำลังเพิ่มรูป...'); let d = await resizeImage(f, 600, 400), v = '';
           try { const up = await apiQ('uploadFile', { name: 'ตัวเลือก_' + Date.now() + '.jpg', mime: 'image/jpeg', data: dataUrlB64(d), folder: 'ข้อสอบ' }); if (up && up.shared && up.displayUrl) v = up.displayUrl; } catch (x) {}
           if (!v) { d = await resizeImage(f, 300, 220); v = d; } q0.cimg = q0.cimg || []; q0.cimg[j] = v; $('#ppBody').innerHTML = body(); } catch (x) { toast('เพิ่มรูปไม่สำเร็จ', 'error'); } finally { Loader.hide(); } }; inp.click(); return; }
+    if (a === 'plogodel') { delete P.logo; redraw(); return; }
+    if (a === 'plogo') { ppPickImg(600, 600, v => { P.logo = v; redraw(); }); return; }
     if (a === 'qimg') { const q0 = P.parts[pi].questions[qi], inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
       inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { Loader.show('กำลังเพิ่มรูป...'); let d = await resizeImage(f, 900, 700); let v = '';
           try { const up = await apiQ('uploadFile', { name: 'ข้อสอบ_' + Date.now() + '.jpg', mime: 'image/jpeg', data: dataUrlB64(d), folder: 'ข้อสอบ' }); if (up && up.shared && up.displayUrl) v = up.displayUrl; } catch (x) {}
@@ -7337,7 +7451,7 @@ async function paperEditor(row, fid = '', st = null) {
     m.body.addEventListener('mousedown', e => { if (e.target.closest('[data-sym]')) e.preventDefault(); });
     m.body.addEventListener('click', e => { const sb = e.target.closest('[data-sym]'); if (!sb) return; const pq = sb.closest('[data-pq]'), t = lastF && (!pq || pq.contains(lastF)) ? lastF : pq && $('textarea', pq); if (!t) return;
       const a2 = t.selectionStart ?? t.value.length, b2 = t.selectionEnd ?? a2; t.setRangeText(sb.dataset.sym, a2, b2, 'end'); t.focus(); t.dispatchEvent(new Event('input', { bubbles: true })); }); }
-  $('#ppPrev').onclick = () => { P.autoSheet = $('#ppAuto') ? $('#ppAuto').checked : P.autoSheet; const snap = { P: JSON.parse(JSON.stringify(P)), title }; swapModal(() => paperPreview(Object.assign({ title }, data()), { onBack: () => swapModal(() => paperEditor(row, fid, snap)) })); };
+  $('#ppPrev').onclick = () => { P.autoSheet = $('#ppAuto') ? $('#ppAuto').checked : P.autoSheet; const snap = { P: JSON.parse(JSON.stringify(P)), title }; swapModal(() => paperPreview(Object.assign({ title }, data()), { keyId: row ? row.id : '', onP: P2 => { snap.P.testTitle = P2.testTitle; if (P2.logo) snap.P.logo = P2.logo; else delete snap.P.logo; }, onBack: () => swapModal(() => paperEditor(row, fid, snap)) })); };
   $('#ppSave').onclick = async () => { const d = data(); if (!d.parts.some(p => p.questions.length)) return toast('กรุณาเพิ่มอย่างน้อย 1 ข้อ', 'warning');
     d.autoSheet = $('#ppAuto').checked; const nm = title.trim() || 'แบบทดสอบ';
     const r = await apiMsg('กำลังบันทึก...', 'paperSave', Object.assign({ id: row ? row.id : '', title: nm, data: d }, row ? {} : { folderId: fid }));
@@ -7649,6 +7763,14 @@ function attParam() {
   const q = new URLSearchParams(location.search).get('att'); if (q) return Promise.resolve(q.slice(0, 120));
   return new Promise(res => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => res(String((l.parameter || {}).att || '').slice(0, 120))); else res(''); } catch (e) { res(''); } setTimeout(() => res(''), 1500); });
 }
+/** v7.7 อ่านรหัสเช็คชื่อจากข้อความ QR (ลิงก์ ?att=XXXXXX · CPQ2.XXXXXX · CPQ1 เดิม) */
+function attTokOf(txt) { txt = String(txt || '').trim(); const a = txt.match(/CPQ1\.[\w.]+/); if (a) return a[0]; const b = txt.match(/CPQ2\.([A-Za-z0-9]{6})/) || txt.match(/[?&]att=(?:CPQ2\.)?([A-Za-z0-9]{6})(?![A-Za-z0-9])/); return b ? b[1].toUpperCase() : ''; }
+/** v7.7 พิมพ์รหัสเช็คชื่อ 6 ตัว (กรณีสแกนไม่ได้) */
+async function attCodeAsk() {
+  const r = await Sw.fire({ title: 'พิมพ์รหัสเช็คชื่อ', html: '<div class="small text-muted mb-2">ดูรหัส 6 ตัวใต้ QR บนหน้าจอของครู</div>', input: 'text', inputAttributes: { maxlength: 7, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', inputmode: 'text', 'aria-label': 'รหัสเช็คชื่อ' }, customClass: Object.assign({}, SW_CLASS(false), { input: 'att-code-in' }),
+    showCancelButton: true, confirmButtonText: '<i class="fa-solid fa-check"></i> เช็คชื่อ', cancelButtonText: 'ยกเลิก', inputValidator: v => /^[A-Za-z0-9]{6}$/.test(String(v || '').replace(/[\s-]/g, '')) ? null : 'กรอกรหัส 6 ตัว (ตัวอักษร/ตัวเลข)' });
+  if (r.isConfirmed) attQrDo(String(r.value).replace(/[\s-]/g, '').toUpperCase());
+}
 /** นักเรียนส่งผลสแกน QR เช็คชื่อ → แสดง "ทำการเช็คชื่อเรียบร้อยแล้ว" */
 async function attQrDo(tok) {
   try { sessionStorage.removeItem('cp_att'); } catch (e) {}
@@ -7671,9 +7793,9 @@ function liveUrl(pin) {
   const base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]);
   return base + (base.includes('?') ? '&' : '?') + 'live=' + pin + '&t=' + encodeURIComponent(curVt() || tk(termOf())); // แนบภาคเรียนของกิจกรรม (ฐานข้อมูลแยกภาคเรียน)
 }
-function qrSvg(text, px = 260) {
-  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = Math.max(2, Math.floor(px / (n + 8)));
-    return q.createSvgTag({ cellSize: c, margin: c * 4, scalable: true }); } catch (e) { return `<div class="p-3 small">${esc(text)}</div>`; }
+function qrSvg(text, px = 260, ecc = 'M') {
+  try { const q = qrcode(0, ecc); q.addData(text); q.make(); const n = q.getModuleCount(), c = Math.max(2, Math.floor(px / (n + 8)));
+    return q.createSvgTag({ cellSize: c, margin: c * 4, scalable: true }).replace('<svg ', '<svg shape-rendering="crispEdges" '); } catch (e) { return `<div class="p-3 small">${esc(text)}</div>`; }
 }
 /** ตัวสร้างแบบสอบถาม */
 function surveyBuilder(box, hid) {
@@ -7951,7 +8073,7 @@ PAGES.attendance = { admin: true, async render(el, p = {}) {
     if (tab === 'setup') {
       const F = [{ k: 'periods', label: 'จำนวนคาบต่อวัน', type: 'number', col: 'col-6 col-md-3' }, { k: 'minutes', label: 'นาทีต่อคาบ', type: 'number', col: 'col-6 col-md-3' }, { k: 'start', label: 'เวลาเริ่มคาบที่ 1', type: 'time', col: 'col-6 col-md-3' },
         { k: 'days', label: 'วันที่สอน', type: 'select', opts: [['5', 'จันทร์–ศุกร์'], ['6', 'จันทร์–เสาร์'], ['7', 'ทุกวัน']], col: 'col-6 col-md-3' }, { k: 'breakAfter', label: 'พักหลังคาบที่ (0=ไม่พัก)', type: 'number', col: 'col-6 col-md-4' },
-        { k: 'breakMin', label: 'เวลาพัก (นาที)', type: 'number', col: 'col-6 col-md-4' }, { k: 'lateMin', label: 'นักเรียนเช็คชื่อหลังเริ่มคาบเกิน (นาที) = สาย', type: 'number', col: 'col-12 col-md-4' }];
+        { k: 'breakMin', label: 'เวลาพัก (นาที)', type: 'number', col: 'col-6 col-md-4' }, { k: 'lateMin', label: 'นักเรียนเช็คชื่อหลังเริ่มคาบเกิน (นาที) = สาย', help: 'สแกน QR เช็คชื่อ: สายเมื่อเกิน 30 นาที (หรือตามค่านี้ถ้ามากกว่า)', type: 'number', col: 'col-12 col-md-4' }];
       const mine = T.slots.filter(x => x.mine).sort((a, b) => a.day - b.day || a.period - b.period);
       B.innerHTML = `<div class="card-x mb-3"><h5 class="fw-bold"><i class="fa-solid fa-clock text-primary me-2"></i>ตั้งค่าคาบเรียน</h5><form id="ttf"><div class="row g-2">${formHtml(F, Object.assign({}, cfg, { days: String(cfg.days) }))}</div>
         <div class="small text-muted mb-2">คาบสุดท้ายจบเวลา <b id="ttEnd">${times.length ? times[times.length - 1].end : '-'}</b> น.</div><button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่าคาบ</button></form></div>
@@ -8270,17 +8392,19 @@ async function slotForm(x, cfg, done) {
 /** หน้าต่างเช็คชื่อรายคาบ: ตาราง เลขที่ · รหัส · ชื่อ · สถานะ · หมายเหตุ → บันทึกการเช็คชื่อ */
 const ATT_SH = { present: 'มา', late: 'สาย', absent: 'ขาด', sick: 'ป่วย', leave: 'กิจ', activity: 'กร.', skip: 'หนี' };
 /** v7.4 QR เช็คชื่อประจำคาบ (หน้าจอครู): QR ใหญ่ เปลี่ยนรหัสทุก 30 วินาที + รายชื่อนักเรียนที่สแกนแล้วแบบสด */
-const attQrUrl = tok => { const base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]); return base + (base.includes('?') ? '&' : '?') + 'att=' + encodeURIComponent(tok); };
+const minHM = m => { m = Math.max(0, Math.round(m || 0)); return String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
+const attQrUrl = tok => { const base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]); return base + (base.includes('?') ? '&' : '?') + 'att=' + encodeURIComponent(String(tok).replace(/^CPQ2\./, '')); };
 async function attQrPanel(slotId, date, x, done) {
   let st; try { st = await apiMsg('กำลังสร้าง QR เช็คชื่อ...', 'attQrOpen', slotId, date); } catch (e) { return toast(e.message, 'error'); }
   const code = st.code; $('#aqOv')?.remove(); const ov = document.createElement('div'); ov.id = 'aqOv'; ov.className = 'aq-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   ov.innerHTML = `<div class="aq-card"><div class="aq-top"><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate"><i class="fa-solid fa-qrcode text-primary"></i> สแกนเพื่อเช็คชื่อ · ${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ${tDot(x.start)} - ${tDot(x.end)} น. · ${esc((x.grade || '-') + '/' + (x.room || '-'))} · ${thDate(date)}</small></div><button type="button" class="btn btn-icon btn-soft" data-aqx="hide" title="ย่อ (QR ยังเปิดอยู่)" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="aq-body"><div class="aq-left"><div class="aq-qr" id="aqQr"></div><div class="aq-hint"><i class="fa-solid fa-mobile-screen"></i> นักเรียนสแกนด้วยกล้องมือถือ หรือเมนู "เช็คชื่อ" → "สแกน QR เช็คชื่อ"</div><div class="aq-bar"><span id="aqBar"></span></div><small class="text-muted">รหัส QR เปลี่ยนอัตโนมัติทุก 30 วินาที (กันส่งภาพต่อ)</small></div>
+    <div class="aq-body"><div class="aq-left"><div class="aq-qr" id="aqQr" title="แตะเพื่อขยายเต็มจอ"></div><div class="aq-code"><small>หรือพิมพ์รหัส</small><b id="aqCode">${esc(String(code).replace(/(\w{3})(\w{3})/, '$1 $2'))}</b></div><div class="aq-hint"><i class="fa-solid fa-mobile-screen"></i> นักเรียนเปิดเมนู "เช็คชื่อ" → "สแกน QR" หรือสแกนด้วยกล้องมือถือ</div>
+      <div class="aq-meta"><span class="chip ok"><i class="fa-solid fa-clock"></i> ใช้ได้ถึง ${tDot(x.end)} น.</span><span class="chip warn"><i class="fa-solid fa-person-running"></i> สแกนหลัง ${minHM((st.start || 0) + (st.late || 30))} น. = สาย</span><button type="button" class="btn btn-sm btn-soft" data-aqx="full"><i class="fa-solid fa-expand"></i> เต็มจอ</button></div></div>
       <div class="aq-right"><div class="aq-cnt"><div><b id="aqN">0</b><small>สแกนแล้ว</small></div><div><b id="aqT">${st.total || 0}</b><small>ทั้งหมด</small></div><div><b id="aqL">0</b><small>มาสาย</small></div></div><div class="aq-list" id="aqList"></div></div></div>
     <div class="aq-foot"><button class="btn btn-soft" data-aqx="review"><i class="fa-solid fa-list-check"></i> <span class="bt">ปิด QR แล้วตรวจรายชื่อ</span></button><button class="btn btn-primary" data-aqx="save"><i class="fa-solid fa-floppy-disk"></i> <span class="bt">ปิด QR และบันทึก (ที่ยังไม่สแกน = ขาด)</span></button></div></div>`;
   document.body.appendChild(ov);
-  let tok = '', seen = new Set(), stop = false, t0 = Date.now();
-  const draw = r => { if (!$('#aqQr')) return; if (r.token && r.token !== tok) { tok = r.token; t0 = Date.now(); $('#aqQr').innerHTML = qrSvg(attQrUrl(tok), 440); }
+  let tok = '', seen = new Set(), stop = false;
+  const draw = r => { if (!$('#aqQr')) return; if (r.token && r.token !== tok) { tok = r.token; $('#aqQr').innerHTML = qrSvg(attQrUrl(r.code || code), 520, 'L'); }
     const L = r.list || []; $('#aqN').textContent = L.length; $('#aqT').textContent = r.total || 0; $('#aqL').textContent = L.filter(u => u.st === 'late').length;
     let fresh = false; L.forEach(u => { if (!seen.has(u.id)) { if (seen.size || L.length < 3) fresh = true; seen.add(u.id); } });
     $('#aqList').innerHTML = L.length ? L.map(u => `<div class="aq-it ${u.by === 'qr' ? '' : 'by-t'}">${avatarHtml({ avatar: u.avatar, fullName: u.name }, 38)}<div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc(u.name)}</b><small class="text-muted">เลขที่ ${esc(u.classNo || '-')} · ${esc(u.studentCode)}${u.at ? ' · ' + esc(String(u.at).slice(11, 16)) + ' น.' : ''}${u.by === 'qr' ? '' : ' · ครูบันทึก'}</small></div>${attChip(u.st)}</div>`).join('')
@@ -8288,10 +8412,10 @@ async function attQrPanel(slotId, date, x, done) {
     if (fresh && L.length) beep(1046, .08); };
   draw(st);
   const tick = async () => { if (stop) return; try { const r = await apiQ('attQrStatus', code); if (r.closed) { toast('QR เช็คชื่อหมดอายุ/ปิดแล้ว', 'info'); return end(); } draw(r); } catch (e) {} if (!stop) setTimeout(tick, 3000); };
-  const bar = setInterval(() => { const b = $('#aqBar'); if (b) b.style.width = Math.max(0, 100 - (Date.now() - t0) / 300) + '%'; }, 500);
-  const end = () => { stop = true; clearInterval(bar); ov.remove(); };
+  const end = () => { stop = true; ov.remove(); };
   setTimeout(tick, 3000);
-  ov.addEventListener('click', async e => { const b = e.target.closest('[data-aqx]'); if (!b) return; const k = b.dataset.aqx;
+  ov.addEventListener('click', async e => { if (e.target.closest('#aqQr')) { $('[data-aqx=full]', ov).click(); return; } const b = e.target.closest('[data-aqx]'); if (!b) return; const k = b.dataset.aqx;
+    if (k === 'full') { ov.classList.toggle('aq-full'); b.innerHTML = ov.classList.contains('aq-full') ? '<i class="fa-solid fa-compress"></i> ย่อ' : '<i class="fa-solid fa-expand"></i> เต็มจอ'; return; }
     if (k === 'hide') { if (await confirmBox({ title: 'ปิดหน้าต่าง QR?', html: 'QR ยังใช้งานได้จนหมดคาบ — เปิดดูรายชื่อ/ปิด QR ได้จากปุ่ม "QR เช็คชื่อ" ในหน้าเช็คชื่อ', confirmText: 'ปิดหน้าต่าง' })) { end(); done && done(); } return; }
     if (k === 'save') { if (!await confirmBox({ title: 'ปิด QR และบันทึกการเช็คชื่อ', html: `สแกนแล้ว ${$('#aqN').textContent}/${$('#aqT').textContent} คน<br><small class="text-danger">นักเรียนที่ยังไม่สแกนจะถูกบันทึกเป็น "ขาดเรียน" (แก้ไขภายหลังได้)</small>`, confirmText: 'บันทึก' })) return;
       try { await apiMsg('กำลังบันทึก...', 'attQrClose', code, { fill: 'absent' }); end(); toast('บันทึกการเช็คชื่อแล้ว'); done && done(); } catch (er) { toast(er.message, 'error'); } return; }
@@ -8344,17 +8468,18 @@ async function attCheck(slotId, date, done, opt = {}) {
 }
 
 /** สแกน QR ด้วยกล้อง (BarcodeDetector หรือ jsQR) — หน้าต่างซ้อนแยก (ไม่ปิดหน้าเช็คชื่อ) · onCode คืนข้อความผลลัพธ์ */
-async function qrScanner(onCode, title = 'สแกน QR ประจำตัวนักเรียน', hint = 'หันกล้องไปที่ QR ประจำตัวของนักเรียน (สแกนต่อเนื่องได้หลายคน)') {
+async function qrScanner(onCode, title = 'สแกน QR ประจำตัวนักเรียน', hint = 'หันกล้องไปที่ QR ประจำตัวของนักเรียน (สแกนต่อเนื่องได้หลายคน)', manual = null) {
   $('#qrOv')?.remove();
   const ov = document.createElement('div'); ov.id = 'qrOv'; ov.className = 'qr-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   ov.innerHTML = `<div class="qr-ov-card"><div class="d-flex align-items-center mb-2"><b class="flex-fill"><i class="fa-solid fa-qrcode text-primary"></i> ${esc(title)}</b><button type="button" class="btn-close" data-qclose aria-label="ปิด"></button></div>
     <div class="qr-scan"><video id="qsV" playsinline muted></video><div class="qs-frame"></div></div><div class="text-center small text-muted mt-2" id="qsMsg">กำลังเปิดกล้อง...</div><div class="qs-log" id="qsLog"></div>
-    <button type="button" class="btn btn-primary w-100 mt-2" data-qclose><i class="fa-solid fa-check"></i> เสร็จสิ้น</button></div>`;
+    ${manual ? '<button type="button" class="btn btn-soft w-100 mt-2" data-qman><i class="fa-solid fa-keyboard"></i> สแกนไม่ได้? พิมพ์รหัส 6 ตัวแทน</button>' : ''}<button type="button" class="btn btn-primary w-100 mt-2" data-qclose><i class="fa-solid fa-check"></i> เสร็จสิ้น</button></div>`;
   document.body.appendChild(ov);
   let stream = null, stop = false, last = '', lastAt = 0;
   const end = () => { stop = true; if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); };
-  ov.addEventListener('click', e => { if (e.target.closest('[data-qclose]') || e.target === ov) end(); });
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e) { $('#qsMsg').innerHTML = '<span class="text-danger">เปิดกล้องไม่ได้ — กรุณาอนุญาตการใช้กล้อง</span>'; return; }
+  ov.addEventListener('click', e => { if (e.target.closest('[data-qman]')) { end(); manual && manual(); return; } if (e.target.closest('[data-qclose]') || e.target === ov) end(); });
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }).catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }));
+    try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {} } catch (e) { $('#qsMsg').innerHTML = '<span class="text-danger">เปิดกล้องไม่ได้ — กรุณาอนุญาตการใช้กล้อง</span>'; return; }
   if (stop) { stream.getTracks().forEach(t => t.stop()); return; }
   const v = $('#qsV'); v.srcObject = stream; await v.play().catch(() => {}); $('#qsMsg').textContent = hint;
   let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
@@ -8363,12 +8488,14 @@ async function qrScanner(onCode, title = 'สแกน QR ประจำตั�
   const tick = async () => { if (stop) return;
     try { let txt = '';
       if (det) { const r = await det.detect(v); txt = r[0] && r[0].rawValue || ''; }
-      else if (window.jsQR && v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); txt = r ? r.data : ''; }
+      else if (window.jsQR && v.videoWidth) { // v7.7 อ่านเฉพาะกลางภาพ + ย่อขนาด → เร็วขึ้นมาก
+        const vw = v.videoWidth, vh = v.videoHeight, side = Math.min(vw, vh) * (flip ? 1 : .8), sz = Math.min(640, Math.round(side)); cv.width = cv.height = sz;
+        cx.drawImage(v, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, sz, sz); const r = jsQR(cx.getImageData(0, 0, sz, sz).data, sz, sz, { inversionAttempts: 'dontInvert' }); txt = r ? r.data : ''; flip = !flip; }
       if (txt && (txt !== last || Date.now() - lastAt > 4000)) { last = txt; lastAt = Date.now(); beep(1046, .09);
         try { const msg = await onCode(txt); if (msg && $('#qsLog')) $('#qsLog').insertAdjacentHTML('afterbegin', `<div>${msg}</div>`); } catch (e) { $('#qsLog') && $('#qsLog').insertAdjacentHTML('afterbegin', `<div class="text-danger">${esc(e.message)}</div>`); } }
     } catch (e) {}
-    setTimeout(tick, 250); };
-  tick();
+    setTimeout(tick, det ? 120 : 160); };
+  let flip = false; tick();
 }
 
 /* ---------------- นักเรียน: เช็คชื่อ ---------------- */
@@ -8384,7 +8511,7 @@ PAGES.attend = { async render(el) {
       ${today.length ? `<div class="att-tl">${today.map(x => `<div class="att-today-row ${x.open ? 'now' : ''} ${x.rec ? 'done' : ''}"><div class="t"><b>${tDot(x.start)}</b><small>${tDot(x.end)} น.</small></div><div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc((x.courseCode ? x.courseCode + ' ' : '') + x.courseName)}</b><small class="text-muted">คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''} · ครู${esc(x.ownerName)}</small></div>
         <div class="text-end att-st">${x.rec ? stTxt(x) : x.open ? '<span class="chip ok att-now"><i class="fa-solid fa-circle fa-beat-fade"></i> กำลังเรียน</span>' : stTxt(x)}</div></div>`).join('')}</div>` : empty('fa-mug-hot', 'วันนี้ไม่มีรายวิชาในตารางเรียน')}</section>
     <section class="att-scan ${nowC ? 'live' : ''}"><div class="as-ic"><i class="fa-solid fa-qrcode"></i><i class="fa-solid fa-camera sm"></i></div><div class="as-tx"><b>สแกน QR เช็คชื่อ</b><small>${nowC ? `กำลังเรียน <b>${esc(nowC.courseName)}</b> · สแกน QR บนหน้าจอครูเพื่อเช็คชื่อ` : 'สแกน QR ของคาบบนหน้าจอครู เพื่อเช็คชื่อด้วยตนเอง'}</small></div>
-      <button type="button" class="btn btn-light btn-lg as-btn" id="aqScan"><i class="fa-solid fa-camera"></i> เปิดกล้องสแกน</button></section>
+      <div class="as-acts"><button type="button" class="btn btn-light btn-lg as-btn" id="aqScan"><i class="fa-solid fa-camera"></i> เปิดกล้องสแกน</button><button type="button" class="btn as-code" id="aqType"><i class="fa-solid fa-keyboard"></i> พิมพ์รหัส 6 ตัว</button></div></section>
     <section class="card-x att-sec"><div class="att-sec-h"><span class="att-sec-ic" style="--ic:#7c3aed"><i class="fa-solid fa-table-cells"></i></span><div class="flex-fill"><h5>ตารางเรียนของฉัน</h5><small>${d.slots.length} คาบต่อสัปดาห์</small></div></div>
       ${d.slots.length ? `<div class="att-week">${[1, 2, 3, 4, 5, 6, 7].filter(dw => d.slots.some(x => x.day === dw)).map(dw => `<div class="att-wday ${dw === d.today.dow ? 'is-today' : ''}"><b class="wd d${dw}">${DAY_TH[dw]}</b><div class="att-wslots">${d.slots.filter(x => x.day === dw).map(x => `<span class="att-wslot"><small>${tDot(x.start)} - ${tDot(x.end)}</small><span class="text-truncate">${esc(x.courseName)}</span></span>`).join('')}</div></div>`).join('')}</div>` : '<div class="text-muted small">ครูยังไม่ได้จัดตารางสอนที่มีชื่อของคุณ</div>'}</section>
     <section class="card-x att-sec"><div class="att-sec-h"><span class="att-sec-ic" style="--ic:#0e7490"><i class="fa-solid fa-clock-rotate-left"></i></span><div class="flex-fill"><h5>ประวัติการเช็คชื่อ</h5><small>${d.history.length} รายการ</small></div></div><div class="att-sum">${ATT_KEYS.map(k => attChip(k, d.summary[k])).join('')}</div><div id="ahBox"></div></section>
@@ -8396,7 +8523,8 @@ PAGES.attend = { async render(el) {
   drawH(); $('#ahBox').addEventListener('click', e => { const b = e.target.closest('[data-hp]'); if (b && !b.disabled) { hp = +b.dataset.hp; drawH(); } });
   el.onclick = async e => { const b = e.target.closest('[data-ci]'); if (!b) return;
     const r = await apiMsg('กำลังเช็คชื่อ...', 'attCheckIn', b.dataset.ci); Sw.fire({ icon: 'success', title: 'เช็คชื่อเรียบร้อย', html: `สถานะ: ${attChip(r.st)}<br><small>${esc(String(r.at).slice(11, 16))} น.</small>`, customClass: SW_CLASS(false) }); go('attend', {}, { quiet: true, force: true }); };
-  $('#aqScan').onclick = () => { let busy = false; qrScanner(async txt => { if (busy || !/CPQ1\./.test(txt)) return /CPQ1\./.test(txt) ? '' : '<span class="text-warning">ไม่ใช่ QR เช็คชื่อของคาบ</span>'; busy = true; const tok = (txt.match(/CPQ1\.[\w.]+/) || [])[0]; $('#qrOv [data-qclose]')?.click(); await attQrDo(tok); return ''; }, 'สแกน QR เช็คชื่อของคาบ', 'หันกล้องไปที่ QR บนหน้าจอของครู'); };
+  $('#aqType').onclick = () => attCodeAsk();
+  $('#aqScan').onclick = () => { let busy = false; qrScanner(async txt => { const tok = attTokOf(txt); if (busy || !tok) return tok ? '' : '<span class="text-warning">ไม่ใช่ QR เช็คชื่อของคาบ</span>'; busy = true; $('#qrOv [data-qclose]')?.click(); await attQrDo(tok); return ''; }, 'สแกน QR เช็คชื่อของคาบ', 'หันกล้องไปที่ QR บนหน้าจอของครู (ห่างประมาณ 30–60 ซม.)', attCodeAsk); };
   const t = setInterval(() => { if (S.page === 'attend' && !document.hidden) go('attend', {}, { quiet: true, force: true }); }, 60000); S.onLeave.push(() => clearInterval(t));
 } };
 

@@ -129,6 +129,10 @@ R('save', A2(), 'Assignments', { id: a2.id, attachments: [up1, up2] });
 R('save', A2(), 'Assignments', { id: a2.id, attachments: [up2] });
 ok(!DB.files[up1.id] && DB.files[up2.id], 'removed attachment purged');
 R('remove', A2(), 'Assignments', a2.id); ok(!DB.files[up2.id], 'delete purges files');
+{ const cid = R('save', A2(), 'Courses', { name: 'วิชาไฟล์ร่วม' }).data.id, up3 = R('uploadFile', A2(), { name: 'c.pdf', data: Buffer.from('z').toString('base64'), folder: 'บทเรียน/x' }).data;
+  const l1 = R('save', A2(), 'Lessons', { courseId: cid, title: 'บท 1', attachments: [up3] }).data, l2 = R('save', A2(), 'Lessons', { courseId: cid, title: 'บท 1 (สำเนาภาคใหม่)', attachments: [up3] }).data;
+  R('remove', A2(), 'Lessons', l1.id); ok(!!DB.files[up3.id], 'v7.0 file still used by another lesson is NOT deleted');
+  R('remove', A2(), 'Lessons', l2.id); ok(!DB.files[up3.id], 'v7.0 file deleted (to trash) when nothing references it'); }
 const up3 = R('uploadFile', A2(), { name: 'c.pdf', data: 'eA==' }).data; R('discardUploads', T2(), [up3.id]); ok(DB.files[up3.id], 'cannot discard others file');
 R('discardUploads', A2(), [up3.id]); ok(!DB.files[up3.id], 'discard own upload');
 const bt = R('batch', A2(), [['list', ['Courses']], ['listUsers', []], ['nope', []]]); ok(bt.ok && bt.data[0].ok && bt.data[1].ok && !bt.data[2].ok, 'batch');
@@ -237,7 +241,7 @@ ok(JSON.parse(R('bootstrap', null).data.config.studentMenus).custom[0].grades[0]
 ok(R('me', s1).data.user.courseIds.indexOf(kc.id) >= 0, 'student courseIds');
 // ดูข้อมูลย้อนหลังตามภาคเรียน
 const dNow = R('adminDashboard', AD).data, dOld = R('adminDashboard', AD, { year: '2550', term: '1' }).data;
-ok(dOld.past && dOld.cards.courses <= dNow.cards.courses && dOld.days.length === 14 && dOld.days[13] === '2007-10-20', 'dashboard past term');
+ok(dOld.past && dOld.cards.courses <= dNow.cards.courses && dOld.days.length === 7 && dOld.days[6] === '2007-10-20' && dOld.sub7 && 'missing' in dOld.sub7, 'dashboard past term');
 ok(R('adminDashboard', AD, { year: 'x', term: '9' }).data.view === null, 'dashboard bad view ignored');
 ok(R('studentHome', s1, { year: '2550', term: '2' }).data.courses.length === 0, 'student home past term');
 // ---------- v4.9 ----------
@@ -310,7 +314,7 @@ const sm = R('liveStatus', KA3, sv.id).data.summary; ok(sm[0].avg === 4 && sm[1]
 // รวมคะแนนจากเมนูผลการเรียน
 const bk = ctx.SpreadsheetApp.create('ผลการเรียน'); const sh1 = bk.insertSheet('Sheet1'); sh1.appendRow(['ลำดับ', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'รวมคะแนนทั้งหมด']); sh1.appendRow(['1', '80001', 'เด็กชายเอ', '87.5']);
 R('saveStudentMenus', AD, JSON.stringify({ hidden: [], custom: [{ name: 'ผลการเรียน', url: 'https://docs.google.com/spreadsheets/d/' + bk.getId() + '/edit' }], order: [] }));
-ctx.__clearCache(); ok((R('studentHome', s1).data.total || {}).value === '87.5', 'total score from result sheet');
+ctx.__clearCache(); ok((R('myTotal', s1).data || {}).value === '87.5', 'total score from result sheet');
 // v5.1: แชท แก้ไข/ลบ/ซ่อน/ตั้งชื่อ/แนบไฟล์
 const dmr = R('chatOpen', s1, { type: 'dm', target: R('listUsers', AD).data.find(u => u.role === 'admin').id }).data;
 const cm1 = R('chatSend', s1, dmr.id, 'สวัสดี', []).data, t0 = cm1.at;
@@ -379,10 +383,10 @@ R('saveUser', AD, { prefix: 'เด็กชาย', fullName: 'คะแนน 
 const curK = R('getSettings', AD).data.curTerm;
 ok(R('saveSettings', AD, { config: { scoreSources: [{ name: 'คะแนนเก็บ ภาค 2', url: 'https://docs.google.com/spreadsheets/d/' + bk2.getId() + '/edit', terms: ['2501/1'] }] } }).ok, 'save score sources');
 ok(!('scoreSources' in R('bootstrap', null).data.config), 'score sources private');
-ok((R('studentHome', s9).data.total || {}).value === '87.5', 'source of other term ignored (falls back to menu)');
+{ const t0 = R('myTotal', s9).data || {}; ok(t0.value === '42' && t0.current === false && R('myScores', s9).data.items.some(x => /2501/.test(x.termLabel)), 'v6.8 score of an earlier term still shown (latest available) + term label ' + JSON.stringify(t0)); }
 R('saveSettings', AD, { config: { scoreSources: [{ name: 'คะแนนเก็บ ภาค 2', url: bk2.getId(), terms: [curK], grades: [] }] } });
-const th = R('studentHome', s9).data.total; ok(th && th.value === '42' && th.menu === 'คะแนนเก็บ ภาค 2', 'total from score source ' + JSON.stringify(th));
-R('saveSettings', AD, { config: { scoreSources: [{ name: 'x', url: bk2.getId(), grades: ['ม.6'] }] } }); ok((R('studentHome', s9).data.total || {}).value === '87.5', 'score source grade filter');
+const th = R('myTotal', s9).data; ok(th && th.value === '42' && th.menu === 'คะแนนเก็บ ภาค 2', 'total from score source ' + JSON.stringify(th));
+R('saveSettings', AD, { config: { scoreSources: [{ name: 'x', url: bk2.getId(), grades: ['ม.6'] }] } }); ok((R('myTotal', s9).data || {}).value === '87.5', 'score source grade filter ' + JSON.stringify(R('myTotal', s9).data));
 ok(R('me', s9).data.user.myTerm === curK, 'student term label');
 // ---------- v5.4: ตารางสอน + เช็คชื่อ ----------
 ok(R('ttSaveCfg', AD, { periods: 8, minutes: 50, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 15 }).data.periods === 8, 'tt cfg');
@@ -415,7 +419,7 @@ const bk3 = ctx.SpreadsheetApp.create('คะแนนหัวหลายแ�
 sh3.appendRow(['ผลการเรียน รายวิชา ว20206', '', '', '', '']); sh3.appendRow(['ที่', 'เลขประจำตัว', 'ชื่อ - สกุล', 'คะแนนเก็บ', 'รวมคะแนนทั้งหมด']); sh3.appendRow(['', '', '', '(70)', '(100)']); sh3.appendRow(['1', '80901', 'เด็กชายคะแนน ดี', '50', '77']);
 const stt = R('scoreTest', AD, bk3.getId(), '80901').data; ok(stt.ok && stt.found && stt.value === '77' && stt.headerRow === 2, 'score test multi-row header ' + JSON.stringify(stt));
 R('saveSettings', AD, { config: { scoreSources: [{ name: 'เก็บ', url: 'https://docs.google.com/spreadsheets/d/' + bk3.getId() + '/edit#gid=0', terms: [] }] } });
-ok((R('studentHome', s9).data.total || {}).value === '77', 'total from multi-row header sheet');
+ok((R('myTotal', s9).data || {}).value === '77', 'total from multi-row header sheet');
 ok(R('notifications', KB).data.some(n => /การตั้งค่า/.test(n.title) && n.link.startsWith('settings:')), 'settings change notifies staff');
 // แชทลบถาวร
 const pr = R('chatOpen', s9, { type: 'dm', target: R('listUsers', AD).data.find(u => u.role === 'admin').id }).data; R('chatSend', s9, pr.id, 'ลบทิ้ง', []);
@@ -434,10 +438,261 @@ const bk4 = ctx.SpreadsheetApp.create('สมุดคะแนน'); const s4 =
 R('saveSettings', AD, { config: { scoreSources: [{ id: 'sb1', name: 'สมุด', url: bk4.getId(), terms: [] }] } });
 const bkl = R('scoreBooks', AD).data; ok(bkl.some(x => x.id === 'sb1'), 'score books list');
 const bkd = R('scoreBook', AD, 'sb1').data; ok(bkd.sheets.length === 1 && bkd.sheets[0].students.length === 2 && bkd.sheets[0].sections.grade.labels.join() === '4,2.5' && bkd.sheets[0].sections.grade.counts.join() === '1,1', 'parse score book ' + JSON.stringify(bkd.sheets[0] && bkd.sheets[0].sections));
-const th9 = R('studentHome', s9).data.total; ok(th9.value === '84' && th9.grade === '4' && th9.details.some(d => d.label === 'ตัวชี้วัดที่ 1' && d.value === '8' && d.max === '10'), 'student score details ' + JSON.stringify(th9));
+const th9 = R('myTotal', s9).data; ok(th9.value === '84' && th9.grade === '4' && th9.details.some(d => d.label === 'ตัวชี้วัดที่ 1' && d.value === '8' && d.max === '10'), 'student score details ' + JSON.stringify(th9));
 R('ttSaveCfg', AD, { periods: 14, minutes: 120, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 600 });
 const sl3 = R('ttSaveSlot', AD, { day: nowD.dow, period: Math.max(1, curP - 1) === curP ? curP + 1 : curP - 1, span: 1, courseId: crs.id, grade: 'ม.1', room: '1', students: [s9u.id] });
 const cpf = R('attCopyFrom', AD, sl3.data.id, nowD.date); ok(cpf.ok && cpf.data.length >= 1 && cpf.data[0].records[s9u.id], 'copy attendance from previous period ' + (cpf.error || ''));
 const ex = R('attExport', AD, {}).data; ok(ex.rows.length >= 1 && ex.headers.length === 12, 'attendance export');
+// ---------- v5.7 ----------
+// คะแนน: ทุกแผ่นงาน (แม้ลิงก์ระบุ gid) · หัวตารางรวมเซลล์ (ชื่อ-สกุลอยู่เหนือคำนำหน้า) · คอลัมน์ตามประเภท · รหัสจาก Users
+const bk5 = ctx.SpreadsheetApp.create('ผลการเรียน ว21101');
+const mk5 = (nm, rows) => { const sh = bk5.insertSheet(nm); [['ผลการเรียน', '', '', '', '', '', '', '', '', '', '', ''], ['ที่', 'เลขประจำตัว', 'ชื่อ - สกุล', '', 'งานที่ 1', 'ตัวชี้วัดที่ 1', 'ตัวชี้วัดที่ 2', 'สอบกลางภาค', 'สอบปลายภาค', 'รวมคะแนนทั้งหมด', 'เกรด', 'คุณลักษณะอันพึงประสงค์', 'การอ่าน คิด วิเคราะห์ และเขียน'],
+  ['', '', '', '', '(5)', '(20)', '(30)', '(20)', '(30)', '(100)', '', '', '']].concat(rows).forEach(r => sh.appendRow(r)); };
+mk5('ม.1/1', [['1', '', 'เด็กชาย', 'คะแนน ดี', '5', '18', '25', '15', '25', '83', '4', '3', '3'], ['2', '', 'เด็กหญิง', 'สอง ดี', '3', '10', '15', '10', '15', '50', '1.5', '2', '2']]);
+mk5('ม.1/2', [['1', '', 'เด็กชาย', 'สาม ดี', '4', '12', '20', '12', '20', '64', '2.5', '3', '2']]);
+R('saveSettings', AD, { config: { scoreSources: [{ id: 'sb5', name: 'ว21101', url: 'https://docs.google.com/spreadsheets/d/' + bk5.getId() + '/edit#gid=12345', terms: [], courseIds: R('me', s9).data.user.courseIds.slice(0, 1) }] } });
+const bk5d = R('scoreBook', AD, 'sb5', true).data;
+ok(bk5d.sheets.length === 2 && bk5d.sheets.map(x => x.name).join() === 'ม.1/1,ม.1/2', 'score book reads every sheet (ignores gid) ' + JSON.stringify(bk5d.sheets.map(x => x.name)));
+const r51 = bk5d.sheets[0].students[0];
+ok(r51.no === '1' && r51.name === 'คะแนน ดี' && r51.prefix === 'เด็กชาย' && r51.total === '83' && r51.grade === '4' && r51.trait === '3' && r51.read === '3', 'data-driven name/no/prefix columns ' + JSON.stringify(r51));
+ok(r51.code === '80901', 'student code from Users by name');
+const kinds = bk5d.sheets[0].columns.map(c => c.kind).join();
+ok(/ind,ind/.test(kinds) && /exam,exam/.test(kinds) && kinds.indexOf('raw') >= 0, 'column kinds ' + kinds);
+const ms = R('myScores', s9).data; ok(ms.items.length === 1 && ms.items[0].value === '83' && ms.items[0].grade === '4' && ms.items[0].indicators.length === 2 && ms.items[0].exams.length === 2 && ms.items[0].room === 'ม.1/1' && ms.items[0].course, 'student my scores ' + JSON.stringify(ms.items[0]));
+ok(R('myScores', AD).ok, 'myScores safe for staff');
+// บัญชีทดลองใช้งาน
+ok(R('bootstrap', null).data.config.demoEnabled === 'true', 'demo enabled public');
+const dl = R('login', null, { mode: 'admin', username: 'test', password: '12345' }); ok(dl.ok && dl.data.user.demo === 'true', 'demo teacher login ' + (dl.error || ''));
+const DM = dl.data.token;
+ok(R('listUsers', DM).ok && R('adminDashboard', DM).ok && R('getSettings', DM).ok, 'demo can read');
+ok(/ซ่อน/.test(R('getSettings', DM).data.sheetId), 'demo settings masked');
+ok(R('save', DM, 'Courses', { name: 'x' }).code === 'DEMO' && R('saveSettings', DM, { config: { schoolName: 'x' } }).code === 'DEMO' && R('deleteUsers', DM, { ids: [] }).code === 'DEMO', 'demo cannot write');
+ok(R('batch', DM, [['listUsers', []], ['save', ['Courses', { name: 'x' }]]]).data.map(x => x.ok).join() === 'true,false', 'demo batch blocked');
+ok(R('markRead', DM, 'all').ok, 'demo soft op');
+ok(R('login', null, { mode: 'admin', username: 'test', password: '12345' }).ok && R('listUsers', AD).data.filter(u => u.username === 'test').length === 0 && ctx.allStaff_().filter(u => u.username === 'test').length === 1, 'demo teacher created once and hidden from users list');
+ok(!R('adminDashboard', AD).data.recentUsers || !JSON.stringify(R('adminDashboard', AD).data).includes('ทดลอง ใช้งาน'), 'demo not in dashboard');
+const dsu = ctx.ensureDemoStudent_(); const dst = ctx.createSession_(dsu, false).token;
+ok(R('me', dst).data.user.demo === 'true' && R('studentHome', dst).ok && R('submitWork', dst, {}).code === 'DEMO', 'demo student read only');
+ok(R('login', null, { mode: 'student', studentCode: '12345' }).data.user.demo === 'true' && R('listUsers', AD).data.filter(u => u.studentCode === '12345' && u.role === 'student').length === 0 && R('login', null, { mode: 'student', studentCode: '12345' }).data.user.id === dsu.id, 'demo student login (hidden, no duplicate)');
+R('saveSettings', AD, { config: { demoEnabled: 'false' } }); ok(R('login', null, { mode: 'admin', username: 'test', password: '12345' }).ok === false, 'demo can be disabled');
+// ---------- v5.8 ----------
+ok(R('toolLogAdd', AD, 'wheel', { result: 'แดง', n: 6 }).ok && R('toolLogAdd', AD, 'wheel', { result: 'ฟ้า', n: 6 }).ok, 'tool log add');
+const tl = R('toolLogList', AD, 'wheel').data; ok(tl.items.length === 2 && tl.items[0].data.result && /^25\d\d\/[12]$/.test(tl.term), 'tool log list by term');
+ok(R('toolLogList', KB, 'wheel').data.items.length === 0, 'tool log per owner');
+ok(R('toolLogAdd', AD, 'hack', {}).ok === false, 'tool log rejects unknown tool');
+ok(R('toolLogClear', AD, 'wheel').data.removed === 2 && R('toolLogList', AD, 'wheel').data.items.length === 0, 'tool log clear');
+ok(R('toolLogAdd', DM, 'wheel', { result: 'x' }).ok && R('toolLogClear', DM, 'wheel').code === 'DEMO', 'demo tool log soft / clear blocked');
+const qom = ctx.quiz_({ questions: [{ id: 'a1', type: 'mc', q: 'ภาพใด', points: 1, options: ['', 'แมว'], om: [{ img: 'https://drive.google.com/thumbnail?id=abc', link: 'javascript:alert(1)' }, { file: { id: 'f', name: 'a.pdf', url: 'https://drive.google.com/file/d/f/view', mime: 'application/pdf' } }], answer: 0 }] });
+ok(qom.questions[0].om[0].img && !qom.questions[0].om[0].link && qom.questions[0].om[1].file.name === 'a.pdf', 'quiz option media sanitized');
+ok(JSON.parse(ctx.quizPub_(JSON.stringify(qom))).questions[0].om.length === 2, 'quiz option media sent to students');
+let qe = null; try { ctx.quiz_({ questions: [{ type: 'mc', q: 'x', points: 1, options: ['', 'b'], answer: 0 }] }); } catch (e) { qe = e; } ok(qe, 'empty option without media rejected');
+const bk6 = ctx.SpreadsheetApp.create('ไม่มีอ่าน'); const s6 = bk6.insertSheet('ม.3/1');
+[['เลขที่', 'คำนำหน้าชื่อ', 'ชื่อ - นามสกุล', 'ตัวชี้วัดที่ 1', 'รวมคะแนนทั้งหมด', 'เกรด', 'คุณลักษณะอันพึงประสงค์'], ['', '', '', '10', '100', '', ''], ['1', 'เด็กชาย', 'ทด ลอง', '9', '90', '4', '3']].forEach(r => s6.appendRow(r));
+const pb6 = ctx.parseBook_(s6.getDataRange().getDisplayValues()); ok(pb6.readFromTrait && pb6.students[0].read === '3', 'read falls back to trait column');
+// ---------- v5.9 ----------
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const q1 = R('qrSave', AD, { text: 'https://example.com', note: 'ทดสอบ', png: PNG, useDate: '2026-11-21', style: { dot: 'dots' } }); ok(q1.ok && q1.data.imgId && q1.data.style.dot === 'dots', 'qr save with png to drive ' + (q1.error || ''));
+const q2 = R('qrSave', AD, { id: q1.data.id, text: 'https://example.org', png: PNG }); ok(q2.ok && q2.data.imgId !== q1.data.imgId, 'qr edit replaces image');
+ok(R('qrStatus', AD, q1.data.id, 'cancel').ok && R('qrList', AD).data.cancel === 1, 'qr status + summary');
+ok(R('qrSave', KB, { id: q1.data.id, text: 'x' }).code === 'NOTFOUND', 'qr owner only');
+ok(R('qrRemove', AD, q1.data.id).ok && R('qrList', AD).data.total === 0, 'qr remove');
+ok(R('qrSave', AD, { text: '' }).ok === false, 'qr requires text');
+// กระดาษคำถาม
+const pp = R('paperSave', AD, { title: 'กลางภาค', data: { type: 'กลางภาค', parts: [{ title: 'ตอนที่ 1', questions: [{ q: '1+1', choices: ['1', '2'] }] }] } }); ok(pp.ok && R('paperList', AD).data[0].data.parts.length === 1, 'question paper save/list');
+// กระดาษคำตอบ
+const fd = R('examFolderSave', AD, { name: 'ม.1' }).data; ok(fd.id, 'exam folder');
+const ex1 = R('examSave', AD, { name: 'ข้อสอบ 1', folderId: fd.id, cfg: { digits: 5, count: 5, fmt: 'c4', sets: 2 }, classes: ['ม.1/1'], tags: ['กลางภาค'] }).data;
+ok(ex1.cfg.nopt === 4 && ex1.key.A.length === 5 && ex1.key.B.length === 5 && ex1.tags[0] === 'กลางภาค', 'exam create with default key');
+ok(R('examKey', AD, ex1.id, { A: [{ a: [0], p: 1 }, { a: [1], p: 1 }, { a: [2, 3], p: 2 }, { a: [3], p: 1 }, { a: [0], p: 1 }] }, false).ok, 'exam key save');
+const eg = R('examGet', AD, ex1.id).data; ok(eg.students.some(u => u.id === s9u.id), 'exam students from classes');
+const rs = R('examResultSave', AD, ex1.id, { studentId: s9u.id, set: 'A', answers: [[0], [2], [3], [3], []], code: '80901', img: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ' }).data;
+ok(rs.score === 4 && rs.max === 6, 'exam score with multi-correct item ' + JSON.stringify(rs));
+ok(R('examResultSave', AD, ex1.id, { studentId: s9u.id, answers: [] }).code === 'EXISTS', 'one student one sheet');
+const rs2 = R('examResultSave', AD, ex1.id, { studentId: s9u.id, answers: [[0], [1], [2], [3], [0]], overwrite: true }).data; ok(rs2.replaced && rs2.score === 6, 'overwrite keeps history');
+ok(R('examGet', AD, ex1.id).data.results[0].history.length === 1, 'result history');
+ok(R('examKey', AD, ex1.id, { A: [{ a: [1], p: 1 }, { a: [1], p: 1 }, { a: [2], p: 1 }, { a: [3], p: 1 }, { a: [0], p: 1 }] }, true).data.recalculated === 1 && R('examGet', AD, ex1.id).data.results[0].score === '4', 'recalculate after key edit');
+const rid = R('examGet', AD, ex1.id).data.results[0].id; ok(R('examResultUpdate', AD, rid, { score: 3.5 }).ok && R('examResults', AD).data[0].score === 3.5, 'manual score edit + results list');
+ok(R('examAll', AD).data.exams[0].done === 1, 'exam list counts results');
+ok(R('examFolderRemove', AD, fd.id, 'move').data.exams === 1 && R('examAll', AD).data.exams[0].folderId === '', 'remove folder moves exams out');
+ok(R('examResultRemove', AD, rid).ok && R('examRemove', AD, ex1.id).ok, 'exam result/exam remove');
+ok(R('examPrefs', AD, { pass: 60, auto: true }).data.pass === 60 && JSON.parse(ctx.allStaff_().find(u => u.username === 'admin').prefs).exam.auto === true, 'exam prefs saved per user');
+const cb = R('classBulkAdd', AD, [['ม.4', '1'], ['ม.4', '2'], ['ม.4', '1']]).data; ok(cb.added === 2 && cb.skipped === 1, 'class bulk add skips duplicates');
+ok(R('classRemove2', AD, 'ม.4', '2').ok, 'remove empty class');
+ok(R('classRemove2', AD, 'ม.1', '1').code === 'HAS_STUDENTS', 'class with students needs move/delete');
+// ---- v6.0 ----
+const dn = R('adminDashboard', AD).data; ok(dn.days.length === 7 && dn.logins.length === 7 && typeof dn.sub7.graded === 'number', 'dashboard: 7 days + submission status (7 days)');
+const pf = R('examFolderSave', AD, { name: 'กลางภาค', kind: 'paper' }).data; ok(pf.kind === 'paper', 'paper folder kind');
+const pid = R('paperList', AD).data[0].id; ok(R('examMove', AD, 'paper', [pid], pf.id).data.moved === 1 && R('paperList', AD).data.find(x => x.id === pid).folderId === pf.id, 'drag paper into folder');
+ok(R('paperSave', AD, { id: pid, title: 'กลางภาค', data: { parts: [] } }).ok && R('paperList', AD).data.find(x => x.id === pid).folderId === pf.id, 'paper edit keeps folder');
+ok(R('examMove', AD, 'sheet', [pid], pf.id).code === 'NOTFOUND', 'cannot move answer sheet into question-paper folder');
+const sf = R('examFolderSave', AD, { name: 'ชีต' }).data, exM = R('examSave', AD, { name: 'ย้าย', cfg: { count: 5 } }).data; ok(R('examMove', AD, 'sheet', [exM.id], sf.id).data.moved === 1 && R('examAll', AD).data.exams.find(x => x.id === exM.id).folderId === sf.id, 'import answer sheet into folder');
+ok(R('examFolderRemove', AD, pf.id, 'move').data.papers === 1 && !R('paperList', AD).data.find(x => x.id === pid).folderId, 'delete paper folder moves papers out');
+const cfgS = R('examSave', AD, { name: 'แม่แบบ', cfg: { count: 10, sheet: { part2: false, cmd: 'ระบาย', part2Title: 'ตอนที่ 2', grade: 'ม.2', term: '2569/2', tips: false } } }).data.cfg.sheet; ok(cfgS.part2 === false && cfgS.tips === false && cfgS.cmd === 'ระบาย' && cfgS.grade === 'ม.2' && cfgS.page === true, 'answer sheet template fields');
+const bigLogo = 'data:image/png;base64,' + 'A'.repeat(42000); const qx = R('qrSave', AD, { text: 'https://x.y', style: { fg: '#000', logo: bigLogo, logoSize: 26 } }); ok(qx.ok, 'qr save with big logo');
+ok(JSON.parse(R('qrList', AD).data.items.find(x => x.text === 'https://x.y') ? JSON.stringify(R('qrList', AD).data.items.find(x => x.text === 'https://x.y').style) : '{}').logoSize === 26, 'qr style stays valid JSON (logo dropped when too big)');
+const c61 = R('examSave', AD, { name: 'v61', cfg: { count: 10, labels: 'custom', labelsCustom: 'a,b,c,d', sheet: { font: 'Kanit', fs: 1.2, howtoImg: 'data:image/png;base64,AAAA', tipsText: 'x' } } }).data.cfg; ok(c61.labels === 'custom' && c61.labelsCustom === 'a,b,c,d' && c61.sheet.font === 'Kanit' && c61.sheet.fs === 1.2 && c61.sheet.howtoImg.startsWith('data:image/png'), 'v6.1 answer sheet: custom labels, font, example image');
+ok(R('examSave', AD, { name: 'v61b', cfg: { count: 10, sheet: { howtoImg: 'javascript:alert(1)' } } }).data.cfg.sheet.howtoImg === '', 'v6.1 example image must be a data image');
+const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow: 'below', sheet: { part1Type: 'ปรนัย 10 ข้อ', lay: { line: '#123456', qrSwap: true, text: 'red' } } } }).data.cfg; ok(c62.grid === 'hv' && c62.flow === 'below' && c62.sheet.part1Type === 'ปรนัย 10 ข้อ' && c62.sheet.lay.line === '#123456' && c62.sheet.lay.qrSwap === true && c62.sheet.lay.text === '#111111', 'v6.2 answer sheet grid/flow/layout (colors validated)');
+// ---- v6.3 ปฏิทินกิจกรรม ----
+{ const td = ctx.now_().slice(0, 10), ev = R('evSave', AD, { title: 'สอบกลางภาค', date: td, allDay: true, remind: 1440, color: '#123456', detail: 'ห้อง 1' }).data;
+  ok(ev && ev.id && ev.allDay === true && ev.color === '#123456' && ev.remind === 1440, 'v6.3 event save');
+  ok(R('evSave', AD, { title: '', date: td }).ok === false && R('evSave', AD, { title: 'x', date: 'bad' }).ok === false, 'v6.3 event validation');
+  ok(R('evList', AD, { from: td, to: td }).data.some(x => x.id === ev.id), 'v6.3 event list by range');
+  const d2 = new Date(td + 'T00:00:00Z'); d2.setUTCDate(d2.getUTCDate() + 3); const t3 = d2.toISOString().slice(0, 10);
+  const mv = R('evMove', AD, ev.id, t3).data; ok(mv.date === t3 && mv.endDate === t3, 'v6.3 event drag to another day');
+  R('evMove', AD, ev.id, td); const an0 = ctx.rows_('Announcements').length, due = R('evDue', AD).data;
+  ok(due.some(x => x.id === ev.id) && ctx.rows_('Announcements').length === an0 + 1 && ctx.rows_('Announcements').some(a => a.type === 'กิจกรรม' && a.title.includes('สอบกลางภาค')), 'v6.3 due event → system announcement');
+  R('evDue', AD); ok(ctx.rows_('Announcements').length === an0 + 1, 'v6.3 announcement only once');
+  ok(R('evSave', AD, { title: 'ไม่เตือน', date: td, allDay: true, remind: -1 }).ok && !R('evDue', AD).data.some(x => x.title === 'ไม่เตือน'), 'v6.3 no-reminder event not due');
+  ok(R('evRemove', AD, ev.id).ok && !R('evList', AD, {}).data.some(x => x.id === ev.id), 'v6.3 event remove'); }
+// ---- v6.4 ----
+{ const exM2 = R('examSave', AD, { name: 'ข้อสอบ 1', cfg: { digits: 5, count: 5, fmt: 'c4' }, classes: ['ม.1/1'] }).data; R('examKey', AD, exM2.id, { A: [{ a: [0], p: 1 }, { a: [1], p: 1 }, { a: [2, 3], p: 2 }, { a: [3], p: 1 }, { a: [0], p: 1 }] }, false);
+  const many = R('examResultSaveMany', AD, exM2.id, [{ studentId: s9u.id, answers: [[0], [1], [2], [3], [0]] }, { studentId: 'nope', answers: [] }]).data;
+  ok(many.length === 2 && many[0].ok && many[0].score === 6 && many[1].ok === false, 'v6.4 continuous scan: save many (partial fail reported)');
+  const hm = R('studentHome', s9).data; ok(hm.latestScores.some(x => x.exam && x.title === 'ข้อสอบ 1' && +x.sub.score === 6), 'v6.4 scanned exam score in student latest scores');
+  const c64 = R('examSave', AD, { name: 'v64', cfg: { count: 10, sheet: { lay: { boxDy: 99, sepT: true }, ed: { 3: { dx: 5, dy: -2, t: 'x', a: 'middle', b: true, del: true, bad: 1 }, zz: { dx: 1 } }, add: [{ x: 50, y: 60, t: 'เพิ่ม', s: 3.5, a: 'end' }] } } }).data.cfg.sheet;
+  ok(c64.lay.boxDy === 20 && c64.lay.sepT === true && c64.ed['3'].dx === 5 && c64.ed['3'].a === 'middle' && c64.ed['3'].del === true && !c64.ed['3'].bad && !c64.ed.zz && c64.add[0].t === 'เพิ่ม' && c64.add[0].a === 'end', 'v6.4 answer sheet: on-page edits + box offset + separators sanitized');
+  ok(R('saveStaffMenus', AD, JSON.stringify({ order: ['calendar', 'dash', 'BAD!', 'dash'] })).data === JSON.stringify({ order: ['calendar', 'dash'] }) && ctx.cfg_().staffMenus.includes('calendar'), 'v6.4 staff menu order saved');
+  ok(R('saveStaffMenus', s9, '{}').ok === false, 'v6.4 staff menu order admin only');
+  const td = ctx.now_().slice(0, 10), e1 = R('evSave', AD, { title: 'ทดสอบไอคอน', date: td, allDay: true, remind: 1440, icon: 'fa-star', img: 'javascript:alert(1)' }).data;
+  ok(e1.icon === 'fa-star' && e1.img === '', 'v6.4 event icon saved, bad image rejected');
+  const n0 = ctx.rows_('Notifications').length, fired = ctx.eventJob(); ok(fired === 1 && ctx.rows_('Notifications').length > n0 && ctx.rows_('Notifications').some(n => n.link === 'calendar:' + e1.id), 'v6.4 event trigger: bell notification for everyone (no one online)');
+  ok(ctx.eventJob() === 0, 'v6.4 event trigger fires once'); R('evRemove', AD, e1.id); }
+// ---- v6.5 ----
+{ ok(ctx.cell_('08:00') === "'08:00" && ctx.cell_('2026-11-23') === "'2026-11-23" && ctx.cell_('0123') === "'0123" && ctx.cell_('abc') === 'abc', 'v6.5 times/dates/leading zeros kept as text');
+  const td = ctx.now_().slice(0, 10), ev = R('evSave', AD, { title: 'เวลา', date: td, start: '14:00', end: '15:30', remind: -1 }).data; const got = R('evList', AD, { from: td, to: td }).data.find(x => x.id === ev.id);
+  ok(got.start === '14:00' && got.end === '15:30', 'v6.5 event time stays HH:mm');
+  const sev = R('evSave', s9, { title: 'อ่านหนังสือ', date: td, allDay: true, remind: 1440, scope: 'all' }); ok(sev.ok && sev.data.scope === 'me', 'v6.5 student can add private events (forced private)');
+  ok(!R('evList', AD, { from: td, to: td }).data.some(x => x.id === sev.data.id) && R('evList', s9, { from: td, to: td }).data.some(x => x.id === sev.data.id), 'v6.5 private events visible only to owner');
+  ok(R('evRemove', s9, ev.id).ok === false, 'v6.5 student cannot remove staff event');
+  const an0 = ctx.rows_('Announcements').length, nt0 = ctx.rows_('Notifications').filter(n => n.ownerId === s9u.id).length; ctx.eventJob();
+  ok(ctx.rows_('Announcements').length === an0 && ctx.rows_('Notifications').filter(n => n.ownerId === s9u.id).length === nt0 + 1, 'v6.5 private reminder → bell for owner only, no announcement');
+  ok(/^วัน.+ที่ \d+ .+ 25\d\d เวลา 14\.00 น\./.test(ctx.thFull_('2026-11-23', '14:00')) && ctx.thFull_('2026-11-23').startsWith('วันจันทร์ที่ 23 พฤศจิกายน 2569'), 'v6.5 Thai full date format');
+  const ax = R('save', AD, 'Assignments', { courseId: R('list', AD, 'Courses').data[0].id, title: 'งานปฏิทิน', type: 'การบ้าน', grade: 'ม.1', room: '1', dueAt: td + 'T16:00', maxScore: 10 });
+  ok(R('evList', AD, { from: td, to: td }).data.some(x => x.ro && x.kind === 'due' && x.title.includes('งานปฏิทิน') && x.start === '16:00'), 'v6.5 assignment due date shown on calendar ' + (ax.error || ''));
+  const t2 = R('annTypeAdd', AD, 'ทุนการศึกษา').data; ok(t2.split(',').includes('ทุนการศึกษา') && R('annTypeAdd', AD, '').ok === false, 'v6.5 add announcement type');
+  const exP = R('examSave', AD, { name: 'สองตอน', cfg: { digits: 5, count: 5, fmt: 'c4', sheet: { p2max: 10, p2count: 2, lay: { sep12: false } } }, classes: ['ม.1/1'] }).data; ok(exP.cfg.sheet.p2max === 10 && exP.cfg.sheet.p2count === 2 && exP.cfg.sheet.lay.sep12 === false && exP.cfg.sheet.lay.sepFt === true, 'v6.5 answer sheet part 2 settings');
+  R('examKey', AD, exP.id, { A: [{ a: [0], p: 1 }, { a: [1], p: 1 }, { a: [2], p: 1 }, { a: [3], p: 1 }, { a: [0], p: 1 }] }, false);
+  const rr = R('examResultSave', AD, exP.id, { studentId: s9u.id, answers: [[0], [1], [2], [0], [0]] }).data; ok(R('examResultUpdate', AD, rr.id, { score2: 11 }).ok === false && R('examResultUpdate', AD, rr.id, { score2: 7.5 }).ok, 'v6.5 part 2 score validated');
+  const ls = R('studentHome', s9).data.latestScores.find(x => x.exam && x.title === 'สองตอน'); ok(ls && +ls.sub.score === 11.5 && +ls.maxScore === 15, 'v6.5 total score (part 1 + part 2) in student latest scores ' + JSON.stringify(ls && [ls.sub.score, ls.maxScore])); }
+// ---- v6.6 ----
+{ const T1 = R('listTeachers', AD).data[0]; const tu = ctx.rows_('Users').find(u => u.role === 'teacher');
+  const sv = R('saveUser', AD, { id: tu.id, prefix: tu.prefix, fullName: tu.fullName, position: 'ครูชำนาญการพิเศษ', dept: 'วิทยาศาสตร์และเทคโนโลยี' }); const tu2 = ctx.find_('Users', tu.id);
+  ok(sv.ok && tu2.position === 'ครูชำนาญการพิเศษ' && tu2.dept === 'วิทยาศาสตร์และเทคโนโลยี', 'v6.6 teacher position / learning area saved ' + (sv.error || ''));
+  ok(R('cfgListAdd', AD, 'positions', 'ครูพี่เลี้ยง').data.split(',').includes('ครูพี่เลี้ยง') && R('cfgListAdd', AD, 'learnAreas', 'ศิลปะการแสดง').data.includes('ศิลปะการแสดง') && R('cfgListAdd', AD, 'bad', 'x').ok === false && R('cfgListAdd', s9, 'positions', 'x').ok === false, 'v6.6 add positions / learning areas (staff only)');
+  const cat = R('save', AD, 'Categories', { code: 'ว21101', name: 'วิทยาศาสตร์ 1', area: 'วิทยาศาสตร์และเทคโนโลยี' }).data; ok(cat.area === 'วิทยาศาสตร์และเทคโนโลยี', 'v6.6 category learning area saved');
+  ok(ctx.catArea_('ว21101|วิทยาศาสตร์ 1') === 'วิทยาศาสตร์และเทคโนโลยี' && ctx.catArea_('ค21101|คณิต') === 'คณิตศาสตร์' && ctx.catArea_('') === '', 'v6.6 course learning area (set or from code prefix)');
+  const c0 = R('list', AD, 'Courses').data[0]; ok('area' in c0, 'v6.6 course list exposes learning area');
+  const td = ctx.now_().slice(0, 10), ev = R('evSave', AD, { title: 'ลบแล้วหาย', date: td, allDay: true, remind: 1440 }).data; ctx.eventJob();
+  const evr = ctx.find_('Events', ev.id); ok(evr.annId && ctx.rows_('Announcements').some(a => a.id === evr.annId) && ctx.rows_('Notifications').some(n => n.link === 'calendar:' + ev.id), 'v6.6 event reminder linked to its announcement');
+  R('evRemove', AD, ev.id); ok(!ctx.rows_('Notifications').some(n => n.link === 'calendar:' + ev.id) && !ctx.rows_('Announcements').some(a => a.id === evr.annId), 'v6.6 deleting an event removes its notifications + announcement');
+  const an = R('save', AD, 'Announcements', { title: 'ประกาศทดสอบลบ', type: 'ข่าวสาร', content: 'x' }).data; const hasN = ctx.rows_('Notifications').some(n => n.link === 'announcement:' + an.id);
+  R('remove', AD, 'Announcements', an.id); ok(hasN && !ctx.rows_('Notifications').some(n => n.link === 'announcement:' + an.id), 'v6.6 deleting an announcement removes its notifications');
+  const ex6 = R('examSave', AD, { name: 'v66', cfg: { count: 5, sheet: { p2max: 8, examType: 'ปลายภาค', area: 'คณิตศาสตร์', lay: { hgap: 9, p2gap: 2, blk: { info: { dx: 3, dy: 4 }, bad: { dx: 1 }, p2b: { dx: 0, dy: 0 } } } } } }).data;
+  const s6 = ex6.cfg.sheet; ok(s6.examType === 'ปลายภาค' && s6.area === 'คณิตศาสตร์' && s6.lay.hgap === 1.6 && s6.lay.p2gap === 5 && s6.lay.blk.info.dx === 3 && !s6.lay.blk.bad && !s6.lay.blk.p2b, 'v6.6 answer sheet course info + spacing + section offsets sanitized');
+  R('examKey', AD, ex6.id, { A: [0, 1, 2, 3, 0].map(a => ({ a: [a], p: 1 })) }, false); const r6 = R('examResultSave', AD, ex6.id, { studentId: s9u.id, answers: [[0], [1], [2], [3], [0]] }).data; R('examResultUpdate', AD, r6.id, { score2: 6 });
+  const er = R('examResults', AD).data.find(x => x.id === r6.id); ok(er && +er.score2 === 6 && er.p2max === 8, 'v6.6 exam results include part 2 score + max'); }
+// ---- v6.7 ----
+{ const ctxA = { user: ctx.find_('Users', ctx.rows_('Users').find(u => u.role === 'admin').id) };
+  ok(['classes', 'areas', 'assignments', 'papers', 'exams'].every(k => Array.isArray(ctx.sourceItems_(ctxA, k))) && ctx.sourceItems_(ctxA, 'exams').length > 0, 'v6.7 term import: new kinds list items');
+  const n0 = ctx.rows_('Notifications').length; ctx.insertMany_('Notifications', Array.from({ length: 7 }, (_, i) => ({ id: 'zz' + i, ownerId: 'x', title: 't', body: '', link: 'zz', read: 'true', createdAt: '2020-01-01T00:00:00' })));
+  ok(ctx.deleteWhere_('Notifications', n => n.link === 'zz') === 7 && ctx.rows_('Notifications').length === n0, 'v6.7 bulk delete in contiguous ranges');
+  const ls = R('studentHome', s9).data.latestScores.find(x => x.exam && x.parts && +x.parts.p2max > 0); ok(ls && ls.sub.feedback === '' && 'p1' in ls.parts && 'p2' in ls.parts, 'v6.7 latest scores: part 1 / part 2 breakdown, no scan caption');
+  const td = ctx.now_().slice(0, 10), ev = R('evSave', AD, { title: 'กิจกรรมลบจากประกาศ', date: td, allDay: true, remind: 1440 }).data; ctx.eventJob(); const er = ctx.find_('Events', ev.id);
+  R('remove', AD, 'Announcements', er.annId); ok(!ctx.rows_('Notifications').some(n => n.link === 'calendar:' + ev.id), 'v6.7 deleting an event announcement removes the event bell cards'); R('evRemove', AD, ev.id); }
+// ---- v6.8 ----
+{ const sh = DB.sheets.Categories; const ix = sh[0].indexOf('area'); sh.forEach(r => r.splice(ix, 1)); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); ctx.CacheService.getScriptCache().put('v_' + ctx.ck_('Categories'), 'zz' + Date.now(), 600);
+  const c = R('save', AD, 'Categories', { code: 'ศ21101', name: 'ทัศนศิลป์', area: 'ศิลปะ' }); ok(c.ok && DB.sheets.Categories[0].indexOf('area') >= 0 && ctx.rows_('Categories').find(x => x.id === c.data.id).area === 'ศิลปะ', 'v6.8 missing columns added automatically (old/term files) → values saved ' + JSON.stringify([c.error, DB.sheets.Categories[0], (ctx.rows_('Categories').find(x => x.id === (c.data||{}).id)||{}).area])); }
+// ---- v6.9.1 ----
+{ const r1 = R('fileChunk', s9, 'x'.repeat(30), 0), r2 = R('fileChunk', s9, 'bad id!', 0); ok(!r1.ok && !r2.ok && r2.error.includes('ไม่ถูกต้อง'), 'v6.9.1 file proxy: missing/invalid file rejected with a message ' + JSON.stringify([r1.error, r2.error]));
+  ok(R('fileChunk', null, 'x'.repeat(30), 0).code === 'AUTH', 'v6.9.1 file proxy requires login'); }
+// ---- v7.1 ----
+{ // กลุ่มสาระ: แก้ไขชื่อ (อัปเดตหมวดหมู่/ครู + เดาจากรหัสวิชา) · ลบ
+  const cat = R('save', AD, 'Categories', { code: 'ท21101', name: 'ภาษาไทย 1', area: 'ภาษาไทย' }).data, tu = ctx.rows_('Users').find(u => u.role === 'teacher'); R('saveUser', AD, { id: tu.id, prefix: tu.prefix, fullName: tu.fullName, dept: 'ภาษาไทย' });
+  const e1 = R('learnAreaEdit', AD, 'ภาษาไทย', 'ภาษาไทยและวรรณคดี'); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx);
+  ok(e1.ok && e1.data.list.split(',')[0] === 'ภาษาไทยและวรรณคดี' && ctx.find_('Categories', cat.id).area === 'ภาษาไทยและวรรณคดี' && ctx.find_('Users', tu.id).dept === 'ภาษาไทยและวรรณคดี' && ctx.catArea_('ท21102|ภาษาไทย 2') === 'ภาษาไทยและวรรณคดี', 'v7.1 rename learning area updates categories, teachers and code-prefix guess ' + (e1.error || ''));
+  ok(R('learnAreaEdit', AD, 'ศิลปะ', 'คณิตศาสตร์').ok === false && R('learnAreaEdit', AD, 'ไม่มีจริง', 'x').ok === false, 'v7.1 learning area rename rejects duplicates / unknown');
+  const e2 = R('learnAreaEdit', AD, 'ภาษาไทยและวรรณคดี', ''); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx);
+  ok(e2.ok && !e2.data.list.split(',').includes('ภาษาไทยและวรรณคดี') && ctx.find_('Categories', cat.id).area === '' && ctx.catArea_('ท21102|ภาษาไทย 2') === '' && R('cfgListAdd', AD, 'learnAreas', 'กิจกรรมพัฒนาผู้เรียน').ok && ctx.laList_().includes('กิจกรรมพัฒนาผู้เรียน'), 'v7.1 delete learning area + add keeps full list ' + (e2.error || ''));
+  // ตอนที่ 2: คะแนนรายข้อ → คะแนนเต็ม = ผลรวม
+  const xp = R('examSave', AD, { name: 'v71', cfg: { count: 5, sheet: { part2: true, p2count: 3, p2max: 99, p2pts: [5, 2.5, '7', -1, 9] } } }).data.cfg.sheet;
+  const xc = R('examSave', AD, { name: 'v72', cfg: { count: 5, sheet: { part2: true, p2count: 2, p2cmds: ['ก', 'ข', 'ค'] } } }).data.cfg.sheet; ok(xc.p2cmds.join() === 'ก,ข', 'v7.2 part 2 per-question commands kept ' + JSON.stringify(xc.p2cmds));
+  ok(xp.p2pts.join() === '5,2.5,7' && xp.p2max === 14.5, 'v7.1 part 2 per-question points sanitized, max = sum ' + JSON.stringify([xp.p2pts, xp.p2max]));
+  // คะแนนรายห้อง: แก้ไข/ลบ → เขียนลงชีตต้นฉบับ (ข้ามช่องสูตร)
+  const bk = ctx.SpreadsheetApp.create('สมุดแก้ไข'), sh = bk.insertSheet('ม.1/1');
+  [['เลขที่', 'คำนำหน้าชื่อ', 'ชื่อ - นามสกุล', 'ตัวชี้วัดที่ 1', 'สอบกลางภาค', 'รวมคะแนนทั้งหมด', 'เกรดที่ได้'], ['', '', '', '10', '20', '30', ''], ['1', 'เด็กชาย', 'แก้ไข หนึ่ง', '8', '15', '=D3+E3', '4'], ['2', 'เด็กหญิง', 'แก้ไข สอง', '5', '10', '=D4+E4', '2'], ['3', 'เด็กชาย', 'แก้ไข สาม', '6', '12', '=D5+E5', '3']].forEach(r => sh.appendRow(r));
+  R('saveSettings', AD, { config: { scoreSources: [{ id: 'sb71', name: 'แก้ไข', url: bk.getId(), terms: [] }] } });
+  const b0 = R('scoreBook', AD, 'sb71', true).data.sheets[0], st0 = b0.students[1];
+  ok(st0.row === 4 && b0.idCols.name === 2 && b0.fxCols.includes(5), 'v7.1 score book exposes row numbers, id columns and formula columns ' + JSON.stringify([st0.row, b0.idCols, b0.fxCols]));
+  const ed = R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: st0.row, name: st0.name, set: { 3: '9', 5: '99' } });
+  ok(ed.ok && DB.books[bk.getId()]['ม.1/1'][3][3] === 9 && DB.books[bk.getId()]['ม.1/1'][3][5] === '=D4+E4' && ed.data.skipped.join() === '5' && ed.data.sheet.students[1].vals[3] === '9', 'v7.1 edit score writes to the source sheet, formula cells kept ' + (ed.error || JSON.stringify(ed.data && ed.data.skipped)));
+  ok(R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'คนอื่น', set: { 3: '1' } }).code === 'CONFLICT', 'v7.1 edit rejected when the row no longer matches (conflict)');
+  const dl = R('scoreBookEdit', AD, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'แก้ไข หนึ่ง', del: true });
+  ok(dl.ok && dl.data.sheet.students.length === 2 && dl.data.sheet.students[0].name === 'แก้ไข สอง' && R('scoreBook', AD, 'sb71').data.sheets[0].students.length === 2, 'v7.1 delete row from source sheet + cache refreshed ' + (dl.error || ''));
+  ok(R('scoreBookEdit', s9, 'sb71', { sheet: 'ม.1/1', row: 3, name: 'x', del: true }).ok === false, 'v7.1 students cannot edit score books');
+  // นำเข้าซ้ำ = รวม/อัปเดต (upsert) + ใช้ไฟล์เดิม
+  const c1 = R('list', AD, 'Courses').data[0], cr = ctx.find_('Courses', c1.id), keepY = cr.acadYear;
+  const n = ctx.upsert_('Courses', [Object.assign({}, cr, { _r: 0, name: cr.name + ' (ใหม่)', acadYear: '2500' })], ['acadYear', 'term', 'createdAt', 'ownerId', 'status']);
+  ok(n === 1 && ctx.find_('Courses', c1.id).name === cr.name.replace(/ \(ใหม่\)$/, '') + ' (ใหม่)' && ctx.find_('Courses', c1.id).acadYear === keepY && ctx.upsert_('Courses', [ctx.find_('Courses', c1.id)], []) === 0, 'v7.1 re-import merges/updates existing rows, keeps term fields');
+  ok(typeof ctx.reuseFiles_ === 'function' && ctx.reuseFiles_([{ cover: 'https://drive.google.com/file/d/' + 'z'.repeat(28) + '/view' }]) === 0, 'v7.1 import reuses original Drive files (no copy)'); }
+// ---- v7.3 ----
+{ const k0 = ctx.curTermKey_(); const r1 = R('setCurTerm', AD, '2568/2'); vm.runInContext('TERM_ = null', ctx);
+  ok(r1.ok && ctx.curTermKey_() === '2568/2' && ctx.term_().manual === true && R('getSettings', AD).data.curTermOverride === '2568/2' && R('me', AD).data.config.curTermOverride === '2568/2', 'v7.3 admin sets the current school term (override date) ' + (r1.error || ''));
+  ok(R('setCurTerm', AD, 'abc').ok === false && R('setCurTerm', s9, '2568/1').ok === false, 'v7.3 current term: validated + admin only');
+  R('setCurTerm', AD, ''); vm.runInContext('TERM_ = null', ctx); ok(ctx.curTermKey_() === k0, 'v7.3 current term back to automatic (by date)');
+  ok(/!Users$/.test(ctx.ck_('Users', 'g')) && ctx.ck_('Users', 'g').indexOf(ctx.mainSheetId_().slice(-8)) === 0, 'v7.3 main-file cache key bound to the sheet ID');
+  ctx.CacheService.getScriptCache().remove('ts_' + (ctx.props_().getProperty('SCORE_V') || '') + s9u.id); const h1 = R('studentHome', s9).data;
+  ok(h1.totalPending === true && h1.total === null, 'v7.3 student home does not wait for score files (total loaded separately)');
+  R('myTotal', s9); const h2 = R('studentHome', s9).data; ok(!h2.totalPending && h2.total && h2.total.value, 'v7.3 total served from cache on next home load');
+  // อ่านชีตระหว่างมีการบันทึก: ข้อมูลเก่าต้องไม่ถูกเก็บทับเวอร์ชันใหม่
+  vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); const c = ctx.CacheService.getScriptCache(), vk = 'v_' + ctx.ck_('Categories'); c.put(vk, 'old1', 600);
+  const real = ctx.sheet_; let once = true; ctx.sheet_ = (n, p) => { const sh = real(n, p); if (n === 'Categories' && once) { once = false; c.put(vk, 'new2', 600); } return sh; };
+  vm.runInContext('sheet_ = this.sheet_', ctx); ctx.prows_('Categories', ctx.partOf_('Categories')); ctx.sheet_ = real; vm.runInContext('sheet_ = this.sheet_', ctx);
+  ok(!c.get('n_' + ctx.ck_('Categories') + 'new2'), 'v7.3 concurrent write during read: stale rows not cached under the new version'); }
+// ---- v7.4 ----
+{ // QR เช็คชื่อประจำคาบ
+  R('ttSaveCfg', AD, { periods: 14, minutes: 120, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 600 });
+  let qs = null; for (let p = 14; p >= 1 && !qs; p--) { const r = R('ttSaveSlot', AD, { day: nowD.dow, period: p, span: 1, courseId: crs.id, grade: 'ม.1', room: '1', students: [s9u.id] }); if (r.ok) qs = r.data; }
+  const sl = { data: qs };
+  const op = R('attQrOpen', AD, sl.data.id, nowD.date); ok(op.ok && /^CPQ2\.[A-HJ-NP-Z2-9]{6}$/.test(op.data.token) && op.data.code.length === 6 && op.data.late >= 30 && op.data.total >= 1 && op.data.list.length === 0, 'v7.7 teacher opens a static per-period QR (6-char code, late >= 30 min) ' + (op.error || JSON.stringify(op.data && op.data.token)));
+  ok(R('attQrOpen', AD, sl.data.id, nowD.date).data.code === op.data.code && R('attQrStatus', AD, op.data.code).data.token === op.data.token, 'v7.7 QR does not change (same code until the period ends)');
+  ok(R('attQrOpen', s9, sl.data.id, nowD.date).ok === false && R('attQrOpen', AD, sl.data.id, '2020-01-01').ok === false, 'v7.4 QR: staff only, today only');
+  const bad = R('attQrCheckIn', s9, op.data.code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ'); ok(!bad.ok, 'v7.7 wrong code rejected');
+  ok(!R('attQrCheckIn', s9, 'hello world').ok, 'v7.7 non-attendance QR rejected');
+  const ci = R('attQrCheckIn', s9, 'https://x.example/exec?att=' + op.data.code); ok(ci.ok && ci.data.st === 'present' && ci.data.courseName, 'v7.7 student scans short URL → checked in (present) ' + (ci.error || ''));
+  ok(R('attQrCheckIn', s9, op.data.token).data.already === true, 'v7.4 scanning twice does not duplicate');
+  ok(R('attQrCheckIn', s9, op.data.code.toLowerCase()).data.already === true, 'v7.7 typing the code manually (lowercase ok)');
+  const st = R('attQrStatus', AD, op.data.code).data; ok(st.list.length === 1 && st.list[0].id === s9u.id && st.list[0].by === 'qr' && st.scanned === 1, 'v7.4 teacher sees the scanned student live');
+  ok(R('attQrCheckIn', AD, op.data.token).ok === false, 'v7.4 only students check in by QR');
+  const cl = R('attQrClose', AD, op.data.code, { fill: 'absent' }); const ar = ctx.rows_('Attendance').find(a => a.slotId === sl.data.id && a.date === nowD.date), recs = JSON.parse(ar.records);
+  ok(cl.ok && ar.checkedBy && recs[s9u.id].st === 'present' && recs[s9u.id].by === 'qr' && R('attQrStatus', AD, op.data.code).data.closed === true, 'v7.4 close QR + save (scanned kept, saved to Attendance) ' + (cl.error || ''));
+  ok(R('attQrCheckIn', s9, op.data.token).ok === false, 'v7.4 closed QR no longer accepts scans');
+  // QR Code: โลโก้/ภาพกรอบเก็บใน Drive แล้วอ่านกลับได้
+  const big = 'data:image/png;base64,' + 'iVBORw0KGgo'.padEnd(60000, 'A');
+  const q = R('qrSave', AD, { text: 'https://example.com/a', style: { fg: '#111111', frame: 'custom', logo: big, frameImg: big, logoSize: 24 } });
+  ok(q.ok && /^drive:/.test(q.data.style.logo) && /^drive:/.test(q.data.style.frameImg) && q.data.style.frame === 'custom' && q.data.style.logoSize === 24, 'v7.4 QR save keeps uploaded logo + frame image (Drive) ' + (q.error || JSON.stringify(q.data && q.data.style)));
+  { const fd = R('fileData', AD, q.data.style.logo.slice(6)); ok(fd.ok, 'v7.4 saved QR logo readable for viewing ' + fd.error); }
+  const q2 = R('qrSave', AD, { id: q.data.id, text: 'https://example.com/a', style: { logo: q.data.style.logo, frame: 'none' } }); ok(q2.ok && q2.data.style.logo === q.data.style.logo && !q2.data.style.frameImg, 'v7.4 re-save keeps existing logo reference');
+  ok(R('qrSave', AD, { text: 'x', style: { logo: 'javascript:alert(1)' } }).data.style.logo === '', 'v7.4 QR style rejects non-image logo values'); }
+// ---- v7.6 ----
+{ const s0 = R('syncStamp', s9).data.s; R('save', AD, 'Categories', { code: 'ส99999', name: 'ทดสอบเรียลไทม์' }); const s1 = R('syncStamp', s9).data.s; ok(s1 && s1 !== s0, 'v7.6 change stamp updates after a save (web app refreshes)');
+  // แก้ชีตโดยตรง → onDbChange ล้างแคช
+  const cats0 = R('list', AD, 'Categories').data.length; const sh = DB.sheets.Categories, h = sh[0]; const row = h.map(k => ({ id: 'direct1', name: 'เพิ่มในชีตโดยตรง', code: 'ส88888', createdAt: '2026-01-01' })[k] || ''); sh.push(row);
+  vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx); const stale = R('list', AD, 'Categories').data.length;
+  const s2 = R('syncStamp', s9).data.s; ctx.onDbChange({ source: { getId: () => ctx.mainSheetId_() } }); vm.runInContext('Object.keys(MEM_).forEach(k => delete MEM_[k])', ctx);
+  ok(stale === cats0 && R('list', AD, 'Categories').data.length === cats0 + 1 && R('syncStamp', s9).data.s !== s2, 'v7.6 direct Google Sheet edit → onChange trigger clears cache (shows instantly)');
+  const tr = ctx.ensureDbTriggers_(true); ok(tr && tr.added + tr.kept >= 1 && ctx.ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onDbChange'), 'v7.6 onChange triggers installed for data sheets ' + JSON.stringify(tr));
+  const sv = ctx.props_().getProperty('SCORE_V'); const sid = ctx.scoreSheetIds_()[0]; if (sid) { ctx.onDbChange({ source: { getId: () => sid } }); ok(ctx.props_().getProperty('SCORE_V') !== sv, 'v7.6 score sheet edit → score caches refreshed'); } else ok(true, 'v7.6 (no score sheet)');
+  ok(R('fileChunk', s9, 'x'.repeat(30), 0).ok === false, 'v7.6 file chunk still validates'); }
+// ---- v7.7 ----
+{ const k = 'pv|paper|x1';
+  ok(R('pvGet', AD, k).data === null, 'v7.7 no saved preview edits yet');
+  const sv = R('pvSave', AD, k, { sig: 'abc', E: { '0:3': { t: 'แก้ไขแล้ว' } }, x: { show: { fsz: 14 } } }); ok(sv.ok && sv.data.at, 'v7.7 save preview edits ' + (sv.error || ''));
+  const g = R('pvGet', AD, k).data; ok(g && g.E['0:3'].t === 'แก้ไขแล้ว' && g.x.show.fsz === 14 && g.sig === 'abc', 'v7.7 reopen → latest saved edits');
+  R('pvSave', AD, k, { sig: 'def', E: { '0:3': { t: 'ครั้งที่สอง' } } }); ok(R('pvGet', AD, k).data.E['0:3'].t === 'ครั้งที่สอง' && ctx.rows_('PvEdits').filter(r => r.key === k).length === 1, 'v7.7 save again updates in place');
+  ok(R('pvGet', s9, k).ok === false, 'v7.7 preview edits: staff only');
+  ok(R('pvSave', AD, k, { E: { a: 'x'.repeat(60000) } }).ok === false, 'v7.7 oversized edits rejected');
+  R('pvSave', AD, k, null); ok(R('pvGet', AD, k).data === null, 'v7.7 clearing saved edits');
+  ok(R('greetAudio', null).ok && R('greetAudio', null).data === '', 'v7.7 greeting audio route (public, empty by default)'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '4.7.0';
+const APP_VERSION = '7.7.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -17,24 +17,32 @@ const ALLOWED_EXT = ['pdf','doc','docx','ppt','pptx','xls','xlsx','csv','txt','j
 const CONFIG_DEFAULTS = {
   schoolName: 'Classroom +', logo: '', welcome: 'ยินดีต้อนรับ สู่ห้องเรียนออนไลน์แห่งอนาคต',
   allowAdminSignup: 'true', requireApproval: 'false', sessionHours: '8', rememberDays: '30',
-  emailNotify: 'false', lineToken: '', autoBackup: 'true', webNotify: 'true', siteUrl: '',
-  assignmentTypes: 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา',
+  emailNotify: 'false', lineToken: '', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
+  assignmentTypes: 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา,งานเดี่ยว,งานกลุ่ม',
   themeColor: '#2563eb',   // สีหลักของระบบ
-  studentMenus: ''         // JSON {hidden:[...], custom:[{name,url,icon}]} เมนูฝั่งนักเรียน
+  learnAreas: '',          // v6.6 กลุ่มสาระการเรียนรู้เพิ่มเติม (คั่นด้วย ,)
+  greetAudio: '',          // v7.7 ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (Google Drive) — เสียงเดียวกันทุกอุปกรณ์
+  learnAreaMap: '',        // v7.1 JSON {ชื่อกลุ่มหลักเดิม: ชื่อใหม่ หรือ ''=ลบ} ใช้เดากลุ่มสาระจากรหัสวิชา
+  learnAreaList: '',       // v7.1 รายการกลุ่มสาระทั้งหมด (หลังแก้ไข/ลบ · ว่าง = 8 กลุ่มหลัก + learnAreas)
+  positions: '',           // v6.6 ตำแหน่ง/วิทยฐานะเพิ่มเติม
+  annTypes: '',            // v6.5 ประเภทประกาศเพิ่มเติม (คั่นด้วย ,)
+  staffMenus: '',          // v6.4 JSON {order:[...]} ลำดับเมนูฝั่งครู/แอดมิน
+  studentMenus: '',        // JSON {hidden:[...], custom:[{name,url,icon}]} เมนูฝั่งนักเรียน
+  scoreSources: '[]'       // JSON [{id,name,url,terms:[ปี/ภาค],courseIds,grades,rooms}] ที่มาของ "รวมคะแนนทั้งหมด"
 };
-const PRIVATE_CONFIG = ['lineToken'];
+const PRIVATE_CONFIG = ['lineToken', 'scoreSources'];
 const SCHEMA = {
   Config: ['key','value','updatedAt'],
   Users: ['id','role','username','studentCode','passSalt','passHash','prefix','fullName','birthDate','grade','room',
-    'email','avatar','status','mustChangePassword','createdAt','updatedAt','lastLoginAt','classNo','acadYear','nickname'],
-  Sessions: ['id','userId','tokenHash','expiresAt','createdAt'],
+    'email','avatar','status','mustChangePassword','createdAt','updatedAt','lastLoginAt','classNo','acadYear','nickname','contacts','coAdmin','prefs','tenant','demo','position','dept'],
+  Sessions: ['id','userId','tokenHash','expiresAt','createdAt','tenant','term'],
   Classes: ['id','grade','room','order','createdAt'],
-  Categories: ['id','name','createdAt','code'],
-  Courses: ['id','code','name','description','category','grade','room','cover','teacher','order','ownerId','createdAt','updatedAt','teachers'],
+  Categories: ['id','name','createdAt','code','area'],
+  Courses: ['id','code','name','description','category','grade','room','cover','teacher','order','ownerId','createdAt','updatedAt','teachers','acadYear','term'],
   Lessons: ['id','courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links',
     'duration','order','publishAt','closeAt','ownerId','createdAt','updatedAt'],
   Progress: ['id','ownerId','lessonId','courseId','completed','videoPos','videoDone','views','updatedAt'],
-  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz'],
+  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz','groupMax'],
   Submissions: ['id','assignmentId','ownerId','text','files','driveLink','status','submittedAt','score','feedback',
     'gradedBy','gradedAt','history','updatedAt','members','answers','autoScore'],
   Announcements: ['id','type','title','body','attachments','image','pinned','courseId','grade','room','ownerId','createdAt','updatedAt'],
@@ -42,16 +50,32 @@ const SCHEMA = {
   AuditLog: ['id','userId','action','detail','createdAt'],
   // ---------- แชท ----------
   ChatRooms: ['id','type','name','members','grade','room','createdBy','createdAt','lastAt','lastText','lastBy'],
-  ChatMessages: ['id','roomId','senderId','text','createdAt'],
-  ChatReads: ['id','userId','roomId','at']
+  ChatMessages: ['id','roomId','senderId','text','createdAt','files','editedAt','deleted'],
+  ChatReads: ['id','userId','roomId','at','hidden','alias'],
+  // ---------- v5: ค่าตั้งค่าระดับภาคเรียน + กิจกรรมตอบปัญหา/แบบสอบถาม ----------
+  TermConfig: ['key','value','updatedAt'],
+  LiveSessions: ['id','kind','title','pin','ownerId','data','settings','status','startedAt','endsAt','createdAt','updatedAt'],
+  ToolLogs: ['id','ownerId','tool','term','data','createdAt'],
+  QrCodes: ['id','ownerId','text','note','status','useDate','style','imgId','fileJson','createdAt','updatedAt'],
+  PvEdits: ['id','ownerId','key','data','updatedAt'], // v7.7 การแก้ไขบนหน้าตัวอย่างก่อนพิมพ์ (บันทึกการแก้ไข)
+  Events: ['id','ownerId','title','detail','date','endDate','start','end','allDay','color','remind','notified','createdAt','updatedAt','icon','img','scope','annId'],
+  ExamPapers: ['id','ownerId','title','data','createdAt','updatedAt','folderId'],
+  ExamFolders: ['id','ownerId','name','createdAt','kind'],
+  Exams: ['id','ownerId','name','folderId','cfg','key','classes','tags','createdAt','updatedAt'],
+  ExamResults: ['id','examId','ownerId','studentId','code','set','answers','score','max','img','meta','history','createdAt','updatedAt','score2'],
+  LiveAnswers: ['id','sessionId','pid','name','userId','answers','score','correct','timeMs','finishedAt','createdAt','updatedAt'],
+  // ---------- v5.4: ตารางสอน + เช็คชื่อ (แยกตามภาคเรียน) ----------
+  Timetables: ['id','ownerId','cfg','updatedAt'],
+  TtSlots: ['id','ownerId','day','period','span','courseId','grade','room','students','note','createdAt','updatedAt','extras'],
+  Attendance: ['id','slotId','date','ownerId','courseId','records','checkedBy','checkedAt','createdAt','updatedAt']
 };
 // ตารางที่ Admin แก้ไขผ่าน save()/remove() ได้ และฟิลด์ที่อนุญาต
 const EDITABLE = {
   Classes: ['grade','room','order'],
-  Categories: ['code','name'],
-  Courses: ['code','name','description','category','grade','room','cover','teacher','order','ownerId','teachers'],
+  Categories: ['code','name','area'],
+  Courses: ['code','name','description','category','grade','room','cover','teacher','order','ownerId','teachers','acadYear','term'],
   Lessons: ['courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links','duration','order','publishAt','closeAt','ownerId'],
-  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz'],
+  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz','groupMax'],
   Announcements: ['type','title','body','attachments','image','pinned','courseId','grade','room','ownerId']
 };
 const REQUIRED = { Classes: ['grade'], Categories: ['name'], Courses: ['name'], Lessons: ['courseId','title'],
@@ -71,13 +95,14 @@ function doGet() {
 function doPost(e) {
   let req = {};
   try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) {}
-  const out = rpc(String(req.fn || ''), req.token || null, Array.isArray(req.args) ? req.args : []);
+  const out = rpc(String(req.fn || ''), req.token || null, Array.isArray(req.args) ? req.args : [], String(req.vt || ''));
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** จุดเข้าเดียวจากหน้าเว็บ: google.script.run.rpc(fn, token, args) */
-function rpc(fn, token, args) {
+function rpc(fn, token, args, vt) {
   try {
+    VC_ = null; useTenant_(''); useTerm_(''); LOGQ_ = []; // ยืนยันตัวตนกับภาคเรียนปัจจุบันเสมอ แล้วจึงสลับไปภาคเรียนที่กำลังดู
     const route = ROUTES[fn];
     if (!route) throw err_('ไม่พบคำสั่ง ' + fn);
     const ctx = { token: token, user: null };
@@ -85,20 +110,64 @@ function rpc(fn, token, args) {
       ctx.user = auth_(token);
       if (!ctx.user) throw err_('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', 'AUTH');
       routeOk_(route, ctx.user);
+      if (isDemo_(ctx.user) && !DEMO_OK[fn]) { if (DEMO_SOFT[fn]) return { ok: true, data: null }; throw err_(DEMO_MSG, 'DEMO'); }
     }
-    const data = route[1].apply(null, [ctx].concat(args || []));
+    if (ctx.user && tenant_().unset && !SETUP_OK[fn]) throw err_('กรุณาตั้งค่าฐานข้อมูล (Google Sheet และ Google Drive) ของคุณก่อนใช้งาน — ไปที่ ตั้งค่าระบบ → ฐานข้อมูล', 'TENANT_SETUP');
+    if (vt && ctx.user && staff_(ctx.user)) useTerm_(String(vt)); // นักเรียนใช้ภาคเรียนของบัญชีตนเองเสมอ
+    let data = route[1].apply(null, [ctx].concat(args || []));
+    flushLogs_(); try { flushPurge_(); } catch (e) {} try { if (ctx.user && staff_(ctx.user)) ensureDbTriggers_(); } catch (e) {} // v7.0 · v7.6 ทริกเกอร์อัปเดตเรียลไทม์ ลบไฟล์ที่ไม่มีข้อมูลใดอ้างถึงแล้ว (ย้ายลงถังขยะ)
+    if (isDemo_(ctx.user)) data = demoMask_(fn, data);
     return JSON.parse(JSON.stringify({ ok: true, data: data === undefined ? null : data }));
   } catch (e) {
+    try { flushLogs_(); } catch (x) {}
     if (!e.code) console.error(fn, e && e.stack);
     return { ok: false, error: e.message || String(e), code: e.code || 'ERR' };
   }
 }
 
+/* ---------- v5.7 บัญชีทดลองใช้งาน (ดูข้อมูลได้อย่างเดียว) ---------- */
+const DEMO_USER = 'test', DEMO_PASS = '12345', DEMO_CODE = '12345', DEMO_MSG = 'บัญชีทดลองใช้งาน ดูข้อมูลได้อย่างเดียว — ไม่สามารถเพิ่ม/แก้ไข/ลบ หรือตั้งค่าได้';
+const demoIds_ = () => MEM_._demo || (MEM_._demo = String(props_().getProperty('DEMO_IDS') || '').split(',').filter(String));
+const isDemo_ = u => !!u && (u.demo === 'true' || demoIds_().indexOf(u.id) >= 0);
+function markDemo_(u) { const l = demoIds_().concat([u.id]).slice(-50); props_().setProperty('DEMO_IDS', l.join(',')); MEM_._demo = l; if (MEM_.Users) MEM_.Users = MEM_.Users.filter(x => x.id !== u.id); return u; }
+/** อ่านผู้ใช้จากไฟล์จริงโดยไม่กรองบัญชีทดลอง (ใช้ยืนยันตัวตนบัญชีทดลองเท่านั้น) */
+function rawUser_(pred) { try { return prows_('Users', 'g').find(pred) || (tenant_().unset ? null : prows_('Users', split_() ? 't' : 'c').find(pred)) || null; } catch (e) { return null; } }
+const DEMO_OK = {}; ('me logout evList evDue studentHome listCourses getCourse getLesson listAssignments listAnnouncements search notifications groupCandidates batch myTeachers staffContact '
+  + 'adminDashboard list listSubmissions report classSummary listUsers listTeachers chatContacts chatList chatMessages chatUnread chatTeamMembers getSettings auditLog listBackups '
+  + 'liveList liveGet liveStatus termSources peekTerm fileData fileChunk myTotal syncStamp scoreTest scoreBooks scoreBook attExport ttGet attOpen attHistory attSummary attDecode myAttend myScores toolLogList qrList paperList examAll examGet examResults').split(' ').forEach(k => DEMO_OK[k] = 1);
+const DEMO_SOFT = { markRead: 1, saveProgress: 1, discardUploads: 1, toolLogAdd: 1 }; // คำสั่งเบื้องหลังที่หน้าเว็บเรียกอัตโนมัติ → ข้ามเงียบ ๆ
+function demoMask_(fn, data) {
+  if (!data) return data;
+  const hide = '•••• (ซ่อนในบัญชีทดลอง)';
+  if (fn === 'getSettings') { data = Object.assign({}, data, { sheetId: hide, driveId: hide, sheetUrl: '', driveUrl: '', webAppUrl: '' });
+    const c = Object.assign({}, data.config || {}); c.lineToken = ''; try { c.scoreSources = JSON.stringify(json_(c.scoreSources, []).map(x => Object.assign({}, x, { url: hide }))); } catch (e) {} data.config = c;
+    data.termDbs = (data.termDbs || []).map(t => Object.assign({}, t, { sheetId: hide, driveId: hide })); }
+  if (fn === 'scoreBook') data = Object.assign({}, data, { url: '' });
+  return data;
+}
+const demoOn_ = () => { try { return cfg_().demoEnabled !== 'false'; } catch (e) { return true; } };
+/** สร้างบัญชีทดลองเมื่อมีผู้เข้าสู่ระบบด้วยข้อมูลทดลองครั้งแรก (ไม่ทับบัญชีจริงที่มีอยู่แล้ว) */
+function ensureDemoStaff_() {
+  if (!demoOn_() || allStaff_().some(x => x.username === DEMO_USER)) return;
+  const salt = id_();
+  markDemo_(insert_('Users', { id: id_(), role: 'teacher', username: DEMO_USER, passSalt: salt, passHash: hashPw_(DEMO_PASS, salt), prefix: 'นาย', fullName: 'ทดลอง ใช้งาน',
+    status: 'active', mustChangePassword: 'false', coAdmin: 'true', demo: 'true', createdAt: now_(), updatedAt: now_() }));
+}
+function ensureDemoStudent_() {
+  if (!demoOn_()) return null;
+  useTenant_(''); useTerm_('');
+  const ex = rawUser_(x => x.role === 'student' && x.studentCode === DEMO_CODE && isDemo_(x)); if (ex) return ex;
+  const cl = rows_('Classes').slice().sort((a, b) => a.order - b.order)[0] || { grade: 'ม.1', room: '1' };
+  return markDemo_(insert_('Users', { id: id_(), role: 'student', studentCode: DEMO_CODE, prefix: 'เด็กชาย', fullName: 'นักเรียน ทดลองใช้งาน', grade: cl.grade, room: cl.room, classNo: '99',
+    status: 'active', mustChangePassword: 'false', demo: 'true', createdAt: now_(), updatedAt: now_() }));
+}
+/** คำสั่งที่ใช้ได้ระหว่างที่ผู้ดูแลระบบคนใหม่ยังไม่ได้ตั้งฐานข้อมูลของตนเอง */
+const SETUP_OK = { me: 1, logout: 1, getSettings: 1, saveSettings: 1, changeCredentials: 1, updateProfile: 1 };
 const ROUTES = {
   // public
   bootstrap: ['public', bootstrap_], login: ['public', login_], registerStudent: ['public', registerStudent_],
   registerAdmin: ['public', registerAdmin_], checkStudentCode: ['public', checkStudentCode_],
-  checkUsername: ['public', checkUsername_], forgotCode: ['public', forgotCode_],
+  checkUsername: ['public', checkUsername_], forgotCode: ['public', forgotCode_], resetStaffPassword: ['public', resetStaffPassword_],
   // user (นักเรียน + Admin)
   me: ['user', me_], logout: ['user', logout_], updateProfile: ['user', updateProfile_],
   studentHome: ['user', studentHome_], listCourses: ['user', listCourses_], getCourse: ['user', getCourse_],
@@ -111,17 +180,35 @@ const ROUTES = {
   adminDashboard: ['staff', adminDashboard_], list: ['staff', list_], save: ['staff', save_], remove: ['staff', remove_],
   changeCredentials: ['staff', changeCredentials_], listSubmissions: ['staff', listSubmissions_], gradeSubmission: ['staff', gradeSubmission_],
   report: ['staff', report_], classSummary: ['staff', classSummary_], addAssignmentType: ['staff', addAssignmentType_],
-  listTeachers: ['staff', listTeachers_], saveStudentMenus: ['staff', saveStudentMenus_], uploadFinish: ['user', uploadFinish_],
+  myTeachers: ['user', myTeachers_], staffContact: ['user', staffContact_],
+  listUsers: ['staff', listUsers_], saveUser: ['staff', saveUser_], importStudents: ['staff', importStudents_],
+  listTeachers: ['staff', listTeachers_], saveStudentMenus: ['staff', saveStudentMenus_], saveStaffMenus: ['admin', saveStaffMenus_], annTypeAdd: ['staff', annTypeAdd_], cfgListAdd: ['staff', cfgListAdd_], learnAreaEdit: ['staff', learnAreaEdit_], docExport: ['user', docExport_], uploadFinish: ['user', uploadFinish_],
   chatContacts: ['user', chatContacts_], chatList: ['user', chatList_], chatOpen: ['user', chatOpen_], chatMessages: ['user', chatMessages_],
-  chatSend: ['user', chatSend_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
+  chatSend: ['user', chatSend_], chatEdit: ['user', chatEdit_], chatDelete: ['user', chatDelete_], chatHide: ['user', chatHide_], chatRename: ['user', chatRename_], chatTeamMembers: ['user', chatTeamMembers_], chatPurge: ['user', chatPurge_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
   // admin (ผู้ดูแลระบบคนเดียว)
-  listUsers: ['admin', listUsers_], saveUser: ['admin', saveUser_], deleteUser: ['admin', deleteUser_], importStudents: ['admin', importStudents_],
+  deleteUser: ['admin', deleteUser_], deleteUsers: ['admin', deleteUsers_], setCoAdmin: ['admin', setCoAdmin_],
   setRole: ['admin', setRole_], getSettings: ['admin', getSettings_], saveSettings: ['admin', saveSettings_],
   auditLog: ['admin', auditLog_], backupNow: ['admin', function () { return backup_(); }],
-  listBackups: ['admin', listBackups_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
+  listBackups: ['admin', listBackups_], liveList: ['staff', liveList_], liveGet: ['staff', liveGet_], liveSave: ['staff', liveSave_], liveRemove: ['staff', liveRemove_],
+  liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
+  fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
+  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
+  ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
+  attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
+  qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
+  paperList: ['staff', paperList_], paperSave: ['staff', paperSave_], paperRemove: ['staff', paperRemove_],
+  examAll: ['staff', examAll_], examFolderSave: ['staff', examFolderSave_], examFolderRemove: ['staff', examFolderRemove_], evList: ['user', evList_], evSave: ['user', evSave_], evMove: ['user', evMove_], evRemove: ['user', evRemove_], evDue: ['user', evDue_], examMove: ['staff', examMove_], examSave: ['staff', examSave_], examRemove: ['staff', examRemove_], examGet: ['staff', examGet_],
+  examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
+  classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_],
+  toolLogAdd: ['staff', toolLogAdd_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
+  myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_], attQrOpen: ['staff', attQrOpen_], attQrStatus: ['staff', attQrStatus_], attQrClose: ['staff', attQrClose_], attQrCheckIn: ['user', attQrCheckIn_],
+  editSubmission: ['staff', editSubmission_], removeSubmission: ['staff', removeSubmission_], renameClass: ['admin', renameClass_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
 };
 
-const isAdmin_ = u => !!u && u.role === 'admin';
+/** ผู้ดูแลระบบ = admin หลัก หรือครูที่ได้รับสิทธิ์ผู้ดูแลระบบร่วม (coAdmin) */
+/** เจ้าของระบบ: admin หลัก หรือผู้ดูแลระบบคนใหม่ที่มีฐานข้อมูลแยกของตนเอง */
+const ownerAdmin_ = u => !!u && (u.role === 'admin' || (u.role === 'teacher' && u.coAdmin === 'true' && u.tenant === u.id));
+const isAdmin_ = u => !!u && (u.role === 'admin' || (u.role === 'teacher' && u.coAdmin === 'true'));
 const staff_ = u => !!u && (u.role === 'admin' || u.role === 'teacher');
 function routeOk_(route, u) {
   if ((route[0] === 'admin' && !isAdmin_(u)) || (route[0] === 'staff' && !staff_(u))) throw err_('คุณไม่มีสิทธิ์ใช้งานส่วนนี้', 'FORBIDDEN');
@@ -133,21 +220,88 @@ function batch_(ctx, calls) {
     try {
       if (!route || fn === 'batch' || route[0] === 'public') throw err_('ไม่พบคำสั่ง ' + fn);
       routeOk_(route, ctx.user);
-      return { ok: true, data: route[1].apply(null, [ctx].concat(c[1] || [])) };
+      if (isDemo_(ctx.user) && !DEMO_OK[fn]) { if (DEMO_SOFT[fn]) return { ok: true, data: null }; throw err_(DEMO_MSG, 'DEMO'); }
+      const data = route[1].apply(null, [ctx].concat(c[1] || []));
+      return { ok: true, data: isDemo_(ctx.user) ? demoMask_(fn, data) : data };
     } catch (e) { return { ok: false, error: e.message, code: e.code || 'ERR' }; }
   });
 }
 
 /* ============================== Data layer ============================== */
 const MEM_ = {};
-let SS_ = null;
+let SS_ = null, GSS_ = null, TENANT_ = null;
 function props_() { return PropertiesService.getScriptProperties(); }
-function sheetId_() { return props_().getProperty('SHEET_ID') || DEFAULTS.SHEET_ID; }
-function driveId_() { return props_().getProperty('DRIVE_ID') || DEFAULTS.DRIVE_ID; }
+/* ---------- ผู้ดูแลระบบหลายคน (v5.2): ผู้ดูแลระบบแต่ละคนมีฐานข้อมูลของตนเอง (tenant) ----------
+ * ไฟล์หลักของระบบ (SHEET_ID): บัญชีครู/ผู้ดูแลระบบทุกคน + เซสชัน + ข้อมูลของผู้ดูแลระบบหลัก
+ * ผู้ดูแลระบบที่ได้รับการตั้งแบบ "ฐานข้อมูลแยก": ตั้งค่า Google Sheet + Drive ของตนเอง → ตั้งค่าระบบ/ภาคเรียน/ข้อมูลทั้งหมดเก็บแยก */
+function mainSheetId_() { return props_().getProperty('SHEET_ID') || DEFAULTS.SHEET_ID; }
+function mainDriveId_() { return props_().getProperty('DRIVE_ID') || DEFAULTS.DRIVE_ID; }
+function tenants_() { const m = json_(props_().getProperty('TENANTS'), {}); return m && typeof m === 'object' ? m : {}; }
+function tenant_() { return TENANT_ || (TENANT_ = { id: '', sheetId: '', driveId: '' }); }
+const tenantOf_ = u => (u && u.tenant) || '';
+function useTenant_(tid) {
+  tid = String(tid || ''); const reg = tid ? tenants_()[tid] || {} : {}, old = tenant_();
+  const t = tid ? { id: tid, sheetId: reg.sheetId || '', driveId: reg.driveId || '', unset: !reg.sheetId } : { id: '', sheetId: '', driveId: '' };
+  TENANT_ = t;
+  if (old.id !== t.id || old.sheetId !== t.sheetId) { SS_ = null; TSS_ = null; TERM_ = null; Object.keys(MEM_).forEach(k => delete MEM_[k]);
+    if (t.id && !t.unset && props_().getProperty('SETUP_T_' + t.id) !== t.sheetId + '|' + APP_VERSION) setupTenant_(); }
+}
+function sheetId_() { const t = tenant_(); if (t.id) { if (t.unset) throw err_('กรุณาตั้งค่าฐานข้อมูล (Google Sheet และ Google Drive) ของคุณก่อนใช้งาน — ไปที่ ตั้งค่าระบบ → ฐานข้อมูล', 'TENANT_SETUP'); return t.sheetId; } return mainSheetId_(); }
+function coreDriveId_() { const t = tenant_(); return t.id && t.driveId ? t.driveId : mainDriveId_(); }
+function gss_() { return tenant_().id ? (GSS_ || (GSS_ = SpreadsheetApp.openById(mainSheetId_()))) : ss_(); }
+/** บัญชีครู/ผู้ดูแลระบบทั้งหมดทุกฐานข้อมูล (ใช้เข้าสู่ระบบ / ตรวจชื่อผู้ใช้ซ้ำ) */
+function allStaff_() { return MEM_._staff || (MEM_._staff = prows_('Users', 'g').filter(u => u.role !== 'student')); }
+/** เตรียมไฟล์ฐานข้อมูลของผู้ดูแลระบบ (ตาราง + ค่าเริ่มต้น) */
+function setupTenant_() {
+  const t = tenant_(), ss = SpreadsheetApp.openById(t.sheetId);
+  Object.keys(SCHEMA).filter(n => n !== 'Sessions').forEach(n => ensureSheet_(ss, n));
+  const cfg = ss.getSheetByName('Config'), have = cfg.getLastRow() > 1 ? cfg.getRange(2, 1, cfg.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
+  Object.keys(CONFIG_DEFAULTS).forEach(k => { if (have.indexOf(k) < 0) cfg.appendRow([k, CONFIG_DEFAULTS[k], now_()]); });
+  props_().setProperty('SETUP_T_' + t.id, t.sheetId + '|' + APP_VERSION);
+  Object.keys(MEM_).forEach(k => delete MEM_[k]);
+}
+/** โฟลเดอร์เก็บไฟล์: ใช้โฟลเดอร์ของภาคเรียน (ถ้าตั้งไว้) ไม่งั้นใช้โฟลเดอร์หลัก */
+function driveId_() { return termDb_().driveId || coreDriveId_(); }
 function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(sheetId_())); }
-function sheet_(name) {
-  let sh = ss_().getSheetByName(name);
-  if (!sh) { ensureSheet_(ss_(), name); sh = ss_().getSheetByName(name); }
+/* ---------- ฐานข้อมูลแยกตามภาคเรียน/ปีการศึกษา (v5) ----------
+ * ไฟล์หลัก: ตั้งค่าระบบ (Config) · เซสชัน · บัญชีผู้ดูแลระบบ/ครู
+ * ไฟล์ภาคเรียน: ข้อมูลอื่นทั้งหมด — นักเรียน ชั้นเรียน หมวดหมู่ ประเภทงาน รายวิชา บทเรียน งาน งานที่ส่ง ประกาศ แจ้งเตือน แชท Log กิจกรรมตอบปัญหา/แบบสอบถาม
+ * ภาคเรียนที่ยังไม่ได้ตั้งไฟล์ → ใช้ไฟล์หลักทั้งหมด (เหมือนเดิม) */
+const CORE_TABLES = { Config: 1, Sessions: 1 };
+let TERM_ = null, TSS_ = null;
+const dbKey_ = () => 'DB_MAP' + (tenant_().id ? '_' + tenant_().id : '');
+function dbMap_() { const m = json_(props_().getProperty(dbKey_()), {}); return m && typeof m === 'object' ? m : {}; }
+function curTermKey_() { const t = term_(); return t.year + '/' + t.term; }
+function resolveTerm_(vt) {
+  if (vt === 'main') return { key: 'main', sheetId: '', driveId: '' };
+  const m = dbMap_(), k = vt && /^25\d\d\/[12]$/.test(vt) ? vt : curTermKey_(), e = m[k];
+  return e && e.sheetId ? { key: k, sheetId: e.sheetId, driveId: e.driveId || '' } : { key: k, sheetId: '', driveId: '' };
+}
+function termDb_() { return TERM_ || (TERM_ = resolveTerm_('')); }
+const split_ = () => !!termDb_().sheetId;
+/** เลือกฐานข้อมูลภาคเรียนสำหรับคำขอนี้ (vt = 'ปี/ภาค' ที่หน้าเว็บกำลังดู · 'main' = ไฟล์หลัก) */
+function useTerm_(vt) {
+  const t = resolveTerm_(vt), old = termDb_();
+  TERM_ = t;
+  if (old.sheetId !== t.sheetId) { TSS_ = null; Object.keys(MEM_).forEach(k => { if (!/^(Config|Sessions)(#c)?$|^_h_(Config|Sessions)#c$/.test(k)) delete MEM_[k]; }); }
+}
+/** ทำงานกับฐานข้อมูลของอีกภาคเรียนชั่วคราว แล้วกลับมาที่เดิม */
+function withTerm_(vt, fn) { const was = termDb_(); useTerm_(vt); try { return fn(); } finally { useTerm_(was.key); TERM_ = was; } }
+/** ส่วนของตาราง: 'c' = ไฟล์หลัก · 't' = ไฟล์ภาคเรียน (Users แยกตามบทบาท) */
+/** 'g' = ไฟล์หลักของระบบ (บัญชีครู/ผู้ดูแลระบบ เซสชัน) · 'c' = ไฟล์ของผู้ดูแลระบบ (ตั้งค่า + ข้อมูลเมื่อไม่ได้แยกภาค) · 't' = ไฟล์ภาคเรียน */
+function partOf_(name, row) {
+  if (name === 'Sessions') return 'g';
+  if (name === 'Users') return row && row.role === 'student' ? (split_() ? 't' : 'c') : 'g';
+  if (name === 'Config') return 'c';
+  return split_() ? 't' : 'c';
+}
+function ssPart_(part) { return part === 't' ? (TSS_ || (TSS_ = SpreadsheetApp.openById(termDb_().sheetId))) : part === 'g' ? gss_() : ss_(); }
+/** คีย์แคชแยกตามไฟล์ฐานข้อมูล */
+function ck_(name, part) { part = part || partOf_(name); if (part === 't') return termDb_().sheetId.slice(-10) + ':' + name; if (part === 'c' && tenant_().id) return sheetId_().slice(-10) + '#' + name; return mainSheetId_().slice(-8) + '!' + name; } // v7.3 คีย์แคชไฟล์หลักผูกกับ ID ไฟล์ (เปลี่ยน Sheet ID แล้วไม่อ่านข้อมูลเก่าจากแคช)
+function sheet_(name, part) {
+  const ss = ssPart_(part || partOf_(name));
+  let sh = ss.getSheetByName(name);
+  if (!sh) { ensureSheet_(ss, name); sh = ss.getSheetByName(name); }
   return sh;
 }
 function ensureSheet_(ss, name) {
@@ -162,86 +316,160 @@ function ensureSheet_(ss, name) {
   sh.getRange(1, 1, sh.getMaxRows(), cols).setNumberFormat('@'); // เก็บเป็นข้อความ กันวันที่/เลข 0 นำหน้าเพี้ยน
   sh.getRange(1, 1, 1, cols).setFontWeight('bold').setBackground('#dbeafe');
   sh.setFrozenRows(1);
-  bump_(name);
+  try { const id = String(ss.getId ? ss.getId() : ''), tsid = tenant_().id ? tenant_().sheetId : ''; cache_().put('v_' + (id === mainSheetId_() || !id ? mainSheetId_().slice(-8) + '!' : id === tsid ? id.slice(-10) + '#' : id.slice(-10) + ':') + name, id_(), 21600); } catch (e) {}
+  Object.keys(MEM_).forEach(k => { if (k === '_h_' + name + '#c' || k === '_h_' + name + '#t') delete MEM_[k]; });
 }
 /* แคชข้อมูลชีตใน CacheService (เร็วกว่าอ่านชีตทุกครั้งมาก) — เปลี่ยนเวอร์ชันทุกครั้งที่เขียน */
 const NO_CACHE = { Sessions: 1 };
 function cache_() { return CacheService.getScriptCache(); }
-function ver_(name) { let v = cache_().get('v_' + name); if (!v) { v = id_(); cache_().put('v_' + name, v, 21600); } return v; }
-function bump_(name) { try { cache_().put('v_' + name, id_(), 21600); } catch (e) {} }
-function cacheGet_(name) {
+/* ---------- v7.6 อัปเดตแบบเรียลไทม์ ----------
+ * 1) แก้ข้อมูลใน Google Sheet โดยตรง → ทริกเกอร์ onChange ของไฟล์นั้น (onDbChange) ล้างแคชทุกตารางของไฟล์ทันที
+ * 2) ไฟล์คะแนน (ที่มาของคะแนน) แก้ไข → ล้างแคชคะแนน (SCORE_V) · สำรอง: ตรวจเวลาแก้ไขไฟล์ทุก 20 วินาที
+ * 3) หน้าเว็บถาม syncStamp ทุก ~40 วินาที → มีการเปลี่ยนแปลงจึงโหลดหน้าปัจจุบันใหม่เบื้องหลัง */
+function chg_() { try { cache_().put('CHG_' + (tenant_().id || ''), id_(), 21600); } catch (e) {} }
+function syncStamp_(ctx) { return { s: String(cache_().get('CHG_' + (tenant_().id || '')) || ''), sc: String(props_().getProperty('SCORE_V') || '') }; }
+/** ล้างแคชทุกตารางของ Google Sheet ไฟล์หนึ่ง (ทุกรูปแบบคีย์: ไฟล์หลัก/ไฟล์ผู้ดูแล/ไฟล์ภาคเรียน) */
+function bumpSheet_(id) { id = String(id || ''); if (!id) return; const o = {};
+  Object.keys(SCHEMA).forEach(n => { if (NO_CACHE[n]) return; if (id === mainSheetId_()) o['v_' + mainSheetId_().slice(-8) + '!' + n] = id_(); o['v_' + id.slice(-10) + '#' + n] = id_(); o['v_' + id.slice(-10) + ':' + n] = id_(); });
+  try { cache_().putAll(o, 21600); } catch (e) {} }
+/** ทริกเกอร์ onChange ของไฟล์ข้อมูล/ไฟล์คะแนน (ทำงานเมื่อมีคนแก้ไขในชีตโดยตรง) */
+function onDbChange(e) {
+  try { const id = e && e.source && e.source.getId ? e.source.getId() : ''; if (!id) return;
+    const lu = 'lu_' + id; cache_().remove(lu);
+    if (scoreSheetIds_().indexOf(id) >= 0) props_().setProperty('SCORE_V', id_().slice(0, 6));
+    bumpSheet_(id); ['', ...Object.keys(tenants_())].forEach(t => cache_().put('CHG_' + t, id_(), 21600));
+  } catch (err) { console.error('onDbChange', err); }
+}
+/** Google Sheet ID ของที่มาของคะแนนทุกแหล่ง (ผู้ดูแลระบบ + ครู) */
+function scoreSheetIds_() { const out = [], add = u => { const m = String(u || '').match(/\/d\/([\w-]{20,})/) || String(u || '').match(/^([\w-]{25,})$/); if (m && out.indexOf(m[1]) < 0) out.push(m[1]); };
+  try { json_(cfg_().scoreSources, []).forEach(x => add(x && x.url)); } catch (e) {}
+  try { prows_('Users', 'g').forEach(u => { const p = json_(u.prefs, {}) || {}; (p.scoreSources || []).forEach(x => add(x && x.url)); }); } catch (e) {}
+  return out; }
+/** ติดตั้งทริกเกอร์ onChange ให้ไฟล์ข้อมูลทุกไฟล์ (ไฟล์หลัก ผู้ดูแลระบบแยก ภาคเรียน) + ไฟล์คะแนน — สูงสุด 16 ไฟล์ (ข้อจำกัด 20 ทริกเกอร์ของ Apps Script) */
+function ensureDbTriggers_(force) {
+  if (!force && cache_().get('TRG_OK')) return null;
+  const ids = [mainSheetId_()], add = x => { if (x && ids.indexOf(x) < 0) ids.push(x); };
+  try { Object.keys(tenants_()).forEach(t => add(tenants_()[t].sheetId)); } catch (e) {}
+  try { const keys = Object.keys(props_().getProperties()).filter(k => /^DB_MAP/.test(k)); keys.forEach(k => { const m = json_(props_().getProperty(k), {}) || {}; Object.keys(m).sort().reverse().forEach(t => add(m[t] && m[t].sheetId)); }); } catch (e) {}
+  scoreSheetIds_().forEach(add);
+  const want = ids.slice(0, 16), out = { added: 0, kept: 0, failed: 0 };
+  try { const have = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'onDbChange'), src = {};
+    have.forEach(t => { const sid = t.getTriggerSourceId(); if (want.indexOf(sid) < 0 || src[sid]) ScriptApp.deleteTrigger(t); else { src[sid] = 1; out.kept++; } });
+    want.forEach(id => { if (src[id]) return; try { ScriptApp.newTrigger('onDbChange').forSpreadsheet(id).onChange().create(); out.added++; } catch (e) { out.failed++; } });
+  } catch (e) { out.error = e.message; }
+  cache_().put('TRG_OK', '1', 6 * 3600); return out;
+}
+/** v7.3 อ่านเวอร์ชัน/จำนวนชิ้นแคชของทุกตารางในคำขอเดียว (getAll ครั้งเดียว แทนการเรียกทีละตาราง → เปิดหน้าเร็วขึ้น) */
+let VC_ = null;
+function verPrefetch_() { if (VC_) return; VC_ = {}; try { const parts = ['g', 'c'].concat(split_() ? ['t'] : []), ks = [];
+    Object.keys(SCHEMA).forEach(n => { if (NO_CACHE[n]) return; parts.forEach(p => ks.push('v_' + ck_(n, p))); });
+    const got = cache_().getAll(ks); Object.keys(got).forEach(k => { if (got[k]) VC_[k] = got[k]; });
+    const nk = Object.keys(VC_).map(k => 'n_' + k.slice(2) + VC_[k]), ng = nk.length ? cache_().getAll(nk) : {}; Object.keys(ng).forEach(k => { if (ng[k]) VC_[k] = ng[k]; }); } catch (e) {} }
+function ver_(name, part) { const k = 'v_' + ck_(name, part); verPrefetch_(); let v = VC_[k] || cache_().get(k); if (!v) { v = id_(); cache_().put(k, v, 21600); } VC_[k] = v; return v; }
+function bump_(name, part) { try { (part ? [part] : name === 'Users' ? ['g', split_() ? 't' : 'c'] : [partOf_(name)]).forEach(p => { const k = 'v_' + ck_(name, p), v = id_(); cache_().put(k, v, 21600); if (VC_) VC_[k] = v; }); if (!NO_CACHE[name] && name !== 'AuditLog' && name !== 'Notifications') chg_(); } catch (e) {} }
+function cacheGet_(name, part) {
   if (NO_CACHE[name]) return null;
   try {
-    const c = cache_(), v = ver_(name), n = Number(c.get('n_' + name + v) || 0);
+    const c = cache_(), v = ver_(name, part), q = ck_(name, part), n = Number((VC_ && VC_['n_' + q + v]) || c.get('n_' + q + v) || 0);
     if (!n) return null;
-    const keys = []; for (let i = 0; i < n; i++) keys.push('c_' + name + v + '_' + i);
+    const keys = []; for (let i = 0; i < n; i++) keys.push('c_' + q + v + '_' + i);
     const got = c.getAll(keys);
     if (keys.some(k => got[k] == null)) return null;
     return JSON.parse(keys.map(k => got[k]).join(''));
   } catch (e) { return null; }
 }
-function cachePut_(name, list) {
+function cachePut_(name, list, part, v0) {
   if (NO_CACHE[name]) return;
   try {
     const s = JSON.stringify(list), size = 30000;
     if (s.length > 3000000) return;
-    const c = cache_(), v = ver_(name), obj = {}; let n = 0;
-    for (let i = 0; i < s.length; i += size) obj['c_' + name + v + '_' + (n++)] = s.slice(i, i + size);
-    if (!n) obj['c_' + name + v + '_' + (n++)] = '[]';
-    c.putAll(obj, 21600); c.put('n_' + name + v, String(n), 21600);
+    const c = cache_(), v = v0 || ver_(name, part), q = ck_(name, part), obj = {}; let n = 0; // v7.3 ใช้เวอร์ชันก่อนอ่านชีต: ถ้ามีการบันทึกระหว่างอ่าน ข้อมูลเก่าจะไม่ถูกเก็บทับเวอร์ชันใหม่
+    for (let i = 0; i < s.length; i += size) obj['c_' + q + v + '_' + (n++)] = s.slice(i, i + size);
+    if (!n) obj['c_' + q + v + '_' + (n++)] = '[]';
+    c.putAll(obj, 21600); c.put('n_' + q + v, String(n), 21600);
   } catch (e) {}
 }
-function headers_(name) {
-  const k = '_h_' + name;
-  if (!MEM_[k]) { const sh = sheet_(name); MEM_[k] = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String); }
+function headers_(name, part) {
+  part = part || (name === 'Users' ? 'g' : partOf_(name));
+  const k = '_h_' + name + '#' + part;
+  if (!MEM_[k]) { const sh = sheet_(name, part); let h = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+    // v6.8 เติมคอลัมน์ใหม่ให้อัตโนมัติ (ไฟล์ภาคเรียน/ไฟล์เก่าที่ยังไม่มีคอลัมน์ เช่น score2 → เดิมบันทึกไม่ติด)
+    const miss = (SCHEMA[name] || []).filter(c => h.indexOf(c) < 0);
+    if (miss.length) { const n = h.filter(String).length; sh.getRange(1, n + 1, 1, miss.length).setValues([miss]).setFontWeight('bold').setBackground('#dbeafe'); try { sh.getRange(1, n + 1, sh.getMaxRows(), miss.length).setNumberFormat('@'); } catch (e) {} h = h.slice(0, n).concat(miss); }
+    MEM_[k] = h; }
   return MEM_[k];
+}
+/** คอลัมน์ที่เป็นวันที่ล้วน (กันชีตแปลงข้อความเป็นวันที่ → เทียบวันที่ไม่ตรง เช่น ประวัติการเช็คชื่อหาย) */
+const DAY_COLS_ = { date: 1, birthDate: 1 };
+/** อ่านแถวจากไฟล์จริงหนึ่งไฟล์ */
+function prows_(name, part) {
+  const cached = cacheGet_(name, part);
+  if (cached) { cached.forEach(o => o._db = part); return cached; }
+  let v0 = ''; try { v0 = NO_CACHE[name] ? '' : ver_(name, part); } catch (e) {}
+  const values = sheet_(name, part).getDataRange().getValues();
+  const h = values.shift() || [];
+  const list = values.map((r, i) => {
+    const o = { _r: i + 2 };
+    h.forEach((k, j) => { if (k) o[k] = r[j] instanceof Date ? Utilities.formatDate(r[j], TZ, DAY_COLS_[k] ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss") : String(r[j]); });
+    return o;
+  }).filter(o => o[h[0]] !== '');
+  if (v0) cachePut_(name, list, part, v0);
+  list.forEach(o => o._db = part);
+  return list;
 }
 function rows_(name) {
   if (MEM_[name]) return MEM_[name];
-  const cached = cacheGet_(name);
-  if (cached) return MEM_[name] = cached;
-  const values = sheet_(name).getDataRange().getValues();
-  const h = values.shift() || [];
-  MEM_[name] = values.map((r, i) => {
-    const o = { _r: i + 2 };
-    h.forEach((k, j) => { if (k) o[k] = r[j] instanceof Date ? Utilities.formatDate(r[j], TZ, "yyyy-MM-dd'T'HH:mm:ss") : String(r[j]); });
-    return o;
-  }).filter(o => o[h[0]] !== '');
-  cachePut_(name, MEM_[name]);
-  return MEM_[name];
+  if (name === 'Users') { // ครู/ผู้ดูแลระบบของฐานข้อมูลนี้ (จากไฟล์หลัก) + นักเรียนของภาคเรียนนี้
+    // บัญชีทดลองใช้งานเป็น "บัญชีแขวนลอย": ไม่อยู่ในรายชื่อ/สถิติใด ๆ (ยืนยันตัวตนผ่าน rawUser_ แทน)
+    if (tenant_().unset) return MEM_.Users = prows_('Users', 'g').filter(u => u.role !== 'student' && tenantOf_(u) === tenant_().id && !isDemo_(u));
+    const tid = tenant_().id, sp = split_() ? 't' : 'c', g = prows_('Users', 'g'), mine = u => tenantOf_(u) === tid || (!tid && u.tenant && u.tenant === u.id); // ผู้ดูแลระบบหลักเห็นผู้ดูแลระบบที่แยกฐานข้อมูลด้วย (จัดการสิทธิ์ได้)
+    if (!tid && sp === 'c') return MEM_.Users = g.filter(u => (u.role === 'student' || mine(u)) && !isDemo_(u));
+    return MEM_.Users = g.filter(u => u.role !== 'student' && mine(u) && !isDemo_(u)).concat(prows_('Users', sp).filter(u => u.role === 'student' && !isDemo_(u)));
+  }
+  return MEM_[name] = prows_(name, partOf_(name));
 }
 function cell_(v) {
   let s = v === null || v === undefined ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
   if (/^[=+@\t\r]|^-[^\d.]/.test(s)) s = "'" + s; // กัน formula injection
+  else if (/^\d{1,2}:\d{2}(:\d{2})?$|^\d{4}-\d{2}-\d{2}$|^0\d+$/.test(s)) s = "'" + s; // v6.5 กันชีตแปลงเวลา/วันที่/เลข 0 นำหน้าเป็นค่าอื่น (แถวใหม่ที่ยังไม่ได้ตั้งเป็นข้อความ)
   return s;
 }
 function insert_(name, obj) {
-  const h = headers_(name);
-  const sh = sheet_(name);
-  sh.appendRow(h.map(k => cell_(obj[k]))); bump_(name);
-  const o = { _r: sh.getLastRow() };
+  const part = partOf_(name, obj), h = headers_(name, part), sh = sheet_(name, part);
+  sh.appendRow(h.map(k => cell_(obj[k]))); bump_(name, part);
+  const o = { _r: sh.getLastRow(), _db: part };
   h.forEach(k => o[k] = obj[k] === undefined || obj[k] === null ? '' : (typeof obj[k] === 'object' ? JSON.stringify(obj[k]) : String(obj[k])));
   if (MEM_[name]) MEM_[name].push(o);
+  if (name === 'Users') delete MEM_._staff;
   return o;
 }
 function insertMany_(name, list) {
   if (!list.length) return;
-  const h = headers_(name), sh = sheet_(name);
-  sh.getRange(sh.getLastRow() + 1, 1, list.length, h.length).setValues(list.map(o => h.map(k => cell_(o[k])))); bump_(name);
-  delete MEM_[name];
+  ['g', 'c', 't'].forEach(part => {
+    const sub = list.filter(o => partOf_(name, o) === part); if (!sub.length) return;
+    const h = headers_(name, part), sh = sheet_(name, part);
+    sh.getRange(sh.getLastRow() + 1, 1, sub.length, h.length).setValues(sub.map(o => h.map(k => cell_(o[k])))); bump_(name, part);
+  });
+  delete MEM_[name]; if (name === 'Users') delete MEM_._staff;
 }
 function updateRow_(name, row, patch) {
-  const h = headers_(name);
+  const part = row._db || partOf_(name, row), h = headers_(name, part);
   Object.keys(patch).forEach(k => { if (h.indexOf(k) >= 0) row[k] = typeof patch[k] === 'object' && patch[k] !== null ? JSON.stringify(patch[k]) : String(patch[k] === null || patch[k] === undefined ? '' : patch[k]); });
-  sheet_(name).getRange(row._r, 1, 1, h.length).setValues([h.map(k => cell_(row[k]))]); bump_(name);
+  sheet_(name, part).getRange(row._r, 1, 1, h.length).setValues([h.map(k => cell_(row[k]))]); bump_(name, part);
+  if (name === 'Users') { // บัญชีครูอ่านได้ 2 ทาง (allStaff_ / rows_) — ล้างสำเนาที่อาจค้าง
+    delete MEM_._staff; const o = MEM_.Users && MEM_.Users.find(x => x.id === row.id); if (o && o !== row) Object.assign(o, row); }
   return row;
 }
 function find_(name, id) { return rows_(name).find(r => r.id === String(id)); }
 function deleteWhere_(name, pred) {
-  const sh = sheet_(name);
-  const list = rows_(name).filter(pred).sort((a, b) => b._r - a._r);
-  list.forEach(r => sh.deleteRow(r._r));
-  delete MEM_[name]; if (list.length) bump_(name);
+  const list = rows_(name).filter(pred);
+  ['g', 'c', 't'].forEach(part => {
+    const sub = list.filter(r => (r._db || partOf_(name, r)) === part).sort((a, b) => b._r - a._r); if (!sub.length) return;
+    const sh = sheet_(name, part); // v6.7 ลบเป็นช่วงต่อเนื่อง (เร็วกว่าลบทีละแถวมาก)
+    for (let i = 0; i < sub.length;) { let j = i; while (j + 1 < sub.length && sub[j + 1]._r === sub[j]._r - 1) j++; const top = sub[j]._r, n = j - i + 1; if (n > 1 && sh.deleteRows) sh.deleteRows(top, n); else sh.deleteRow(top); i = j + 1; }
+    bump_(name, part);
+  });
+  delete MEM_[name]; if (name === 'Users') delete MEM_._staff;
   return list.length;
 }
 function lock_(fn) {
@@ -255,9 +483,13 @@ function dt_(s) { return String(s || '').replace(' ', 'T'); }
 function err_(msg, code) { const e = new Error(msg); e.code = code || 'VALIDATION'; return e; }
 function json_(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
 function str_(v, max) { return String(v === undefined || v === null ? '' : v).trim().slice(0, max || 500); }
+let LOGQ_ = null; // v7.0 รวมบันทึก AuditLog ของคำขอนี้ แล้วเขียนครั้งเดียวตอนจบ (บันทึกข้อมูลเร็วขึ้น)
 function log_(userId, action, detail) {
-  try { insert_('AuditLog', { id: id_(), userId: userId || '', action: action, detail: str_(typeof detail === 'object' ? JSON.stringify(detail) : detail, 1000), createdAt: now_() }); } catch (e) {}
+  const row = { id: id_(), userId: userId || '', action: action, detail: str_(typeof detail === 'object' ? JSON.stringify(detail) : detail, 1000), createdAt: now_() };
+  if (LOGQ_) { LOGQ_.push(row); return; }
+  try { insert_('AuditLog', row); } catch (e) {}
 }
+function flushLogs_() { const q = LOGQ_; LOGQ_ = null; if (q && q.length) try { insertMany_('AuditLog', q); } catch (e) {} }
 
 /* ============================== Setup & Config ============================== */
 /** รันครั้งแรกจากตัวแก้ไข Apps Script (หรือระบบรันเองเมื่อมีผู้เปิดเว็บครั้งแรก) — ไม่ลบข้อมูลเดิม */
@@ -271,6 +503,9 @@ function setup() {
     if (OLD.length) { if (OLD.some(sh => sh.getLastRow() > 1)) { try { backup_(); } catch (e) {} } OLD.forEach(sh => { try { ss.deleteSheet(sh); } catch (e) {} }); }
     const cfg = rows_('Config');
     Object.keys(CONFIG_DEFAULTS).forEach(k => { if (!cfg.some(r => r.key === k)) insert_('Config', { key: k, value: CONFIG_DEFAULTS[k], updatedAt: now_() }); });
+    if (props_().getProperty('TYPES_V5') !== '1') { const at = rows_('Config').find(r => r.key === 'assignmentTypes');
+      if (at) { const l = at.value.split(',').filter(Boolean); BASIC_TYPES.forEach(x => { if (l.indexOf(x) < 0) l.push(x); }); updateRow_('Config', at, { value: l.join(','), updatedAt: now_() }); }
+      props_().setProperty('TYPES_V5', '1'); }
     const nm = rows_('Config').find(r => r.key === 'schoolName');
     if (nm && nm.value === 'Classroom PLus') updateRow_('Config', nm, { value: 'Classroom +', updatedAt: now_() }); // เปลี่ยนชื่อโปรแกรม v4.2
     // v4.6: ผู้ดูแลระบบมีคนเดียว (username admin) — บัญชี Admin อื่นเดิมกลายเป็น "ครูผู้สอน" (ข้อมูลเดิมยังเป็นของครูคนนั้น)
@@ -282,6 +517,7 @@ function setup() {
         prefix: 'นาย', fullName: 'ผู้ดูแลระบบ', status: 'active', mustChangePassword: 'false', createdAt: now_(), updatedAt: now_() });
     } else if (adm.role !== 'admin' || adm.status !== 'active') updateRow_('Users', adm, { role: 'admin', status: 'active', updatedAt: now_() });
     if (!rows_('Courses').length && props_().getProperty('SEEDED') !== sheetId_()) seed_();
+    try { upgradeV5_(); } catch (e) { console.error('upgradeV5', e); }
     props_().setProperty('SETUP_DONE', sheetId_() + '|' + APP_VERSION);
     return { ok: true, sheetUrl: ss.getUrl(), message: 'สร้าง/ตรวจโครงสร้างชีตเรียบร้อย (ไม่ลบข้อมูลเดิม) Admin เริ่มต้น: admin / admin123' };
   });
@@ -306,16 +542,21 @@ function seed_() {
     attachments: '[]', image: '', pinned: 'true', courseId: '', grade: '', room: '', ownerId: o, createdAt: t, updatedAt: t });
   props_().setProperty('SEEDED', sheetId_());
 }
+/** ค่าที่เก็บรายภาคเรียน (ไฟล์ภาคเรียน) — ส่วนอื่นเป็นค่าระบบในไฟล์หลัก */
+const TERM_CONFIG = { assignmentTypes: 1 };
+const BASIC_TYPES = ['การบ้าน', 'ใบงาน', 'แบบฝึกหัด', 'สรุปเนื้อหา', 'งานเดี่ยว', 'งานกลุ่ม'];
 function cfg_() {
   const o = Object.assign({}, CONFIG_DEFAULTS);
   rows_('Config').forEach(r => o[r.key] = r.value);
+  if (split_()) rows_('TermConfig').forEach(r => { if (TERM_CONFIG[r.key]) o[r.key] = r.value; });
   return o;
 }
-function publicCfg_() { const c = cfg_(); PRIVATE_CONFIG.forEach(k => delete c[k]); return c; }
+function publicCfg_() { const c = cfg_(); PRIVATE_CONFIG.forEach(k => delete c[k]); c.curTermOverride = curOverride_(); return c; }
 function setCfg_(key, value) {
-  const r = rows_('Config').find(x => x.key === key);
-  if (r) updateRow_('Config', r, { value: value, updatedAt: now_() });
-  else insert_('Config', { key: key, value: value, updatedAt: now_() });
+  const t = TERM_CONFIG[key] && split_() ? 'TermConfig' : 'Config';
+  const r = rows_(t).find(x => x.key === key);
+  if (r) updateRow_(t, r, { value: value, updatedAt: now_() });
+  else insert_(t, { key: key, value: value, updatedAt: now_() });
 }
 
 /* ============================== Auth ============================== */
@@ -323,7 +564,7 @@ function sha_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(
 function hashPw_(pw, salt) { let h = salt + ':' + pw; for (let i = 0; i < 300; i++) h = sha_(h + salt); return h; }
 function pub_(u) {
   if (!u) return null;
-  const o = {}; Object.keys(u).forEach(k => { if (['passSalt', 'passHash', '_r'].indexOf(k) < 0) o[k] = u[k]; });
+  const o = {}; Object.keys(u).forEach(k => { if (['passSalt', 'passHash', '_r', '_db'].indexOf(k) < 0) o[k] = u[k]; });
   return o;
 }
 function throttle_(key, max, minutes) {
@@ -332,15 +573,16 @@ function throttle_(key, max, minutes) {
   return () => c.put('t_' + key, String(n + 1), minutes * 60);
 }
 function createSession_(user, remember) {
-  const c = cfg_();
+  let c = CONFIG_DEFAULTS; try { c = cfg_(); } catch (e) {}
   const hours = remember ? Number(c.rememberDays || 30) * 24 : Number(c.sessionHours || 8);
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   const exp = Date.now() + hours * 3600e3;
   const th = sha_(token);
-  insert_('Sessions', { id: id_(), userId: user.id, tokenHash: th, expiresAt: String(exp), createdAt: now_() });
-  CacheService.getScriptCache().put('s_' + th, JSON.stringify({ u: user.id, e: exp }), Math.min(21600, hours * 3600));
+  const tn = tenant_().id, tm = user.role === 'student' ? termDb_().key : ''; // นักเรียน: จำฐานข้อมูล/ภาคเรียนที่พบบัญชี
+  insert_('Sessions', { id: id_(), userId: user.id, tokenHash: th, expiresAt: String(exp), createdAt: now_(), tenant: tn, term: tm });
+  CacheService.getScriptCache().put('s_' + th, JSON.stringify({ u: user.id, e: exp, tn: tn, tm: tm }), Math.min(21600, hours * 3600));
   log_(user.id, 'login', user.role); // ไม่เขียนชีต Users ทุกครั้งที่ login (เร็วขึ้น) — เวลาเข้าล่าสุดดูจาก AuditLog
-  const pu = pub_(user); pu.lastLoginAt = now_();
+  const pu = userOut_(user); pu.lastLoginAt = now_();
   // ส่งข้อมูลหน้าแรกกลับไปพร้อมกัน → เข้าหน้าหลักได้ทันทีไม่ต้องเรียกซ้ำ
   const ctx = { user: user, token: token }, boot = {};
   try { if (staff_(user)) boot.adminDashboard = adminDashboard_(ctx); else boot.studentHome = studentHome_(ctx); } catch (e) {}
@@ -354,12 +596,33 @@ function auth_(token) {
   if (!s) {
     const row = rows_('Sessions').find(r => r.tokenHash === th);
     if (!row) return null;
-    s = { u: row.userId, e: Number(row.expiresAt) };
+    s = { u: row.userId, e: Number(row.expiresAt), tn: row.tenant || '', tm: row.term || '' };
     if (s.e > Date.now()) cache.put('s_' + th, JSON.stringify(s), Math.max(1, Math.min(21600, Math.floor((s.e - Date.now()) / 1000))));
   }
   if (s.e < Date.now()) return null;
-  const u = find_('Users', s.u);
+  const st = allStaff_().find(x => x.id === s.u);
+  if (st) { useTenant_(tenantOf_(st)); return st.status === 'active' ? st : null; }
+  useTenant_(s.tn || ''); if (s.tm) useTerm_(s.tm); // นักเรียน: ใช้ฐานข้อมูล/ภาคเรียนที่เข้าสู่ระบบ
+  const u = find_('Users', s.u) || (demoIds_().indexOf(s.u) >= 0 ? rawUser_(x => x.id === s.u) : null);
   return u && u.status === 'active' ? u : null;
+}
+/** ข้อมูลผู้ใช้ที่ส่งให้หน้าเว็บ */
+function userOut_(u) {
+  const pu = pub_(u); pu.tenantSetup = !!tenant_().unset; pu.demo = isDemo_(u) ? 'true' : '';
+  if (u.role === 'student') { try { const k = termDb_().key; pu.myTerm = /^25\d\d\/[12]$/.test(k || '') ? k : curTermKey_(); } catch (e) {} } // ภาคเรียนของนักเรียน (แสดงในหน้าหลัก — เปลี่ยนเองไม่ได้)
+  try { pu.courseIds = myCourseIds_(u); pu.extraMenus = teacherMenus_(u); pu.termDbs = staff_(u) ? Object.keys(dbMap_()) : []; } catch (e) { pu.courseIds = []; pu.extraMenus = []; pu.termDbs = []; }
+  return pu;
+}
+/** ค้นหาในทุกฐานข้อมูล (ผู้ดูแลระบบทุกคน × ภาคปัจจุบัน → ทุกภาคที่ตั้งไว้ → ไฟล์หลัก) — คืนค่าแรกที่พบ (fn คืน truthy) */
+function eachDb_(fn, prefer) {
+  const tids = [''].concat(Object.keys(tenants_()));
+  for (const tid of tids) {
+    try { useTenant_(tid); if (tenant_().unset) continue;
+      const keys = [prefer || '', ''].concat(Object.keys(dbMap_()).sort().reverse(), ['main']), seen = {};
+      for (const k of keys) { const t = resolveTerm_(k), sid = t.sheetId || 'core'; if (seen[sid]) continue; seen[sid] = 1; useTerm_(k); const r = fn(); if (r) return r; }
+    } catch (e) { if (e.code === 'THROTTLE') throw e; }
+  }
+  useTenant_(''); useTerm_(''); return null;
 }
 function killSessions_(userId) {
   const cache = CacheService.getScriptCache();
@@ -367,7 +630,11 @@ function killSessions_(userId) {
   deleteWhere_('Sessions', r => r.userId === userId);
 }
 /** ภาคเรียน/ปีการศึกษา (พ.ศ.) อัตโนมัติ: ภาค 1 = 16 พ.ค.–30 ก.ย. · ปิดภาค 1–20 ต.ค. · ภาค 2 = 21 ต.ค.–31 มี.ค. · ปิดภาค 1 เม.ย.–15 พ.ค. */
+/** v7.3 ภาคเรียนปัจจุบันที่ผู้ดูแลระบบกำหนดเอง (ว่าง = คำนวณจากวันที่) — เก็บใน Script Properties กันวนอ่าน Config */
+const curOvKey_ = () => 'CUR_TERM' + (tenant_().id ? '_' + tenant_().id : '');
+function curOverride_() { const v = String(props_().getProperty(curOvKey_()) || ''); return /^25\d\d\/[12]$/.test(v) ? v : ''; }
 function term_(d) {
+  if (!d) { const ov = curOverride_(); if (ov) { const [y, t] = ov.split('/'); return { term: t, year: y, open: true, label: 'ภาคเรียนที่ ' + t + ' ปีการศึกษา ' + y, manual: true }; } }
   d = d || new Date();
   const s = Utilities.formatDate(d, TZ, 'yyyy-MM-dd'), y = Number(s.slice(0, 4)), md = s.slice(5);
   const year = (md >= '05-16' ? y : y - 1) + 543;
@@ -378,25 +645,36 @@ function term_(d) {
 }
 function bootstrap_() {
   ensureSetup_();
-  return { term: term_(), config: publicCfg_(), classes: rows_('Classes').map(pub_).sort((a, b) => a.order - b.order), grades: GRADES, version: APP_VERSION, maxUploadMB: MAX_UPLOAD_MB };
+  return { webAppUrl: (() => { try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } })(), term: term_(), config: publicCfg_(), classes: rows_('Classes').map(pub_).sort((a, b) => a.order - b.order), grades: GRADES, version: APP_VERSION, maxUploadMB: MAX_UPLOAD_MB };
 }
 function login_(ctx, f) {
   f = f || {};
   const c = cfg_();
   if (f.mode === 'admin') {
     const un = str_(f.username, 40).toLowerCase();
+    if (un === DEMO_USER && String(f.password || '') === DEMO_PASS) try { ensureDemoStaff_(); } catch (e) { console.error('demo', e); }
     const done = throttle_('a_' + un, 5, 10);
-    const u = rows_('Users').find(x => staff_(x) && x.username === un);
+    const u = allStaff_().find(x => x.username === un);
     if (!u || hashPw_(String(f.password || ''), u.passSalt) !== u.passHash) { done(); throw err_('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); }
     if (u.status === 'pending') throw err_('บัญชีของคุณรอการอนุมัติจาก Admin');
     if (u.status !== 'active') throw err_('บัญชีนี้ถูกระงับการใช้งาน');
+    if (isDemo_(u) && !demoOn_()) throw err_('ปิดการทดลองใช้งานแล้ว');
+    useTenant_(tenantOf_(u));
     return createSession_(u, !!f.remember);
   }
   const code = str_(f.studentCode, 5);
   const done = throttle_('s_' + code, 5, 10), doneAll = throttle_('s_all', 60, 10);
-  const u = rows_('Users').find(x => x.role === 'student' && x.studentCode === code);
-  if (!/^\d{5}$/.test(code) || !u) { done(); doneAll(); throw err_('ไม่พบรหัสนักเรียนนี้ กรุณาตรวจสอบหรือลงทะเบียนก่อน'); }
+  // ค้นหาทุกภาคเรียน/ปีการศึกษา (และทุกฐานข้อมูลของผู้ดูแลระบบ) → นักเรียนเข้าสู่ระบบได้เสมอ
+  // v7.3 จำว่านักเรียนคนนี้อยู่ฐานข้อมูล/ภาคเรียนไหน (เข้าสู่ระบบครั้งถัดไปไม่ต้องไล่ค้นทุกไฟล์)
+  const hint = /^\d{5}$/.test(code) ? String(cache_().get('scx_' + code) || '') : ''; let u0 = null;
+  if (hint) try { const [htid, hk] = hint.split('|'); useTenant_(htid || ''); if (!tenant_().unset && hk === curTermKey_()) { useTerm_(''); u0 = rows_('Users').find(x => x.role === 'student' && x.studentCode === code && x.status === 'active') || null; } if (!u0) { useTenant_(''); useTerm_(''); } } catch (e) { u0 = null; useTenant_(''); useTerm_(''); }
+  let u = u0 || (/^\d{5}$/.test(code) ? eachDb_(() => rows_('Users').find(x => x.role === 'student' && x.studentCode === code && x.status === 'active') || null)
+    || eachDb_(() => rows_('Users').find(x => x.role === 'student' && x.studentCode === code) || null) : null);
+  if (!u && code === DEMO_CODE) try { u = ensureDemoStudent_(); } catch (e) { console.error('demo', e); }
+  if (u && isDemo_(u) && !demoOn_()) throw err_('ปิดการทดลองใช้งานแล้ว');
+  if (!u) { done(); doneAll(); throw err_('ไม่พบรหัสนักเรียนนี้ กรุณาตรวจสอบหรือลงทะเบียนก่อน'); }
   if (u.status !== 'active') throw err_('บัญชีนี้ยังใช้งานไม่ได้ กรุณาติดต่อครูผู้สอน');
+  try { cache_().put('scx_' + code, tenant_().id + '|' + termDb_().key, 21600); } catch (e) {}
   return createSession_(u, !!f.remember);
 }
 function validPerson_(d) {
@@ -411,7 +689,7 @@ function validPerson_(d) {
 }
 function classNo_(v) { v = str_(v, 3); if (v && !/^\d{1,3}$/.test(v)) throw err_('เลขที่ต้องเป็นตัวเลข'); return v ? String(Number(v)) : ''; }
 function codeTaken_(code, exceptId) { return rows_('Users').some(u => u.studentCode === code && u.id !== exceptId); }
-function userTaken_(un, exceptId) { return rows_('Users').some(u => u.username === un && u.id !== exceptId); }
+function userTaken_(un, exceptId) { return allStaff_().some(u => u.username === un && u.id !== exceptId); }
 function checkStudentCode_(ctx, code) {
   throttle_('chk', 120, 10)();
   code = str_(code, 5);
@@ -458,24 +736,42 @@ function registerAdmin_(ctx, d) {
     return createSession_(u, !!d.remember);
   });
 }
+const nameKey_ = n => String(n || '').replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|นาย|นาง|น\.ส\.|ครู|Mr\.?|Mrs\.?|Ms\.?|Miss)\s*/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** นักเรียนลืมรหัส: พิมพ์ชื่อ-สกุล (ไม่ต้องมีคำนำหน้า) → แจ้งรหัสนักเรียนที่ชื่อตรงกัน */
 function forgotCode_(ctx, d) {
   d = d || {};
-  const done = throttle_('fg', 20, 10);
-  const name = str_(d.fullName, 100).replace(/\s+/g, ' '), bd = str_(d.birthDate, 10), code = str_(d.newCode, 5);
-  const list = rows_('Users').filter(u => u.role === 'student' && u.fullName === name && u.birthDate === bd);
-  if (list.length !== 1) { done(); throw err_('ข้อมูลไม่ตรงกับในระบบ กรุณาติดต่อครูผู้สอน'); }
-  if (!/^\d{5}$/.test(code)) throw err_('รหัสนักเรียนใหม่ต้องเป็นตัวเลข 5 หลัก');
+  const name = nameKey_(str_(d.fullName, 100));
+  if (name.length < 3 || name.indexOf(' ') < 0) throw err_('กรุณาพิมพ์ชื่อและนามสกุล (เว้นวรรคระหว่างชื่อกับสกุล)');
+  throttle_('fg_' + name, 8, 10)(); throttle_('fg_all', 200, 10)();
+  const list = [], seen = {}; eachDb_(() => { rows_('Users').forEach(u => { if (u.role === 'student' && u.status !== 'disabled' && nameKey_(u.fullName) === name && !seen[u.studentCode]) { seen[u.studentCode] = 1; list.push(u); } }); return list.length >= 5; });
+  if (!list.length) throw err_('ไม่พบชื่อนี้ในระบบ กรุณาตรวจสอบการสะกด หรือติดต่อครูผู้สอน');
+  log_(list[0].id, 'forgot_code', list.length + ' match');
+  return list.map(u => ({ studentCode: u.studentCode, name: u.prefix + u.fullName, grade: u.grade, room: u.room, classNo: u.classNo }));
+}
+/** ครู/ผู้ดูแลระบบลืมรหัสผ่าน: ชื่อ-สกุล + วันเกิด ต้องตรงกับข้อมูลในระบบ → ตั้งรหัสผ่านใหม่ทันที */
+function resetStaffPassword_(ctx, d) {
+  d = d || {};
+  const name = nameKey_(str_(d.fullName, 100)), bd = str_(d.birthDate, 10), pw = String(d.password || '');
+  if (name.length < 3) throw err_('กรุณาพิมพ์ชื่อ-สกุล');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(bd)) throw err_('กรุณาเลือกวัน/เดือน/ปีเกิด');
+  const done = throttle_('rs_' + name, 5, 15);
+  const u = allStaff_().find(x => x.status === 'active' && nameKey_(x.fullName) === name && x.birthDate === bd);
+  if (!u) { done(); throw err_('ข้อมูลไม่ตรงกับในระบบ (ถ้ายังไม่เคยบันทึกวันเกิด กรุณาให้ผู้ดูแลระบบรีเซ็ตรหัสผ่านให้)'); }
+  if (pw.length < 6) throw err_('รหัสผ่านใหม่อย่างน้อย 6 ตัว');
+  if (pw !== String(d.confirm || '')) throw err_('ยืนยันรหัสผ่านไม่ตรงกัน');
   return lock_(() => {
-    if (codeTaken_(code, list[0].id)) throw err_('รหัสนักเรียนนี้ถูกใช้แล้ว');
-    updateRow_('Users', list[0], { studentCode: code, updatedAt: now_() });
-    killSessions_(list[0].id);
-    log_(list[0].id, 'forgot_code', '');
-    return { ok: true };
+    const salt = id_();
+    updateRow_('Users', u, { passSalt: salt, passHash: hashPw_(pw, salt), mustChangePassword: 'false', updatedAt: now_() });
+    killSessions_(u.id);
+    log_(u.id, 'reset_password', 'self');
+    return { username: u.username };
   });
 }
 function lastLogin_(uid) { const l = rows_('AuditLog'); for (let i = l.length - 1; i >= 0; i--) if (l[i].userId === uid && l[i].action === 'login') return l[i].createdAt; return ''; }
 function me_(ctx) {
-  const pu = pub_(ctx.user); pu.lastLoginAt = lastLogin_(ctx.user.id) || pu.lastLoginAt;
+  const pu = userOut_(ctx.user);
+  if (tenant_().unset) { const c = Object.assign({}, CONFIG_DEFAULTS); PRIVATE_CONFIG.forEach(k => delete c[k]); return { user: pu, term: term_(), config: c, classes: [], maxUploadMB: MAX_UPLOAD_MB, unread: 0 }; }
+  pu.lastLoginAt = lastLogin_(ctx.user.id) || pu.lastLoginAt;
   return { user: pu, term: term_(), config: publicCfg_(), classes: rows_('Classes').map(pub_), maxUploadMB: MAX_UPLOAD_MB,
     unread: rows_('Notifications').filter(n => n.ownerId === ctx.user.id && n.read !== 'true').length };
 }
@@ -486,14 +782,70 @@ function logout_(ctx) {
   log_(ctx.user.id, 'logout', '');
   return true;
 }
+const CONTACT_TYPES = ['phone', 'email', 'line', 'facebook', 'instagram', 'tiktok', 'youtube', 'x', 'website', 'other'];
+/** ข้อมูลการติดต่อ: [{type, value, label}] */
+function contacts_(v) {
+  const list = (Array.isArray(v) ? v : json_(v, [])).slice(0, 12).map(c => ({ type: CONTACT_TYPES.indexOf(c && c.type) >= 0 ? c.type : 'other', value: str_(c && c.value, 200), label: str_(c && c.label, 40) })).filter(c => c.value);
+  list.forEach(c => {
+    if (c.type === 'phone' && !/^[+\d][\d\s()-]{5,20}$/.test(c.value)) throw err_('เบอร์โทรศัพท์ไม่ถูกต้อง: ' + c.value);
+    if (c.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.value)) throw err_('อีเมลไม่ถูกต้อง: ' + c.value);
+    if (/^(javascript|data):/i.test(c.value)) throw err_('ข้อมูลการติดต่อไม่ถูกต้อง');
+  });
+  return list;
+}
+/** ค่าตั้งค่าส่วนตัวของครู/แอดมิน (ไม่กระทบผู้อื่น): สีระบบ ชื่อระบบ โลโก้ */
+function prefs_(v) {
+  const o = typeof v === 'string' ? json_(v, {}) : (v || {}), out = {};
+  if (o.themeColor) { if (!/^#[0-9a-f]{6}$/i.test(o.themeColor)) throw err_('รหัสสีไม่ถูกต้อง'); out.themeColor = o.themeColor; }
+  if (o.schoolName) out.schoolName = str_(o.schoolName, 100);
+  if (o.logo) { const l = str_(o.logo, 48000); if (!(imgOk_(l) || /^data:image\/svg\+xml;base64,/.test(l))) throw err_('โลโก้ไม่ถูกต้อง'); out.logo = l; }
+  if (o.menus) out.menus = json_(menus_(Array.isArray(o.menus) ? { custom: o.menus } : o.menus), {}).custom || [];
+  if (o.scoreSources) out.scoreSources = json_(scoreSources_(o.scoreSources), []);
+  if (o.exam && typeof o.exam === 'object') out.exam = o.exam; // ค่าตั้งระบบสอบ (ตรวจค่าแล้วใน examPrefs_)
+  return JSON.stringify(out);
+}
+/** ที่มาของคะแนนเก็บ (Google Sheet ที่มีคอลัมน์ "รวมคะแนนทั้งหมด") + ขอบเขต ภาคเรียน/รายวิชา/ชั้น/ห้อง */
+function scoreSources_(v) {
+  const a = typeof v === 'string' ? json_(v, []) : v, L = (x, n) => (Array.isArray(x) ? x : []).map(y => str_(y, 40)).filter(Boolean).slice(0, n);
+  return JSON.stringify((Array.isArray(a) ? a : []).slice(0, 30).map(x => ({ id: str_(x.id, 20) || id_(), name: str_(x.name, 80) || 'คะแนนเก็บ', url: str_(x.url, 300),
+    terms: L(x.terms, 12).filter(k => /^25\d\d\/[12]$/.test(k)), courseIds: L(x.courseIds, 60), grades: L(x.grades, 20), rooms: L(x.rooms, 30) }))
+    .filter(x => /docs\.google\.com\/spreadsheets\/d\/|^[\w-]{25,}$/.test(x.url)));
+}
+/** ที่มาของคะแนนเก็บที่ครูแต่ละคนตั้งไว้ (เฉพาะรายวิชาที่ครูคนนั้นสอนนักเรียนคนนี้) */
+function teacherScoreSources_(u) {
+  const mine = rows_('Courses').filter(c => courseOk_(u, c)), out = [];
+  rows_('Users').filter(t => t.role !== 'student' && t.prefs).forEach(t => {
+    const ss = (json_(t.prefs, {}) || {}).scoreSources || []; if (!ss.length) return;
+    const cids = mine.filter(c => teaches_(t, c)).map(c => c.id); if (!cids.length) return;
+    ss.forEach(x => out.push(Object.assign({}, x, { courseIds: x.courseIds && x.courseIds.length ? x.courseIds.filter(c => cids.indexOf(c) >= 0) : cids })));
+  });
+  return out.filter(x => x.courseIds.length).slice(0, 20);
+}
+/** เมนูลิงก์ที่ครูแต่ละคนตั้งไว้ (ตั้งค่าแยกรายครู) → นักเรียนในรายวิชาของครูคนนั้นเห็น */
+function teacherMenus_(u) {
+  if (!u || u.role !== 'student') return [];
+  const mine = rows_('Courses').filter(c => courseOk_(u, c)), out = [];
+  rows_('Users').filter(t => t.role !== 'student' && t.prefs).forEach(t => {
+    const ms = (json_(t.prefs, {}) || {}).menus || []; if (!ms.length) return;
+    const cids = mine.filter(c => teaches_(t, c)).map(c => c.id); if (!cids.length) return;
+    ms.forEach(m => out.push(Object.assign({}, m, { id: 't' + t.id.slice(0, 4) + m.id, courseIds: m.courseIds && m.courseIds.length ? m.courseIds : cids, by: t.prefix + t.fullName })));
+  });
+  return out.slice(0, 30);
+}
+function myCourseIds_(u) { return u && u.role === 'student' ? rows_('Courses').filter(c => courseOk_(u, c)).map(c => c.id) : []; }
 function updateProfile_(ctx, d) {
   d = d || {};
   const u = ctx.user, patch = { updatedAt: now_() };
   if (d.prefix !== undefined) patch.prefix = str_(d.prefix, 30);
   if (d.fullName !== undefined) { const n = str_(d.fullName, 100).replace(/\s+/g, ' '); if (n.length < 3) throw err_('กรุณากรอกชื่อ-สกุล'); patch.fullName = n; }
+  if (ctx.user.role !== 'student') ['position', 'dept'].forEach(k => { if (d[k] !== undefined) patch[k] = str_(d[k], 100); }); // v6.6 ตำแหน่ง/วิทยฐานะ · กลุ่มสาระ
   if (d.classNo !== undefined) patch.classNo = classNo_(d.classNo);
   if (d.email !== undefined) { const e = str_(d.email, 100); if (e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw err_('อีเมลไม่ถูกต้อง'); patch.email = e; }
   if (d.avatar !== undefined) { if (d.avatar && !imgOk_(d.avatar)) throw err_('รูปโปรไฟล์ไม่ถูกต้องหรือใหญ่เกินไป'); patch.avatar = d.avatar; }
+  if (d.contacts !== undefined) patch.contacts = contacts_(d.contacts);
+  if (d.birthDate !== undefined) { const b = str_(d.birthDate, 10); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) throw err_('วันเกิดไม่ถูกต้อง'); patch.birthDate = b; }
+  if (d.nickname !== undefined) patch.nickname = str_(d.nickname, 40);
+  if (d.prefs !== undefined && staff_(u)) { patch.prefs = prefs_(d.prefs); props_().setProperty('SCORE_V', id_().slice(0, 6)); }
   return lock_(() => {
     if (u.role === 'student' && d.studentCode !== undefined && d.studentCode !== u.studentCode) {
       const code = str_(d.studentCode, 5);
@@ -524,7 +876,7 @@ function lessonOk_(u, l) {
   const n = now_();
   return (!l.publishAt || dt_(l.publishAt) <= n) && (!l.closeAt || dt_(l.closeAt) > n);
 }
-function annOk_(u, a) { return match_(u, a.grade, a.room) && (!a.courseId || courseOk_(u, find_('Courses', a.courseId))); }
+function annOk_(u, a) { return match_(u, a.grade, a.room) && (!a.courseId || String(a.courseId).split(',').some(c => courseOk_(u, find_('Courses', c)))); }
 function byOrder_(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt).localeCompare(String(b.createdAt)); }
 function subStatus_(a, s) {
   if (s && s.score !== '') return 'graded';
@@ -534,17 +886,501 @@ function subStatus_(a, s) {
 
 /* ============================== นักเรียน ============================== */
 function myProgress_(uid) { const m = {}; rows_('Progress').filter(p => p.ownerId === uid).forEach(p => m[p.lessonId] = p); return m; }
+/** v6.6 กลุ่มสาระของหมวดหมู่รายวิชา (category เก็บเป็น "code|name" หรือชื่อ) */
+function catArea_(cat) { const c = String(cat || ''); if (!c) return ''; const p = c.split('|'), code = p.length > 1 ? p[0] : '', nm = p.length > 1 ? p.slice(1).join('|') : c;
+  const hit = rows_('Categories').find(k => (code && String(k.code) === code) || k.name === nm || k.name === c); if (hit && hit.area) return String(hit.area);
+  const i = 'ทควสพศงอจญฝ'.indexOf(String((hit && hit.code) || code || '').trim().charAt(0)); if (i < 0) return ''; const g = LEARN_AREAS_[Math.min(i, 7)]; return laMap_()[g] !== undefined ? laMap_()[g] : g; }
+/** v7.1 กลุ่มสาระ: รายการหลัก · ทั้งหมด (หลังแก้ไข/ลบ) · แผนที่ชื่อเดิม→ใหม่ของกลุ่มหลัก (ใช้เดาจากรหัสวิชา) */
+const LEARN_AREAS_ = ['ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์และเทคโนโลยี', 'สังคมศึกษา ศาสนา และวัฒนธรรม', 'สุขศึกษาและพลศึกษา', 'ศิลปะ', 'การงานอาชีพ', 'ภาษาต่างประเทศ'];
+const csv_ = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+function laList_() { const c = cfg_(); if (String(c.learnAreaList || '').trim()) return csv_(c.learnAreaList); const l = LEARN_AREAS_.slice(); csv_(c.learnAreas).forEach(x => { if (l.indexOf(x) < 0) l.push(x); }); return l; }
+function laMap_() { if (MEM_._laMap) return MEM_._laMap; const m = json_(cfg_().learnAreaMap, {}) || {}; return (MEM_._laMap = m); }
+/** แก้ไขชื่อ (nu) หรือลบ (nu ว่าง) กลุ่มสาระ → อัปเดตหมวดหมู่รายวิชา · ครู (สังกัด) · แบบทดสอบ/กระดาษคำตอบที่ระบุกลุ่มสาระนี้ */
+function learnAreaEdit_(ctx, old, nu) {
+  old = String(old || '').trim(); nu = cleanSeg_(str_(nu || '', 60)); if (!old) throw err_('ไม่พบกลุ่มสาระ'); if (/,/.test(nu)) throw err_('ห้ามใช้เครื่องหมาย ,');
+  return lock_(() => { delete MEM_.Config; delete MEM_._laMap; const l = laList_(), i = l.indexOf(old); if (i < 0) throw err_('ไม่พบกลุ่มสาระ ' + old);
+    if (nu && nu !== old && l.indexOf(nu) >= 0) throw err_('มีกลุ่มสาระชื่อนี้แล้ว');
+    if (nu) l[i] = nu; else l.splice(i, 1);
+    setCfg_('learnAreaList', l.join(',')); setCfg_('learnAreas', l.filter(x => LEARN_AREAS_.indexOf(x) < 0).join(','));
+    const m = json_(cfg_().learnAreaMap, {}) || {}; Object.keys(m).forEach(k => { if (m[k] === old) m[k] = nu; }); if (LEARN_AREAS_.indexOf(old) >= 0) m[old] = nu; setCfg_('learnAreaMap', JSON.stringify(m)); delete MEM_._laMap; delete MEM_.Config;
+    let cats = 0, users = 0; rows_('Categories').filter(c => c.area === old).forEach(c => { updateRow_('Categories', c, { area: nu }); cats++; });
+    rows_('Users').filter(u => u.role !== 'student' && u.dept === old).forEach(u => { updateRow_('Users', u, { dept: nu }); users++; });
+    return { list: l.join(','), map: JSON.stringify(m), categories: cats, users: users }; }); }
 function courseCards_(u) {
   const prog = myProgress_(u.id), lessons = rows_('Lessons');
   return rows_('Courses').filter(c => courseOk_(u, c)).sort(byOrder_).map(c => {
     const ls = lessons.filter(l => l.courseId === c.id && lessonOk_(u, l));
     const done = ls.filter(l => prog[l.id] && prog[l.id].completed === 'true').length;
-    return Object.assign(pub_(c), { lessonCount: ls.length, doneCount: done, percent: ls.length ? Math.round(done * 100 / ls.length) : 0 });
+    return Object.assign(pub_(c), { area: catArea_(c.category), lessonCount: ls.length, doneCount: done, percent: ls.length ? Math.round(done * 100 / ls.length) : 0 });
   });
 }
-function studentHome_(ctx) {
-  const u = ctx.user, courses = courseCards_(u), prog = myProgress_(u.id);
-  const asg = assignmentsFor_(u);
+function viewFilters_(view) {
+  const cur = term_(), vt = view && /^25\d\d$/.test(String(view.year)) && /^[12]$/.test(String(view.term)) ? { year: String(view.year), term: String(view.term) } : null;
+  const past = !!vt && (vt.year + '/' + vt.term) !== (cur.year + '/' + cur.term), key = vt ? vt.year + '/' + vt.term : '';
+  return { vt: vt, past: past,
+    c: c => !vt || (c.acadYear ? (c.term ? c.acadYear + '/' + c.term === key : String(c.acadYear) === vt.year) : (!past || termKeyOf_(c.createdAt) === key)),
+    a: a => !vt || !past || termKeyOf_(a.createdAt) === key || (a.dueAt && termKeyOf_(a.dueAt) === key) };
+}
+/** "รวมคะแนนทั้งหมด" ของนักเรียน จากเมนู "ผลการเรียน" (ลิงก์ Google Sheet ที่ครู/แอดมินแนบไว้) */
+/** v7.3 คะแนนรวมจากแคชเท่านั้น (ไม่อ่านไฟล์คะแนน) */
+function totalCached_(u) { if (!u || u.role !== 'student') return { hit: true, val: null }; try { const h = cache_().get('ts_' + (props_().getProperty('SCORE_V') || '') + u.id); return h ? { hit: true, val: json_(h, null) } : { hit: false }; } catch (e) { return { hit: false }; } }
+function totalScore_(u) {
+  if (!u || u.role !== 'student') return null;
+  const ck = 'ts_' + (props_().getProperty('SCORE_V') || '') + u.id, hit = cache_().get(ck); if (hit) return json_(hit, null);
+  const sys = (json_(cfg_().studentMenus, {}) || {}).custom || [], cids = myCourseIds_(u);
+  const ok = m => (!m.courseIds || !m.courseIds.length || m.courseIds.some(c => cids.indexOf(c) >= 0)) && (!m.grades || !m.grades.length || m.grades.indexOf(u.grade) >= 0) && (!m.rooms || !m.rooms.length || m.rooms.indexOf(u.room) >= 0);
+  // 1) ที่มาของคะแนนเก็บที่ตั้งค่าไว้ (ผู้ดูแลระบบ + ครูของรายวิชา) ตามภาคเรียน/รายวิชา/ชั้น/ห้อง
+  let tk = ''; try { tk = termDb_().key; } catch (e) {} if (!/^25\d\d\/[12]$/.test(tk || '')) tk = curTermKey_();
+  const srcs = json_(cfg_().scoreSources, []).concat(teacherScoreSources_(u)), seen = {};
+  // v6.8 แสดงคะแนนทุกภาคเรียน: ภาคเรียนปัจจุบันกรองตามรายวิชา/ชั้น/ห้อง · ภาคเรียนอื่นแสดงเมื่อพบรหัส/ชื่อนักเรียนในไฟล์ (ชั้น/รายวิชาอาจเปลี่ยนแล้ว)
+  const cur = x => !x.terms || !x.terms.length || x.terms.indexOf(tk) >= 0, items = [], t0 = Date.now();
+  srcs.filter(x => x && x.url && (cur(x) ? ok(x) : true)).sort((a, b) => (cur(b) ? 1 : 0) - (cur(a) ? 1 : 0) || String((b.terms || []).slice().sort().pop() || '').localeCompare(String((a.terms || []).slice().sort().pop() || ''))).slice(0, 24).forEach(x => {
+    const url = /^[\w-]{25,}$/.test(x.url) ? 'https://docs.google.com/spreadsheets/d/' + x.url + '/edit' : x.url, key = url + '|' + (x.terms || []).join(',');
+    if (seen[key] || Date.now() - t0 > 20000) return; seen[key] = 1;
+    try { const r = sheetTotal_(url, u); if (r) items.push(Object.assign(r, { menu: x.name, srcId: x.id || '', courseIds: x.courseIds || [], terms: x.terms || [], current: cur(x) })); } catch (e) {} });
+  let out = items.length ? Object.assign({}, items[0], { items: items }) : null;
+  // 2) แบบเดิม: เมนูลิงก์ชื่อ "ผลการเรียน"
+  const menus = out ? [] : sys.concat(teacherMenus_(u)).filter(m => ok(m) && /ผลการเรียน|รวมคะแนน|คะแนนรวม/.test(m.name || '') && /docs\.google\.com\/spreadsheets\/d\//.test(m.url || ''));
+  for (let i = 0; i < menus.length && !out; i++) { try { out = sheetTotal_(menus[i].url, u); if (out) out.menu = menus[i].name; } catch (e) {} }
+  try { cache_().put(ck, JSON.stringify(out), out ? 180 : 120); } catch (e) {} // v7.6 สั้นลง (ไฟล์คะแนนมีแคชตามเวลาแก้ไขอยู่แล้ว)
+  return out;
+}
+/** หาคอลัมน์ "รวมคะแนนทั้งหมด" (หัวตารางกี่แถวก็ได้ / เซลล์รวม) แล้วหาแถวของนักเรียนจากรหัสนักเรียน (เซลล์ใดก็ได้ในแถว) หรือชื่อ-สกุล */
+function scanTotal_(tables, codeIn, nameIn) {
+  const norm = v => String(v || '').replace(/\s+/g, '').toLowerCase(), code = norm(codeIn), nm = norm(nameKey_(nameIn || '')).replace(/^(เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)/, '');
+  for (const t of tables) {
+    let h = -1, tc = -1;
+    for (let i = 0; i < Math.min(15, t.length) && tc < 0; i++) { const j = t[i].findIndex(x => norm(x).indexOf('รวมคะแนนทั้งหมด') >= 0); if (j >= 0) { h = i; tc = j; } }
+    if (tc < 0) continue;
+    const rows = t.slice(h + 1), out = { header: String(t[h][tc]).trim(), headerRow: h + 1, col: tc + 1, rows: rows.length };
+    if (!code && !nm) return out;
+    const row = (code && rows.find(r => r.some(c => norm(c) === code))) || (nm && nm.length > 3 && rows.find(r => norm(nameKey_(r.join(' '))).indexOf(nm) >= 0 || norm(r.join('')).indexOf(nm) >= 0));
+    if (row) return Object.assign(out, { value: String(row[tc] === undefined ? '' : row[tc]).trim() });
+  }
+  return null;
+}
+function sheetTables_(url, withFx) {
+  const id = (String(url).match(/\/d\/([\w-]{20,})/) || String(url).match(/^([\w-]{25,})$/) || [])[1], gid = ''; // อ่านทุกแผ่นงาน (ชื่อแผ่นงาน = ห้อง) แม้ลิงก์จะระบุ gid
+  if (!id) throw err_('ลิงก์ Google Sheet ไม่ถูกต้อง');
+  try { const ss = SpreadsheetApp.openById(id), shs = ss.getSheets().filter(sh => !gid || String(sh.getSheetId()) === gid); const rg = shs.map(sh => sh.getDataRange()); return { name: ss.getName(), names: shs.map(sh => sh.getName()), tables: rg.map(r => r.getDisplayValues()), fx: withFx ? rg.map(r => { try { return r.getFormulas(); } catch (x) { return null; } }) : null, editable: true }; }
+  catch (e) { const r = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid : ''), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200 || /<html/i.test(r.getContentText().slice(0, 200))) throw err_('เปิด Google Sheet นี้ไม่ได้ — แชร์ไฟล์ให้บัญชีที่ Deploy เว็บแอป (' + (function () { try { return Session.getEffectiveUser().getEmail(); } catch (x) { return 'เจ้าของสคริปต์'; } })() + ') หรือตั้งค่า "ทุกคนที่มีลิงก์ดูได้"');
+    return { name: 'CSV', names: ['Sheet1'], tables: [Utilities.parseCsv(r.getContentText())] }; }
+}
+const srcUrl_ = u => /^[\w-]{25,}$/.test(u) ? 'https://docs.google.com/spreadsheets/d/' + u + '/edit' : u;
+/** แยกตารางคะแนน 1 แผ่นงาน: หัวตาราง (แถวที่มี "รวมคะแนนทั้งหมด") · แถวคะแนนเต็ม · รายชื่อนักเรียน · ส่วนสรุป (ระดับผลการเรียน / คุณลักษณะ / อ่านคิดวิเคราะห์) */
+const SC_PREFIX = /^(เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.|ด\.ช|ด\.ญ|น\.ส\.)\s*/;
+/** ประเภทคอลัมน์คะแนน: ind ตัวชี้วัด/บทเรียน · exam สอบ · total รวมทั้งหมด · grade เกรด · trait คุณลักษณะ · read อ่านคิดวิเคราะห์ · sub รวมย่อย · raw งานย่อย */
+function colKind_(label) {
+  const n = String(label || '').replace(/\s+/g, '');
+  if (/รวมคะแนนทั้งหมด/.test(n)) return 'total';
+  if (/เกรด|ผลการเรียน|ระดับผลการเรียน/.test(n)) return 'grade';
+  if (/คุณลักษณะ/.test(n)) return 'trait';
+  if (/อ่าน|คิดวิเคราะห์|วิเคราะห์/.test(n)) return 'read';
+  if (/^สอบ|คะแนนสอบ/.test(n)) return 'exam';
+  if (/ตัวชี้วัด|บทเรียน|หน่วยการเรียน/.test(n)) return 'ind';
+  if (/รวม|ระหว่างภาค|กลางภาค|ปลายภาค/.test(n)) return 'sub';
+  return 'raw';
+}
+/** แยกตารางคะแนน 1 แผ่นงาน — หาคอลัมน์ เลขที่/คำนำหน้า/ชื่อ จากข้อมูลจริง (ไม่พึ่งหัวตารางอย่างเดียว) */
+function parseBook_(t) {
+  const clean = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(), norm = v => clean(v).replace(/\s/g, '').toLowerCase();
+  let h = -1, tc = -1;
+  for (let i = 0; i < Math.min(20, t.length) && tc < 0; i++) { const j = t[i].findIndex(x => norm(x).indexOf('รวมคะแนนทั้งหมด') >= 0); if (j >= 0) { h = i; tc = j; } }
+  if (tc < 0) return null;
+  // แถวข้อมูล: หลังหัวตาราง จนถึงแถว "สรุป"
+  let end = t.length; for (let i = h + 1; i < t.length; i++) if (t[i].slice(0, 8).some(c => /^สรุป/.test(clean(c)))) { end = i; break; }
+  const isName = v => { v = clean(v); return v.length >= 4 && /[ก-๙]/.test(v) && !/^\d/.test(v) && !/^(คะแนน(เต็ม|เก็บ|รวม|สอบ)?$|ตัวชี้วัด|สรุป|จำนวน|ร้อยละ|รวม)/.test(v); };
+  const isPrefix = v => /^(เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง|ด\.ช\.?|ด\.ญ\.?|น\.ส\.?)$/.test(clean(v));
+  const body = t.slice(h + 1, end), lead = Math.min(tc, 8), score = j => body.filter(r => isName(r[j]) && !isPrefix(r[j])).length;
+  let nameC = -1, best = 0; for (let j = 0; j < lead; j++) { const sc = score(j), n = sc && sc + (/ชื่อ/.test(norm(t[h][j])) && !/ชื่อเล่น|ชื่องาน/.test(norm(t[h][j])) ? 2 : 0); if (n > best) { best = n; nameC = j; } }
+  const nameN = nameC >= 0 ? score(nameC) : 0;
+  if (nameC < 0) return null;
+  let preC = -1; for (let j = 0; j < lead; j++) if (j !== nameC && body.filter(r => isPrefix(r[j])).length >= Math.max(1, body.length / 3)) { preC = j; break; }
+  let noC = -1; for (let j = 0; j < nameC; j++) if (j !== preC && body.filter(r => /^\d{1,3}$/.test(clean(r[j]))).length >= Math.max(1, nameN / 2) && body.some(r => clean(r[j]) === '1' || clean(r[j]) === '2')) { noC = j; break; }
+  const codeC = t[h].findIndex(x => /รหัส|เลขประจำตัว/.test(norm(x)));
+  // หัวคอลัมน์ (รวมแถวหัวหลายแถว เช่น หัวรวมเซลล์ + หัวรอง)
+  const lab = j => { let x = clean(t[h][j]); if (!x && h > 0) x = clean(t[h - 1][j]); return x; };
+  const r1 = t[h + 1] || []; let maxRow = null; if (!isName(r1[nameC]) && /\d/.test(clean(r1[tc]))) maxRow = r1;
+  const idC = [noC, preC, codeC, nameC], cols = [];
+  for (let j = 0; j < Math.max.apply(null, t.slice(h, h + 2).map(r => r.length)); j++) { const x = lab(j); if (!x || idC.indexOf(j) >= 0 || j < nameC) continue; const n = norm(x); if (/ชื่อเล่น|ชื่องาน/.test(n)) continue;
+    cols.push({ j: j, label: x, max: maxRow ? clean(maxRow[j]) : '', kind: colKind_(x) }); }
+  const students = [], hasRead = cols.some(c => c.kind === 'read'); // ไม่มีคอลัมน์อ่านคิดวิเคราะห์ → ใช้ผลประเมินคุณลักษณะฯ (ตามที่โรงเรียนกำหนดให้ตรงกัน)
+  body.forEach((r, bi) => { if (!isName(r[nameC]) || isPrefix(r[nameC])) return; const vals = {}; cols.forEach(c => vals[c.j] = clean(r[c.j]));
+    const pick = k => { const c = cols.find(x => x.kind === k); return c ? vals[c.j] : ''; };
+    students.push({ row: h + 2 + bi, no: noC >= 0 ? clean(r[noC]) : '', prefix: preC >= 0 ? clean(r[preC]) : '', name: clean(r[nameC]), code: codeC >= 0 ? clean(r[codeC]) : '', vals: vals, total: clean(r[tc]), grade: pick('grade'), trait: pick('trait'), read: hasRead ? pick('read') : pick('trait') }); });
+  const section = re => { for (let i = end; i < t.length; i++) { const j = t[i].findIndex(c => re.test(norm(c))); if (j < 0) continue;
+      const lb = t[i + 1] || [], cnt = t[i + 2] || [], pct = t[i + 3] || [], out = { labels: [], counts: [], percents: [] }; let k = j;
+      while (k < lb.length && clean(lb[k]) && !/^รวม/.test(clean(lb[k]))) { out.labels.push(clean(lb[k])); out.counts.push(clean(cnt[k])); out.percents.push(/ร้อยละ/.test(pct.slice(0, j).map(clean).join('')) ? clean(pct[k]) : ''); k++; }
+      out.total = clean(cnt[k]); return out.labels.length ? out : null; } return null; };
+  let count = ''; for (let i = end; i < t.length; i++) { const j = t[i].findIndex(c => /^จำนวนนักเรียน$/.test(norm(c))); if (j >= 0) { count = clean(t[i].slice(j + 1).find(c => clean(c)) || ''); break; } }
+  const gc = cols.find(c => c.kind === 'grade');
+  return { readFromTrait: !hasRead, totalCol: tc, gradeCol: gc ? gc.j : -1, idCols: { no: noC, prefix: preC, code: codeC, name: nameC }, columns: cols, students: students, count: count || String(students.length),
+    sections: { grade: section(/ได้ระดับผลการเรียน/), trait: section(/คุณลักษณะ/), read: section(/การอ่าน|อ่าน,?คิด/) } };
+}
+const nmKey_ = v => String(v || '').replace(SC_PREFIX, '').replace(/\s+/g, '').toLowerCase();
+/** ผลการเรียนของนักเรียน 1 คน จากแหล่งคะแนน (จับคู่รหัส หรือ ชื่อ-สกุล) */
+function studentScore_(tables, u, names) {
+  const norm = v => String(v || '').replace(/\s+/g, '').toLowerCase(), code = norm(u.studentCode), nm = nmKey_(u.fullName);
+  for (let ti = 0; ti < tables.length; ti++) { const b = parseBook_(tables[ti]); if (!b) continue;
+    const st = b.students.find(x => (code && (norm(x.code) === code)) || (nm.length > 3 && nmKey_(x.prefix + x.name) === nm) || (nm.length > 3 && nmKey_(x.name).indexOf(nm) >= 0));
+    if (!st) continue;
+    const of = k => b.columns.filter(c => c.kind === k).map(c => ({ label: c.label, value: st.vals[c.j], max: c.max })).filter(d => d.value !== '');
+    const tcol = b.columns.find(c => c.j === b.totalCol);
+    return { value: st.total, header: tcol ? tcol.label : 'รวมคะแนนทั้งหมด', max: tcol ? tcol.max : '', grade: st.grade, trait: st.trait, read: st.read, no: st.no, room: (names || [])[ti] || '',
+      indicators: of('ind'), exams: of('exam'), details: of('ind').concat(of('exam')) };
+  }
+  return null;
+}
+/** ทดสอบที่มาของคะแนนเก็บ (หน้าตั้งค่า): เปิดไฟล์ได้ไหม · พบคอลัมน์ไหม · ลองค้นหานักเรียน */
+function scoreTest_(ctx, url, code) {
+  const t = sheetTables_(str_(url, 300)), c = str_(code, 10), u = c ? rows_('Users').find(x => x.role === 'student' && x.studentCode === c) : null;
+  const r = scanTotal_(t.tables, c, u ? u.fullName : '');
+  if (!r) return { ok: false, name: t.name, message: 'ไม่พบคอลัมน์ "รวมคะแนนทั้งหมด" ใน ' + t.tables.length + ' แผ่นงาน' };
+  return { ok: true, name: t.name, header: r.header, headerRow: r.headerRow, col: r.col, rows: r.rows, found: r.value !== undefined, value: r.value, student: u ? userName_(u) : '' };
+}
+/** ค้นหาแถวของนักเรียน (รหัสนักเรียน หรือชื่อ-สกุล) แล้วอ่านคอลัมน์ "รวมคะแนนทั้งหมด" */
+function sheetTotal_(url, u) {
+  const id = (url.match(/\/d\/([\w-]{20,})/) || [])[1], gid = '';
+  if (!id) return null;
+  let tables = [], names = [];
+  let skey = ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : ''; if (lt) cache_().put('lu_' + id, lt, 20); } if (lt) skey = 'sht_' + id + '_' + lt; } catch (e) {} // v7.3 จำเวลาแก้ไขไฟล์ 60 วินาที (ลดการเรียก Drive) // v6.8 แคชตามเวลาแก้ไขไฟล์ (นักเรียนหลายคนอ่านไฟล์เดียวกันเร็วขึ้นมาก · แก้คะแนนแล้วเห็นทันที)
+  const hit = skey ? json_(getBig_(skey), null) : null;
+  if (hit) { tables = hit.t; names = hit.n; }
+  else try { const ss = SpreadsheetApp.openById(id), shs = ss.getSheets(); names = shs.map(sh => sh.getName()); tables = shs.map(sh => sh.getDataRange().getDisplayValues()); if (skey) putBig_(skey, JSON.stringify({ t: tables, n: names }), 3600); }
+  catch (e) { // ไฟล์ที่แชร์แบบลิงก์สาธารณะ → อ่านผ่าน CSV
+    const r = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid : ''), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null; tables = [Utilities.parseCsv(r.getContentText())]; }
+  const d = studentScore_(tables, u, names); if (d && d.value !== '') return d;
+  const r = scanTotal_(tables, u.studentCode, u.fullName);
+  return r && r.value !== undefined && r.value !== '' ? { value: r.value, header: r.header } : null;
+}
+/* ============================== v5.9 เครื่องมือ QR Code ============================== */
+/** บันทึกรูป base64 (data URL) ลง Google Drive ของภาคเรียน */
+function saveDataUrl_(ctx, dataUrl, name, path) {
+  const m = String(dataUrl || '').match(/^data:(image\/(png|jpeg|webp));base64,(.+)$/); if (!m) return null;
+  if (m[3].length > 9e6) throw err_('รูปใหญ่เกินไป');
+  const file = folderFor_(ctx.user, path).createFile(Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], name));
+  file.setDescription('cp:' + ctx.user.id); const shared = share_(file);
+  return fileOut_(file.getId(), name, m[1], file.getSize(), shared);
+}
+/** ย้ายไฟล์เก่าใน Drive ลงถังขยะ (ไม่ให้ล้มถ้าไม่มีสิทธิ์/ไม่พบ) */
+function trash_(id) { if (!id) return; try { DriveApp.getFileById(String(id)).setTrashed(true); } catch (e) {} }
+const qrOwn_ = (u, r) => r && (r.ownerId === u.id || isAdmin_(u));
+function qrOut_(r) { const o = pub_(r); o.style = json_(r.style, {}); o.file = json_(r.fileJson, null); delete o.fileJson; return o; }
+function qrList_(ctx) {
+  const me = ctx.user, list = rows_('QrCodes').filter(r => r.ownerId === me.id || isAdmin_(me)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(qrOut_);
+  return { items: list, total: list.length, active: list.filter(x => x.status !== 'cancel').length, cancel: list.filter(x => x.status === 'cancel').length, term: tkey_() };
+}
+function qrSave_(ctx, d) {
+  d = d || {}; const me = ctx.user, text = str_(d.text, 2000);
+  if (!text) throw err_('กรุณากรอกข้อความหรือ URL');
+  const useDate = str_(d.useDate, 10); if (useDate && !/^\d{4}-\d{2}-\d{2}$/.test(useDate)) throw err_('วันที่ไม่ถูกต้อง');
+  const so = json_(JSON.stringify(d.style || {}), {}), file = d.file && d.file.id ? cleanFiles_([d.file])[0] || null : null;
+  const r0 = d.id ? find_('QrCodes', d.id) : null; if (d.id && !qrOwn_(me, r0)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
+  const old = r0 ? json_(r0.style, {}) : {}, keepImg = (k, nm) => { const v = String(so[k] || ''); // v7.4 โลโก้/ภาพกรอบเก็บใน Drive (ไม่จำกัดขนาด) → ดู/แก้ไขภายหลังได้เหมือนต้นฉบับ
+    if (/^data:image\//.test(v)) { const f = saveDataUrl_(ctx, v, nm + '_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.png', 'QR Code/รูปประกอบ'); so[k] = f ? 'drive:' + f.id : ''; }
+    else if (v && !/^drive:[\w-]{20,}$/.test(v)) so[k] = '';
+    const o = String(old[k] || ''); if (/^drive:/.test(o) && o !== so[k]) trash_(o.slice(6)); };
+  keepImg('logo', 'QR_logo'); keepImg('frameImg', 'QR_frame');
+  const style = JSON.stringify(so); if (style.length > 45000) throw err_('ข้อมูลการตั้งค่า QR ใหญ่เกินไป');
+  return lock_(() => {
+    const r = r0;
+    const patch = { text: text, note: str_(d.note, 500), status: d.status === 'cancel' ? 'cancel' : 'active', useDate: useDate, style: style, fileJson: file ? JSON.stringify(file) : '', updatedAt: now_() };
+    let img = null; if (d.png) img = saveDataUrl_(ctx, d.png, 'QR_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.png', 'QR Code');
+    if (img) patch.imgId = img.id;
+    if (r) { const oldF = json_(r.fileJson, null); if (oldF && oldF.id && (!file || file.id !== oldF.id)) trash_(oldF.id); if (img && r.imgId) trash_(r.imgId); updateRow_('QrCodes', r, patch); log_(me.id, 'qr_edit', r.id); return qrOut_(Object.assign({}, r, patch)); }
+    const row = insert_('QrCodes', Object.assign({ id: id_(), ownerId: me.id, createdAt: now_() }, patch)); log_(me.id, 'qr_add', row.id); return qrOut_(row);
+  });
+}
+function qrStatus_(ctx, id, status) { const r = find_('QrCodes', id); if (!qrOwn_(ctx.user, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND'); return lock_(() => { updateRow_('QrCodes', r, { status: status === 'cancel' ? 'cancel' : 'active', updatedAt: now_() }); return true; }); }
+function qrRemove_(ctx, id) {
+  const r = find_('QrCodes', id); if (!qrOwn_(ctx.user, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
+  return lock_(() => { trash_(r.imgId); const f = json_(r.fileJson, null); if (f && f.id) trash_(f.id); const so = json_(r.style, {}); ['logo', 'frameImg'].forEach(k => { if (/^drive:/.test(String(so[k] || ''))) trash_(String(so[k]).slice(6)); }); deleteWhere_('QrCodes', x => x.id === r.id); log_(ctx.user.id, 'qr_del', r.id); return true; });
+}
+/* ============================== v5.9 สอบเก็บคะแนน: กระดาษคำถาม · กระดาษคำตอบ (OMR) ============================== */
+const exOwn_ = (u, r) => r && (r.ownerId === u.id || isAdmin_(u));
+function paperList_(ctx) { return rows_('ExamPapers').filter(r => exOwn_(ctx.user, r)).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).map(r => Object.assign(pub_(r), { data: json_(r.data, {}) })); }
+function paperSave_(ctx, d) {
+  d = d || {}; const title = str_(d.title, 200) || 'แบบทดสอบ', js = JSON.stringify(d.data || {}); if (js.length > 45000) throw err_('ข้อสอบยาวเกินไป (แบ่งเป็นหลายชุด)');
+  return lock_(() => { const r = d.id ? find_('ExamPapers', d.id) : null; if (d.id && !exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบนี้', 'NOTFOUND');
+    const fo = d.folderId !== undefined ? str_(d.folderId, 20) : (r ? r.folderId || '' : '');
+    if (r) { updateRow_('ExamPapers', r, { title: title, data: js, folderId: fo, updatedAt: now_() }); return { id: r.id }; }
+    return { id: insert_('ExamPapers', { id: id_(), ownerId: ctx.user.id, title: title, data: js, folderId: fo, createdAt: now_(), updatedAt: now_() }).id }; });
+}
+function paperRemove_(ctx, id) { const r = find_('ExamPapers', id); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบนี้', 'NOTFOUND'); return lock_(() => { deleteWhere_('ExamPapers', x => x.id === r.id); return true; }); }
+/** ค่าตั้งของกระดาษคำตอบ */
+/* ---------- v6.3 ปฏิทินกิจกรรม (แยกตามภาคเรียน — เก็บในฐานข้อมูลภาคเรียน) ---------- */
+const EV_REMIND_ = [-1, 0, 5, 10, 15, 30, 60, 120, 1440, 2880, 10080];
+const evOut_ = r => { const o = pub_(r); ['start', 'end'].forEach(k => { const v = String(o[k] || ''); if (!/^\d{2}:\d{2}$/.test(v)) o[k] = /T(\d{2}:\d{2})/.test(v) && !/^1899/.test(v) ? v.match(/T(\d{2}:\d{2})/)[1] : ''; }); ['date', 'endDate'].forEach(k => { o[k] = String(o[k] || '').slice(0, 10); }); o.scope = r.scope === 'me' ? 'me' : 'all'; o.allDay = r.allDay === 'true'; o.remind = Number(r.remind); if (isNaN(o.remind)) o.remind = -1; return o; };
+const evVis_ = (u, r) => r.scope === 'me' ? r.ownerId === u.id : true; // ส่วนตัว = เห็นเฉพาะเจ้าของ
+function evList_(ctx, f) { f = f || {}; const u = ctx.user, inR = (d1, d2) => (!f.from || String(d2 || d1) >= f.from) && (!f.to || String(d1) <= f.to);
+  const out = rows_('Events').filter(r => evVis_(u, r) && inR(r.date, r.endDate)).map(evOut_);
+  try { // v6.5 กำหนดส่งงานแสดงในปฏิทิน (อ่านอย่างเดียว)
+    const asg = u.role === 'student' ? assignmentsFor_(u) : rows_('Assignments').filter(a => isAdmin_(u) || a.ownerId === u.id).map(pub_);
+    asg.forEach(a => { const d = dt_(a.dueAt); if (!/^\d{4}-\d{2}-\d{2}/.test(d) || !inR(d.slice(0, 10))) return;
+      out.push({ id: 'a:' + a.id, title: 'ส่งงาน: ' + a.title, detail: (a.courseName || '') + (a.maxScore ? ' · คะแนนเต็ม ' + a.maxScore : ''), date: d.slice(0, 10), endDate: d.slice(0, 10), start: d.slice(11, 16) || '23:59', end: d.slice(11, 16) || '23:59', allDay: false, color: '#f59e0b', icon: 'fa-file-pen', remind: -1, ro: true, kind: 'due', link: a.id, scope: 'all' }); }); } catch (e) {}
+  return out.sort((a, b) => (a.date + (a.allDay ? '' : a.start)).localeCompare(b.date + (b.allDay ? '' : b.start))); }
+function evClean_(d) {
+  const okD = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')), okT = v => /^\d{2}:\d{2}$/.test(String(v || ''));
+  const title = str_(d.title, 150); if (!title) throw err_('กรุณาระบุหัวข้อกิจกรรม'); if (!okD(d.date)) throw err_('วันที่ไม่ถูกต้อง');
+  const allDay = d.allDay === true || d.allDay === 'true', endDate = okD(d.endDate) && d.endDate >= d.date ? d.endDate : d.date;
+  const start = allDay ? '' : (okT(d.start) ? d.start : '08:00'), end = allDay ? '' : (okT(d.end) ? d.end : start);
+  const remind = EV_REMIND_.indexOf(Number(d.remind)) >= 0 ? String(Number(d.remind)) : '-1';
+  return { title: title, detail: str_(d.detail, 2000), date: d.date, endDate: endDate, start: start, end: end, allDay: String(allDay), color: /^#[0-9a-fA-F]{6}$/.test(String(d.color || '')) ? d.color : '#e11d48', remind: remind, scope: d.scope === 'me' ? 'me' : 'all', icon: /^fa-[a-z0-9-]{1,40}$/.test(String(d.icon || '')) ? d.icon : '', img: (/^data:image\/(png|jpe?g|webp|gif);base64,[\w+/=]+$/.test(String(d.img || '')) || /^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\/[\w\-/?=&.]+$/.test(String(d.img || ''))) && String(d.img).length < 40000 ? String(d.img) : '' };
+}
+function evTrig_() { try { if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'eventJob')) ScriptApp.newTrigger('eventJob').timeBased().everyMinutes(10).create(); } catch (e) {} }
+function evSave_(ctx, d) { d = d || {}; const v = evClean_(d); if (Number(d.remind) >= 0) evTrig_();
+  return lock_(() => { const r = d.id ? find_('Events', d.id) : null; if (d.id && !r) throw err_('ไม่พบกิจกรรม', 'NOTFOUND');
+    if (r && r.ownerId !== ctx.user.id && !isAdmin_(ctx.user)) throw err_('แก้ไขได้เฉพาะกิจกรรมของคุณ', 'FORBIDDEN');
+    if (ctx.user.role === 'student') v.scope = 'me'; // นักเรียน: กิจกรรมส่วนตัว แจ้งเตือนเฉพาะตนเอง
+    const changed = !r || r.date !== v.date || r.start !== v.start || r.remind !== v.remind;
+    if (r) { updateRow_('Events', r, Object.assign(v, changed ? { notified: '' } : {}, { updatedAt: now_() })); return evOut_(Object.assign({}, r, v)); }
+    return evOut_(insert_('Events', Object.assign({ id: id_(), ownerId: ctx.user.id, notified: '', createdAt: now_(), updatedAt: now_() }, v))); }); }
+function evMove_(ctx, id, date) { const r = find_('Events', id); if (!r) throw err_('ไม่พบกิจกรรม', 'NOTFOUND'); if (r.ownerId !== ctx.user.id && !isAdmin_(ctx.user)) throw err_('ย้ายได้เฉพาะกิจกรรมของคุณ', 'FORBIDDEN');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) throw err_('วันที่ไม่ถูกต้อง');
+  const span = Math.round((new Date(String(r.endDate || r.date) + 'T00:00:00Z') - new Date(r.date + 'T00:00:00Z')) / 864e5), e = new Date(date + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() + Math.max(0, span || 0));
+  return lock_(() => { const p = { date: date, endDate: e.toISOString().slice(0, 10), notified: '', updatedAt: now_() }; updateRow_('Events', r, p); return evOut_(Object.assign({}, r, p)); }); }
+function evRemove_(ctx, id) { const r = find_('Events', id); if (!r) throw err_('ไม่พบกิจกรรม', 'NOTFOUND'); if (r.ownerId !== ctx.user.id && !isAdmin_(ctx.user)) throw err_('ลบได้เฉพาะกิจกรรมของคุณ', 'FORBIDDEN'); return lock_(() => { deleteWhere_('Events', x => x.id === r.id); // v6.6 ลบการแจ้งเตือนและประกาศที่เกิดจากกิจกรรมนี้ด้วย
+    try { deleteWhere_('Notifications', n => n.link === 'calendar:' + r.id || (r.annId && n.link === 'announcement:' + r.annId)); } catch (e) {} try { if (r.annId) deleteWhere_('Announcements', a => a.id === r.annId); else deleteWhere_('Announcements', a => a.type === 'กิจกรรม' && a.title === '📅 ' + r.title && a.ownerId === r.ownerId); } catch (e) {} return true; }); }
+const naiveAdd_ = (s, min) => new Date(new Date(s.slice(0, 16) + ':00Z').getTime() + min * 6e4).toISOString().slice(0, 16);
+/** ถึงเวลาแจ้งเตือน → ประกาศลงระบบ (ครั้งเดียว) + ส่งรายการกิจกรรมที่ใกล้ถึง/กำลังจัดให้หน้าเว็บแสดงแจ้งเตือน */
+function evDue_(ctx) {
+  const now = now_().slice(0, 16), today = now.slice(0, 10), out = [];
+  const list = rows_('Events').filter(r => String(r.endDate || r.date) >= today && evVis_(ctx.user, r));
+  list.forEach(r => { const st = r.date + 'T' + (r.allDay === 'true' ? '07:00' : (r.start || '08:00')), rm = Number(r.remind); if (isNaN(rm) || rm < 0) return;
+    const at = naiveAdd_(st, -rm), endAt = (r.endDate || r.date) + 'T' + (r.allDay === 'true' ? '23:59' : (r.end || r.start || '23:59'));
+    if (now >= at && now <= endAt) out.push(Object.assign(evOut_(r), { at: at })); });
+  if (!isDemo_(ctx.user)) evFire_(out);
+  return out;
+}
+/** แจ้งเตือนกิจกรรมที่ถึงเวลา (ครั้งเดียว): ประกาศในระบบ + กระดิ่งแจ้งเตือนของทุกคน — เรียกจากหน้าเว็บและจาก Trigger ทุก 10 นาที (กรณีไม่มีใครเปิดระบบ) */
+const TH_M_ = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'], TH_D_ = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+/** วันจันทร์ที่ 23 พฤศจิกายน 2569 เวลา 14.00 น. */
+function thFull_(ymd, t) { const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return String(ymd || ''); const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return 'วัน' + TH_D_[d.getUTCDay()] + 'ที่ ' + (+m[3]) + ' ' + TH_M_[+m[2] - 1] + ' ' + (+m[1] + 543) + (t && /^\d{2}:\d{2}$/.test(t) ? ' เวลา ' + t.replace(':', '.') + ' น.' : ''); }
+function evWhen_(r) { return thFull_(r.date, r.allDay === 'true' ? '' : r.start) + (r.allDay === 'true' ? ' (ทั้งวัน)' : r.end && r.end !== r.start && /^\d{2}:\d{2}$/.test(r.end) ? ' – ' + r.end.replace(':', '.') + ' น.' : '') + (r.endDate && r.endDate !== r.date ? ' ถึง ' + thFull_(r.endDate) : ''); }
+function evFire_(out) {
+  const due = out.filter(x => rows_('Events').some(r => r.id === x.id && r.notified !== 'true')); if (!due.length) return 0; let n = 0;
+  try { lock_(() => { due.forEach(x => { const r = find_('Events', x.id); if (!r || r.notified === 'true') return; n++;
+    updateRow_('Events', r, { notified: 'true' });
+    if (r.scope === 'me') { try { notifyUsers_([r.ownerId], '📅 ' + r.title, evWhen_(r) + (r.detail ? ' · ' + String(r.detail).slice(0, 120) : ''), 'calendar:' + r.id); } catch (e) {} return; }
+    const annRow = insert_('Announcements', { id: id_(), type: 'กิจกรรม', title: '📅 ' + r.title, body: evWhen_(r) + (r.detail ? '\n' + r.detail : ''), attachments: '[]', image: '', pinned: 'true', courseId: '', grade: '', room: '', ownerId: r.ownerId, createdAt: now_(), updatedAt: now_() }); try { updateRow_('Events', r, { annId: annRow.id }); } catch (e) {}
+    const when = evWhen_(r);
+    try { notifyUsers_(rows_('Users').filter(u => u.status !== 'disabled' && u.status !== 'pending').map(u => u.id), '📅 ' + r.title, when + (r.detail ? ' · ' + String(r.detail).slice(0, 120) : ''), 'calendar:' + r.id); } catch (e) {} }); }); } catch (e) {}
+  return n;
+}
+/** Trigger ทุก 10 นาที: ตรวจกิจกรรมที่ถึงเวลาแจ้งเตือน แม้ไม่มีผู้ใช้เปิดระบบ */
+function eventJob() {
+  const now = now_().slice(0, 16), today = now.slice(0, 10), out = [];
+  rows_('Events').filter(r => String(r.endDate || r.date) >= today).forEach(r => { const st = r.date + 'T' + (r.allDay === 'true' ? '07:00' : (r.start || '08:00')), rm = Number(r.remind); if (isNaN(rm) || rm < 0) return;
+    const at = naiveAdd_(st, -rm), endAt = (r.endDate || r.date) + 'T' + (r.allDay === 'true' ? '23:59' : (r.end || r.start || '23:59')); if (now >= at && now <= endAt) out.push({ id: r.id }); });
+  return evFire_(out);
+}
+function examCfg_(c) {
+  c = c || {}; const n = x => Math.round(Number(x) || 0);
+  const out = { digits: Math.min(5, Math.max(2, n(c.digits) || 5)), count: Math.min(200, Math.max(1, n(c.count) || 10)),
+    fmt: ['tf', 'c2', 'c3', 'c4', 'c5', 'custom'].indexOf(c.fmt) >= 0 ? c.fmt : 'c4', nopt: Math.min(10, Math.max(2, n(c.nopt) || 4)), labels: ['th', 'en', 'num', 'low', 'rom', 'custom'].indexOf(c.labels) >= 0 ? c.labels : 'th', labelsCustom: str_(c.labelsCustom, 80),
+    sets: Math.min(6, Math.max(1, n(c.sets) || 1)), cols: Math.min(5, Math.max(0, n(c.cols))), layout: c.layout === 'side' ? 'side' : 'inline', sheet: {} };
+  if (out.fmt === 'tf') out.nopt = 2; else if (out.fmt !== 'custom') out.nopt = Number(out.fmt.slice(1));
+  const s = c.sheet || {}; ['info', 'howto', 'idbox', 'logo', 'qr', 'setbox', 'tips', 'part2', 'page', 'foot', 'score'].forEach(k => out.sheet[k] = s[k] !== false);
+  [['cmd', 300], ['part1', 60], ['part1Type', 120], ['tipsText', 400], ['part2Title', 120], ['part2Cmd', 300], ['part2Text', 600], ['grade', 20], ['term', 10]].forEach(x => out.sheet[x[0]] = str_(s[x[0]], x[1]));
+  out.sheet.p2max = Math.min(500, Math.max(0, Math.round((Number(s.p2max) || 0) * 100) / 100)); out.sheet.p2count = Math.min(50, Math.max(0, Math.round(Number(s.p2count) || 0)));
+  out.sheet.p2cmds = Array.isArray(s.p2cmds) ? s.p2cmds.slice(0, out.sheet.p2count || 1).map(x => str_(x, 300)) : []; if (!out.sheet.p2cmds.some(Boolean)) out.sheet.p2cmds = []; // v7.2 คำสั่งรายข้อ
+  out.sheet.p2pts = Array.isArray(s.p2pts) ? s.p2pts.slice(0, out.sheet.p2count || 50).map(x => Math.min(200, Math.max(0, Math.round((Number(x) || 0) * 100) / 100))) : []; // v7.1 คะแนนเต็มรายข้อ
+  if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
+  out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
+  const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+  { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
+  { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
+    Object.keys(ed).slice(0, 300).forEach(k => { if (!/^\d{1,4}$/.test(k)) return; const e = ed[k] || {}, r = {};
+      if (e.dx) r.dx = num(e.dx, -200, 200); if (e.dy) r.dy = num(e.dy, -290, 290); if (typeof e.t === 'string') r.t = e.t.slice(0, 300); if (['start', 'middle', 'end'].indexOf(e.a) >= 0) r.a = e.a;
+      if (typeof e.b === 'boolean') r.b = e.b; if (e.i === true) r.i = true; if (e.fs) r.fs = num(e.fs, .5, 3); if (e.del === true) r.del = true; if (Object.keys(r).length) oe[k] = r; });
+    out.sheet.ed = oe; out.sheet.add = (Array.isArray(s.add) ? s.add : []).slice(0, 30).map(a => ({ x: num(a && a.x, 0, 210), y: num(a && a.y, 0, 297), t: String((a && a.t) || '').slice(0, 300), s: num(a && a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a && a.a) >= 0 ? a.a : 'start', b: !!(a && a.b), i: !!(a && a.i) })); }
+  out.sheet.font = str_(s.font, 40); out.sheet.fs = Math.min(1.35, Math.max(.8, Number(s.fs) || 1)); const hi = String(s.howtoImg || ''); out.sheet.howtoImg = /^data:image\/(png|jpe?g|webp);base64,/.test(hi) && hi.length <= 30000 ? hi : '';
+  out.sheet.howtoText = str_(s.howtoText, 600); out.sheet.school = str_(s.school, 120); out.sheet.subtitle = str_(s.subtitle, 200); out.sheet.courseCode = str_(s.courseCode, 30); out.sheet.courseName = str_(s.courseName, 120); out.sheet.hdr = s.hdr === true; out.sheet.examType = str_(s.examType, 40); out.sheet.area = str_(s.area, 80); out.sheet.courseId = str_(s.courseId, 40); // v6.6 ข้อมูลรายวิชา
+  return out;
+}
+/** เฉลย: { A: [{ a: [ตัวเลือกที่ถูก...], p: คะแนน }] } */
+function examKeyClean_(k, cfg) {
+  const out = {}, sets = 'ABCDEF'.slice(0, cfg.sets).split('');
+  sets.forEach(s => { const arr = (k && Array.isArray(k[s]) ? k[s] : []); out[s] = Array.from({ length: cfg.count }, (x, i) => { const it = arr[i] || {};
+    return { a: (Array.isArray(it.a) ? it.a : []).map(Number).filter((v, j, l) => v >= 0 && v < cfg.nopt && l.indexOf(v) === j).sort(), p: Math.max(0, Math.min(100, Number(it.p) || 1)) }; }); });
+  return out;
+}
+/** ให้คะแนน: ข้อที่มีคำตอบถูกหลายตัว → ตอบตัวใดตัวหนึ่งที่ถูก (และไม่ฝนตัวผิด) ได้คะแนนเต็ม */
+function examScore_(key, set, answers) {
+  const k = key[set] || key.A || [], ans = Array.isArray(answers) ? answers : [];
+  let score = 0, max = 0, right = 0;
+  k.forEach((it, i) => { max += it.p; const a = (Array.isArray(ans[i]) ? ans[i] : ans[i] === null || ans[i] === undefined || ans[i] === '' ? [] : [ans[i]]).map(Number);
+    if (it.a.length && a.length && a.every(v => it.a.indexOf(v) >= 0)) { score += it.p; right++; } });
+  return { score: r2_(score), max: r2_(max), right: right };
+}
+function examOut_(r) { const o = pub_(r); o.cfg = examCfg_(json_(r.cfg, {})); o.key = json_(r.key, {}); o.classes = String(r.classes || '').split(',').filter(Boolean); o.tags = String(r.tags || '').split(',').filter(Boolean); return o; }
+function examAll_(ctx) {
+  const me = ctx.user, res = {}; rows_('ExamResults').forEach(x => res[x.examId] = (res[x.examId] || 0) + 1);
+  return { term: tkey_(), folders: rows_('ExamFolders').filter(r => exOwn_(me, r)).map(pub_).sort((a, b) => natural_(a.name, b.name)),
+    exams: rows_('Exams').filter(r => exOwn_(me, r)).map(r => Object.assign(examOut_(r), { done: res[r.id] || 0 })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) };
+}
+const natural_ = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
+/** v6.0 ย้ายกระดาษคำถาม/กระดาษคำตอบเข้า-ออกโฟลเดอร์ (ลากวาง / นำเข้าข้อสอบ) */
+function examMove_(ctx, kind, ids, folderId) {
+  const tb = kind === 'paper' ? 'ExamPapers' : 'Exams', fo = str_(folderId, 20), set = {}; (Array.isArray(ids) ? ids : []).slice(0, 300).forEach(x => set[String(x)] = 1);
+  if (fo) { const f = find_('ExamFolders', fo); if (!exOwn_(ctx.user, f) || (f.kind || 'sheet') !== (kind === 'paper' ? 'paper' : 'sheet')) throw err_('ไม่พบโฟลเดอร์', 'NOTFOUND'); }
+  return lock_(() => { let n = 0; rows_(tb).filter(r => set[r.id] && exOwn_(ctx.user, r)).forEach(r => { updateRow_(tb, r, { folderId: fo, updatedAt: now_() }); n++; }); return { moved: n }; });
+}
+function examFolderSave_(ctx, d) { d = d || {}; const name = str_(d.name, 80); if (!name) throw err_('กรุณาตั้งชื่อโฟลเดอร์');
+  return lock_(() => { const r = d.id ? find_('ExamFolders', d.id) : null; if (d.id && !exOwn_(ctx.user, r)) throw err_('ไม่พบโฟลเดอร์', 'NOTFOUND');
+    if (r) { updateRow_('ExamFolders', r, { name: name }); return { id: r.id, name: name }; } const kind = d.kind === 'paper' ? 'paper' : 'sheet'; return { id: insert_('ExamFolders', { id: id_(), ownerId: ctx.user.id, name: name, kind: kind, createdAt: now_() }).id, name: name, kind: kind }; }); }
+function examFolderRemove_(ctx, id, mode) {
+  const r = find_('ExamFolders', id); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบโฟลเดอร์', 'NOTFOUND');
+  if (r.kind === 'paper') return lock_(() => { const ps = rows_('ExamPapers').filter(e => e.folderId === r.id);
+    if (mode === 'all') deleteWhere_('ExamPapers', e => e.folderId === r.id); else ps.forEach(e => updateRow_('ExamPapers', e, { folderId: '', updatedAt: now_() }));
+    deleteWhere_('ExamFolders', x => x.id === r.id); return { papers: ps.length }; });
+  return lock_(() => { const ex = rows_('Exams').filter(e => e.folderId === r.id);
+    if (mode === 'all') { const ids = {}; ex.forEach(e => ids[e.id] = 1); rows_('ExamResults').filter(x => ids[x.examId]).forEach(x => trash_(json_(x.img, {}).id)); deleteWhere_('ExamResults', x => ids[x.examId]); deleteWhere_('Exams', e => ids[e.id]); }
+    else ex.forEach(e => updateRow_('Exams', e, { folderId: '', updatedAt: now_() }));
+    deleteWhere_('ExamFolders', x => x.id === r.id); return { exams: ex.length }; }); }
+function examSave_(ctx, d) {
+  d = d || {}; const name = str_(d.name, 150); if (!name) throw err_('กรุณาตั้งชื่อข้อสอบ');
+  const cfg = examCfg_(d.cfg), classes = (Array.isArray(d.classes) ? d.classes : []).map(x => str_(x, 30)).filter(Boolean).slice(0, 60).join(','), tags = (Array.isArray(d.tags) ? d.tags : []).map(x => str_(x, 30)).filter(Boolean).slice(0, 20).join(',');
+  return lock_(() => { const r = d.id ? find_('Exams', d.id) : null; if (d.id && !exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบ', 'NOTFOUND');
+    const key = examKeyClean_(d.key !== undefined ? d.key : (r ? json_(r.key, {}) : {}), cfg);
+    const patch = { name: name, folderId: str_(d.folderId, 20), cfg: JSON.stringify(cfg), key: JSON.stringify(key), classes: classes, tags: tags, updatedAt: now_() };
+    if (r) { updateRow_('Exams', r, patch); return examOut_(Object.assign({}, r, patch)); }
+    return examOut_(insert_('Exams', Object.assign({ id: id_(), ownerId: ctx.user.id, createdAt: now_() }, patch))); });
+}
+function examRemove_(ctx, id) { const r = find_('Exams', id); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบ', 'NOTFOUND');
+  return lock_(() => { rows_('ExamResults').filter(x => x.examId === r.id).forEach(x => trash_(json_(x.img, {}).id)); deleteWhere_('ExamResults', x => x.examId === r.id); deleteWhere_('Exams', x => x.id === r.id); return true; }); }
+function examGet_(ctx, id) {
+  const r = find_('Exams', id); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบ', 'NOTFOUND');
+  const ex = examOut_(r), cl = ex.classes, inCl = u => !cl.length || cl.indexOf(u.grade + '/' + u.room) >= 0 || cl.indexOf(u.grade) >= 0;
+  const students = rows_('Users').filter(u => u.role === 'student' && u.status !== 'disabled' && inCl(u)).map(u => ({ id: u.id, code: u.studentCode, no: u.classNo, name: (u.prefix || '') + u.fullName, grade: u.grade, room: u.room }))
+    .sort((a, b) => natural_(a.grade + '/' + a.room, b.grade + '/' + b.room) || (Number(a.no) || 999) - (Number(b.no) || 999));
+  const results = rows_('ExamResults').filter(x => x.examId === r.id).map(x => Object.assign(pub_(x), { answers: json_(x.answers, []), img: json_(x.img, null), meta: json_(x.meta, {}), history: json_(x.history, []) }));
+  return { exam: ex, students: students, results: results };
+}
+/** บันทึกเฉลย (+ คำนวณคะแนนที่สแกนแล้วใหม่ถ้าเลือก) */
+function examKey_(ctx, id, key, recalc) {
+  const r = find_('Exams', id); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบ', 'NOTFOUND');
+  return lock_(() => { const cfg = examCfg_(json_(r.cfg, {})), k = examKeyClean_(key, cfg); updateRow_('Exams', r, { key: JSON.stringify(k), updatedAt: now_() }); let n = 0;
+    if (recalc) rows_('ExamResults').filter(x => x.examId === r.id).forEach(x => { const s = examScore_(k, x.set || 'A', json_(x.answers, [])); updateRow_('ExamResults', x, { score: String(s.score), max: String(s.max), updatedAt: now_() }); n++; });
+    return { recalculated: n }; });
+}
+/** บันทึกผลสแกน: คะแนนลงชีตก่อนเสมอ แล้วจึงอัปโหลดรูป (รูปล้มเหลว คะแนนยังอยู่) */
+function examResultSave_(ctx, examId, d) {
+  d = d || {}; const r = find_('Exams', examId); if (!exOwn_(ctx.user, r)) throw err_('ไม่พบข้อสอบ', 'NOTFOUND');
+  const cfg = examCfg_(json_(r.cfg, {})), key = examKeyClean_(json_(r.key, {}), cfg), set = 'ABCDEF'.slice(0, cfg.sets).indexOf(String(d.set || 'A')) >= 0 ? String(d.set || 'A') : 'A';
+  const answers = Array.from({ length: cfg.count }, (x, i) => (Array.isArray(d.answers) && Array.isArray(d.answers[i]) ? d.answers[i] : []).map(Number).filter(v => v >= 0 && v < cfg.nopt).slice(0, cfg.nopt));
+  const stu = d.studentId ? find_('Users', d.studentId) : null; if (d.studentId && (!stu || stu.role !== 'student')) throw err_('ไม่พบนักเรียน');
+  const s = examScore_(key, set, answers), meta = JSON.stringify({ code: str_(d.code, 10), flags: (Array.isArray(d.flags) ? d.flags : []).slice(0, 200), by: ctx.user.id, manual: !!d.manual });
+  const row = lock_(() => {
+    const old = stu && d.single !== false ? rows_('ExamResults').find(x => x.examId === r.id && x.studentId === stu.id) : null; // ปิด "1 คนต่อ 1 ฉบับ" → เก็บได้หลายผล
+    if (old && d.single !== false && !d.overwrite) throw err_('นักเรียนคนนี้มีผลสอบข้อสอบนี้แล้ว', 'EXISTS');
+    if (old) { const hist = json_(old.history, []); hist.unshift({ at: old.updatedAt, score: old.score, answers: json_(old.answers, []), set: old.set, img: json_(old.img, null) }); 
+      updateRow_('ExamResults', old, { set: set, answers: JSON.stringify(answers), score: String(s.score), max: String(s.max), meta: meta, history: JSON.stringify(hist.slice(0, 5)), updatedAt: now_() }); return Object.assign(old, { replaced: true }); }
+    return insert_('ExamResults', { id: id_(), examId: r.id, ownerId: ctx.user.id, studentId: stu ? stu.id : '', code: str_(d.code, 10), set: set, answers: JSON.stringify(answers), score: String(s.score), max: String(s.max), img: '', meta: meta, history: '[]', createdAt: now_(), updatedAt: now_() });
+  });
+  let img = null, imgErr = '';
+  if (d.img) { try { img = saveDataUrl_(ctx, d.img, (stu ? stu.studentCode + '_' : '') + 'scan_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.jpg', 'กระดาษคำตอบ/' + cleanSeg_(r.name));
+    if (img) lock_(() => { const x = find_('ExamResults', row.id); if (x) updateRow_('ExamResults', x, { img: JSON.stringify(img) }); }); } catch (e) { imgErr = e.message || String(e); } }
+  return { id: row.id, score: s.score, max: s.max, right: s.right, replaced: !!row.replaced, img: img, imgError: imgErr };
+}
+/** v6.4 โหมดสแกนต่อเนื่อง: บันทึกผลหลายคนในครั้งเดียว (หลังตรวจครบห้อง) */
+function examResultSaveMany_(ctx, examId, list) {
+  return (Array.isArray(list) ? list : []).slice(0, 60).map(d => { try { return Object.assign({ ok: true, studentId: (d && d.studentId) || '' }, examResultSave_(ctx, examId, Object.assign({}, d, { overwrite: true }))); }
+    catch (e) { return { ok: false, studentId: (d && d.studentId) || '', error: e.message || String(e) }; } });
+}
+function examResultUpdate_(ctx, id, d) {
+  d = d || {}; const x = find_('ExamResults', id), r = x && find_('Exams', x.examId); if (!x || !exOwn_(ctx.user, r)) throw err_('ไม่พบผลสอบ', 'NOTFOUND');
+  const cfg = examCfg_(json_(r.cfg, {})), key = examKeyClean_(json_(r.key, {}), cfg);
+  return lock_(() => { const patch = { updatedAt: now_() };
+    if (d.studentId !== undefined) { const st = d.studentId ? find_('Users', d.studentId) : null; if (d.studentId && (!st || st.role !== 'student')) throw err_('ไม่พบนักเรียน'); patch.studentId = st ? st.id : ''; }
+    if (Array.isArray(d.answers)) { patch.answers = JSON.stringify(d.answers.slice(0, cfg.count).map(a => (Array.isArray(a) ? a : []).map(Number).filter(v => v >= 0 && v < cfg.nopt))); const s = examScore_(key, x.set || 'A', json_(patch.answers, [])); patch.score = String(s.score); patch.max = String(s.max); }
+    if (d.score !== undefined && d.score !== '') { const sc = Number(d.score); if (!(sc >= 0)) throw err_('คะแนนไม่ถูกต้อง'); patch.score = String(r2_(sc)); }
+    if (d.score2 !== undefined) { if (d.score2 === '' || d.score2 === null) patch.score2 = ''; else { const s2 = Number(d.score2), mx = Number(cfg.sheet.p2max) || 0; if (!(s2 >= 0) || (mx && s2 > mx)) throw err_('คะแนนตอนที่ 2 ต้องอยู่ระหว่าง 0–' + (mx || '∞')); patch.score2 = String(r2_(s2)); } }
+    updateRow_('ExamResults', x, patch); return true; });
+}
+function examResultRemove_(ctx, id) { const x = find_('ExamResults', id), r = x && find_('Exams', x.examId); if (!x || !exOwn_(ctx.user, r)) throw err_('ไม่พบผลสอบ', 'NOTFOUND');
+  return lock_(() => { trash_(json_(x.img, {}).id); deleteWhere_('ExamResults', y => y.id === x.id); return true; }); }
+/** ผลสอบทุกข้อสอบ (หน้า Result) */
+function examResults_(ctx) {
+  const me = ctx.user, ex = {}; rows_('Exams').filter(r => exOwn_(me, r)).forEach(r => ex[r.id] = r);
+  const us = {}; rows_('Users').forEach(u => us[u.id] = u);
+  return rows_('ExamResults').filter(x => ex[x.examId]).map(x => { const u = us[x.studentId] || {}; return { id: x.id, examId: x.examId, exam: ex[x.examId].name, studentId: x.studentId, name: u.fullName ? (u.prefix || '') + u.fullName : '(ไม่ระบุ)', code: u.studentCode || x.code, no: u.classNo || '', grade: u.grade || '', room: u.room || '', score: Number(x.score) || 0, max: Number(x.max) || 0, score2: x.score2 === '' || x.score2 == null ? '' : Number(x.score2), p2max: Number((json_(ex[x.examId].cfg, {}).sheet || {}).p2max) || 0, at: x.updatedAt || x.createdAt, img: json_(x.img, null) }; });
+}
+/** เพิ่มชั้นเรียนครบทุกคู่ผสม ชั้น × ห้อง (ข้ามรายการซ้ำ) */
+function classBulkAdd_(ctx, pairs) {
+  const list = (Array.isArray(pairs) ? pairs : []).slice(0, 200).map(p => [str_(p && p[0], 20), str_(p && p[1], 20)]).filter(p => p[0]);
+  return lock_(() => { const have = {}; rows_('Classes').forEach(c => have[c.grade + '|' + (c.room || '')] = 1); let n = 0, order = rows_('Classes').length;
+    list.forEach(p => { const k = p[0] + '|' + p[1]; if (have[k]) return; have[k] = 1; insert_('Classes', { id: id_(), grade: p[0], room: p[1], order: String(++order), createdAt: now_() }); n++; });
+    return { added: n, skipped: list.length - n }; });
+}
+/** ลบชั้นเรียน: ถ้ามีนักเรียน → ย้ายไปชั้น/ห้องอื่น หรือ ลบนักเรียนด้วย */
+function classRemove2_(ctx, grade, room, mode, to) {
+  grade = str_(grade, 20); room = str_(room, 20); const studs = rows_('Users').filter(u => u.role === 'student' && u.grade === grade && (u.room || '') === room);
+  return lock_(() => {
+    if (studs.length && mode === 'move') { const tg = str_(to && to[0], 20), tr = str_(to && to[1], 20); if (!tg) throw err_('กรุณาเลือกชั้น/ห้องปลายทาง'); studs.forEach(u => updateRow_('Users', u, { grade: tg, room: tr, updatedAt: now_() })); }
+    else if (studs.length && mode === 'delete') { const ids = {}; studs.forEach(u => ids[u.id] = 1); deleteWhere_('Users', u => ids[u.id]); }
+    else if (studs.length) throw err_('ชั้นเรียนนี้มีนักเรียน ' + studs.length + ' คน — เลือกย้ายหรือลบนักเรียนก่อน', 'HAS_STUDENTS');
+    deleteWhere_('Classes', c => c.grade === grade && (c.room || '') === room); log_(ctx.user.id, 'class_del', grade + '/' + room + ' ' + (mode || '')); return { students: studs.length };
+  });
+}
+/** ค่าตั้งของระบบสอบ (ต่อผู้ใช้) */
+/** v7.7 บันทึกการแก้ไขบนหน้าตัวอย่าง/พิมพ์ (ต่อผู้ใช้ ต่อเอกสาร) → เปิดใหม่ได้ฉบับล่าสุด พิมพ์ได้ตรงกัน */
+function pvGet_(ctx, key) { key = str_(key, 200); if (!key) return null; const r = rows_('PvEdits').find(x => x.ownerId === ctx.user.id && x.key === key); return r ? Object.assign(json_(r.data, {}), { at: r.updatedAt }) : null; }
+function pvSave_(ctx, key, d) {
+  key = str_(key, 200); if (!key) throw err_('ไม่พบเอกสาร');
+  return lock_(() => { const r = rows_('PvEdits').find(x => x.ownerId === ctx.user.id && x.key === key);
+    if (!d) { if (r) deleteWhere_('PvEdits', x => x.id === r.id); return null; }
+    const o = { sig: str_(d.sig, 40), E: d.E && typeof d.E === 'object' ? d.E : {}, x: d.x && typeof d.x === 'object' ? d.x : {} }, js = JSON.stringify(o);
+    if (js.length > 48000) throw err_('การแก้ไขบนหน้ามีขนาดใหญ่เกินไป (ลดข้อความที่เพิ่ม/รูปที่ฝัง แล้วลองใหม่)');
+    const at = now_(); if (r) updateRow_('PvEdits', r, { data: js, updatedAt: at }); else insert_('PvEdits', { id: id_(), ownerId: ctx.user.id, key: key, data: js, updatedAt: at });
+    return { at: at }; });
+}
+function examPrefs_(ctx, o) {
+  o = o || {}; const b = (k, d) => o[k] === undefined ? d : !!o[k];
+  const ex = { showExam: b('showExam', true), single: b('single', true), warnOver: b('warnOver', true), hideScore: b('hideScore', false), showKey: b('showKey', true), shutter: b('shutter', true), vibrate: b('vibrate', true), light: b('light', true),
+    auto: b('auto', false), cont: b('cont', false), pass: Math.min(100, Math.max(0, Number(o.pass) || 50)), sd: o.sd === 'pop' ? 'pop' : 'sample', year: o.year === 'ad' ? 'ad' : 'be' };
+  return lock_(() => { const u = staff_(ctx.user) ? allStaff_().find(x => x.id === ctx.user.id) : null; if (!u) throw err_('ไม่พบผู้ใช้');
+    const p = json_(u.prefs, {}); p.exam = ex; updateRow_('Users', u, { prefs: JSON.stringify(p), updatedAt: now_() }); return ex; });
+}
+
+/* ---------- v5.8 ประวัติเครื่องมือครู (แยกภาคเรียน/ปีการศึกษา) ---------- */
+const TOOL_IDS = ['qrcode', 'exam', 'wheel', 'topic', 'color', 'noise', 'letter', 'bomb', 'quizlive', 'survey'];
+const tkey_ = () => { let k = ''; try { k = termDb_().key; } catch (e) {} return /^25\d\d\/[12]$/.test(k || '') ? k : curTermKey_(); };
+function toolLogAdd_(ctx, tool, data) {
+  tool = String(tool || ''); if (TOOL_IDS.indexOf(tool) < 0) throw err_('ไม่รู้จักเครื่องมือนี้');
+  const js = JSON.stringify(data === undefined ? {} : data); if (js.length > 6000) throw err_('ข้อมูลยาวเกินไป');
+  return lock_(() => {
+    const term = tkey_(), row = insert_('ToolLogs', { id: id_(), ownerId: ctx.user.id, tool: tool, term: term, data: js, createdAt: now_() });
+    const mine = rows_('ToolLogs').filter(r => r.ownerId === ctx.user.id && r.tool === tool && r.term === term);
+    if (mine.length > 600) { const old = {}; mine.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(0, mine.length - 500).forEach(r => old[r.id] = 1); deleteWhere_('ToolLogs', r => old[r.id]); }
+    return { id: row.id, term: term };
+  });
+}
+function toolLogList_(ctx, tool, term) {
+  const run = () => { const k = tkey_();
+    return { term: k, items: rows_('ToolLogs').filter(r => r.ownerId === ctx.user.id && (!tool || r.tool === tool) && r.term === k)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 300).map(r => ({ id: r.id, tool: r.tool, at: r.createdAt, data: json_(r.data, {}) })) }; };
+  return term && /^25\d\d\/[12]$/.test(term) ? withTerm_(term, run) : run();
+}
+function toolLogClear_(ctx, tool, term) {
+  const run = () => { const k = tkey_(); return lock_(() => { const n = rows_('ToolLogs').filter(r => r.ownerId === ctx.user.id && r.tool === tool && r.term === k).length;
+    deleteWhere_('ToolLogs', r => r.ownerId === ctx.user.id && r.tool === tool && r.term === k); return { removed: n }; }); };
+  return term && /^25\d\d\/[12]$/.test(term) ? withTerm_(term, run) : run();
+}
+/** v5.7 นักเรียน: ผลการเรียนรายบุคคลทุกรายวิชา (จากแหล่งคะแนนที่ตั้งค่าไว้) */
+function myScores_(ctx) {
+  const u = ctx.user;
+  const t = u.role === 'student' ? totalScore_(u) : null, cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+  let tk = ''; try { tk = termDb_().key; } catch (e) {} if (!/^25\d\d\/[12]$/.test(tk || '')) tk = curTermKey_();
+  const items = (t ? (t.items || [t]) : []).map(x => Object.assign({}, x, { course: (x.courseIds || []).map(c => (cs[c] || {}).name).filter(Boolean).join(', '), termLabel: x.terms && x.terms.length ? x.terms.map(k => 'ภาคเรียนที่ ' + k.split('/')[1] + '/' + k.split('/')[0]).join(', ') : 'ทุกภาคเรียน' }));
+  return { term: tk, student: { classNo: u.classNo || '', code: u.studentCode, name: (u.prefix || '') + u.fullName, grade: u.grade, room: u.room }, items: items };
+}
+function studentHome_(ctx, view) {
+  const vf = viewFilters_(view), u = ctx.user, courses = courseCards_(u).filter(vf.c), prog = myProgress_(u.id);
+  const asg = assignmentsFor_(u).filter(vf.a);
   const graded = asg.filter(a => a.status === 'graded').sort((a, b) => String(b.sub.gradedAt).localeCompare(String(a.sub.gradedAt)));
   const totalL = courses.reduce((s, c) => s + c.lessonCount, 0), doneL = courses.reduce((s, c) => s + c.doneCount, 0);
   const scores = graded.map(a => Number(a.sub.score) * 100 / (Number(a.maxScore) || 100));
@@ -555,9 +1391,11 @@ function studentHome_(ctx) {
       submitted: asg.filter(a => a.sub).length, pending: asg.filter(a => !a.sub).length,
       avgScore: scores.length ? Math.round(scores.reduce((s, x) => s + x, 0) / scores.length) : null },
     pending: asg.filter(a => !a.sub).sort((a, b) => dt_(a.dueAt).localeCompare(dt_(b.dueAt))).slice(0, 6),
-    latestScores: graded.slice(0, 5),
+    latestScores: (() => { let exr = []; try { const ex = {}; rows_('Exams').forEach(e => ex[e.id] = e); // v6.4 รวมผลสอบที่ตรวจด้วยการสแกน
+      exr = rows_('ExamResults').filter(r => r.studentId === u.id && ex[r.examId]).map(r => ({ id: 'x' + r.id, title: String(ex[r.examId].name || 'ข้อสอบ').replace(/\s*\(กระดาษคำตอบ\)$/, ''), maxScore: String(r2_(Number(r.max || 0) + (r.score2 !== '' && r.score2 !== undefined ? (Number(examCfg_(json_(ex[r.examId].cfg, {})).sheet.p2max) || 0) : 0))), exam: true, sub: { score: String(r2_(Number(r.score || 0) + (Number(r.score2) || 0))), feedback: '', gradedAt: r.updatedAt || r.createdAt }, parts: { p1: String(r2_(Number(r.score || 0))), p1max: String(r2_(Number(r.max || 0))), p2: r.score2 === '' || r.score2 === undefined ? '' : String(r2_(Number(r.score2))), p2max: String(Number(examCfg_(json_(ex[r.examId].cfg, {})).sheet.p2max) || 0) } })); } catch (e) {}
+      return graded.concat(exr).sort((a, b) => String(b.sub.gradedAt).localeCompare(String(a.sub.gradedAt))).slice(0, 5); })(),
     announcements: listAnnouncements_(ctx).slice(0, 3),
-    term: term_()
+    term: term_(), view: vf.vt, past: vf.past, ...(() => { const c = totalCached_(u); return c.hit ? { total: c.val } : { total: null, totalPending: u.role === 'student' }; })() // v7.3 ไม่รออ่านไฟล์คะแนนตอนเปิดหน้าหลัก (โหลดแยกด้วย myTotal)
   };
 }
 function listCourses_(ctx) { return courseCards_(ctx.user); }
@@ -598,6 +1436,8 @@ function saveProgress_(ctx, lessonId, d) {
   return pub_(upsertProgress_(ctx.user, l, d || {}));
 }
 /* ---------- งานกลุ่ม ---------- */
+/** จำนวนสมาชิกสูงสุดของกลุ่ม (รวมตัวแทน) — ครูกำหนดได้ 2–50 · ไม่กำหนด = 16 */
+const groupMax_ = a => { const n = Math.floor(Number(a && a.groupMax)); return n >= 2 && n <= 50 ? n : 16; };
 const isGroup_ = a => a.group === 'true' || /กลุ่ม/.test(a.type || '');
 const members_ = s => json_(s && s.members, []);
 const inSub_ = (s, uid) => s.ownerId === uid || members_(s).indexOf(uid) >= 0;
@@ -639,12 +1479,30 @@ function quiz_(v) {
     if (!(pts > 0)) throw err_(n + 'คะแนนต้องมากกว่า 0');
     let qid = str_(q.id, 20).replace(/[^\w]/g, '') || id_(); if (seen[qid]) qid = id_(); seen[qid] = 1;
     const out = { id: qid, type: type, q: str_(q.q, 3000), points: pts };
+    if (q.time !== undefined && q.time !== '') { const tm = Math.round(Number(q.time)); if (tm >= 5 && tm <= 600) out.time = tm; } // เวลารายข้อ (วินาที) สำหรับกิจกรรมตอบปัญหา
     if (!out.q) throw err_(n + 'กรุณาพิมพ์คำถาม');
+    // สื่อประกอบคำถาม: รูป ลิงก์ ไฟล์
+    const img = str_(q.image, 48000); if (img && imgOk_(img)) out.image = img;
+    const link = str_(q.link, 500); if (link && /^https?:\/\//.test(link)) out.link = link;
+    const files = cleanFiles_(q.files || []); if (files.length) out.files = files.slice(0, 5);
     if (type === 'mc') {
       out.options = (Array.isArray(q.options) ? q.options : []).map(x => str_(x, 500)).slice(0, 10);
-      if (out.options.length < 2 || out.options.some(x => !x)) throw err_(n + 'ตัวเลือกต้องมีอย่างน้อย 2 ข้อและห้ามว่าง');
-      const a = Number(q.answer); if (!(a >= 0 && a < out.options.length) || q.answer === '' || q.answer === null) throw err_(n + 'กรุณาเลือกคำตอบที่ถูกต้อง');
-      out.answer = a;
+      // สื่อประกอบตัวเลือก (รูป / ไฟล์ เช่น PDF / ลิงก์) — ตัวเลือกที่มีสื่อเว้นข้อความได้
+      const om = (Array.isArray(q.om) ? q.om : []).slice(0, out.options.length).map(m => { m = m || {}; const o2 = {};
+        const im = str_(m.img, 48000); if (im && imgOk_(im)) o2.img = im;
+        const lk = str_(m.link, 500); if (lk && /^https?:\/\//.test(lk)) o2.link = lk;
+        const fl = cleanFiles_(m.file ? [m.file] : []); if (fl.length) o2.file = fl[0];
+        return o2; });
+      if (om.some(m => Object.keys(m).length)) { while (om.length < out.options.length) om.push({}); out.om = om; }
+      if (out.options.length < 2 || out.options.some((x, j) => !x && !(om[j] && Object.keys(om[j]).length))) throw err_(n + 'ตัวเลือกต้องมีอย่างน้อย 2 ข้อและห้ามว่าง (ใส่ข้อความ หรือแนบรูป/ไฟล์/ลิงก์)');
+      if (q.multi) { // ตอบได้มากกว่า 1 ข้อ
+        const arr = (Array.isArray(q.answer) ? q.answer : [q.answer]).map(Number).filter((a, i, l) => a >= 0 && a < out.options.length && l.indexOf(a) === i).sort();
+        if (!arr.length) throw err_(n + 'กรุณาเลือกคำตอบที่ถูกอย่างน้อย 1 ข้อ');
+        out.multi = true; out.answer = arr;
+      } else {
+        const a = Number(q.answer); if (!(a >= 0 && a < out.options.length) || q.answer === '' || q.answer === null) throw err_(n + 'กรุณาเลือกคำตอบที่ถูกต้อง');
+        out.answer = a;
+      }
     } else if (type === 'tf') {
       if (['true', 'false'].indexOf(String(q.answer)) < 0) throw err_(n + 'กรุณาเลือกว่าข้อความ ถูก หรือ ผิด');
       out.answer = String(q.answer);
@@ -663,7 +1521,9 @@ function quizPub_(json) {
   if (!q) return '';
   q.questions = q.questions.map(x => {
     const o = { id: x.id, type: x.type, q: x.q, points: x.points };
-    if (x.type === 'mc') o.options = x.options;
+    ['image', 'link', 'files'].forEach(k => { if (x[k]) o[k] = x[k]; });
+    if (x.time) o.time = x.time;
+    if (x.type === 'mc') { o.options = x.options; if (x.om) o.om = x.om; if (x.multi) o.multi = true; }
     if (x.type === 'match') { o.left = x.pairs.map(p => p.l); o.right = x.pairs.map(p => p.r).slice().sort(); }
     if (x.type === 'text') o.auto = !!x.answer;
     return o;
@@ -676,7 +1536,10 @@ function gradeQuiz_(q, ans) {
   const scores = {}; let pending = false;
   q.questions.forEach(x => {
     const a = ans[x.id];
-    if (x.type === 'mc') scores[x.id] = String(a) === String(x.answer) ? x.points : 0;
+    if (x.type === 'mc' && x.multi) { // ถูกได้คะแนน · เลือกผิดหักคะแนน (ไม่ต่ำกว่า 0)
+      const sel = (Array.isArray(a) ? a : []).map(Number), right = sel.filter(v => x.answer.indexOf(v) >= 0).length, wrong = sel.length - right;
+      scores[x.id] = r2_(x.points * Math.max(0, right - wrong) / x.answer.length);
+    } else if (x.type === 'mc') scores[x.id] = String(a) === String(x.answer) ? x.points : 0;
     else if (x.type === 'tf') scores[x.id] = String(a) === x.answer ? x.points : 0;
     else if (x.type === 'match') { const m = a && typeof a === 'object' ? a : {}; const ok = x.pairs.filter((p, i) => norm_(m[i]) === norm_(p.r)).length; scores[x.id] = r2_(x.points * ok / x.pairs.length); }
     else if (x.answer) scores[x.id] = x.answer.split('|').map(norm_).filter(String).indexOf(norm_(a)) >= 0 ? x.points : 0;
@@ -688,6 +1551,7 @@ function cleanAnswers_(q, ans) {
   const o = {}; ans = ans && typeof ans === 'object' ? ans : {};
   q.questions.forEach(x => { const a = ans[x.id]; if (a === undefined || a === null || a === '') return;
     if (x.type === 'match') { const m = {}; Object.keys(a || {}).slice(0, 15).forEach(k => m[k] = str_(a[k], 300)); o[x.id] = m; }
+    else if (x.type === 'mc' && x.multi) o[x.id] = (Array.isArray(a) ? a : [a]).map(v => str_(v, 3)).slice(0, 10);
     else o[x.id] = str_(a, x.type === 'text' ? 5000 : 10); });
   return o;
 }
@@ -716,7 +1580,8 @@ function submitWork_(ctx, assignmentId, d) {
     let members = [];
     if (isGroup_(a) && Array.isArray(d.members)) {
       const ok = {}; groupCandidates_(ctx, a.id, '', '').forEach(x => ok[x.id] = 1);
-      members = d.members.map(String).filter((m, i, arr) => arr.indexOf(m) === i && m !== u.id).slice(0, 15);
+      members = d.members.map(String).filter((m, i, arr) => arr.indexOf(m) === i && m !== u.id);
+      const gmax = groupMax_(a); if (members.length + 1 > gmax) throw err_('กลุ่มนี้มีสมาชิกได้ไม่เกิน ' + gmax + ' คน (รวมตัวแทนกลุ่ม)');
       const bad = members.find(m => !ok[m] && !(s && members_(s).indexOf(m) >= 0));
       if (bad) throw err_(nameOf_(bad) + ' อยู่ในกลุ่มอื่นหรือส่งงานนี้แล้ว');
     }
@@ -731,15 +1596,21 @@ function submitWork_(ctx, assignmentId, d) {
       purge_(removed);
       if (added.length) notifyUsers_(added, 'คุณถูกเพิ่มเข้ากลุ่มงาน', u.fullName + ' เพิ่มคุณในกลุ่ม "' + a.title + '"', 'assignment:' + a.id);
       log_(u.id, 'edit_submission', a.id);
+      notifyUsers_(teachersOf_(a), 'นักเรียนแก้ไขงานที่ส่ง', u.fullName + ' แก้ไข "' + a.title + '"', 'grade:' + a.id + ':' + s.id);
       return subPub_(s, u.id);
     }
     const n = insert_('Submissions', Object.assign({ id: id_(), assignmentId: a.id, ownerId: u.id, text: text, files: files, driveLink: link,
       status: late ? 'late' : 'ontime', submittedAt: now_(), score: '', feedback: '', history: '[]', updatedAt: now_(), members: members }, qPatch));
     log_(u.id, 'submit', a.id);
     if (added.length) notifyUsers_(added, 'คุณถูกเพิ่มเข้ากลุ่มงาน', u.fullName + ' เพิ่มคุณในกลุ่ม "' + a.title + '"', 'assignment:' + a.id);
-    if (a.ownerId && a.ownerId !== u.id) notifyUsers_([a.ownerId], 'มีงานส่งใหม่', u.fullName + ' ส่ง "' + a.title + '"' + (late ? ' (ส่งช้า)' : ''), 'grade:' + a.id);
+    notifyUsers_(teachersOf_(a), 'มีงานส่งใหม่', u.fullName + ' ส่ง "' + a.title + '"' + (late ? ' (ส่งช้า)' : ''), 'grade:' + a.id + ':' + n.id);
     return subPub_(n, u.id);
   });
+}
+/** ครูที่ควรได้รับแจ้งเตือนงานส่ง: ผู้สร้างงาน + เจ้าของ/ครูร่วมของรายวิชา */
+function teachersOf_(a) {
+  const c = find_('Courses', a.courseId) || {}, ids = [a.ownerId, c.ownerId].concat(String(c.teachers || '').split(','));
+  return ids.filter((x, i, arr) => x && arr.indexOf(x) === i && allStaff_().some(t => t.id === x && t.status === 'active'));
 }
 function deleteSubmission_(ctx, assignmentId) {
   const a = find_('Assignments', assignmentId);
@@ -753,6 +1624,62 @@ function deleteSubmission_(ctx, assignmentId) {
     deleteWhere_('Submissions', x => x.id === s.id);
     log_(ctx.user.id, 'unsubmit', assignmentId);
     return true;
+  });
+}
+/** ครู: แก้ไขรายละเอียดงานที่นักเรียนส่ง (ข้อความ ลิงก์ ไฟล์ สมาชิกกลุ่ม) */
+function editSubmission_(ctx, subId, d) {
+  d = d || {};
+  return lock_(() => {
+    delete MEM_.Submissions;
+    const s = find_('Submissions', subId); if (!s) throw err_('ไม่พบงานที่ส่ง');
+    const a = find_('Assignments', s.assignmentId);
+    if (!a || !ownCourse_(ctx.user, a.courseId)) throw err_('คุณไม่มีสิทธิ์แก้ไขงานของรายวิชานี้', 'FORBIDDEN');
+    const patch = { updatedAt: now_() };
+    if (d.text !== undefined) patch.text = str_(d.text, 20000);
+    if (d.driveLink !== undefined) { const l = str_(d.driveLink, 500); if (l && !/^https?:\/\//.test(l)) throw err_('ลิงก์ไม่ถูกต้อง'); patch.driveLink = l; }
+    if (d.files !== undefined) { const f = cleanFiles_(d.files); purge_(fileIds_({ files: s.files }).filter(id => fileIds_({ files: f }).indexOf(id) < 0)); patch.files = f; }
+    if (d.members !== undefined && isGroup_(a)) {
+      const m = (Array.isArray(d.members) ? d.members : []).map(String).filter((x, i, l) => x && x !== s.ownerId && l.indexOf(x) === i);
+      if (m.length + 1 > groupMax_(a)) throw err_('กลุ่มนี้มีสมาชิกได้ไม่เกิน ' + groupMax_(a) + ' คน');
+      const other = rows_('Submissions').find(x => x.assignmentId === a.id && x.id !== s.id && m.some(id => inSub_(x, id)));
+      if (other) throw err_('มีสมาชิกที่อยู่ในกลุ่มอื่นแล้ว');
+      patch.members = m;
+    }
+    if (d.status !== undefined && ['ontime', 'late'].indexOf(d.status) >= 0) patch.status = d.status;
+    const hist = json_(s.history, []); hist.push({ at: s.updatedAt || s.submittedAt, text: s.text, files: json_(s.files, []).length, link: s.driveLink, by: 'teacher' }); patch.history = hist.slice(-20);
+    updateRow_('Submissions', s, patch);
+    log_(ctx.user.id, 'teacher_edit_submission', s.id);
+    return pub_(s);
+  });
+}
+/** ครู: ลบงานที่นักเรียนส่ง (ไฟล์ใน Drive ถูกลบด้วย) — นักเรียนส่งใหม่ได้ */
+function removeSubmission_(ctx, subId) {
+  return lock_(() => {
+    delete MEM_.Submissions;
+    const s = find_('Submissions', subId); if (!s) throw err_('ไม่พบงานที่ส่ง');
+    const a = find_('Assignments', s.assignmentId);
+    if (!a || !ownCourse_(ctx.user, a.courseId)) throw err_('คุณไม่มีสิทธิ์ลบงานของรายวิชานี้', 'FORBIDDEN');
+    purge_(fileIds_(s));
+    deleteWhere_('Submissions', x => x.id === s.id);
+    notifyUsers_([s.ownerId].concat(members_(s)), 'ครูลบงานที่ส่ง', 'งาน "' + a.title + '" ถูกลบ กรุณาส่งใหม่', 'assignment:' + a.id);
+    log_(ctx.user.id, 'teacher_remove_submission', s.id);
+    return true;
+  });
+}
+/** แอดมิน: เปลี่ยนชื่อระดับชั้น/ห้อง — อัปเดตนักเรียนในชั้น/ห้องนั้นให้ด้วย */
+function renameClass_(ctx, d) {
+  d = d || {};
+  const og = str_(d.grade, 30), orr = str_(d.room, 30), ng = cleanSeg_(str_(d.newGrade, 30)), nr = cleanSeg_(str_(d.newRoom, 30));
+  if (!og || !ng) throw err_('กรุณาระบุระดับชั้น');
+  return lock_(() => {
+    delete MEM_.Users; delete MEM_.Classes;
+    let nu = 0;
+    rows_('Users').forEach(u => { if (u.role === 'student' && u.grade === og && (d.room === undefined || u.room === orr)) { updateRow_('Users', u, d.room === undefined ? { grade: ng } : { grade: ng, room: nr }); nu++; } });
+    rows_('Classes').forEach(c => { if (c.grade === og && (d.room === undefined || (c.room || '') === orr)) updateRow_('Classes', c, d.room === undefined ? { grade: ng } : { grade: ng, room: nr }); });
+    // รวมรายการซ้ำหลังเปลี่ยนชื่อ
+    const seen = {}; deleteWhere_('Classes', c => { const k = c.grade + '|' + (c.room || ''); if (seen[k]) return true; seen[k] = 1; return false; });
+    log_(ctx.user.id, 'rename_class', og + '/' + orr + ' → ' + ng + '/' + nr);
+    return { students: nu };
   });
 }
 function listAnnouncements_(ctx) {
@@ -819,9 +1746,10 @@ function folderFor_(user, path) {
     segs = segs[0] === 'รูปภาพ' ? ['รูปภาพ', 'โปรไฟล์'] : [types.indexOf(segs[0]) >= 0 ? segs[0] : 'งานอื่น ๆ', 'งานที่นักเรียนส่ง'];
   }
   if (!segs.length) segs = ['ไฟล์ทั่วไป'];
-  const key = 'fd_' + driveId_() + '_' + segs.join('/'), cached = cache_().get(key);
+  const root = segs[0] === 'Backups' || (segs[0] === 'รูปภาพ' && /โปรไฟล์|โลโก้/.test(segs[1] || '')) ? coreDriveId_() : driveId_(); // ไฟล์ส่วนกลางอยู่โฟลเดอร์หลักเสมอ
+  const key = 'fd_' + root + '_' + segs.join('/'), cached = cache_().get(key);
   if (cached) { try { return DriveApp.getFolderById(cached); } catch (e) {} }
-  let f = DriveApp.getFolderById(driveId_());
+  let f = DriveApp.getFolderById(root);
   segs.forEach(s => { const it = f.getFoldersByName(s); f = it.hasNext() ? it.next() : f.createFolder(s); });
   cache_().put(key, f.getId(), 21600);
   return f;
@@ -833,7 +1761,7 @@ function checkFile_(name, size) {
   if (size > MAX_UPLOAD_MB * 1048576) throw err_('ไฟล์ใหญ่เกิน ' + (MAX_UPLOAD_MB / 1024) + ' GB');
 }
 function share_(file) {
-  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); return true; } catch (e) { return false; } // Workspace บางแห่งห้ามแชร์สาธารณะ
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); return true; } catch (e) { try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); return true; } catch (e2) { return false; } } // Workspace บางแห่งห้ามแชร์สาธารณะ
 }
 function fileOut_(id, name, mime, size, shared) {
   return { id: id, name: name, url: 'https://drive.google.com/file/d/' + id + '/view', mime: mime, size: size, shared: shared,
@@ -901,25 +1829,27 @@ function uploadFinish_(ctx, uploadId, fileId) {
   return fileOut_(file.getId(), s.name, file.getMimeType() || s.mime, file.getSize() || s.size, shared);
 }
 /* ---------- ลบไฟล์ใน Drive อัตโนมัติ (เฉพาะไฟล์ที่ระบบอัปโหลดเอง: description ขึ้นต้น "cp:") ---------- */
-function driveIdOf_(url) { const m = String(url || '').match(/(?:\/d\/|[?&]id=)([-\w]{20,})/); return m ? m[1] : ''; }
+function driveIdOf_(url) { const m = String(url || '').match(/(?:\/d\/|[?&]id=|^drive:)([-\w]{20,})/); return m ? m[1] : ''; }
 function fileIds_(row) {
   const ids = [];
   ['attachments', 'files'].forEach(k => { if (row[k]) json_(row[k], []).forEach(f => { const i = (f && (f.id || driveIdOf_(f.url))) || ''; if (i) ids.push(i); }); });
   ['cover', 'image', 'avatar', 'videoUrl'].forEach(k => { const i = driveIdOf_(row[k]); if (i) ids.push(i); });
   return ids;
 }
-function purge_(ids, onlyOwner) {
+/** v7.0 ลบไฟล์อย่างปลอดภัย: เก็บรายการไว้ แล้วตรวจหลังบันทึกเสร็จ (flushPurge_) — ถ้ายังมีข้อมูลอื่นอ้างถึงไฟล์ (เช่น รายวิชาที่ดึงไปใช้อีกภาคเรียน) จะไม่ลบ
+ *  และย้ายลงถังขยะแทนการลบถาวร (กู้คืนได้ 30 วันด้วยปุ่ม "ตรวจสอบ/ซ่อมไฟล์") */
+function purge_(ids, onlyOwner) { const q = MEM_._purge || (MEM_._purge = []); (ids || []).filter(Boolean).forEach(i => q.push([String(i), onlyOwner || ''])); }
+function flushPurge_() {
+  const q = MEM_._purge; if (!q || !q.length) return; MEM_._purge = [];
+  const T = ['Courses', 'Lessons', 'Assignments', 'Submissions', 'Announcements', 'ExamPapers', 'Events', 'ChatMessages', 'Users', 'QrCodes'];
+  let blob = null; const refs = () => blob !== null ? blob : (blob = T.map(t => { try { delete MEM_[t]; return JSON.stringify(rows_(t)); } catch (e) { return ''; } }).join('\n') + (() => { try { return JSON.stringify(cfg_()); } catch (e) { return ''; } })());
+  let other = null; const otherRefs = () => { if (other !== null) return other; other = ''; const t0 = Date.now(), cur = termDb_();
+    try { const keys = Object.keys(dbMap_()).concat(cur.sheetId ? ['main'] : []); keys.forEach(k => { if (Date.now() - t0 > 15000 || (k !== 'main' && dbMap_()[k].sheetId === cur.sheetId)) return;
+      try { other += withTerm_(k, () => ['Courses', 'Lessons', 'Assignments', 'Announcements'].map(t => JSON.stringify(rows_(t))).join('\n')); } catch (e) {} }); } catch (e) {} return other; }; // ข้อมูลภาคเรียนอื่นที่อาจใช้ไฟล์ร่วมกัน
   const seen = {};
-  (ids || []).filter(Boolean).forEach(id => {
-    if (seen[id]) return; seen[id] = 1;
-    try {
-      const f = DriveApp.getFileById(id), d = String(f.getDescription() || '');
-      if (d.indexOf('cp:') !== 0 || (onlyOwner && d !== 'cp:' + onlyOwner)) return;
-      const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + id + '?supportsAllDrives=true', { method: 'delete', muteHttpExceptions: true,
-        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
-      if (r.getResponseCode() >= 300) f.setTrashed(true);
-    } catch (e) {}
-  });
+  q.forEach(([id, own]) => { if (seen[id]) return; seen[id] = 1;
+    try { if (refs().indexOf(id) >= 0 || (!own && otherRefs().indexOf(id) >= 0)) return; const f = DriveApp.getFileById(id), d = String(f.getDescription() || '');
+      if (d.indexOf('cp:') !== 0 || (own && d !== 'cp:' + own)) return; f.setTrashed(true); } catch (e) {} });
 }
 function purgeRows_(name, pred) { const ids = []; rows_(name).filter(pred).forEach(r => fileIds_(r).forEach(i => ids.push(i))); purge_(ids); }
 /** ไฟล์ที่อัปโหลดในฟอร์มแต่ไม่ได้บันทึก (กดยกเลิก/ลบออกก่อนบันทึก) */
@@ -957,14 +1887,14 @@ function rowOwned_(u, entity, r) {
   if (isAdmin_(u)) return true;
   if (entity === 'Classes' || entity === 'Categories') return true;
   if (entity === 'Courses') return teaches_(u, r);
-  if (entity === 'Announcements') return r.courseId ? ownCourse_(u, r.courseId) : r.ownerId === u.id;
+  if (entity === 'Announcements') return r.courseId ? String(r.courseId).split(',').every(c => ownCourse_(u, c)) : r.ownerId === u.id;
   return ownCourse_(u, r.courseId);
 }
 function list_(ctx, entity) {
   if (!EDITABLE[entity]) throw err_('ไม่รู้จักตาราง ' + entity);
   if (entity === 'Classes') return classSummary_(ctx).classes;
   const users = {}; if (entity === 'Courses') rows_('Users').forEach(u => users[u.id] = u.prefix + u.fullName);
-  return rows_(entity).filter(r => rowOwned_(ctx.user, entity, r)).map(r => { const o = pub_(r); if (entity === 'Courses') o.ownerName = users[r.ownerId] || ''; return o; }).sort(byOrder_);
+  return rows_(entity).filter(r => rowOwned_(ctx.user, entity, r)).map(r => { const o = pub_(r); if (entity === 'Courses') { o.ownerName = users[r.ownerId] || ''; o.area = catArea_(r.category); } return o; }).sort(byOrder_);
 }
 /** ชั้นเรียน/ห้อง: รวมจากข้อมูลผู้ใช้จริง (นับจำนวนนักเรียน) + เพิ่มรายการที่ยังไม่มีในชีต Classes ให้อัตโนมัติ */
 function classSummary_(ctx) {
@@ -988,10 +1918,12 @@ function save_(ctx, entity, obj) {
   if (entity === 'Classes' && !isAdmin_(me)) throw err_('เฉพาะผู้ดูแลระบบจัดการชั้นเรียนได้', 'FORBIDDEN');
   const data = {};
   EDITABLE[entity].forEach(k => { if (obj[k] !== undefined) data[k] = typeof obj[k] === 'object' ? obj[k] : str_(obj[k], k === 'description' || k === 'body' ? 20000 : (k === 'cover' || k === 'image' ? 48000 : k === 'quiz' ? 45000 : 2000)); });
+  if (data.groupMax !== undefined) { const n = Math.floor(Number(data.groupMax)); if (data.groupMax !== '' && !(n >= 2 && n <= 50)) throw err_('จำนวนสมาชิกต่อกลุ่มต้องอยู่ระหว่าง 2–50 คน'); data.groupMax = data.groupMax === '' ? '' : String(n); }
+  if (entity === 'Announcements' && data.courseId !== undefined) data.courseId = String(data.courseId).split(',').map(x => x.trim()).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 30).join(',');
   if (data.quiz !== undefined) { const q = quiz_(data.quiz); data.quiz = q ? JSON.stringify(q) : ''; if (q && q.total > 0) data.maxScore = String(q.total); }
   if (!isAdmin_(me)) {
     delete data.ownerId;
-    if (data.courseId && !ownCourse_(me, data.courseId)) throw err_('คุณไม่ใช่ครูผู้สอนของรายวิชานี้', 'FORBIDDEN');
+    if (data.courseId && String(data.courseId).split(',').some(c => !ownCourse_(me, c))) throw err_('คุณไม่ใช่ครูผู้สอนของรายวิชานี้', 'FORBIDDEN');
     if (obj.id) { const old = find_(entity, obj.id); if (old && !rowOwned_(me, entity, old)) throw err_('คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้', 'FORBIDDEN'); }
     if (entity === 'Courses' && obj.id) { const old = find_('Courses', obj.id); if (old && old.ownerId !== me.id) delete data.teachers; } // ครูร่วมสอนแก้รายชื่อครูไม่ได้
   } else if (entity === 'Courses' && data.ownerId === '') delete data.ownerId;
@@ -1003,7 +1935,7 @@ function save_(ctx, entity, obj) {
   if (data.maxScore !== undefined && !(Number(data.maxScore) > 0)) throw err_('คะแนนเต็มต้องมากกว่า 0');
   ['dueAt', 'publishAt', 'closeAt'].forEach(k => { if (data[k]) data[k] = dt_(data[k]); });
   if (data.publishAt && data.closeAt && data.closeAt <= data.publishAt) throw err_('วันปิดการเข้าถึงต้องหลังวันเผยแพร่');
-  if (data.courseId && !find_('Courses', data.courseId)) throw err_('ไม่พบรายวิชา');
+  if (data.courseId && String(data.courseId).split(',').some(c => !find_('Courses', c))) throw err_('ไม่พบรายวิชา');
   if (entity === 'Courses' && data.teachers !== undefined) {
     data.teachers = String(Array.isArray(data.teachers) ? data.teachers.join(',') : data.teachers).split(',').map(x => x.trim())
       .filter((x, i, a) => x && a.indexOf(x) === i && staff_(find_('Users', x) || {})).slice(0, 20).join(',');
@@ -1024,7 +1956,7 @@ function save_(ctx, entity, obj) {
       log_(ctx.user.id, 'create_' + entity, row.id);
       if (entity === 'Lessons' && !(row.publishAt && row.publishAt > now_())) broadcast_(studentsFor_('', '', row.courseId), 'บทเรียนใหม่: ' + row.title, find_('Courses', row.courseId).name, 'lesson:' + row.id);
       if (entity === 'Assignments') broadcast_(studentsFor_(row.grade, row.room, row.courseId), row.type + 'ใหม่: ' + row.title, 'กำหนดส่ง ' + row.dueAt.replace('T', ' ').slice(0, 16), 'assignment:' + row.id);
-      if (entity === 'Announcements') broadcast_(studentsFor_(row.grade, row.room, row.courseId), (row.type || 'ประกาศ') + ': ' + row.title, str_(row.body, 200), 'announcement:' + row.id);
+      if (entity === 'Announcements') broadcast_(row.courseId ? (() => { const seen = {}, out = []; row.courseId.split(',').forEach(c => studentsFor_(row.grade, row.room, c).forEach(x => { if (!seen[x.id]) { seen[x.id] = 1; out.push(x); } })); return out; })() : studentsFor_(row.grade, row.room, ''), (row.type || 'ประกาศ') + ': ' + row.title, str_(row.body, 200), 'announcement:' + row.id);
     }
     return pub_(row);
   });
@@ -1041,6 +1973,7 @@ function remove_(ctx, entity, id) {
     const counts = {};
     if (entity === 'Courses') {
       const asg = rows_('Assignments').filter(a => a.courseId === id).map(a => a.id);
+      try { const lk = {}; asg.forEach(x => lk['assignment:' + x] = 1); rows_('Lessons').filter(l => l.courseId === id).forEach(l => lk['lesson:' + l.id] = 1); deleteWhere_('Notifications', n => !!lk[n.link]); } catch (e) {}
       purgeRows_('Submissions', s => asg.indexOf(s.assignmentId) >= 0); purgeRows_('Assignments', a => a.courseId === id); purgeRows_('Lessons', l => l.courseId === id);
       counts.Submissions = deleteWhere_('Submissions', s => asg.indexOf(s.assignmentId) >= 0);
       counts.Assignments = deleteWhere_('Assignments', a => a.courseId === id);
@@ -1048,6 +1981,11 @@ function remove_(ctx, entity, id) {
       counts.Lessons = deleteWhere_('Lessons', l => l.courseId === id);
     }
     if (entity === 'Lessons') counts.Progress = deleteWhere_('Progress', p => p.lessonId === id);
+    if (entity === 'Lessons' || entity === 'Assignments') { try { const links = {}; // v6.9 ลบบทเรียน/งาน/รายวิชา → ลบการแจ้งเตือนของนักเรียนด้วย
+        if (entity === 'Lessons') links['lesson:' + id] = 1; if (entity === 'Assignments') links['assignment:' + id] = 1;
+        deleteWhere_('Notifications', n => !!links[n.link]); } catch (e) {} }
+    if (entity === 'Announcements') { try { const evs = {}; rows_('Events').forEach(ev => { if (ev.annId === id || (row.type === 'กิจกรรม' && '📅 ' + ev.title === row.title && ev.ownerId === row.ownerId)) evs['calendar:' + ev.id] = 1; }); // v6.7 ประกาศจากกิจกรรม → ลบการแจ้งเตือนของกิจกรรมด้วย
+      counts.Notifications = deleteWhere_('Notifications', n => n.link === 'announcement:' + id || !!evs[n.link]); } catch (e) {} } // v6.6 ลบการแจ้งเตือนของประกาศนี้
     if (entity === 'Assignments') { purgeRows_('Submissions', s => s.assignmentId === id); counts.Submissions = deleteWhere_('Submissions', s => s.assignmentId === id); }
     purge_(fileIds_(row));
     deleteWhere_(entity, r => r.id === id);
@@ -1062,16 +2000,58 @@ function listUsers_() {
   return rows_('Users').map(pub_).sort((a, b) => (r[a.role] - r[b.role]) || String(b.acadYear).localeCompare(String(a.acadYear)) || String(a.grade).localeCompare(String(b.grade))
     || (Number(a.room) || 0) - (Number(b.room) || 0) || (Number(a.classNo) || 999) - (Number(b.classNo) || 999) || String(a.studentCode).localeCompare(String(b.studentCode)));
 }
+/** ให้/ถอนสิทธิ์ผู้ดูแลระบบร่วมแก่ครู (เฉพาะผู้ดูแลระบบหลัก) */
+function setCoAdmin_(ctx, id, on, mode) {
+  if (!ownerAdmin_(ctx.user)) throw err_('เฉพาะผู้ดูแลระบบหลัก (admin) เท่านั้น', 'FORBIDDEN');
+  return lock_(() => {
+    const u = find_('Users', id);
+    if (!u || u.role !== 'teacher' || u.id === ctx.user.id) throw err_('กำหนดได้เฉพาะครูผู้สอน');
+    // mode 'separate' = ผู้ดูแลระบบคนใหม่ ใช้ฐานข้อมูลของตนเอง (ต้องตั้ง Google Sheet + Drive ใหม่) — ข้อมูลทั้งหมดแยกจากเดิม
+    const sep = !!on && mode === 'separate';
+    const patch = { coAdmin: on ? 'true' : '', updatedAt: now_() };
+    if (sep) patch.tenant = u.id; else if (!on && u.tenant === u.id) patch.tenant = tenant_().id;
+    updateRow_('Users', u, patch);
+    killSessions_(u.id);
+    log_(ctx.user.id, 'co_admin', { id: id, on: !!on, mode: sep ? 'separate' : 'shared' });
+    return pub_(u);
+  });
+}
+/** นักเรียน: ผู้ดูแลระบบ + ครูที่สอนรายวิชาของตน (รูป + ชื่อ เท่านั้น) */
+function myTeacherList_(u) {
+  const users = rows_('Users'), courses = rows_('Courses').filter(c => courseOk_(u, c)), out = [], seen = {};
+  const add = (x, subj) => { if (!x || x.status !== 'active' || !staff_(x)) return; if (!seen[x.id]) { seen[x.id] = { id: x.id, name: x.prefix + x.fullName, avatar: x.avatar || '', role: isAdmin_(x) ? 'admin' : 'teacher', subjects: [] }; out.push(seen[x.id]); }
+    if (subj && seen[x.id].subjects.indexOf(subj) < 0) seen[x.id].subjects.push(subj); };
+  courses.forEach(c => [c.ownerId].concat(String(c.teachers || '').split(',')).filter(Boolean).forEach(id => add(users.find(x => x.id === id), (c.code ? c.code + ' ' : '') + c.name)));
+  users.filter(x => isAdmin_(x)).forEach(x => add(x, ''));
+  return out.sort((a, b) => (a.role === 'admin') - (b.role === 'admin'));
+}
+function myTeachers_(ctx) { return myTeacherList_(ctx.user); }
+/** ช่องทางการติดต่อของครู/ผู้ดูแลระบบ — นักเรียนต้องยืนยันรหัสนักเรียนอีกครั้ง */
+function staffContact_(ctx, staffId, code) {
+  const u = ctx.user;
+  if (u.role === 'student') {
+    const done = throttle_('sc_' + u.id, 5, 10);
+    if (str_(code, 5) !== u.studentCode) { done(); throw err_('รหัสนักเรียนไม่ถูกต้อง'); }
+    if (!myTeacherList_(u).some(t => t.id === staffId)) throw err_('ไม่พบข้อมูล', 'FORBIDDEN');
+  } else if (!staff_(u)) throw err_('ไม่มีสิทธิ์', 'FORBIDDEN');
+  const t = find_('Users', staffId);
+  if (!t || !staff_(t)) throw err_('ไม่พบข้อมูล');
+  return { name: t.prefix + t.fullName, email: t.email || '', contacts: json_(t.contacts, []) };
+}
 function listTeachers_() { return rows_('Users').filter(u => staff_(u) && u.status === 'active').map(u => ({ id: u.id, name: u.prefix + u.fullName, role: u.role })); }
 function acadYear_(v) { v = str_(v, 4); if (v && !/^25\d\d$/.test(v)) throw err_('ปีการศึกษาต้องเป็น พ.ศ. 4 หลัก เช่น 2569'); return v; }
 function saveUser_(ctx, d) {
   d = d || {};
   return lock_(() => {
-    const isNew = !d.id, u = isNew ? null : find_('Users', d.id);
+    const isNew = !d.id, u = isNew ? null : find_('Users', d.id), adm = isAdmin_(ctx.user);
     if (!isNew && !u) throw err_('ไม่พบผู้ใช้');
-    const role = isNew ? (d.role === 'teacher' || d.role === 'admin' ? 'teacher' : 'student') : u.role;
+    const role = isNew ? (adm && (d.role === 'teacher' || d.role === 'admin') ? 'teacher' : 'student') : u.role;
+    if (!adm && role !== 'student') throw err_('ครูผู้สอนเพิ่ม/แก้ไขได้เฉพาะข้อมูลนักเรียน', 'FORBIDDEN');
+    if (d.contacts !== undefined) d.contacts = contacts_(d.contacts);
     const patch = { updatedAt: now_() };
-    ['prefix', 'fullName', 'birthDate', 'grade', 'room', 'email', 'nickname'].forEach(k => { if (d[k] !== undefined) patch[k] = str_(d[k], 100); });
+    ['prefix', 'fullName', 'birthDate', 'grade', 'room', 'email', 'nickname', 'position', 'dept'].forEach(k => { if (d[k] !== undefined) patch[k] = str_(d[k], 100); });
+    if (d.contacts !== undefined) patch.contacts = d.contacts;
+    if (d.avatar !== undefined) { if (d.avatar && !imgOk_(d.avatar)) throw err_('รูปโปรไฟล์ไม่ถูกต้องหรือใหญ่เกินไป'); patch.avatar = d.avatar; if (!isNew && u.avatar && u.avatar !== d.avatar) purge_([driveIdOf_(u.avatar)]); } // v7.4 ครู/แอดมินถ่าย/อัปโหลดรูปนักเรียน
     if (d.classNo !== undefined) patch.classNo = classNo_(d.classNo);
     if (d.acadYear !== undefined) patch.acadYear = acadYear_(d.acadYear);
     if (d.status !== undefined) {
@@ -1098,6 +2078,7 @@ function saveUser_(ctx, d) {
     }
     if (!String(patch.fullName || (u && u.fullName) || '').trim()) throw err_('กรุณากรอกชื่อ-สกุล');
     let row;
+    if (isNew && role !== 'student') patch.tenant = tenant_().id; // ครูที่เพิ่มอยู่ในฐานข้อมูลของผู้ดูแลระบบที่เพิ่ม
     if (isNew) row = insert_('Users', Object.assign({ id: id_(), role: role, status: 'active', createdAt: now_() }, patch));
     else { row = updateRow_('Users', u, patch); if (patch.studentCode || patch.passHash || patch.status === 'disabled') killSessions_(u.id); }
     log_(ctx.user.id, isNew ? 'create_user' : 'update_user', row.id);
@@ -1162,7 +2143,33 @@ function deleteUser_(ctx, id) {
     return counts;
   });
 }
+/** ลบนักเรียนหลายคนพร้อมกัน: {ids:[...]} หรือ {all:true} หรือ {grade, room} — ลบงานที่ส่ง/ความก้าวหน้า/การแจ้งเตือนด้วย */
+function deleteUsers_(ctx, d) {
+  d = d || {};
+  return lock_(() => {
+    const ids = {};
+    rows_('Users').forEach(u => { if (u.role !== 'student') return;
+      if (d.all === true || (Array.isArray(d.ids) && d.ids.indexOf(u.id) >= 0) || (d.grade && u.grade === String(d.grade) && (d.room === undefined || d.room === null || String(d.room) === '*' || (u.room || '') === String(d.room)))) ids[u.id] = u; });
+    const list = Object.keys(ids); if (!list.length) throw err_('ไม่พบนักเรียนที่เลือก');
+    if (d.confirm !== (Array.isArray(d.ids) ? d.ids.length : list.length)) throw err_('จำนวนที่ยืนยันไม่ตรงกับจำนวนนักเรียน (' + list.length + ' คน)', 'CONFIRM');
+    const has = x => !!ids[x];
+    const cache = CacheService.getScriptCache(); rows_('Sessions').filter(x => has(x.userId)).forEach(x => cache.remove('s_' + x.tokenHash)); deleteWhere_('Sessions', x => has(x.userId));
+    purgeRows_('Submissions', x => has(x.ownerId)); purge_([].concat.apply([], list.map(id => fileIds_(ids[id]))));
+    const counts = { Users: list.length, Submissions: deleteWhere_('Submissions', x => has(x.ownerId)), Progress: deleteWhere_('Progress', x => has(x.ownerId)),
+      Notifications: deleteWhere_('Notifications', x => has(x.ownerId)) };
+    deleteWhere_('Users', x => has(x.id));
+    log_(ctx.user.id, 'delete_users', { scope: d.all ? 'all' : d.grade ? d.grade + '/' + (d.room || '*') : 'selected', cascade: counts });
+    return counts;
+  });
+}
 /** สลับบทบาท ครูผู้สอน ↔ นักเรียน (ผู้ดูแลระบบมีคนเดียว เปลี่ยนไม่ได้) */
+/** แก้บัญชี — ถ้าบทบาทเปลี่ยนแล้วต้องย้ายไฟล์ (ครู = ไฟล์หลัก, นักเรียน = ฐานข้อมูล/ภาคเรียน) ให้ย้ายแถว */
+function patchUser_(u, patch) {
+  const nu = Object.assign({}, u, patch), from = u._db || partOf_('Users', u), to = partOf_('Users', nu);
+  if (from === to || ssPart_(from).getId() === ssPart_(to).getId()) return updateRow_('Users', u, patch);
+  const id = u.id; deleteWhere_('Users', x => x.id === id && (x._db || partOf_('Users', x)) === from);
+  delete nu._r; delete nu._db; return insert_('Users', nu);
+}
 function setRole_(ctx, id, role, extra) {
   extra = extra || {};
   if (role === 'admin') role = 'teacher';
@@ -1177,17 +2184,17 @@ function setRole_(ctx, id, role, extra) {
       if (userTaken_(un, id)) throw err_('Username นี้ถูกใช้แล้ว');
       if (pw.length < 6) throw err_('รหัสผ่านอย่างน้อย 6 ตัว');
       const salt = id_();
-      updateRow_('Users', u, { role: 'teacher', username: un, passSalt: salt, passHash: hashPw_(pw, salt), mustChangePassword: 'true', updatedAt: now_() });
+      patchUser_(u, { role: 'teacher', username: un, passSalt: salt, passHash: hashPw_(pw, salt), mustChangePassword: 'true', tenant: tenant_().id, updatedAt: now_() });
     } else if (role === 'student') {
       if (u.id === ctx.user.id) throw err_('ลดสิทธิ์บัญชีที่กำลังใช้งานอยู่ไม่ได้');
       const code = str_(extra.studentCode || u.studentCode, 5);
       if (!/^\d{5}$/.test(code)) throw err_('กรุณากำหนดรหัสนักเรียน 5 หลัก');
       if (codeTaken_(code, id)) throw err_('รหัสนักเรียนนี้ถูกใช้แล้ว');
-      updateRow_('Users', u, { role: 'student', studentCode: code, updatedAt: now_() });
+      patchUser_(u, { role: 'student', studentCode: code, coAdmin: '', updatedAt: now_() });
     } else throw err_('สิทธิ์ไม่ถูกต้อง');
     killSessions_(id);
     log_(ctx.user.id, 'set_role', { id: id, role: role });
-    return pub_(u);
+    return pub_(find_('Users', id) || u);
   });
 }
 function changeCredentials_(ctx, d) {
@@ -1257,23 +2264,41 @@ function myStudents_(u) {
   const cs = rows_('Courses').filter(c => teaches_(u, c));
   return studs.filter(x => cs.some(c => inList_(c.grade, x.grade) && inList_(c.room, x.room)));
 }
-function adminDashboard_(ctx) {
-  const me = ctx.user, admin = isAdmin_(me), users = rows_('Users'), d = days_(14);
+/** ช่วงวันที่ของภาคเรียน (ค.ศ.) — ภาค 1: 16 พ.ค.–20 ต.ค. · ภาค 2: 21 ต.ค.–15 พ.ค. ปีถัดไป */
+function termSpan_(t) { const y = Number(t.year) - 543; return t.term === '1' ? [y + '-05-16', y + '-10-20'] : [y + '-10-21', (y + 1) + '-05-15']; }
+function termKeyOf_(v) { const d = v ? new Date(String(v).replace(' ', 'T')) : null; const t = term_(d && !isNaN(d) ? d : new Date()); return t.year + '/' + t.term; }
+function adminDashboard_(ctx, view) {
+  const me = ctx.user, admin = isAdmin_(me), users = rows_('Users');
+  const cur = term_(), vt = view && /^25\d\d$/.test(String(view.year)) && /^[12]$/.test(String(view.term)) ? { year: String(view.year), term: String(view.term) } : null;
+  const past = vt && (vt.year + '/' + vt.term) !== (cur.year + '/' + cur.term), key = vt ? vt.year + '/' + vt.term : '';
+  let d = days_(7);
+  if (past) { const end = new Date(termSpan_(vt)[1] + 'T12:00:00'); d = []; for (let i = 6; i >= 0; i--) d.push(Utilities.formatDate(new Date(end.getTime() - i * 864e5), TZ, 'yyyy-MM-dd')); }
   const count = (list, field) => d.map(day => list.filter(x => String(x[field]).slice(0, 10) === day).length);
-  const courses = rows_('Courses').filter(c => courseOk_(me, c)), cid = {}; courses.forEach(c => cid[c.id] = 1);
-  const asg = rows_('Assignments').filter(a => cid[a.courseId]), aid = {}; asg.forEach(a => aid[a.id] = 1);
+  const cIn = c => !vt || (c.acadYear ? (c.term ? c.acadYear + '/' + c.term === key : String(c.acadYear) === vt.year) : (!past || termKeyOf_(c.createdAt) === key));
+  const aIn = a => !vt || termKeyOf_(a.createdAt) === key || (a.dueAt && termKeyOf_(a.dueAt) === key);
+  const courses = rows_('Courses').filter(c => courseOk_(me, c) && cIn(c)), cid = {}; courses.forEach(c => cid[c.id] = 1);
+  const asg = rows_('Assignments').filter(a => cid[a.courseId] && aIn(a)), aid = {}; asg.forEach(a => aid[a.id] = 1);
   const subs = rows_('Submissions').filter(s => aid[s.assignmentId]);
-  const studs = myStudents_(me), sid = {}; studs.forEach(u => sid[u.id] = 1);
+  const studs = myStudents_(me).filter(u => !vt || (u.acadYear ? String(u.acadYear) === vt.year : !past)), sid = {}; studs.forEach(u => sid[u.id] = 1);
   const lessons = rows_('Lessons').filter(l => cid[l.courseId]), lid = {}; lessons.forEach(l => lid[l.id] = 1);
   const logs = rows_('AuditLog').filter(l => admin || sid[l.userId] || l.userId === me.id);
   return {
-    role: me.role, term: term_(),
+    role: me.role, term: cur, view: vt, past: !!past,
     cards: { announcements: rows_('Announcements').filter(a => rowOwned_(me, 'Announcements', a)).length, courses: courses.length, lessons: lessons.length, students: studs.length,
       ungraded: subs.filter(s => s.score === '').length, assignments: asg.length, pendingUsers: admin ? users.filter(u => u.status === 'pending').length : 0,
       teachers: admin ? users.filter(u => u.role === 'teacher').length : 0 },
     days: d, logins: count(logs.filter(l => l.action === 'login'), 'createdAt'), views: count(logs.filter(l => l.action === 'view_lesson' && (admin || lid[l.detail])), 'createdAt'),
     submissions: count(subs, 'submittedAt'),
+    sub7: (() => { // v6.0 สถานะการส่งงานในช่วง 7 วัน (งานที่ครบกำหนดในช่วงนี้ + งานที่ส่งเข้ามาในช่วงนี้)
+      const d0 = d[0], d1 = d[d.length - 1], inW = v => { const x = String(v || '').slice(0, 10); return x >= d0 && x <= d1; };
+      const sw = subs.filter(s => inW(s.submittedAt)), o = { graded: 0, ontime: 0, late: 0, missing: 0 };
+      sw.forEach(s => { if (s.score !== '') o.graded++; else if (s.status === 'late') o.late++; else o.ontime++; });
+      asg.filter(a => inW(a.dueAt)).forEach(a => { let st = []; try { st = studentsFor_(a.grade, a.room, a.courseId); } catch (e) {}
+        const got = {}; subs.filter(s => s.assignmentId === a.id).forEach(s => [s.ownerId].concat(members_(s)).forEach(id => got[id] = 1));
+        o.missing += st.filter(u => !got[u.id]).length; });
+      return o; })(),
     status: { ontime: subs.filter(s => s.status === 'ontime').length, late: subs.filter(s => s.status === 'late').length, graded: subs.filter(s => s.score !== '').length },
+    attToday: (() => { try { const a = attSummary_(ctx, ''); return { present: a.day.present + a.day.late, late: a.day.late, absent: a.day.absent + a.day.skip, sessions: a.sessions, day: a.day }; } catch (e) { return null; } })(),
     recent: logs.slice(-10).reverse().map(l => ({ action: l.action, at: l.createdAt, user: (find_('Users', l.userId) || {}).fullName || '-' }))
   };
 }
@@ -1286,7 +2311,8 @@ function report_(ctx, type, f) {
   const logs = rows_('AuditLog');
   if (type === 'attendance') {
     return { title: 'รายงานการเข้าเรียน (การเข้าสู่ระบบ)', headers: ['รหัส', 'ชื่อ-สกุล', 'ชั้น/ห้อง', 'จำนวนครั้งที่เข้าระบบ', 'เข้าล่าสุด'],
-      rows: users.map(u => { const l = logs.filter(x => x.userId === u.id && x.action === 'login'); return [u.studentCode, name(u), u.grade + '/' + u.room, l.length, l.length ? l[l.length - 1].createdAt : (u.lastLoginAt || '-')]; }) };
+      rows: users.map(u => { const l = logs.filter(x => x.userId === u.id && x.action === 'login'); return [u.studentCode, name(u), u.grade + '/' + u.room, l.length, l.length ? l[l.length - 1].createdAt : (u.lastLoginAt || '-')]; })
+        .sort((a, b) => String(b[4] === '-' ? '' : b[4]).localeCompare(String(a[4] === '-' ? '' : a[4]))) }; // เข้าล่าสุดก่อน
   }
   if (type === 'views') {
     const lessons = rows_('Lessons').filter(l => cids.indexOf(l.courseId) >= 0), prog = rows_('Progress');
@@ -1320,7 +2346,7 @@ function auditLog_(ctx, f) {
   const q = str_(f.q, 50).toLowerCase(), users = {}; rows_('Users').forEach(u => users[u.id] = u.fullName);
   const list = rows_('AuditLog').slice().reverse().map(l => ({ at: l.createdAt, user: users[l.userId] || l.userId, action: l.action, detail: l.detail }))
     .filter(l => !q || (l.user + l.action + l.detail).toLowerCase().indexOf(q) >= 0);
-  const page = Math.max(1, Number(f.page) || 1), size = 50;
+  const page = Math.max(1, Number(f.page) || 1), size = 30;
   return { total: list.length, page: page, pages: Math.ceil(list.length / size), rows: list.slice((page - 1) * size, page * size) };
 }
 
@@ -1353,13 +2379,21 @@ function chatTitle_(me, r, users) {
   return { title: userName_(other), sub: other ? (other.role === 'student' ? 'นักเรียน ' + (other.grade || '') + (other.room ? '/' + other.room : '') : other.role === 'admin' ? 'ผู้ดูแลระบบ' : 'ครูผู้สอน') : '', otherRole: other ? other.role : '' };
 }
 function readsOf_(uid) { const m = {}; rows_('ChatReads').forEach(r => { if (r.userId === uid) m[r.roomId] = r.at; }); return m; }
+function readRows_(uid) { const m = {}; rows_('ChatReads').forEach(r => { if (r.userId === uid) m[r.roomId] = r; }); return m; }
+/** แถวสถานะของผู้ใช้ในห้อง (อ่านล่าสุด / ซ่อน / ชื่อที่ตั้งเอง) */
+function readRow_(me, roomId, patch) {
+  delete MEM_.ChatReads; const id = me.id + '|' + roomId, x = rows_('ChatReads').find(y => y.id === id);
+  return x ? updateRow_('ChatReads', x, patch) : insert_('ChatReads', Object.assign({ id: id, userId: me.id, roomId: roomId, at: '', hidden: '', alias: '' }, patch));
+}
 function chatList_(ctx) {
   const me = ctx.user, users = {}; rows_('Users').forEach(u => users[u.id] = u);
-  const reads = readsOf_(me.id), unread = {};
+  const reads = readsOf_(me.id), rr = readRows_(me.id), unread = {};
   const rooms = rows_('ChatRooms').filter(r => chatCan_(me, r)), ids = {}; rooms.forEach(r => ids[r.id] = 1);
+  const lastKey = {}; rows_('ChatMessages').forEach(m => { if (ids[m.roomId]) lastKey[m.roomId] = m.id; });
   rows_('ChatMessages').forEach(m => { if (ids[m.roomId] && m.senderId !== me.id && (!reads[m.roomId] || m.createdAt > reads[m.roomId])) unread[m.roomId] = (unread[m.roomId] || 0) + 1; });
-  const out = rooms.map(r => Object.assign({ id: r.id, type: r.type, lastText: r.lastText, lastAt: r.lastAt || r.createdAt, lastBy: r.lastBy ? userName_(users[r.lastBy]) : '', unread: unread[r.id] || 0 }, chatTitle_(me, r, users)));
-  if (me.role === 'student' && me.grade && !out.some(r => r.type === 'class' && r.id === 'cls:' + me.grade + '|' + (me.room || ''))) // ห้องของตัวเองแสดงเสมอ
+  const out = rooms.filter(r => { const h = rr[r.id] && rr[r.id].hidden; return !h || h !== 'm:' + (lastKey[r.id] || ''); }) // ห้องที่ลบออกจากรายการ กลับมาเมื่อมีข้อความใหม่
+    .map(r => { const o = Object.assign({ id: r.id, type: r.type, canPurge: chatCanPurge_(me, r), lastText: r.lastText, lastAt: r.lastAt || r.createdAt, lastBy: r.lastBy ? userName_(users[r.lastBy]) : '', unread: unread[r.id] || 0 }, chatTitle_(me, r, users)); if (rr[r.id] && rr[r.id].alias) o.title = rr[r.id].alias; return o; });
+  if (me.role === 'student' && me.grade && !out.some(r => r.type === 'class' && r.id === 'cls:' + me.grade + '|' + (me.room || '')) && (rr['cls:' + me.grade + '|' + (me.room || '')] || {}).hidden !== 'm:' + (lastKey['cls:' + me.grade + '|' + (me.room || '')] || '')) // ห้องของตัวเองแสดงเสมอ (ยกเว้นลบออกจากรายการ)
     out.push({ id: 'cls:' + me.grade + '|' + (me.room || ''), type: 'class', title: 'ห้อง ' + me.grade + (me.room ? '/' + me.room : ''), sub: 'แชทรายห้อง', lastText: '', lastAt: '', unread: 0, virtual: true });
   return out.sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
 }
@@ -1399,37 +2433,100 @@ function chatCreateTeam_(ctx, name, ids) {
 }
 function chatRoomOut_(me, r) {
   const users = {}; rows_('Users').forEach(u => users[u.id] = u);
-  const o = Object.assign({ id: r.id, type: r.type }, chatTitle_(me, r, users));
-  if (r.type === 'team') o.members = json_(r.members, []).map(id => userName_(users[id]));
+  const o = Object.assign({ id: r.id, type: r.type, canPurge: chatCanPurge_(me, r) }, chatTitle_(me, r, users));
+  const al = (rows_('ChatReads').find(x => x.id === me.id + '|' + r.id) || {}).alias; if (al) o.title = al;
+  if (r.type === 'team') { const ids = json_(r.members, []); o.members = ids.map(id => userName_(users[id])); o.canRename = true; o.canManage = true;
+    o.memberList = ids.map(id => { const u = users[id]; return { id: id, name: userName_(u), role: u ? u.role : '', grade: u ? u.grade || '' : '', room: u ? u.room || '' : '', me: id === me.id, owner: id === r.createdBy }; }); }
   return o;
 }
+/** แก้ไข/ลบ ข้อความ: ของตนเอง หรือของคู่สนทนา (แชทรายบุคคล/ทีม) · ห้องเรียน: ครู/ผู้ดูแลระบบจัดการได้ทุกข้อความ */
+function msgCan_(me, m) {
+  if (!m || m.deleted === 'true') return false;
+  if (m.senderId === me.id || isAdmin_(me)) return true;
+  const r = /^cls:/.test(m.roomId) ? { type: 'class', grade: m.roomId.slice(4).split('|')[0], room: m.roomId.slice(4).split('|')[1] || '' } : find_('ChatRooms', m.roomId);
+  if (!chatCan_(me, r)) return false;
+  return r.type === 'class' ? staff_(me) : true;
+}
+/** เพิ่ม/ลบ สมาชิกแชทกลุ่ม (สมาชิกในกลุ่มจัดการได้) */
+function chatTeamMembers_(ctx, roomId, add, remove) {
+  const me = ctx.user;
+  return lock_(() => { delete MEM_.ChatRooms; const r = find_('ChatRooms', roomId);
+    if (!r || r.type !== 'team' || !chatCan_(me, r)) throw err_('ไม่พบแชทกลุ่ม', 'FORBIDDEN');
+    let ids = json_(r.members, []);
+    (Array.isArray(add) ? add : []).map(String).forEach(id => { if (ids.indexOf(id) >= 0) return; if (!canContact_(me, find_('Users', id))) throw err_('มีสมาชิกที่คุณไม่สามารถเพิ่มได้'); ids.push(id); });
+    const rm = (Array.isArray(remove) ? remove : []).map(String); ids = ids.filter(id => rm.indexOf(id) < 0).slice(0, 60);
+    if (!ids.length) throw err_('แชทกลุ่มต้องมีสมาชิกอย่างน้อย 1 คน');
+    const users = {}; rows_('Users').forEach(u => users[u.id] = u);
+    const note = [].concat((add || []).filter(id => json_(r.members, []).indexOf(String(id)) < 0).map(id => 'เพิ่ม ' + userName_(users[id])), rm.filter(id => json_(r.members, []).indexOf(id) >= 0).map(id => (id === me.id ? 'ออกจากกลุ่ม: ' : 'นำออก ') + userName_(users[id]))).join(', ');
+    updateRow_('ChatRooms', r, { members: ids, lastAt: now_(), lastText: (note || 'แก้ไขสมาชิก').slice(0, 120), lastBy: me.id });
+    log_(me.id, 'chat_members', { room: r.id, add: add, remove: rm });
+    return ids.indexOf(me.id) >= 0 ? chatRoomOut_(me, r) : { left: true };
+  });
+}
 /** ข้อความในห้อง (หลัง after = createdAt|id ล่าสุดที่มี) + บันทึกว่าอ่านแล้ว */
-function chatMessages_(ctx, roomId, after) {
+function chatMessages_(ctx, roomId, after, since) {
   const me = ctx.user;
   const r = /^cls:/.test(roomId) ? (find_('ChatRooms', roomId) || (function () { const k = roomId.slice(4).split('|'); return { id: roomId, type: 'class', grade: k[0], room: k[1] || '' }; })()) : find_('ChatRooms', roomId);
   if (!chatCan_(me, r)) throw err_('ไม่พบห้องแชท', 'FORBIDDEN');
   const users = {}; rows_('Users').forEach(u => users[u.id] = u);
   let list = rows_('ChatMessages').filter(m => m.roomId === roomId);
-  if (after) { const ix = list.findIndex(m => m.createdAt + '|' + m.id === after); list = ix >= 0 ? list.slice(ix + 1) : list.filter(m => m.createdAt > String(after).split('|')[0]); } // ข้อความเรียงตามลำดับที่บันทึก
+  let upd = [];
+  if (after) { const all = list, ix = all.findIndex(m => m.createdAt + '|' + m.id === after); list = ix >= 0 ? all.slice(ix + 1) : all.filter(m => m.createdAt > String(after).split('|')[0]);
+    const sn = String(since || '') || String(after).split('|')[0]; upd = all.filter(m => m.editedAt && m.editedAt >= sn && list.indexOf(m) < 0).slice(-50); } // ข้อความที่ถูกแก้ไข/ลบหลังโหลดครั้งก่อน
   list = list.slice(-150);
   const last = list.length ? list[list.length - 1].createdAt : '';
   const rd = rows_('ChatReads').find(x => x.id === me.id + '|' + roomId);
   if (last && (!rd || rd.at < last)) lock_(() => { delete MEM_.ChatReads; const x = rows_('ChatReads').find(y => y.id === me.id + '|' + roomId);
     if (x) updateRow_('ChatReads', x, { at: last }); else insert_('ChatReads', { id: me.id + '|' + roomId, userId: me.id, roomId: roomId, at: last }); });
-  return list.map(m => { const u = users[m.senderId]; return { id: m.id, key: m.createdAt + '|' + m.id, text: m.text, at: m.createdAt, mine: m.senderId === me.id, sender: userName_(u), role: u ? u.role : '' }; });
+  const out = m => { const u = users[m.senderId]; return { id: m.id, key: m.createdAt + '|' + m.id, text: m.deleted === 'true' ? '' : m.text, files: m.deleted === 'true' ? [] : json_(m.files, []), edited: !!m.editedAt && m.deleted !== 'true', ed: m.editedAt || '', deleted: m.deleted === 'true', at: m.createdAt, mine: m.senderId === me.id, can: m.deleted !== 'true' && (m.senderId === me.id || isAdmin_(me) || (r.type === 'class' ? staff_(me) : true)), sender: userName_(u), role: u ? u.role : '' }; };
+  return list.map(out).concat(upd.map(m => Object.assign(out(m), { upd: true })));
 }
-function chatSend_(ctx, roomId, text) {
-  const me = ctx.user, t = str_(text, 1000);
-  if (!t) throw err_('กรุณาพิมพ์ข้อความ');
+/** แก้ไข / ลบ ข้อความของตนเอง (ผู้ดูแลระบบลบได้ทุกข้อความ) */
+function chatEdit_(ctx, msgId, text) {
+  const me = ctx.user, t = str_(text, 1000); if (!t) throw err_('กรุณาพิมพ์ข้อความ');
+  return lock_(() => { delete MEM_.ChatMessages; const m = find_('ChatMessages', msgId);
+    if (!msgCan_(me, m)) throw err_('คุณไม่มีสิทธิ์แก้ไขข้อความนี้', 'FORBIDDEN');
+    updateRow_('ChatMessages', m, { text: t, editedAt: now_() }); if (m.senderId !== me.id) log_(me.id, 'chat_edit_other', m.id); return true; });
+}
+function chatDelete_(ctx, msgId) {
+  const me = ctx.user;
+  return lock_(() => { delete MEM_.ChatMessages; const m = find_('ChatMessages', msgId);
+    if (!msgCan_(me, m)) throw err_('คุณไม่มีสิทธิ์ลบข้อความนี้', 'FORBIDDEN');
+    if (m.senderId !== me.id) log_(me.id, 'chat_delete_other', m.id);
+    purge_(fileIds_({ files: m.files })); updateRow_('ChatMessages', m, { text: '', files: '[]', deleted: 'true', editedAt: now_() }); return true; });
+}
+/** ลบแชทถาวร (ทุกคนในห้องพิมพ์ต่อไม่ได้ ต้องเริ่มแชทใหม่): แชทรายบุคคล = คู่สนทนา · แชทกลุ่ม = ผู้สร้างกลุ่ม/ครู · ห้องเรียน = ครู/ผู้ดูแลระบบ */
+function chatCanPurge_(me, r) { if (!r || !chatCan_(me, r)) return false; if (r.type === 'dm') return true; if (r.type === 'team') return r.createdBy === me.id || staff_(me); return staff_(me); }
+function chatPurge_(ctx, roomId) {
+  const me = ctx.user;
+  return lock_(() => { delete MEM_.ChatRooms; delete MEM_.ChatMessages; const id = String(roomId);
+    const r = find_('ChatRooms', id) || (/^cls:/.test(id) ? { id: id, type: 'class', grade: id.slice(4).split('|')[0], room: id.slice(4).split('|')[1] || '' } : null);
+    if (!chatCanPurge_(me, r)) throw err_('คุณลบแชทนี้ถาวรไม่ได้ (ลบออกจากรายการของคุณได้)', 'FORBIDDEN');
+    const ms = rows_('ChatMessages').filter(m => m.roomId === id); purge_([].concat.apply([], ms.map(m => fileIds_({ files: m.files }))));
+    deleteWhere_('ChatMessages', m => m.roomId === id); deleteWhere_('ChatReads', x => x.roomId === id); deleteWhere_('ChatRooms', x => x.id === id);
+    log_(me.id, 'chat_purge', id + ' ' + ms.length); return true; });
+}
+/** ลบห้องออกจากรายการแชทของฉัน (ไม่ลบข้อความของคนอื่น — กลับมาเมื่อมีข้อความใหม่) */
+function chatHide_(ctx, roomId) { const me = ctx.user; return lock_(() => { const ms = rows_('ChatMessages').filter(m => m.roomId === String(roomId)); readRow_(me, String(roomId), { hidden: 'm:' + (ms.length ? ms[ms.length - 1].id : '') }); return true; }); }
+/** ตั้งชื่อห้อง: ทีม = เปลี่ยนชื่อให้ทุกคน · แชทรายบุคคล/ห้องเรียน = ชื่อที่เห็นเฉพาะฉัน */
+function chatRename_(ctx, roomId, name) {
+  const me = ctx.user, nm = str_(name, 60);
+  return lock_(() => { delete MEM_.ChatRooms; const r = find_('ChatRooms', roomId);
+    if (r && r.type === 'team') { if (!chatCan_(me, r)) throw err_('ไม่พบห้องแชท', 'FORBIDDEN'); if (!nm) throw err_('กรุณาตั้งชื่อทีม'); updateRow_('ChatRooms', r, { name: nm }); return { title: nm }; }
+    readRow_(me, String(roomId), { alias: nm }); return { title: nm }; });
+}
+function chatSend_(ctx, roomId, text, files) {
+  const me = ctx.user, t = str_(text, 1000), fs = cleanFiles_(files || []).slice(0, 5);
+  if (!t && !fs.length) throw err_('กรุณาพิมพ์ข้อความหรือแนบไฟล์');
   throttle_('chat_' + me.id, 30, 1)();
   return lock_(() => {
     delete MEM_.ChatRooms;
     let r = find_('ChatRooms', roomId);
     if (!r && /^cls:/.test(roomId)) { const k = roomId.slice(4).split('|'); if (canClass_(me, k[0], k[1] || '')) r = insert_('ChatRooms', { id: roomId, type: 'class', name: '', members: '[]', grade: k[0], room: k[1] || '', createdBy: me.id, createdAt: now_(), lastAt: '', lastText: '', lastBy: '' }); }
     if (!chatCan_(me, r)) throw err_('ไม่พบห้องแชท', 'FORBIDDEN');
-    const m = insert_('ChatMessages', { id: id_(), roomId: r.id, senderId: me.id, text: t, createdAt: now_() });
-    updateRow_('ChatRooms', r, { lastAt: m.createdAt, lastText: t.slice(0, 120), lastBy: me.id });
-    return { id: m.id, key: m.createdAt + '|' + m.id, text: t, at: m.createdAt, mine: true, sender: userName_(me), role: me.role };
+    const m = insert_('ChatMessages', { id: id_(), roomId: r.id, senderId: me.id, text: t, files: fs, createdAt: now_(), editedAt: '', deleted: '' });
+    updateRow_('ChatRooms', r, { lastAt: m.createdAt, lastText: (t || '📎 ' + fs.map(f => f.name).join(', ')).slice(0, 120), lastBy: me.id });
+    return { id: m.id, key: m.createdAt + '|' + m.id, text: t, files: fs, at: m.createdAt, mine: true, can: true, sender: userName_(me), role: me.role };
   });
 }
 
@@ -1437,10 +2534,12 @@ function chatSend_(ctx, roomId, text) {
 /** เมนูฝั่งนักเรียน: ซ่อนเมนูมาตรฐาน + เมนูลิงก์ที่ครูเพิ่มเอง */
 function menus_(v) {
   const o = typeof v === 'string' ? json_(v, {}) : (v || {});
-  const KEYS = ['home', 'courses', 'assignments', 'announcements', 'search', 'profile'];
+  const KEYS = ['home', 'courses', 'assignments', 'attend', 'myscores', 'announcements', 'search', 'profile'];
   return JSON.stringify({
     hidden: (Array.isArray(o.hidden) ? o.hidden : []).filter(k => KEYS.indexOf(k) >= 0 && k !== 'home' && k !== 'profile'),
-    custom: (Array.isArray(o.custom) ? o.custom : []).slice(0, 12).map(m => ({ id: str_(m.id, 20).replace(/[^\w]/g, '') || id_(), name: str_(m.name, 40), url: str_(m.url, 500), icon: str_(m.icon, 60).replace(/[^a-z0-9- ]/g, '') || 'auto', mode: m.mode === 'tab' ? 'tab' : 'app' }))
+    custom: (Array.isArray(o.custom) ? o.custom : []).slice(0, 20).map(m => ({ id: str_(m.id, 20).replace(/[^\w]/g, '') || id_(), name: str_(m.name, 40), url: str_(m.url, 500), icon: str_(m.icon, 60).replace(/[^a-z0-9- ]/g, '') || 'auto', mode: m.mode === 'tab' ? 'tab' : 'app',
+      courseIds: (Array.isArray(m.courseIds) ? m.courseIds : []).map(x => str_(x, 20)).filter(Boolean).slice(0, 50), grades: (Array.isArray(m.grades) ? m.grades : []).map(x => str_(x, 20)).filter(Boolean).slice(0, 20),
+      rooms: (Array.isArray(m.rooms) ? m.rooms : []).map(x => str_(x, 20)).filter(Boolean).slice(0, 30) }))
       .filter(m => m.name && /^https:\/\//.test(m.url)),
     order: (Array.isArray(o.order) ? o.order : []).map(k => str_(k, 30)).filter(k => /^(c:\w+|[a-z]+)$/.test(k)).slice(0, 40)
   });
@@ -1449,26 +2548,87 @@ function menus_(v) {
 function addAssignmentType_(ctx, name) {
   const v = cleanSeg_(str_(name, 40));
   if (!v || /[,/\\]/.test(v)) throw err_('ชื่อประเภทงานไม่ถูกต้อง');
-  return lock_(() => { delete MEM_.Config; const list = cfg_().assignmentTypes.split(',').filter(Boolean); if (list.indexOf(v) < 0) list.push(v); setCfg_('assignmentTypes', list.slice(0, 30).join(',')); return cfg_().assignmentTypes; });
+  return lock_(() => { delete MEM_.Config; const list = cfg_().assignmentTypes.split(',').filter(Boolean); const isNew = list.indexOf(v) < 0; if (isNew) list.push(v); setCfg_('assignmentTypes', list.slice(0, 30).join(',')); if (isNew) settingsChanged_(ctx.user, 'เพิ่มประเภทงาน "' + v + '"', 'general'); return cfg_().assignmentTypes; });
 }
 /** ครูผู้สอนจัดการเมนูนักเรียน (ลิงก์เพิ่มเติม / ลำดับ) ได้เหมือนผู้ดูแลระบบ */
+function cfgListAdd_(ctx, key, name) { if (['learnAreas', 'positions', 'annTypes'].indexOf(key) < 0) throw err_('ไม่รู้จักรายการ'); const n = cleanSeg_(str_(name, 60)); if (!n) throw err_('กรุณาระบุชื่อ');
+  return lock_(() => { delete MEM_.Config; const cur = String(cfg_()[key] || '').split(',').map(x => x.trim()).filter(Boolean); if (cur.indexOf(n) < 0) cur.push(n); const v = cur.slice(0, 60).join(','); setCfg_(key, v);
+    if (key === 'learnAreas' && String(cfg_().learnAreaList || '').trim()) { const l = csv_(cfg_().learnAreaList); if (l.indexOf(n) < 0) { l.push(n); setCfg_('learnAreaList', l.join(',')); } } return v; }); }
+function annTypeAdd_(ctx, name) { const n = cleanSeg_(str_(name, 40)); if (!n) throw err_('กรุณาระบุชื่อประเภท');
+  return lock_(() => { delete MEM_.Config; const cur = String(cfg_().annTypes || '').split(',').map(x => x.trim()).filter(Boolean); if (cur.indexOf(n) < 0) cur.push(n); const v = cur.slice(0, 40).join(','); setCfg_('annTypes', v); return v; }); }
+/** v6.5 ส่งออกเอกสารจากหน้าตัวอย่าง: HTML → Google Doc (ใน Drive) หรือ Word (.docx) — แปลงผ่าน Drive API ด้วยสิทธิ์ของสคริปต์ */
+function docExport_(ctx, d) {
+  d = d || {}; const html = String(d.html || ''), name = (str_(d.name, 120) || 'เอกสาร').replace(/[\\/:*?"<>|]/g, '_'), fmt = d.fmt === 'gdoc' ? 'gdoc' : 'docx';
+  if (d.docx) return docxToGdoc_(ctx, String(d.docx), name); // v7.2 ไฟล์ .docx ที่สร้างในเครื่อง → Google Doc (แปลงจาก Word ตรงกว่า HTML)
+  if (!html || html.length > 4500000) throw err_('เอกสารว่างหรือใหญ่เกินไป');
+  const tok = ScriptApp.getOAuthToken(), bd = 'cpx' + Date.now(), meta = { name: name, mimeType: 'application/vnd.google-apps.document' };
+  let fid = ''; try { const folder = folderFor_(ctx.user, 'เอกสารส่งออก'); if (folder && folder.getId) meta.parents = [folder.getId()]; } catch (e) {}
+  const body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n' + html + '\r\n--' + bd + '--';
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true', { method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: Utilities.newBlob(body, 'multipart/related', 'x').getBytes(), headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw err_('แปลงเอกสารไม่สำเร็จ: ' + res.getContentText().slice(0, 160));
+  const f = JSON.parse(res.getContentText()); fid = f.id;
+  // v6.6 ตั้งขนาดกระดาษ/ระยะขอบตามหน้าตัวอย่าง (ต้องอนุญาตสิทธิ์ Google Docs — ถ้ายังไม่อนุญาตจะข้ามขั้นนี้)
+  try { const pg = d.page || {}, n = (v, a, b, df) => { v = Number(v); return v >= a && v <= b ? v : df; }; const doc = DocumentApp.openById(fid), b = doc.getBody();
+    b.setPageWidth(n(pg.w, 200, 1400, 595.3)).setPageHeight(n(pg.h, 200, 1400, 841.9)).setMarginTop(n(pg.mt, 0, 200, 36)).setMarginBottom(n(pg.mb, 0, 200, 36)).setMarginLeft(n(pg.ml, 0, 200, 42)).setMarginRight(n(pg.mr, 0, 200, 42)); doc.saveAndClose(); } catch (e) {}
+  if (fmt === 'gdoc') return { url: f.webViewLink || 'https://docs.google.com/document/d/' + fid + '/edit', id: fid };
+  try { const x = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + fid + '/export?mimeType=' + encodeURIComponent('application/vnd.openxmlformats-officedocument.wordprocessingml.document'), { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+    if (x.getResponseCode() >= 300) throw err_('ส่งออก Word ไม่สำเร็จ');
+    return { name: name + '.docx', data: Utilities.base64Encode(x.getBlob().getBytes()) }; }
+  finally { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {} }
+}
+/** v7.2 อัปโหลด .docx (base64) แล้วให้ Google Drive แปลงเป็น Google Doc */
+function docxToGdoc_(ctx, b64, name) {
+  if (b64.length > 30000000) throw err_('เอกสารใหญ่เกินไป'); let bytes; try { bytes = Utilities.base64Decode(b64); } catch (e) { throw err_('ไฟล์เอกสารไม่ถูกต้อง'); }
+  const tok = ScriptApp.getOAuthToken(), bd = 'cpx' + Date.now(), meta = { name: name, mimeType: 'application/vnd.google-apps.document' };
+  try { const folder = folderFor_(ctx.user, 'เอกสารส่งออก'); if (folder && folder.getId) meta.parents = [folder.getId()]; } catch (e) {}
+  const head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + bd + '\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n').getBytes(), tail = Utilities.newBlob('\r\n--' + bd + '--').getBytes();
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true', { method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: head.concat(bytes, tail), headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+  if (res.getResponseCode() >= 300) throw err_('แปลงเอกสารไม่สำเร็จ: ' + res.getContentText().slice(0, 160));
+  const f = JSON.parse(res.getContentText()); log_(ctx.user.id, 'doc_export', name);
+  return { url: f.webViewLink || 'https://docs.google.com/document/d/' + f.id + '/edit', id: f.id };
+}
+function saveStaffMenus_(ctx, v) {
+  const o = json_(v, {}) || {}, order = (Array.isArray(o.order) ? o.order : []).map(String).filter(k => /^[a-z]{2,20}$/.test(k)).filter((k, i, a) => a.indexOf(k) === i).slice(0, 40), out = JSON.stringify({ order: order });
+  lock_(() => { delete MEM_.Config; setCfg_('staffMenus', out); }); log_(ctx.user.id, 'save_staff_menus', ''); return out;
+}
 function saveStudentMenus_(ctx, v) {
   const out = menus_(v);
-  if (out.length > 6000) throw err_('ข้อมูลเมนูยาวเกินไป');
+  if (out.length > 30000) throw err_('ข้อมูลเมนูยาวเกินไป');
+  if (!isAdmin_(ctx.user)) { // ครู: เก็บเป็นเมนูส่วนตัว (ไม่กระทบเมนูของระบบ/ครูคนอื่น)
+    return lock_(() => { delete MEM_.Users; const me = find_('Users', ctx.user.id), p = json_(me.prefs, {}) || {}; p.menus = json_(out, {}).custom || [];
+      updateRow_('Users', me, { prefs: prefs_(p), updatedAt: now_() }); log_(ctx.user.id, 'save_my_menus', ''); return out; });
+  }
   lock_(() => { delete MEM_.Config; setCfg_('studentMenus', out); });
-  log_(ctx.user.id, 'save_menus', '');
+  log_(ctx.user.id, 'save_menus', ''); settingsChanged_(ctx.user, 'เมนูนักเรียน', 'menus');
   return out;
 }
 function getSettings_() {
-  return { config: cfg_(), sheetId: sheetId_(), driveId: driveId_(), sheetUrl: 'https://docs.google.com/spreadsheets/d/' + sheetId_(),
-    driveUrl: 'https://drive.google.com/drive/folders/' + driveId_(), webAppUrl: ScriptApp.getService().getUrl(),
+  const t = tenant_();
+  if (t.unset) return { config: Object.assign({}, CONFIG_DEFAULTS), sheetId: '', driveId: '', sheetUrl: '', driveUrl: '', termDbs: [], curTerm: '', webAppUrl: ScriptApp.getService().getUrl(), triggers: [], tenant: t.id, needsDb: true };
+  return { tenant: t.id, config: cfg_(), sheetId: sheetId_(), driveId: coreDriveId_(), sheetUrl: 'https://docs.google.com/spreadsheets/d/' + sheetId_(),
+    driveUrl: 'https://drive.google.com/drive/folders/' + coreDriveId_(), termDbs: termDbList_(), curTerm: curTermKey_(), curTermOverride: curOverride_(), autoTerm: (() => { const t = term_(new Date()); return t.year + '/' + t.term; })(), webAppUrl: ScriptApp.getService().getUrl(),
     triggers: ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()) };
 }
 function extractId_(s) { s = str_(s, 300); const m = s.match(/[-\w]{25,}/); return m ? m[0] : ''; }
 function saveSettings_(ctx, d) {
   d = d || {};
-  const res = { reloaded: false };
-  if (d.driveId !== undefined && extractId_(d.driveId) !== driveId_()) {
+  const res = { reloaded: false }, t = tenant_();
+  if (t.id) { // ผู้ดูแลระบบคนใหม่ (ฐานข้อมูลแยก): ต้องกำหนด Google Sheet และ Google Drive ของตนเอง
+    if (!ownerAdmin_(ctx.user) && t.unset) throw err_('เฉพาะผู้ดูแลระบบเจ้าของฐานข้อมูล', 'FORBIDDEN');
+    const sid = d.sheetId !== undefined ? extractId_(d.sheetId) : t.sheetId, did = d.driveId !== undefined ? extractId_(d.driveId) : t.driveId;
+    if (sid !== t.sheetId || did !== t.driveId) {
+      if (!sid || !did) throw err_('กรุณากรอกทั้ง Google Sheet ID/URL และ Google Drive Folder ID/URL');
+      if (sid === mainSheetId_() || did === mainDriveId_()) throw err_('ผู้ดูแลระบบคนใหม่ต้องใช้ Google Sheet และ Google Drive ใหม่ของตนเอง (ห้ามใช้ของระบบเดิม)');
+      const tn = tenants_(); if (Object.keys(tn).some(k => k !== t.id && (tn[k].sheetId === sid || tn[k].driveId === did))) throw err_('Google Sheet/Drive นี้ถูกใช้โดยผู้ดูแลระบบคนอื่นแล้ว');
+      try { SpreadsheetApp.openById(sid).getName(); } catch (e) { throw err_('เปิด Google Sheet นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); }
+      try { DriveApp.getFolderById(did).getName(); } catch (e) { throw err_('เปิดโฟลเดอร์ Google Drive นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); }
+      lock_(() => { const m = tenants_(); m[t.id] = { sheetId: sid, driveId: did, updatedAt: now_() }; props_().setProperty('TENANTS', JSON.stringify(m)); });
+      TENANT_ = null; useTenant_(t.id); res.reloaded = true;
+    }
+    delete d.sheetId; delete d.driveId;
+    if (tenant_().unset) return res;
+  }
+  if (d.driveId !== undefined && extractId_(d.driveId) !== coreDriveId_()) {
     const id = extractId_(d.driveId);
     try { DriveApp.getFolderById(id).getName(); } catch (e) { throw err_('เปิดโฟลเดอร์ Google Drive นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); }
     props_().setProperty('DRIVE_ID', id);
@@ -1476,10 +2636,11 @@ function saveSettings_(ctx, d) {
   lock_(() => {
     Object.keys(CONFIG_DEFAULTS).forEach(k => {
       if (d.config && d.config[k] !== undefined) {
-        let v = typeof d.config[k] === 'boolean' ? String(d.config[k]) : str_(d.config[k], k === 'logo' ? 48000 : k === 'studentMenus' ? 6000 : 500);
+        let v = typeof d.config[k] === 'boolean' ? String(d.config[k]) : str_(d.config[k], k === 'logo' ? 48000 : k === 'studentMenus' || k === 'scoreSources' ? 30000 : 500);
         if (k === 'logo' && v && !(imgOk_(v) || /^data:image\/svg\+xml;base64,/.test(v))) throw err_('โลโก้ไม่ถูกต้อง');
         if (k === 'themeColor' && !/^#[0-9a-f]{6}$/i.test(v)) throw err_('รหัสสีไม่ถูกต้อง');
         if (k === 'studentMenus') v = menus_(d.config[k]);
+        if (k === 'scoreSources') { v = scoreSources_(d.config[k]); props_().setProperty('SCORE_V', id_().slice(0, 6)); try { cache_().remove('TRG_OK'); } catch (e) {} }
         if (k === 'assignmentTypes') v = v.split(',').map(cleanSeg_).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 30).join(',') || CONFIG_DEFAULTS.assignmentTypes;
         const old = cfg_()[k];
         setCfg_(k, v);
@@ -1496,7 +2657,208 @@ function saveSettings_(ctx, d) {
     res.reloaded = true;
   }
   log_(ctx.user.id, 'save_settings', Object.keys(d.config || {}).join(','));
+  const ch = Object.keys(d.config || {}).map(k => CFG_TH[k] || k).concat(res.reloaded ? ['ฐานข้อมูล'] : []);
+  if (ch.length) settingsChanged_(ctx.user, ch.join(', '), (d.config || {}).scoreSources !== undefined ? 'scores' : res.reloaded ? 'db' : 'general');
   return res;
+}
+/* ---------- จัดการฐานข้อมูลรายภาคเรียน (แอดมิน) ---------- */
+/** v7.3 กำหนดภาคเรียนปัจจุบันของโรงเรียน ('ปี/ภาค' หรือ '' = อัตโนมัติตามวันที่) → นักเรียนและหน้าเริ่มต้นใช้ฐานข้อมูลภาคเรียนนี้ */
+function setCurTerm_(ctx, key) { key = String(key || '').trim(); if (key && !/^25\d\d\/[12]$/.test(key)) throw err_('รูปแบบภาคเรียนไม่ถูกต้อง (เช่น 2568/2)');
+  if (key) props_().setProperty(curOvKey_(), key); else props_().deleteProperty(curOvKey_()); TERM_ = null; Object.keys(MEM_).forEach(k => delete MEM_[k]);
+  log_(ctx.user.id, 'cur_term', key || 'auto'); settingsChanged_(ctx.user, 'ภาคเรียนปัจจุบัน ' + (key || 'อัตโนมัติ'), 'db'); return { curTerm: curTermKey_(), override: key, termDbs: termDbList_() }; }
+function termDbList_() {
+  const m = dbMap_(), cur = curTermKey_();
+  return Object.keys(m).sort().reverse().map(k => ({ key: k, sheetId: m[k].sheetId || '', driveId: m[k].driveId || '', current: k === cur,
+    sheetUrl: m[k].sheetId ? 'https://docs.google.com/spreadsheets/d/' + m[k].sheetId : '', driveUrl: m[k].driveId ? 'https://drive.google.com/drive/folders/' + m[k].driveId : '', createdAt: m[k].createdAt || '' }));
+}
+function termKeyOk_(k) { k = str_(k, 7); if (!/^25\d\d\/[12]$/.test(k)) throw err_('ภาคเรียนไม่ถูกต้อง (เช่น 2569/2)'); return k; }
+/** เตรียมตารางการเรียนในไฟล์ภาคเรียน */
+/** เตรียมแผ่นงานทั้งหมดของไฟล์ภาคเรียน + ประเภทงานพื้นฐาน */
+function setupTermSheets_(sheetId) {
+  const ss = SpreadsheetApp.openById(sheetId);
+  Object.keys(SCHEMA).filter(n => !CORE_TABLES[n]).forEach(n => ensureSheet_(ss, n));
+  const tc = ss.getSheetByName('TermConfig');
+  if (tc.getLastRow() < 2) tc.appendRow(['assignmentTypes', BASIC_TYPES.join(','), now_()]);
+}
+/** v5: ไฟล์ภาคเรียนที่สร้างใน v4.9 ยังไม่มีนักเรียน/ชั้นเรียน/หมวดหมู่/แชท → คัดลอกจากไฟล์หลักให้ครั้งเดียว (นักเรียนเข้าสู่ระบบได้ต่อเนื่อง) */
+function upgradeV5_() {
+  if (props_().getProperty('V5_SPLIT') === '1') return;
+  const m = dbMap_(), T = ['Users', 'Classes', 'Categories', 'Notifications', 'ChatRooms', 'ChatMessages', 'ChatReads'];
+  Object.keys(m).forEach(k => { if (!m[k].sheetId) return;
+    setupTermSheets_(m[k].sheetId);
+    const data = withTerm_('main', () => { const o = {}; T.forEach(n => o[n] = rows_(n).filter(r => n !== 'Users' || r.role === 'student').map(r => { const x = Object.assign({}, r); delete x._r; delete x._db; return x; })); o.types = cfg_().assignmentTypes; return o; });
+    withTerm_(k, () => { if (rows_('Users').some(u => u.role === 'student')) return; T.forEach(n => { const have = {}; rows_(n).forEach(r => have[r.id] = 1); const add = data[n].filter(r => !have[r.id]); if (add.length) insertMany_(n, add); });
+      const tc = rows_('TermConfig').find(r => r.key === 'assignmentTypes'); if (tc) updateRow_('TermConfig', tc, { value: data.types, updatedAt: now_() }); });
+  });
+  props_().setProperty('V5_SPLIT', '1');
+}
+/** คัดลอกข้อมูลทั้งหมด (ยกเว้นตั้งค่าระบบ/เซสชัน/บัญชีครู) จากฐานข้อมูลหนึ่งไปอีกฐาน — ใช้ย้ายข้อมูลเดิมจากไฟล์หลักเข้าไฟล์ภาคเรียน */
+function copyAllTerm_(from, to) {
+  const data = withTerm_(from, () => { const o = {}; Object.keys(SCHEMA).filter(n => !CORE_TABLES[n]).forEach(n => { o[n] = rows_(n).filter(r => n !== 'Users' || r.role === 'student').map(r => { const x = Object.assign({}, r); delete x._r; delete x._db; return x; }); }); return o; });
+  return withTerm_(to, () => { let total = 0; Object.keys(data).forEach(n => { if (!data[n].length) return; const have = {}; rows_(n).forEach(r => have[r.id || r.key] = 1);
+    const add = data[n].filter(r => !have[r.id || r.key]); if (add.length) { insertMany_(n, add); total += add.length; } }); return total; });
+}
+function saveTermDb_(ctx, d) {
+  d = d || {}; const k = termKeyOk_(d.key), sid = extractId_(d.sheetId), did = extractId_(d.driveId), from = d.copyFrom ? String(d.copyFrom) : '';
+  if (!sid) throw err_('กรุณาใส่ Google Sheet ID หรือ URL');
+  if (sid === sheetId_()) throw err_('ใช้ไฟล์เดียวกับฐานข้อมูลหลักไม่ได้ — ถ้าต้องการเก็บรวมกัน ให้ลบรายการภาคเรียนนี้แทน');
+  try { SpreadsheetApp.openById(sid).getName(); } catch (e) { throw err_('เปิด Google Sheet นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); }
+  if (did) { try { DriveApp.getFolderById(did).getName(); } catch (e) { throw err_('เปิดโฟลเดอร์ Google Drive นี้ไม่ได้ ตรวจสอบ ID และสิทธิ์'); } }
+  return lock_(() => {
+    const m = dbMap_(); m[k] = { sheetId: sid, driveId: did, createdAt: (m[k] && m[k].createdAt) || now_() };
+    props_().setProperty(dbKey_(), JSON.stringify(m)); setupTermSheets_(sid); try { cache_().remove('TRG_OK'); } catch (e) {}
+    let copied = 0; if (from && from !== k) copied = copyAllTerm_(from, k);
+    log_(ctx.user.id, 'term_db', k + ' ' + sid + (copied ? ' copied ' + copied : '')); settingsChanged_(ctx.user, 'ฐานข้อมูลภาคเรียน ' + k, 'db');
+    const out = termDbList_(); out.copied = copied; return out;
+  });
+}
+/** สร้างไฟล์ Google Sheet + โฟลเดอร์ Drive ใหม่ให้ภาคเรียนนั้นอัตโนมัติ */
+function createTermDb_(ctx, key, opts) {
+  const k = termKeyOk_(key), m = dbMap_(); opts = opts || {};
+  if (m[k] && m[k].sheetId) throw err_('ภาคเรียนนี้มีฐานข้อมูลแล้ว');
+  const label = 'ภาคเรียนที่ ' + k.split('/')[1] + '-' + k.split('/')[0], name = (cfg_().schoolName || 'Classroom +') + ' — ข้อมูล' + label;
+  const book = SpreadsheetApp.create(name), root = DriveApp.getFolderById(coreDriveId_()), it = root.getFoldersByName('ข้อมูล' + label);
+  const fd = it.hasNext() ? it.next() : root.createFolder('ข้อมูล' + label);
+  try { DriveApp.getFileById(book.getId()).moveTo(fd); } catch (e) {}
+  return saveTermDb_(ctx, { key: k, sheetId: book.getId(), driveId: fd.getId(), copyFrom: opts.copyFrom || '' });
+}
+/* ---------- ดึงข้อมูลจากภาคเรียนอื่น (นักเรียน หมวดหมู่ ประเภทงาน รายวิชา+บทเรียน ประกาศ) ---------- */
+const termLabel_ = k => k === 'main' ? 'ฐานข้อมูลหลัก' : 'ภาคเรียนที่ ' + k.split('/')[1] + '/' + k.split('/')[0];
+function termSources_(ctx) {
+  const cur = termDb_(), m = dbMap_(), keys = Object.keys(m).sort().reverse();
+  const out = keys.filter(k => k !== cur.key || !cur.sheetId).filter(k => m[k].sheetId !== cur.sheetId).map(k => ({ key: k, label: termLabel_(k) }));
+  if (cur.sheetId) out.push({ key: 'main', label: termLabel_('main') + ' (ข้อมูลก่อนแยกภาคเรียน)' });
+  return { current: cur.sheetId ? cur.key : 'main', currentLabel: termLabel_(cur.sheetId ? cur.key : 'main'), sources: out };
+}
+const IMPORT_KINDS = { students: 1, categories: 1, types: 1, courses: 1, announcements: 1, classes: 1, areas: 1, assignments: 1, papers: 1, exams: 1 }; // v6.7 + ชั้นเรียน กลุ่มสาระ งาน กระดาษคำถาม/คำตอบ
+function sourceItems_(ctx, kind) {
+  const u = ctx.user;
+  if (kind === 'students') return rows_('Users').filter(x => x.role === 'student').map(x => ({ id: x.id, label: x.prefix + x.fullName, sub: (x.grade || '-') + '/' + (x.room || '-') + ' · เลขที่ ' + (x.classNo || '-') + ' · รหัส ' + x.studentCode, group: (x.grade || '-') + '/' + (x.room || '-') }));
+  if (kind === 'categories') return rows_('Categories').map(x => ({ id: x.id, label: (x.code ? x.code + ' ' : '') + x.name, sub: '' }));
+  if (kind === 'types') return cfg_().assignmentTypes.split(',').filter(Boolean).map(x => ({ id: x, label: x, sub: '' }));
+  if (kind === 'courses') { const ls = rows_('Lessons'); return rows_('Courses').filter(c => isAdmin_(u) || teaches_(u, c)).map(c => ({ id: c.id, label: (c.code ? c.code + ' ' : '') + c.name, sub: ls.filter(l => l.courseId === c.id).length + ' บทเรียน · ' + (c.grade || 'ทุกชั้น') + (c.room ? ' ห้อง ' + c.room : '') })); }
+  if (kind === 'announcements') return rows_('Announcements').filter(a => rowOwned_(u, 'Announcements', a)).map(a => ({ id: a.id, label: a.title, sub: (a.type || '') + ' · ' + String(a.createdAt).slice(0, 10) }));
+  if (kind === 'classes') return rows_('Classes').map(c => ({ id: c.grade + '|' + (c.room || ''), label: c.grade + (c.room ? '/' + c.room : ''), sub: c.room ? '' : 'ทั้งระดับชั้น', group: c.grade }));
+  if (kind === 'areas') { const l = String(cfg_().learnAreas || '').split(',').map(x => x.trim()).filter(Boolean); rows_('Categories').forEach(c => { if (c.area && l.indexOf(c.area) < 0) l.push(c.area); }); return l.map(x => ({ id: x, label: x, sub: '' })); }
+  if (kind === 'assignments') { const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c); return rows_('Assignments').filter(a => rowOwned_(u, 'Assignments', a)).map(a => ({ id: a.id, label: a.title, sub: (a.type || '') + ' · ' + ((cs[a.courseId] || {}).name || '-') + ' · คะแนนเต็ม ' + (a.maxScore || '-'), group: (cs[a.courseId] || {}).name || '' })); }
+  if (kind === 'papers') return rows_('ExamPapers').filter(r => isAdmin_(u) || r.ownerId === u.id).map(r => { const d = json_(r.data, {}); return { id: r.id, label: r.title, sub: [d.type, d.code, d.course, d.term].filter(Boolean).join(' · ') }; });
+  if (kind === 'exams') return rows_('Exams').filter(r => isAdmin_(u) || r.ownerId === u.id).map(r => { const c = json_(r.cfg, {}); return { id: r.id, label: r.name, sub: (c.count || '-') + ' ข้อ' + ((c.sheet || {}).courseName ? ' · ' + c.sheet.courseName : '') }; });
+  return [];
+}
+function peekTerm_(ctx, from, kind) {
+  if (!IMPORT_KINDS[kind]) throw err_('ไม่รู้จักประเภทข้อมูล');
+  const src = termSources_(ctx).sources.find(x => x.key === from); if (!src) throw err_('ไม่พบภาคเรียนต้นทาง');
+  const have = {}; sourceItems_(ctx, kind).forEach(x => have[x.id] = 1);
+  return withTerm_(from, () => sourceItems_(ctx, kind)).map(x => Object.assign(x, { exists: !!have[x.id] }));
+}
+function importTerm_(ctx, from, kind, ids, opts) {
+  if (!IMPORT_KINDS[kind]) throw err_('ไม่รู้จักประเภทข้อมูล');
+  const src = termSources_(ctx).sources.find(x => x.key === from); if (!src) throw err_('ไม่พบภาคเรียนต้นทาง');
+  opts = opts || {}; const want = {}; (Array.isArray(ids) ? ids : []).slice(0, 2000).forEach(i => want[String(i)] = 1);
+  const u = ctx.user, clean = r => { const x = Object.assign({}, r); delete x._r; delete x._db; return x; }, tk = termDb_().key, year = /^25\d\d\//.test(tk) ? tk.split('/')[0] : '';
+  const pick = withTerm_(from, () => {
+    if (kind === 'students') return { rows: rows_('Users').filter(x => x.role === 'student' && want[x.id]).map(clean) };
+    if (kind === 'categories') return { rows: rows_('Categories').filter(x => want[x.id]).map(clean) };
+    if (kind === 'types') return { types: cfg_().assignmentTypes.split(',').filter(t => want[t]) };
+    if (kind === 'courses') { const cs = rows_('Courses').filter(c => want[c.id] && (isAdmin_(u) || teaches_(u, c))).map(clean); const cid = {}; cs.forEach(c => cid[c.id] = 1);
+      return { rows: cs, lessons: opts.lessons === false ? [] : rows_('Lessons').filter(l => cid[l.courseId]).map(clean) }; }
+    if (kind === 'classes') return { rows: rows_('Classes').filter(c => want[c.grade + '|' + (c.room || '')]).map(clean) };
+    if (kind === 'areas') return { areas: sourceItems_(ctx, 'areas').filter(x => want[x.id]).map(x => x.id) };
+    if (kind === 'assignments') { const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c); return { rows: rows_('Assignments').filter(a => want[a.id] && rowOwned_(u, 'Assignments', a)).map(clean), courses: cs }; }
+    if (kind === 'papers') return { rows: rows_('ExamPapers').filter(r => want[r.id] && (isAdmin_(u) || r.ownerId === u.id)).map(clean) };
+    if (kind === 'exams') return { rows: rows_('Exams').filter(r => want[r.id] && (isAdmin_(u) || r.ownerId === u.id)).map(clean) };
+    return { rows: rows_('Announcements').filter(a => want[a.id] && rowOwned_(u, 'Announcements', a)).map(clean) };
+  });
+  // v7.1 ใช้ไฟล์ Google Drive ตัวเดิมร่วมกันทุกภาคเรียน (ไม่คัดลอกซ้ำ → ประหยัดพื้นที่) · กู้จากถังขยะ + ตั้งแชร์ให้นักเรียนเปิดได้
+  //      ไฟล์ไม่ถูกลบตราบใดที่ยังมีภาคเรียนใดอ้างถึง (flushPurge_ ตรวจการอ้างอิงข้ามภาคเรียนก่อนลบ)
+  if (pick.rows && /^(courses|announcements|assignments|papers|exams)$/.test(kind)) reuseFiles_(pick.rows.concat(pick.lessons || []));
+  return lock_(() => {
+    let n = 0, up = 0; const t = now_();
+    if (kind === 'types') { const l = cfg_().assignmentTypes.split(',').filter(Boolean); pick.types.forEach(x => { if (l.indexOf(x) < 0) { l.push(x); n++; } }); setCfg_('assignmentTypes', l.join(',')); }
+    else if (kind === 'areas') { delete MEM_.Config; const l = String(cfg_().learnAreas || '').split(',').map(x => x.trim()).filter(Boolean); pick.areas.forEach(x => { if (l.indexOf(x) < 0) { l.push(x); n++; } }); if (n) setCfg_('learnAreas', l.join(',')); if (n && String(cfg_().learnAreaList || '').trim()) { const all = csv_(cfg_().learnAreaList); pick.areas.forEach(x => { if (all.indexOf(x) < 0) all.push(x); }); setCfg_('learnAreaList', all.join(',')); } }
+    else if (kind === 'classes') { Object.keys(MEM_).forEach(k => delete MEM_[k]); const have = {}; rows_('Classes').forEach(c => have[c.grade + '|' + (c.room || '')] = 1);
+      const add = pick.rows.filter(c => !have[c.grade + '|' + (c.room || '')]).map(c => Object.assign(c, { id: id_(), createdAt: t })); if (add.length) insertMany_('Classes', add); n = add.length; }
+    else if (kind === 'assignments') { Object.keys(MEM_).forEach(k => delete MEM_[k]); const cur = rows_('Courses'), have = {}; rows_('Assignments').forEach(a => have[a.id] = 1);
+      up = upsert_('Assignments', pick.rows.filter(a => have[a.id]), ['courseId', 'dueAt', 'createdAt', 'ownerId', 'grade', 'room']);
+      const due = Utilities.formatDate(new Date(Date.now() + 7 * 864e5), TZ, "yyyy-MM-dd'T'23:59:00"), keyOf = c => (c.code || '') + '|' + c.name;
+      const add = pick.rows.filter(a => !have[a.id]).map(a => { let c = cur.find(x => x.id === a.courseId); if (!c) { const old = pick.courses[a.courseId]; c = old && cur.find(x => keyOf(x) === keyOf(old) && (isAdmin_(u) || teaches_(u, x))); }
+        if (!c) return null; return Object.assign(a, { courseId: c.id, dueAt: due, createdAt: t, updatedAt: t, ownerId: u.id }); }).filter(Boolean);
+      if (add.length) { insertMany_('Assignments', add); try { add.forEach(a => notifyUsers_(studentsFor_(a.grade, a.room, a.courseId).map(x => x.id), (a.type || 'งาน') + 'ใหม่: ' + a.title, 'กำหนดส่ง ' + dt_(a.dueAt).replace('T', ' ').slice(0, 16), 'assignment:' + a.id)); } catch (e) {} } n = add.length; }
+    else if (kind === 'papers' || kind === 'exams') { const table = kind === 'papers' ? 'ExamPapers' : 'Exams'; Object.keys(MEM_).forEach(k => delete MEM_[k]); const have = {}, fold = {}; rows_(table).forEach(r => have[r.id] = 1); rows_('ExamFolders').forEach(f => fold[f.id] = 1);
+      up = upsert_(table, pick.rows.filter(r => have[r.id]).map(r => { const cur = find_(table, r.id) || {}; if (kind === 'papers') { const d = json_(r.data, {}), c0 = json_(cur.data, {}); if (c0.term) d.term = c0.term; r.data = JSON.stringify(d); } else { const c = json_(r.cfg, {}), c0 = json_(cur.cfg, {}); if (c.sheet && c0.sheet && c0.sheet.term) c.sheet.term = c0.sheet.term; r.cfg = JSON.stringify(c); } return r; }), ['folderId', 'createdAt', 'ownerId']);
+      const add = pick.rows.filter(r => !have[r.id]).map(r => { r.folderId = fold[r.folderId] ? r.folderId : ''; r.createdAt = t; r.updatedAt = t; r.ownerId = r.ownerId || u.id;
+        if (kind === 'papers') { const d = json_(r.data, {}); if (tk && /^25\d\d\//.test(tk)) d.term = tk; r.data = JSON.stringify(d); } else { const c = json_(r.cfg, {}); if (c.sheet && tk && /^25\d\d\//.test(tk)) c.sheet.term = tk; r.cfg = JSON.stringify(c); } return r; });
+      if (add.length) insertMany_(table, add); n = add.length; }
+    else {
+      const table = { students: 'Users', categories: 'Categories', courses: 'Courses', announcements: 'Announcements' }[kind];
+      Object.keys(MEM_).forEach(k => delete MEM_[k]);
+      const have = {}, codes = {}; rows_(table).forEach(r => { have[r.id] = 1; if (r.studentCode) codes[r.studentCode] = 1; if (kind === 'categories') codes[(r.code || '') + '|' + r.name] = 1; });
+      if (kind !== 'students') up = upsert_(table, pick.rows.filter(r => have[r.id]), kind === 'courses' ? ['acadYear', 'term', 'createdAt', 'ownerId', 'status'] : kind === 'announcements' ? ['createdAt', 'pinned'] : ['createdAt']);
+      const add = pick.rows.filter(r => !have[r.id] && !(kind === 'students' && codes[r.studentCode]) && !(kind === 'categories' && codes[(r.code || '') + '|' + r.name]))
+        .map(r => { if (kind === 'students' && year) r.acadYear = year; if (kind === 'courses' && year) { r.acadYear = year; r.term = tk.split('/')[1]; } if (kind === 'announcements') { r.createdAt = t; r.updatedAt = t; } return r; });
+      if (add.length) insertMany_(table, add); n = add.length;
+      if (kind === 'courses' && pick.lessons.length) { const lh = {}; rows_('Lessons').forEach(l => lh[l.id] = 1); const la = pick.lessons.filter(l => !lh[l.id]); if (la.length) insertMany_('Lessons', la); up += upsert_('Lessons', pick.lessons.filter(l => lh[l.id]), ['createdAt']);
+        try { add.forEach(c => { const ls = la.filter(l => l.courseId === c.id).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); if (ls.length) notifyUsers_(studentsFor_('', '', c.id).map(x => x.id), 'บทเรียนใหม่: ' + c.name, ls.length + ' บทเรียน · ' + ls.slice(0, 3).map(l => l.title).join(', '), 'lesson:' + ls[0].id); }); } catch (e) {} } // v6.8 แจ้งเตือนนักเรียน
+    }
+    log_(u.id, 'import_' + kind, from + ' → ' + n + (up ? ' · อัปเดต ' + up : ''));
+    return { added: n, updated: up, skipped: Math.max(0, Object.keys(want).length - n - up) };
+  });
+}
+/** v6.9 ตรวจสอบ/ซ่อมไฟล์ของรายวิชา: กู้จากถังขยะ · ตั้งแชร์ให้นักเรียนเปิดได้ · v7.1 ใช้ไฟล์เดิมร่วมกันข้ามภาคเรียน (ไม่คัดลอกซ้ำ) */
+function repairFiles_(ctx, courseId) {
+  const u = ctx.user, c = find_('Courses', courseId); if (!c || !(isAdmin_(u) || teaches_(u, c))) throw err_('ไม่พบรายวิชา', 'NOTFOUND');
+  const rows = [['Courses', c, c.name]].concat(rows_('Lessons').filter(l => l.courseId === c.id).map(l => ['Lessons', l, 'บทเรียน: ' + l.title]), rows_('Assignments').filter(a => a.courseId === c.id).map(a => ['Assignments', a, 'งาน: ' + a.title]));
+  const st = { ok: 0, copied: 0, restored: 0, shared: 0, missing: 0, where: [] }, term = driveId_(), map = {}, seen = {}, t0 = Date.now(); let folder = null;
+  const names = {}; rows.forEach(([t, r]) => ['attachments', 'files'].forEach(k => json_(r[k], []).forEach(f => { const i = f && (f.id || driveIdOf_(f.url)); if (i && f.name) names[i] = String(f.name); })));
+  // v7.0 ข้อมูลแถวเดียวกันในภาคเรียนอื่น (ชีต Lessons/Courses/Assignments ของภาคเรียนเดิม) → ใช้ไฟล์จากแถวต้นทางเมื่อไฟล์ในภาคนี้หาไม่เจอ
+  const alt = {}; try { const cur = termDb_(), keys = Object.keys(dbMap_()).concat(cur.sheetId ? ['main'] : []), t0 = Date.now();
+    keys.forEach(k => { if (Date.now() - t0 > 20000 || (k !== 'main' && dbMap_()[k].sheetId === cur.sheetId)) return;
+      try { withTerm_(k, () => rows.forEach(([t, r]) => { const o = find_(t, r.id); if (!o) return; const mine = fileIds_(r), theirs = fileIds_(o);
+        ['cover', 'image', 'videoUrl'].forEach(f => { const a = driveIdOf_(r[f]), b = driveIdOf_(o[f]); if (a && b && a !== b) (alt[a] = alt[a] || []).push(b); });
+        ['attachments', 'files'].forEach(f => { const on = {}; json_(o[f], []).forEach(x => { const i = x && (x.id || driveIdOf_(x.url)); if (i && x.name) on[x.name] = i; });
+          json_(r[f], []).forEach(x => { const i = x && (x.id || driveIdOf_(x.url)); if (i && x.name && on[x.name] && on[x.name] !== i) (alt[i] = alt[i] || []).push(on[x.name]); }); }); })); } catch (e) {} }); } catch (e) {}
+  const inTerm = f => { let q = [f.getParents()], d = 0; while (q.length && d < 8) { const nq = []; for (const it of q) while (it.hasNext()) { const p = it.next(); if (p.getId() === term) return true; nq.push(p.getParents()); } q = nq; d++; } return false; };
+  rows.forEach(([t, r, label]) => fileIds_(r).forEach(id => { if (seen[id] || Date.now() - t0 > 240000) return; seen[id] = 1;
+    try { const f = DriveApp.getFileById(id); try { if (f.isTrashed()) { f.setTrashed(false); st.restored++; } } catch (e) {}
+      { let pub = false; try { pub = f.getSharingAccess() === DriveApp.Access.ANYONE_WITH_LINK; } catch (e) {} if (!pub && share_(f)) st.shared++; st.ok++; }
+    } catch (e) { // v7.0 ไม่พบไฟล์เดิม → ค้นหาไฟล์ชื่อเดียวกันในโฟลเดอร์ของระบบแล้วผูกให้ใหม่
+      let fixed = false; const nm = names[id];
+      (alt[id] || []).forEach(b => { if (fixed) return; try { const g = DriveApp.getFileById(b); fileMeta_(b); const nid = b; share_(g); map[id] = nid; st.relinked = (st.relinked || 0) + 1; fixed = true; } catch (x) {} });
+      if (nm) try { const it = DriveApp.searchFiles("title = '" + nm.replace(/\\/g, '').replace(/'/g, "\\'") + "' and trashed = false"); let n = 0;
+        while (it.hasNext() && n++ < 10 && !fixed) { const g = it.next(); try { fileMeta_(g.getId()); map[id] = g.getId(); if (share_(g)) st.shared++; st.relinked = (st.relinked || 0) + 1; fixed = true; } catch (x) {} } } catch (x) {}
+      if (!fixed) { st.missing++; if (st.where.indexOf(label) < 0) st.where.push(label + (nm ? ' (' + nm + ')' : '')); } } }));
+  if (Object.keys(map).length) lock_(() => rows.forEach(([t, r]) => { const patch = {}; Object.keys(r).forEach(k => { if (k[0] === '_' || typeof r[k] !== 'string' || !r[k]) return; let v = r[k]; Object.keys(map).forEach(a => { if (v.indexOf(a) >= 0) v = v.split(a).join(map[a]); }); if (v !== r[k]) patch[k] = v; }); if (Object.keys(patch).length) updateRow_(t, r, patch); }));
+  log_(u.id, 'repair_files', c.id + ' ' + JSON.stringify(st)); return st;
+}
+/** v7.1 นำเข้าซ้ำ = รวม/อัปเดตแถวเดิม (id เดียวกัน) ให้เป็นข้อมูลล่าสุดจากต้นทาง · keep = ฟิลด์ของภาคเรียนนี้ที่ไม่ทับ → จำนวนแถวที่เปลี่ยน */
+function upsert_(table, rows, keep) {
+  let n = 0; const k0 = {}; (keep || []).forEach(k => k0[k] = 1); k0.id = 1;
+  rows.forEach(r => { const cur = find_(table, r.id); if (!cur) return; const patch = {};
+    Object.keys(r).forEach(k => { if (k[0] === '_' || k0[k] || k === 'updatedAt') return; const v = r[k] === null || r[k] === undefined ? '' : String(r[k]); if (v !== String(cur[k] === undefined ? '' : cur[k])) patch[k] = v; });
+    if (Object.keys(patch).length) { if (headers_(table).indexOf('updatedAt') >= 0) patch.updatedAt = now_(); updateRow_(table, cur, patch); n++; } });
+  return n;
+}
+/** v7.1 ใช้ไฟล์ Drive เดิม (ไม่คัดลอก): กู้จากถังขยะ + แชร์ให้เปิดได้ (โดเมน/ลิงก์ตามนโยบาย) — จำกัดเวลา 90 วินาที */
+function reuseFiles_(rows) {
+  const ids = {}, t0 = Date.now(); let n = 0;
+  rows.forEach(r => { fileIds_(r).forEach(i => ids[i] = 1); ['data', 'quiz', 'body', 'description', 'cfg'].forEach(k => { String(r[k] || '').replace(/(?:\/d\/|[?&]id=|drive:|googleusercontent\.com\/d\/)([-\w]{25,})/g, (m, i) => { ids[i] = 1; return m; }); }); });
+  Object.keys(ids).slice(0, 500).forEach(id => { if (Date.now() - t0 > 90000) return;
+    try { const f = DriveApp.getFileById(id); try { if (f.isTrashed()) f.setTrashed(false); } catch (e) {} let pub = false; try { const a = f.getSharingAccess(); pub = a === DriveApp.Access.ANYONE_WITH_LINK || a === DriveApp.Access.DOMAIN_WITH_LINK; } catch (e) {} if (!pub) share_(f); n++; } catch (e) {} });
+  return n;
+}
+/** คัดลอกไฟล์ Drive ที่อ้างถึงในแถวข้อมูล → { idเดิม: idใหม่ } (ข้ามไฟล์ใหญ่เกิน 300 MB / เกินเวลา) */
+function copyFiles_(rows, user) {
+  const ids = {}, map = {}, t0 = Date.now(); let folder = null;
+  rows.forEach(r => { fileIds_(r).forEach(i => ids[i] = 1); ['data', 'quiz', 'body', 'description'].forEach(k => { String(r[k] || '').replace(/(?:\/d\/|[?&]id=|drive:|googleusercontent\.com\/d\/)([-\w]{25,})/g, (m, i) => { ids[i] = 1; return m; }); }); });
+  Object.keys(ids).slice(0, 300).forEach(id => { if (Date.now() - t0 > 200000) return;
+    try { const f = DriveApp.getFileById(id); if (f.getSize() > 300 * 1048576) return; folder = folder || folderFor_(user, 'ไฟล์นำเข้าจากภาคเรียนก่อน');
+      const c = f.makeCopy(f.getName(), folder); try { c.setDescription(f.getDescription() || ('cp:' + user.id)); } catch (e) {}
+      let pub = false; try { pub = f.getSharingAccess() === DriveApp.Access.ANYONE_WITH_LINK; } catch (e) {} if (pub) share_(c); map[id] = c.getId(); } catch (e) {} });
+  return map;
+}
+function removeTermDb_(ctx, key) {
+  const k = termKeyOk_(key);
+  return lock_(() => { const m = dbMap_(); delete m[k]; props_().setProperty(dbKey_(), JSON.stringify(m)); log_(ctx.user.id, 'term_db_remove', k); settingsChanged_(ctx.user, 'ลบฐานข้อมูลภาคเรียน ' + k, 'db'); return termDbList_(); });
 }
 function backup_() {
   const name = 'Backup ' + cfg_().schoolName + ' ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HHmm');
@@ -1522,16 +2884,181 @@ function restoreBackup_(ctx, fileId) {
       const v = s.getDataRange().getValues(), dst = sheet_(n);
       dst.clearContents();
       if (v.length && v[0].length) dst.getRange(1, 1, v.length, v[0].length).setNumberFormat('@').setValues(v);
-      delete MEM_[n]; delete MEM_['_h_' + n]; bump_(n);
+      delete MEM_[n]; delete MEM_['_h_' + n + '#c']; delete MEM_['_h_' + n + '#t']; bump_(n);
     });
     Object.keys(SCHEMA).forEach(n => ensureSheet_(ss_(), n));
     log_(ctx.user.id, 'restore', src.getName());
     return { ok: true, name: src.getName() };
   });
 }
+/* ============================== กิจกรรมตอบปัญหา (แบบ Kahoot) / แบบสอบถาม ==============================
+ * ครูสร้างกิจกรรม → เปิดห้อง (lobby) ให้นักเรียนสแกน QR เข้าร่วม → เริ่ม → นักเรียนตอบบนมือถือ → ปิด → โพเดียม/สรุปผล */
+const LIVE_KINDS = { quiz: 1, survey: 1 };
+function survey_(v) {
+  const o = typeof v === 'string' ? json_(v, null) : v;
+  if (!o || !Array.isArray(o.questions) || !o.questions.length) throw err_('กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ');
+  const seen = {};
+  return { questions: o.questions.slice(0, 100).map((q, i) => {
+    const n = 'ข้อ ' + (i + 1) + ': ', type = ['text', 'choice', 'rating'].indexOf(q.type) >= 0 ? q.type : 'choice';
+    let id = str_(q.id, 20).replace(/[^\w]/g, '') || id_(); if (seen[id]) id = id_(); seen[id] = 1;
+    const out = { id: id, type: type, q: str_(q.q, 1000), required: !!q.required };
+    if (!out.q) throw err_(n + 'กรุณาพิมพ์คำถาม');
+    if (type === 'choice') { out.options = (Array.isArray(q.options) ? q.options : []).map(x => str_(x, 200)).filter(Boolean).slice(0, 12); if (out.options.length < 2) throw err_(n + 'ต้องมีตัวเลือกอย่างน้อย 2 ข้อ'); out.multi = !!q.multi; }
+    if (type === 'rating') { // กำหนดจำนวนระดับ 2–10 · ป้ายรายระดับ · ค่าคะแนนเริ่มต้น (0 หรือ 1)
+      out.scale = Math.min(10, Math.max(2, Math.round(Number(q.scale)) || 5)); out.start = Number(q.start) === 0 ? 0 : 1;
+      out.levels = (Array.isArray(q.levels) ? q.levels : String(q.levels || '').split(',')).map(x => str_(x, 40)).slice(0, out.scale); if (!out.levels.some(Boolean)) delete out.levels;
+      out.minLabel = str_(q.minLabel, 40); out.maxLabel = str_(q.maxLabel, 40); out.style = q.style === 'star' ? 'star' : q.style === 'emoji' ? 'emoji' : 'number'; }
+    return out; }) };
+}
+function liveSettings_(v, kind) {
+  const o = typeof v === 'string' ? json_(v, {}) : (v || {});
+  const mode = ['question', 'total', 'none'].indexOf(o.timeMode) >= 0 ? o.timeMode : (kind === 'quiz' ? 'question' : 'none');
+  return { timeMode: mode, totalSec: Math.min(7200, Math.max(30, Math.round(Number(o.totalSec) || 600))), defaultTime: Math.min(600, Math.max(5, Math.round(Number(o.defaultTime) || 20))),
+    shuffle: !!o.shuffle, showAnswer: o.showAnswer !== false, anonymous: !!o.anonymous, speedBonus: o.speedBonus !== false };
+}
+function livePub_(r, full) {
+  const o = { id: r.id, kind: r.kind, title: r.title, pin: r.pin, status: r.status, startedAt: r.startedAt, endsAt: r.endsAt, createdAt: r.createdAt, settings: json_(r.settings, {}), ownerId: r.ownerId };
+  const d = json_(r.data, { questions: [] }); o.count = (d.questions || []).length;
+  if (full) o.data = d;
+  return o;
+}
+function liveOwn_(u, r) { if (!r) throw err_('ไม่พบกิจกรรม'); if (!isAdmin_(u) && r.ownerId !== u.id) throw err_('คุณไม่มีสิทธิ์จัดการกิจกรรมนี้', 'FORBIDDEN'); return r; }
+function liveList_(ctx, kind) {
+  const u = ctx.user, ans = rows_('LiveAnswers');
+  return rows_('LiveSessions').filter(r => (!kind || r.kind === kind) && (isAdmin_(u) || r.ownerId === u.id))
+    .map(r => Object.assign(livePub_(r), { players: ans.filter(a => a.sessionId === r.id).length })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function liveGet_(ctx, id) { return livePub_(liveOwn_(ctx.user, find_('LiveSessions', id)), true); }
+function newPin_() { const used = {}; rows_('LiveSessions').forEach(r => { if (r.status !== 'closed') used[r.pin] = 1; }); for (let i = 0; i < 50; i++) { const p = String(100000 + Math.floor(Math.random() * 900000)); if (!used[p]) return p; } throw err_('สร้างรหัสกิจกรรมไม่ได้ ลองใหม่'); }
+function liveSave_(ctx, d) {
+  d = d || {};
+  const kind = LIVE_KINDS[d.kind] ? d.kind : 'quiz', title = str_(d.title, 150);
+  if (!title) throw err_('กรุณาตั้งชื่อกิจกรรม');
+  const data = kind === 'quiz' ? quiz_(d.data) : survey_(d.data);
+  if (!data) throw err_('กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ');
+  if (kind === 'quiz' && data.questions.some(q => q.type === 'text' && !q.answer)) throw err_('ข้อเขียนในกิจกรรมตอบปัญหาต้องกำหนดคำตอบ (ตรวจอัตโนมัติ)');
+  const st = liveSettings_(d.settings, kind);
+  return lock_(() => {
+    delete MEM_.LiveSessions;
+    if (d.id) { const r = liveOwn_(ctx.user, find_('LiveSessions', d.id)); if (r.status === 'live') throw err_('กิจกรรมกำลังดำเนินอยู่ แก้ไขไม่ได้'); updateRow_('LiveSessions', r, { title: title, data: data, settings: st, updatedAt: now_() }); return livePub_(r, true); }
+    return livePub_(insert_('LiveSessions', { id: id_(), kind: kind, title: title, pin: newPin_(), ownerId: ctx.user.id, data: data, settings: st, status: 'draft', startedAt: '', endsAt: '', createdAt: now_(), updatedAt: now_() }), true);
+  });
+}
+function liveRemove_(ctx, id) { return lock_(() => { liveOwn_(ctx.user, find_('LiveSessions', id)); deleteWhere_('LiveAnswers', a => a.sessionId === id); deleteWhere_('LiveSessions', r => r.id === id); return true; }); }
+/** open = เปิดห้องรอ (lobby) · start = เริ่มตอบ · close = ปิดกิจกรรม · reset = ล้างผลเพื่อเล่นใหม่ */
+function liveControl_(ctx, id, action) {
+  return lock_(() => {
+    delete MEM_.LiveSessions;
+    const r = liveOwn_(ctx.user, find_('LiveSessions', id)), st = json_(r.settings, {}), t = now_();
+    if (action === 'open') { if (r.status === 'closed' || r.status === 'draft') { deleteWhere_('LiveAnswers', a => a.sessionId === id); updateRow_('LiveSessions', r, { status: 'lobby', pin: r.status === 'closed' ? newPin_() : r.pin, startedAt: '', endsAt: '', updatedAt: t }); } }
+    else if (action === 'start') updateRow_('LiveSessions', r, { status: 'live', startedAt: t, endsAt: st.timeMode === 'total' ? Utilities.formatDate(new Date(Date.now() + st.totalSec * 1000), TZ, "yyyy-MM-dd'T'HH:mm:ss") : '', updatedAt: t });
+    else if (action === 'close') updateRow_('LiveSessions', r, { status: 'closed', updatedAt: t });
+    else if (action === 'reset') { deleteWhere_('LiveAnswers', a => a.sessionId === id); updateRow_('LiveSessions', r, { status: 'draft', startedAt: '', endsAt: '', updatedAt: t }); }
+    else throw err_('คำสั่งไม่ถูกต้อง');
+    return livePub_(r);
+  });
+}
+function liveBoard_(r) {
+  return rows_('LiveAnswers').filter(a => a.sessionId === r.id).map(a => ({ pid: a.pid, name: a.name, score: Number(a.score) || 0, correct: Number(a.correct) || 0, finished: !!a.finishedAt, timeMs: Number(a.timeMs) || 0, answered: Object.keys(json_(a.answers, {})).length }))
+    .sort((a, b) => b.score - a.score || b.correct - a.correct || a.timeMs - b.timeMs || String(a.name).localeCompare(String(b.name)));
+}
+/** สรุปผลแบบสอบถาม */
+function surveySummary_(r) {
+  const d = json_(r.data, { questions: [] }), ans = rows_('LiveAnswers').filter(a => a.sessionId === r.id && a.finishedAt).map(a => json_(a.answers, {}));
+  return d.questions.map(q => {
+    const vals = ans.map(a => a[q.id]).filter(v => v !== undefined && v !== '' && !(Array.isArray(v) && !v.length));
+    const o = { id: q.id, type: q.type, q: q.q, n: vals.length };
+    if (q.type === 'choice') { o.options = q.options; o.counts = q.options.map((x, i) => vals.filter(v => (Array.isArray(v) ? v : [v]).map(Number).indexOf(i) >= 0).length); }
+    else if (q.type === 'rating') { const st = q.start === 0 ? 0 : 1; o.scale = q.scale; o.start = st; o.levels = q.levels || []; o.counts = Array.from({ length: q.scale }, (x, i) => vals.filter(v => Number(v) === i + st).length); o.avg = vals.length ? r2_(vals.reduce((t, v) => t + Number(v), 0) / vals.length) : 0; o.minLabel = q.minLabel; o.maxLabel = q.maxLabel; }
+    else o.texts = vals.map(v => str_(v, 1000)).slice(-500);
+    return o;
+  });
+}
+function liveStatus_(ctx, id) {
+  const r = liveOwn_(ctx.user, find_('LiveSessions', id)), o = livePub_(r, true);
+  o.players = liveBoard_(r);
+  if (r.kind === 'survey') { o.summary = surveySummary_(r); o.players.forEach(p => delete p.score); }
+  return o;
+}
+/* ---------- ฝั่งผู้เข้าร่วม (ไม่ต้องเข้าสู่ระบบ — ใช้ PIN + ชื่อ) ---------- */
+/** หา PIN ในฐานข้อมูลภาคเรียน: ภาคที่ระบุใน QR → ภาคปัจจุบัน → ทุกภาคที่ตั้งไว้ → ไฟล์หลัก แล้วสลับไปใช้ฐานข้อมูลนั้นตลอดคำขอ */
+function liveByPin_(pin, tkey) {
+  const p = str_(pin, 6), find = () => rows_('LiveSessions').find(x => x.pin === p && x.status !== 'draft');
+  const r = eachDb_(() => { try { return find() || null; } catch (e) { return null; } }, tkey && (tkey === 'main' || /^25\d\d\/[12]$/.test(tkey)) ? tkey : '');
+  if (r) return r;
+  throw err_('ไม่พบกิจกรรมนี้ หรือกิจกรรมยังไม่เปิด', 'NOTFOUND');
+}
+function liveQs_(r, shuffle) {
+  const d = json_(r.data, { questions: [] });
+  if (r.kind === 'survey') return d.questions;
+  const pub = json_(quizPub_(JSON.stringify(Object.assign({}, d, { questions: d.questions }))), { questions: [] });
+  return pub.questions;
+}
+function liveInfo_(ctx, pin, pid, tkey) {
+  const r = liveByPin_(pin, tkey), st = json_(r.settings, {}), o = { kind: r.kind, title: r.title, status: r.status, count: json_(r.data, { questions: [] }).questions.length, settings: { timeMode: st.timeMode, totalSec: st.totalSec, defaultTime: st.defaultTime, shuffle: !!st.shuffle, anonymous: !!st.anonymous }, startedAt: r.startedAt, endsAt: r.endsAt, players: rows_('LiveAnswers').filter(a => a.sessionId === r.id).length };
+  if (pid) { const me = rows_('LiveAnswers').find(a => a.sessionId === r.id && a.pid === String(pid)); if (me) { o.me = { name: me.name, finished: !!me.finishedAt, score: Number(me.score) || 0, correct: Number(me.correct) || 0 };
+    if (r.status === 'live' && !me.finishedAt) { o.questions = liveQs_(r); o.joinedAt = me.createdAt; } } }
+  if (r.status === 'closed' && r.kind === 'quiz') { const b = liveBoard_(r); o.top = b.slice(0, 10).map((x, i) => ({ rank: i + 1, name: x.name, score: x.score })); if (pid) { const i = b.findIndex(x => x.pid === String(pid)); if (i >= 0) o.myRank = i + 1; } }
+  return o;
+}
+function liveJoin_(ctx, pin, name, token, tkey) {
+  const r = liveByPin_(pin, tkey), st = json_(r.settings, {});
+  if (r.status === 'closed') throw err_('กิจกรรมนี้ปิดแล้ว');
+  const raw = str_(name, 40), byCode = /^\d{5}$/.test(raw) ? rows_('Users').find(u => u.role === 'student' && u.studentCode === raw && u.status !== 'disabled') : null;
+  if (/^\d{5}$/.test(raw) && !byCode) throw err_('ไม่พบรหัสนักเรียนนี้ในภาคเรียนของกิจกรรม — ตรวจสอบรหัส หรือพิมพ์ชื่อแทน');
+  const acc = byCode || (token ? auth_(token) : null);
+  let nm = acc ? (acc.prefix + acc.fullName) : raw;
+  if (st.anonymous && r.kind === 'survey') nm = nm || 'ผู้ตอบ';
+  if (!nm) throw err_('กรุณาพิมพ์ชื่อหรือชื่อเล่น');
+  throttle_('lj_' + r.id, 400, 30)();
+  return lock_(() => {
+    delete MEM_.LiveAnswers;
+    if (acc) { const old = rows_('LiveAnswers').find(a => a.sessionId === r.id && a.userId === acc.id); if (old) return { pid: old.pid, name: old.name }; }
+    if (rows_('LiveAnswers').some(a => a.sessionId === r.id && a.name === nm)) nm = nm + ' #' + (1 + rows_('LiveAnswers').filter(a => a.sessionId === r.id && a.name.indexOf(nm) === 0).length);
+    const pid = id_() + id_();
+    insert_('LiveAnswers', { id: id_(), sessionId: r.id, pid: pid, name: nm, userId: acc ? acc.id : '', answers: '{}', score: '0', correct: '0', timeMs: '0', finishedAt: '', createdAt: now_(), updatedAt: now_() });
+    return { pid: pid, name: nm };
+  });
+}
+/** ส่งคำตอบทั้งชุด (timings = เวลาที่ใช้ต่อข้อ ms) → คะแนน: ถูก × 1000 × คะแนนข้อ + โบนัสความเร็ว */
+function liveSubmit_(ctx, pin, pid, answers, timings, tkey) {
+  const r = liveByPin_(pin, tkey), st = json_(r.settings, {});
+  if (r.status !== 'live') throw err_(r.status === 'closed' ? 'หมดเวลา — กิจกรรมปิดแล้ว' : 'กิจกรรมยังไม่เริ่ม');
+  return lock_(() => {
+    delete MEM_.LiveAnswers;
+    const me = rows_('LiveAnswers').find(a => a.sessionId === r.id && a.pid === String(pid));
+    if (!me) throw err_('ไม่พบผู้เข้าร่วม กรุณาเข้าร่วมใหม่');
+    if (me.finishedAt) return { score: Number(me.score), correct: Number(me.correct), already: true };
+    const d = json_(r.data, { questions: [] }); timings = timings && typeof timings === 'object' ? timings : {};
+    let score = 0, correct = 0, total = 0;
+    if (r.kind === 'quiz') {
+      const ans = cleanAnswers_(d, answers), g = gradeQuiz_(d, ans);
+      d.questions.forEach(q => {
+        const got = Number(g.scores[q.id]) || 0, lim = (q.time || st.defaultTime) * 1000, used = Math.max(0, Math.min(lim, Number(timings[q.id]) || lim));
+        if (got >= q.points) correct++;
+        const speed = st.timeMode === 'question' && st.speedBonus !== false ? 0.5 + 0.5 * (1 - used / lim) : 1;
+        score += Math.round(1000 * got * speed);
+        total += used;
+      });
+      updateRow_('LiveAnswers', me, { answers: ans, score: score, correct: correct, timeMs: total, finishedAt: now_(), updatedAt: now_() });
+    } else {
+      const ans = {}; answers = answers && typeof answers === 'object' ? answers : {};
+      d.questions.forEach(q => { const a = answers[q.id]; if (a === undefined || a === null || a === '') { if (q.required) throw err_('กรุณาตอบ: ' + str_(q.q, 40)); return; }
+        if (q.type === 'choice') ans[q.id] = (Array.isArray(a) ? a : [a]).map(Number).filter(i => i >= 0 && i < q.options.length).slice(0, q.multi ? 12 : 1);
+        else if (q.type === 'rating') { const v = Math.round(Number(a)), st = q.start === 0 ? 0 : 1; if (v >= st && v <= q.scale - 1 + st) ans[q.id] = v; }
+        else ans[q.id] = str_(a, 1000); });
+      updateRow_('LiveAnswers', me, { answers: ans, finishedAt: now_(), updatedAt: now_() });
+    }
+    const b = r.kind === 'quiz' ? liveBoard_(r) : [];
+    return { score: score, correct: correct, count: d.questions.length, rank: b.findIndex(x => x.pid === String(pid)) + 1, players: b.length };
+  });
+}
 function installTriggers_() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dailyJob').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'eventJob').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('eventJob').timeBased().everyMinutes(10).create();
+  try { ensureDbTriggers_(true); } catch (e) {}
   return { ok: true };
 }
 /** Trigger รายวัน: เตือนงานใกล้ครบกำหนด, สำรองข้อมูล, ล้างเซสชันหมดอายุ */
@@ -1545,5 +3072,384 @@ function dailyJob() {
     props_().setProperty(key, '1');
   });
   deleteWhere_('Sessions', s => Number(s.expiresAt) < Date.now());
+  try { const old = Utilities.formatDate(new Date(Date.now() - 120 * 864e5), TZ, "yyyy-MM-dd'T'HH:mm:ss"); deleteWhere_('Notifications', x => x.read === 'true' && String(x.createdAt) < old); } catch (e) {} // v6.7 ล้างการแจ้งเตือนเก่าที่อ่านแล้ว (ตารางเล็กลง โหลดเร็วขึ้น)
   if (cfg_().autoBackup === 'true') backup_();
 }
+
+/* ============================== v5.4 ตารางสอน + เช็คชื่อนักเรียน ============================== */
+const ATT_TH = { present: 'มาเรียน', late: 'สาย', absent: 'ขาด', sick: 'ลาป่วย', leave: 'ลากิจ', activity: 'ไปกิจกรรม', skip: 'หนีเรียน' };
+const ATT_ST = ['present', 'late', 'absent', 'sick', 'leave', 'activity', 'skip']; // มาเรียน สาย ขาด ลาป่วย ลากิจ ไปกิจกรรม หนีเรียน
+const TT_DEF = { periods: 8, minutes: 50, start: '08:30', breakAfter: 4, breakMin: 60, days: 5, lateMin: 30 }; // v7.7 ค่าเริ่มต้นสาย 30 นาที
+const hm_ = v => { const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const fmtHm_ = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+function ttCfgOf_(ownerId) { const r = rows_('Timetables').find(x => x.id === ownerId); return Object.assign({}, TT_DEF, r ? json_(r.cfg, {}) : {}); }
+/** เวลาเริ่ม/จบ (นาทีของวัน) ของคาบ p (1..n) ตามค่าตั้งของเจ้าของตาราง */
+function periodTime_(cfg, p, span) {
+  const h0 = hm_(cfg.start), st = h0 === null ? 510 : h0, m = Number(cfg.minutes) || 50, ba = Number(cfg.breakAfter) || 0, bm = Number(cfg.breakMin) || 0;
+  const s0 = st + (p - 1) * m + (ba && p > ba ? bm : 0), last = p + (Number(span) || 1) - 1;
+  const e0 = st + last * m + (ba && last > ba ? bm : 0);
+  return { start: s0, end: e0 };
+}
+function todayInfo_() { const n = now_(), day = n.slice(0, 10), g = new Date(day + 'T00:00:00Z').getUTCDay(); return { date: day, dow: g || 7, min: Number(n.slice(11, 13)) * 60 + Number(n.slice(14, 16)) }; }
+function dowOf_(date) { const g = new Date(String(date).slice(0, 10) + 'T00:00:00Z').getUTCDay(); return g || 7; }
+/** คาบที่ครูคนนี้เห็น: ของตนเอง + รายวิชาที่สอนร่วม (ผู้ดูแลระบบเห็นทั้งหมด) */
+function ttVisible_(me) {
+  const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+  return rows_('TtSlots').filter(x => isAdmin_(me) || x.ownerId === me.id || teaches_(me, cs[x.courseId]));
+}
+function slotOut_(x, me, cs, users) {
+  const c = cs[x.courseId] || {}, cfg = ttCfgOf_(x.ownerId), t = periodTime_(cfg, Number(x.period), x.span), o = users[x.ownerId];
+  return { id: x.id, ownerId: x.ownerId, ownerName: o ? userName_(o) : '', mine: x.ownerId === me.id, day: Number(x.day), period: Number(x.period), span: Number(x.span) || 1,
+    courseId: x.courseId, courseName: c.name || '-', courseCode: c.code || '', grade: x.grade, room: x.room, students: slotStudentIds_(x), extras: json_(x.extras, []), note: x.note,
+    start: fmtHm_(t.start), end: fmtHm_(t.end) };
+}
+function ttGet_(ctx) {
+  const me = ctx.user, cs = {}, users = {}; rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
+  return { cfg: ttCfgOf_(me.id), slots: ttVisible_(me).map(x => slotOut_(x, me, cs, users)), today: todayInfo_(), statuses: ATT_ST };
+}
+function ttSaveCfg_(ctx, d) {
+  d = d || {}; const me = ctx.user;
+  const cfg = { periods: Math.max(1, Math.min(14, Number(d.periods) || 8)), minutes: Math.max(10, Math.min(240, Number(d.minutes) || 50)), start: hm_(d.start) !== null ? str_(d.start, 5) : '08:30',
+    breakAfter: Math.max(0, Math.min(13, Number(d.breakAfter) || 0)), breakMin: Math.max(0, Math.min(180, Number(d.breakMin) || 0)), days: [5, 6, 7].indexOf(Number(d.days)) >= 0 ? Number(d.days) : 5,
+    lateMin: Math.max(0, Math.min(120, d.lateMin === undefined ? 30 : Number(d.lateMin) || 0)) };
+  return lock_(() => { delete MEM_.Timetables; const r = rows_('Timetables').find(x => x.id === me.id);
+    if (r) updateRow_('Timetables', r, { cfg: cfg, updatedAt: now_() }); else insert_('Timetables', { id: me.id, ownerId: me.id, cfg: cfg, updatedAt: now_() });
+    log_(me.id, 'tt_cfg', JSON.stringify(cfg)); return cfg; });
+}
+function ttSaveSlot_(ctx, d) {
+  d = d || {}; const me = ctx.user, c = find_('Courses', d.courseId);
+  if (!c) throw err_('กรุณาเลือกรายวิชา');
+  if (!isAdmin_(me) && !teaches_(me, c)) throw err_('เลือกได้เฉพาะรายวิชาที่คุณสอน', 'FORBIDDEN');
+  const cfg = ttCfgOf_(me.id), day = Number(d.day), period = Number(d.period), span = Math.max(1, Math.min(6, Number(d.span) || 1));
+  if (!(day >= 1 && day <= 7)) throw err_('วันไม่ถูกต้อง');
+  if (!(period >= 1 && period + span - 1 <= cfg.periods)) throw err_('คาบเรียนเกินจำนวนคาบที่ตั้งไว้ (' + cfg.periods + ' คาบ)');
+  const valid = {}; rows_('Users').forEach(u => { if (u.role === 'student') valid[u.id] = 1; });
+  const studs = (Array.isArray(d.students) ? d.students : []).map(String).filter((x, i, a) => valid[x] && a.indexOf(x) === i).slice(0, 200);
+  if (!studs.length) throw err_('กรุณาเลือกนักเรียนอย่างน้อย 1 คน');
+  return lock_(() => {
+    delete MEM_.TtSlots;
+    const old = d.id ? find_('TtSlots', d.id) : null;
+    if (d.id && !old) throw err_('ไม่พบคาบเรียนนี้');
+    if (old && old.ownerId !== me.id && !isAdmin_(me)) throw err_('แก้ไขได้เฉพาะคาบของคุณ', 'FORBIDDEN');
+    const owner = old ? old.ownerId : me.id;
+    const clash = rows_('TtSlots').find(x => x.ownerId === owner && x.id !== (old && old.id) && Number(x.day) === day && Number(x.period) < period + span && Number(x.period) + (Number(x.span) || 1) > period);
+    if (clash) throw err_('ช่วงเวลานี้มีคาบเรียนอื่นอยู่แล้ว (คาบ ' + clash.period + ')');
+    const ex = (Array.isArray(d.extras) ? d.extras : []).map(String).filter(id => studs.indexOf(id) >= 0);
+    const patch = { day: String(day), period: String(period), span: String(span), courseId: c.id, grade: str_(d.grade, 20), room: str_(d.room, 20), students: studs, extras: ex, note: str_(d.note, 200), updatedAt: now_() };
+    const row = old ? updateRow_('TtSlots', old, patch) : insert_('TtSlots', Object.assign({ id: id_(), ownerId: owner, createdAt: now_() }, patch));
+    log_(me.id, old ? 'tt_edit' : 'tt_add', row.id);
+    const cs = {}, users = {}; rows_('Courses').forEach(k => cs[k.id] = k); rows_('Users').forEach(u => users[u.id] = u);
+    return slotOut_(row, me, cs, users);
+  });
+}
+function ttDeleteSlot_(ctx, id) {
+  const me = ctx.user;
+  return lock_(() => { delete MEM_.TtSlots; const x = find_('TtSlots', id); if (!x) throw err_('ไม่พบคาบเรียนนี้');
+    if (x.ownerId !== me.id && !isAdmin_(me)) throw err_('ลบได้เฉพาะคาบของคุณ', 'FORBIDDEN');
+    deleteWhere_('TtSlots', r => r.id === x.id); log_(me.id, 'tt_delete', id); return true; });
+}
+/** นักเรียนในคาบ: เฉพาะชั้น/ห้องที่ตั้งไว้ + นักเรียนห้องอื่นที่ครูเพิ่มเอง (extras) */
+function slotStudentIds_(x) {
+  const ids = json_(x.students, []), ex = json_(x.extras, []); if (!x.grade) return ids;
+  const users = {}; rows_('Users').forEach(u => users[u.id] = u);
+  return ids.filter(id => { const u = users[id]; return u && (ex.indexOf(id) >= 0 || (u.grade === x.grade && (!x.room || u.room === x.room))); });
+}
+function slotCan_(me, x) { if (!x) return false; if (isAdmin_(me) || x.ownerId === me.id) return true; return teaches_(me, find_('Courses', x.courseId)); }
+function dateOk_(v) { v = str_(v, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw err_('วันที่ไม่ถูกต้อง'); return v; }
+function attStudents_(x) {
+  const ids = slotStudentIds_(x), users = {}; rows_('Users').forEach(u => users[u.id] = u);
+  return ids.map(id => users[id]).filter(Boolean).map(u => ({ id: u.id, classNo: u.classNo || '', studentCode: u.studentCode, name: userName_(u), grade: u.grade, room: u.room, avatar: u.avatar || '' }))
+    .sort((a, b) => String(a.grade + '/' + a.room).localeCompare(String(b.grade + '/' + b.room)) || (Number(a.classNo) || 999) - (Number(b.classNo) || 999));
+}
+/** เปิดหน้าเช็คชื่อคาบ (slot) ของวันที่กำหนด — done = ครูเช็คชื่อ/บันทึกแล้ว (ครูร่วมจะได้รับแจ้งว่า "มีการเช็คชื่อเรียบร้อยแล้ว") */
+function attOpen_(ctx, slotId, date) {
+  const me = ctx.user, x = find_('TtSlots', slotId); date = dateOk_(date);
+  if (!slotCan_(me, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN');
+  const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === date), cs = {}, users = {};
+  rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
+  return { slot: slotOut_(x, me, cs, users), date: date, dowOk: dowOf_(date) === Number(x.day), students: attStudents_(x), records: r ? json_(r.records, {}) : {},
+    done: !!(r && r.checkedBy), checkedBy: r && r.checkedBy ? userName_(users[r.checkedBy]) : '', checkedAt: r ? r.checkedAt : '', updatedAt: r ? r.updatedAt : '', statuses: ATT_ST };
+}
+function attSave_(ctx, slotId, date, records, opt) {
+  const me = ctx.user, x = find_('TtSlots', slotId); date = dateOk_(date); opt = opt || {};
+  if (!slotCan_(me, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN');
+  if (date > now_().slice(0, 10)) throw err_('เช็คชื่อล่วงหน้าไม่ได้');
+  const ids = slotStudentIds_(x), recs = {};
+  Object.keys(records || {}).forEach(k => { const v = records[k] || {}; if (ids.indexOf(k) < 0 || ATT_ST.indexOf(v.st) < 0) return; recs[k] = { st: v.st, note: str_(v.note, 200), at: str_(v.at, 19), by: v.by === 'self' || v.by === 'qr' ? v.by : 'teacher' }; });
+  const miss = ids.filter(k => !recs[k]); if (miss.length && !opt.partial) throw err_('ยังเช็คชื่อไม่ครบ (' + miss.length + ' คน)');
+  return lock_(() => {
+    delete MEM_.Attendance;
+    const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === date);
+    if (r && r.checkedBy && !opt.edit) throw err_('มีการเช็คชื่อเรียบร้อยแล้ว (โดย ' + nameOf_(r.checkedBy) + ' เวลา ' + String(r.checkedAt).slice(11, 16) + ' น.)', 'ATT_DONE');
+    const prev = r ? json_(r.records, {}) : {}; Object.keys(prev).forEach(k => { if (!recs[k] && ids.indexOf(k) >= 0) recs[k] = prev[k]; });
+    const patch = { records: recs, checkedBy: me.id, checkedAt: now_(), updatedAt: now_() };
+    if (r) updateRow_('Attendance', r, patch); else insert_('Attendance', Object.assign({ id: id_(), slotId: x.id, date: date, ownerId: x.ownerId, courseId: x.courseId, createdAt: now_() }, patch));
+    log_(me.id, r ? 'att_edit' : 'att_save', x.id + ' ' + date);
+    const c = find_('Courses', x.courseId) || {}, cnt = attCount_(recs);
+    const to = [x.ownerId, c.ownerId].concat(String(c.teachers || '').split(',')).concat(rows_('Users').filter(u => isAdmin_(u) && u.status === 'active').map(u => u.id));
+    notifyStaff_(me, (r && r.checkedBy ? 'แก้ไขการเช็คชื่อ: ' : 'เช็คชื่อเสร็จแล้ว: ') + (c.name || 'รายวิชา'), userName_(me) + ' · ' + date + ' คาบ ' + x.period + ' ' + (x.grade || '') + (x.room ? '/' + x.room : '') + ' — ' + ATT_ST.filter(k => cnt[k]).map(k => ATT_TH[k] + ' ' + cnt[k]).join(' · '), 'attendance:' + x.id + ':' + date, to);
+    return { ok: true, counts: cnt };
+  });
+}
+function attCount_(recs) { const c = {}; ATT_ST.forEach(k => c[k] = 0); Object.keys(recs || {}).forEach(k => { const st = (recs[k] || {}).st; if (c[st] !== undefined) c[st]++; }); return c; }
+/** ประวัติการเช็คชื่อ (ภาคเรียนที่กำลังดู) */
+function attHistory_(ctx, d) {
+  d = d || {}; const me = ctx.user, vis = {}, cs = {}, users = {};
+  ttVisible_(me).forEach(x => vis[x.id] = x); rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
+  return rows_('Attendance').filter(a => vis[a.slotId] && a.checkedBy && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to))
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.checkedAt).localeCompare(String(a.checkedAt))).slice(0, 300)
+    .map(a => { const x = vis[a.slotId], so = slotOut_(x, me, cs, users); return { id: a.id, slotId: a.slotId, date: a.date, period: so.period, span: so.span, start: so.start, end: so.end, courseName: so.courseName, grade: so.grade, room: so.room,
+      counts: attCount_(json_(a.records, {})), total: so.students.length, checkedBy: userName_(users[a.checkedBy]), checkedAt: a.checkedAt }; });
+}
+/** สรุปสถานะการเช็คชื่อ: วันที่เลือก + ทั้งภาคเรียน */
+function attSummary_(ctx, date) {
+  const me = ctx.user, vis = {}; ttVisible_(me).forEach(x => vis[x.id] = 1); date = date ? dateOk_(date) : now_().slice(0, 10);
+  const rows = rows_('Attendance').filter(a => vis[a.slotId]), day = {}, term = {}; ATT_ST.forEach(k => { day[k] = 0; term[k] = 0; });
+  rows.forEach(a => { const c = attCount_(json_(a.records, {})); ATT_ST.forEach(k => { term[k] += c[k]; if (a.date === date) day[k] += c[k]; }); });
+  return { date: date, day: day, term: term, sessions: rows.filter(a => a.date === date && a.checkedBy).length, totalSessions: rows.filter(a => a.checkedBy).length };
+}
+/* ---------- ฝั่งนักเรียน: เช็คชื่อด้วยตนเอง (เฉพาะช่วงเวลาเรียน) + QR ประจำตัว ---------- */
+function attSecret_() { let s = props_().getProperty('ATT_SECRET'); if (!s) { s = id_() + id_(); props_().setProperty('ATT_SECRET', s); } return s; }
+function attToken_(u) { return 'CPA1.' + u.id + '.' + sha_(attSecret_() + ':' + u.id).replace(/[^\w]/g, '').slice(0, 12); }
+function attDecode_(ctx, token) {
+  const m = String(token || '').match(/CPA1\.([\w]+)\.([\w]+)/); if (!m) throw err_('QR นี้ไม่ใช่ QR เช็คชื่อของ Classroom +');
+  const u = find_('Users', m[1]); if (!u || u.role !== 'student' || attToken_(u) !== m[0]) throw err_('QR ไม่ถูกต้องหรือไม่พบนักเรียนในภาคเรียนนี้');
+  return { id: u.id, name: userName_(u), studentCode: u.studentCode, classNo: u.classNo || '', grade: u.grade, room: u.room };
+}
+function myAttend_(ctx) {
+  const u = ctx.user; if (u.role !== 'student') return { slots: [], history: [], token: '', today: todayInfo_() };
+  const t = todayInfo_(), cs = {}, users = {}; rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(x => users[x.id] = x);
+  const mine = rows_('TtSlots').filter(x => slotStudentIds_(x).indexOf(u.id) >= 0), att = rows_('Attendance').filter(a => json_(a.records, {})[u.id] !== undefined || mine.some(x => x.id === a.slotId));
+  const st = (sid, date) => { const a = att.find(r => r.slotId === sid && r.date === date); return a ? (json_(a.records, {})[u.id] || null) : null; };
+  const week = mine.map(x => { const o = slotOut_(x, u, cs, users), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, o.period, o.span); delete o.students;
+    o.today = o.day === t.dow; o.open = o.today && t.min >= pt.start - 10 && t.min <= pt.end; o.past = o.today && t.min > pt.end; o.rec = o.today ? st(x.id, t.date) : null; return o; })
+    .sort((a, b) => a.day - b.day || a.period - b.period);
+  const history = att.map(a => { const rec = json_(a.records, {})[u.id]; if (!rec) return null; const x = mine.find(y => y.id === a.slotId); const c = cs[(x || a).courseId] || {};
+    return { date: a.date, period: x ? Number(x.period) : '', courseName: c.name || '-', st: rec.st, note: rec.note || '' }; }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 100);
+  const sum = {}; ATT_ST.forEach(k => sum[k] = history.filter(h => h.st === k).length);
+  return { slots: week, history: history, summary: sum, token: attToken_(u), today: t };
+}
+function attCheckIn_(ctx, slotId) {
+  const u = ctx.user; if (u.role !== 'student') throw err_('เฉพาะนักเรียน', 'FORBIDDEN');
+  if (props_().getProperty('ATT_SELF') !== '1') throw err_('การเช็คชื่อทำโดยครูผู้สอนเท่านั้น (แสดง QR ประจำตัวให้ครูสแกน)', 'FORBIDDEN');
+  const x = find_('TtSlots', slotId), t = todayInfo_();
+  if (!x || slotStudentIds_(x).indexOf(u.id) < 0) throw err_('คุณไม่ได้อยู่ในคาบเรียนนี้', 'FORBIDDEN');
+  const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
+  if (Number(x.day) !== t.dow || t.min < pt.start - 10 || t.min > pt.end) throw err_('เช็คชื่อได้เฉพาะช่วงเวลาเรียนของคาบนี้ (' + fmtHm_(pt.start) + '–' + fmtHm_(pt.end) + ' น.) — เช็คชื่อย้อนหลังไม่ได้');
+  throttle_('ci_' + u.id, 10, 5)();
+  return lock_(() => {
+    delete MEM_.Attendance;
+    const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === t.date), recs = r ? json_(r.records, {}) : {};
+    if (recs[u.id]) throw err_('คุณเช็คชื่อคาบนี้แล้ว (' + ({ present: 'มาเรียน', late: 'สาย' }[recs[u.id].st] || 'ครูบันทึกแล้ว') + ')');
+    const stt = t.min > pt.start + (Number(cfg.lateMin) || 0) ? 'late' : 'present';
+    recs[u.id] = { st: stt, note: '', at: now_(), by: 'self' };
+    if (r) updateRow_('Attendance', r, { records: recs, updatedAt: now_() });
+    else insert_('Attendance', { id: id_(), slotId: x.id, date: t.date, ownerId: x.ownerId, courseId: x.courseId, records: recs, checkedBy: '', checkedAt: '', createdAt: now_(), updatedAt: now_() });
+    log_(u.id, 'att_self', x.id);
+    return { st: stt, at: now_() };
+  });
+}
+
+/* ---------- v7.4/v7.7 เช็คชื่อด้วย QR ประจำคาบ: ครูเปิด QR (v7.7 รหัสคงที่ 6 ตัว ใช้ได้จนหมดคาบ · สแกนง่าย · พิมพ์รหัสเองได้) → นักเรียนสแกน → บันทึกทันที → ครูเห็นรายชื่อแบบสด ---------- */
+const AQ_WIN = 30000, AQ_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', AQ_LATE = 30; // v7.7 สแกน QR หลังเริ่มคาบเกิน 30 นาที = มาสาย
+const aqCode_ = () => { let c = ''; const b = Utilities.getUuid().replace(/-/g, ''); for (let i = 0; i < 6; i++) c += AQ_ABC.charAt(parseInt(b.substr(i * 2, 2), 16) % AQ_ABC.length); return c; };
+const aqSig_ = (code, w) => sha_(attSecret_() + '|aq|' + code + '|' + w).replace(/[^\w]/g, '').slice(0, 10);
+const aqTok_ = code => { const w = Math.floor(Date.now() / AQ_WIN); return 'CPQ1.' + code + '.' + w + '.' + aqSig_(code, w); };
+function aqSess_(code) { return json_(cache_().get('aqs_' + code), null); }
+function aqSlot_(ctx, slotId, date) { const x = find_('TtSlots', slotId); if (!slotCan_(ctx.user, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN'); return x; }
+/** เปิด/ต่ออายุ QR ของคาบ (วันนี้เท่านั้น) */
+function attQrOpen_(ctx, slotId, date) {
+  const t = todayInfo_(); date = date ? dateOk_(date) : t.date; if (date !== t.date) throw err_('เปิด QR เช็คชื่อได้เฉพาะคาบของวันนี้');
+  const x = aqSlot_(ctx, slotId, date), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
+  const key = 'aqx_' + tenant_().id + '_' + x.id + '_' + date; let code = cache_().get(key), old = code ? aqSess_(code) : null;
+  if (!old) { code = aqCode_(); for (let i = 0; i < 4 && aqSess_(code); i++) code = aqCode_(); }
+  // v7.7 ใช้ได้จนหมดคาบ (+5 นาที) — เปิดซ้ำได้รหัสเดิม
+  const exp = old && old.exp > Date.now() ? old.exp : Date.now() + Math.max(10 * 60, Math.min(6 * 3600, (pt.end + 5 - t.min) * 60)) * 1000, ttl = Math.max(60, Math.ceil((exp - Date.now()) / 1000));
+  const sess = { slotId: x.id, date: date, tenant: tenant_().id, term: termDb_().key, by: ctx.user.id, exp: exp };
+  cache_().put('aqs_' + code, JSON.stringify(sess), ttl); cache_().put(key, code, ttl);
+  log_(ctx.user.id, 'att_qr_open', x.id + ' ' + date);
+  return Object.assign({ code: code, exp: sess.exp, win: 0, late: Math.max(AQ_LATE, Number(cfg.lateMin) || 0), start: pt.start, end: pt.end }, attQrStatus_(ctx, code));
+}
+/** สถานะสด: รหัส QR ปัจจุบัน + รายชื่อที่สแกนแล้ว */
+function attQrStatus_(ctx, code) {
+  const s = aqSess_(code); if (!s) return { closed: true };
+  if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = aqSlot_(ctx, s.slotId, s.date), r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, studs = attStudents_(x);
+  const done = studs.filter(u => recs[u.id]).map(u => Object.assign({}, u, { st: recs[u.id].st, at: recs[u.id].at || '', by: recs[u.id].by || '' })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { closed: false, token: 'CPQ2.' + code, code: code, exp: s.exp, total: studs.length, scanned: done.filter(u => u.by === 'qr').length, list: done, saved: !!(r && r.checkedBy) };
+}
+/** ปิด QR · fill = 'absent' → บันทึกการเช็คชื่อทันที (คนที่ยังไม่สแกน = ขาด) */
+function attQrClose_(ctx, code, opt) {
+  const s = aqSess_(code); opt = opt || {}; if (!s) return { closed: true };
+  if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = aqSlot_(ctx, s.slotId, s.date); cache_().remove('aqs_' + code); cache_().remove('aqx_' + s.tenant + '_' + x.id + '_' + s.date);
+  let saved = null; if (opt.fill === 'absent') { delete MEM_.Attendance; const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {};
+    slotStudentIds_(x).forEach(id => { if (!recs[id]) recs[id] = { st: 'absent', note: '', at: '', by: 'teacher' }; });
+    saved = attSave_(ctx, x.id, s.date, recs, { edit: !!(r && r.checkedBy) }); }
+  log_(ctx.user.id, 'att_qr_close', x.id + ' ' + s.date); return { closed: true, saved: saved };
+}
+/** นักเรียนสแกน QR ของคาบ → บันทึก มาเรียน/สาย ทันที */
+function attQrCheckIn_(ctx, token) {
+  const u = ctx.user; if (u.role !== 'student') throw err_('QR นี้สำหรับนักเรียนสแกนเพื่อเช็คชื่อ', 'FORBIDDEN');
+  const tx = String(token || '').trim(), m = tx.match(/CPQ1\.(\w{6,20})\.(\d+)\.(\w+)/); let code = '';
+  if (m) { const w = Number(m[2]), now = Math.floor(Date.now() / AQ_WIN); if (aqSig_(m[1], w) !== m[3]) throw err_('QR ไม่ถูกต้อง');
+    if (w < now - 3 || w > now + 1) throw err_('QR หมดอายุแล้ว — สแกน QR ล่าสุดบนหน้าจอของครูอีกครั้ง', 'EXPIRED'); code = m[1]; }
+  else { const m2 = tx.match(/CPQ2\.([A-Za-z0-9]{6})/) || tx.match(/[?&]att=(?:CPQ2\.)?([A-Za-z0-9]{6})\b/) || tx.replace(/[\s-]/g, '').match(/^([A-Za-z0-9]{6})$/); // v7.7 รหัสคงที่ / พิมพ์รหัสเอง
+    if (!m2) throw err_('QR/รหัสนี้ไม่ใช่รหัสเช็คชื่อของ Classroom +'); code = m2[1].toUpperCase(); }
+  const miss = throttle_('aqc_' + u.id, 15, 30); // กันเดารหัส: ผิดได้ 15 ครั้ง / 30 นาที
+  const s = aqSess_(code); if (!s || (s.exp && s.exp < Date.now())) { miss(); throw err_(m ? 'ครูปิดการเช็คชื่อด้วย QR ของคาบนี้แล้ว' : 'ไม่พบรหัสเช็คชื่อนี้ หรือหมดเวลาแล้ว — ตรวจสอบรหัสบนหน้าจอครู', 'EXPIRED'); }
+  throttle_('aq_' + u.id, 12, 5)();
+  if (s.tenant !== tenant_().id) useTenant_(s.tenant); if (s.term && s.term !== termDb_().key) useTerm_(s.term);
+  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้');
+  const me = find_('Users', u.id) || rows_('Users').find(y => y.role === 'student' && y.studentCode === u.studentCode); // ฐานข้อมูลภาคเรียนของคาบ (รหัสเดียวกัน)
+  if (!me || slotStudentIds_(x).indexOf(me.id) < 0) throw err_('คุณไม่ได้อยู่ในรายชื่อของคาบนี้ — แจ้งครูผู้สอน', 'FORBIDDEN');
+  const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span), c = find_('Courses', x.courseId) || {};
+  return lock_(() => {
+    delete MEM_.Attendance;
+    const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, info = { courseName: c.name || '', period: Number(x.period), date: s.date, name: userName_(me) };
+    if (recs[me.id]) return Object.assign(info, { st: recs[me.id].st, at: recs[me.id].at || '', already: true });
+    const st = s.date === t.date && t.min > pt.start + Math.max(AQ_LATE, Number(cfg.lateMin) || 0) ? 'late' : 'present';
+    recs[me.id] = { st: st, note: '', at: now_(), by: 'qr' };
+    if (r) updateRow_('Attendance', r, { records: recs, updatedAt: now_() });
+    else insert_('Attendance', { id: id_(), slotId: x.id, date: s.date, ownerId: x.ownerId, courseId: x.courseId, records: recs, checkedBy: '', checkedAt: '', createdAt: now_(), updatedAt: now_() });
+    log_(u.id, 'att_qr', x.id + ' ' + s.date);
+    return Object.assign(info, { st: st, at: now_() });
+  });
+}
+/** รูปที่แชร์สาธารณะไม่ได้ (บัญชีโรงเรียน): ส่งข้อมูลรูปผ่านระบบ — เฉพาะไฟล์ในโฟลเดอร์ของระบบเท่านั้น */
+/** v6.9 ตรวจสิทธิ์ไฟล์: อยู่ในโฟลเดอร์ของระบบ (ทุกภาคเรียน/ทุกผู้ดูแล) · ระบบเป็นเจ้าของ · หรือถูกอ้างถึงในข้อมูลรายวิชา/บทเรียน/งาน/ประกาศ → { f, mime, size, name } */
+function fileMeta_(id) {
+  id = str_(id, 80); if (!/^[\w-]{20,}$/.test(id)) throw err_('รหัสไฟล์ไม่ถูกต้อง');
+  let f = null; try { f = DriveApp.getFileById(id); } catch (e) { throw err_('ไม่พบไฟล์ — ให้ครูกด "ตรวจสอบ/ซ่อมไฟล์" ในหน้ารายวิชา หรืออัปโหลดใหม่', 'NOTFOUND'); }
+  try { if (f.isTrashed()) throw err_('ไฟล์อยู่ในถังขยะ — ให้ครูกด "ตรวจสอบ/ซ่อมไฟล์" ในหน้ารายวิชา', 'NOTFOUND'); } catch (e) { if (e.code) throw e; }
+  const ck = 'fok_' + id; let ok = cache_().get(ck) === '1';
+  if (!ok) { const roots = {}; [mainDriveId_(), coreDriveId_(), driveId_()].concat(Object.keys(tenants_()).map(k => tenants_()[k].driveId)).forEach(x => { if (x) roots[x] = 1; });
+    try { Object.keys(dbMap_()).forEach(k => { const d = dbMap_()[k].driveId; if (d) roots[d] = 1; }); } catch (e) {}
+    let q = [f.getParents()], depth = 0;
+    while (q.length && !ok && depth < 8) { const nq = []; q.forEach(it => { while (it.hasNext()) { const p = it.next(); if (roots[p.getId()]) ok = true; else nq.push(p.getParents()); } }); q = nq; depth++; }
+    if (!ok) { try { ok = f.getOwner() && f.getOwner().getEmail() === Session.getEffectiveUser().getEmail(); } catch (e) {} } // ไฟล์ที่ระบบอัปโหลดเอง
+    if (!ok) { try { ok = ['Courses', 'Lessons', 'Assignments', 'Announcements'].some(t => rows_(t).some(r => ['cover', 'image', 'videoUrl', 'attachments', 'description', 'body'].some(k => String(r[k] || '').indexOf(id) >= 0))); } catch (e) {} } // ไฟล์ที่ครูแนบจาก Drive ของตนเอง
+    if (!ok) throw err_('ไม่มีสิทธิ์เข้าถึงไฟล์นี้', 'FORBIDDEN');
+    cache_().put(ck, '1', 21600); }
+  return { f: f, mime: f.getMimeType(), size: f.getSize(), name: f.getName() };
+}
+function fileData_(ctx, id) {
+  id = str_(id, 80); const ck = 'fd_' + id, c = getBig_(ck); if (c) return c;
+  const m = fileMeta_(id); if (!/^image\//.test(m.mime)) throw err_('ไม่ใช่ไฟล์รูปภาพ');
+  // v7.6 รูปใหญ่ (> 350 KB): ใช้ภาพย่อคุณภาพสูงจาก Drive (กว้างสุด 1600 px) → ขนาดเล็กลงมาก โหลดเร็ว และเก็บแคชได้
+  if (m.size > 350 * 1024 && !/svg|gif/.test(m.mime)) { try { const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + id + '?fields=thumbnailLink&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+      const tl = r.getResponseCode() < 300 ? (json_(r.getContentText(), {}) || {}).thumbnailLink : ''; if (tl) { const t = UrlFetchApp.fetch(tl.replace(/=s\d+$/, '') + '=s1600', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+        if (t.getResponseCode() < 300 && t.getBlob().getBytes().length > 2000) { const b = t.getBlob(), o2 = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()); putBig_(ck, o2, 21600); return o2; } } } catch (e) {} }
+  if (m.size > 6 * 1024 * 1024) throw err_('ไฟล์รูปใหญ่เกินไป');
+  const out = 'data:' + m.mime + ';base64,' + Utilities.base64Encode(m.f.getBlob().getBytes());
+  putBig_(ck, out, 21600);
+  return out;
+}
+/** v6.9 ส่งไฟล์ทีละส่วน (5 MB) ผ่านระบบ → นักเรียนเปิด PDF/วิดีโอได้แม้ Google Workspace ห้ามแชร์สาธารณะ และไม่ต้องลงชื่อเข้าใช้ Google */
+function fileChunk_(ctx, id, start) {
+  id = str_(id, 80); const mk = 'fm_' + id; let m = json_(cache_().get(mk), null); // v7.6 จำข้อมูลไฟล์ 10 นาที (ชิ้นถัดไปไม่ต้องตรวจซ้ำ) · ชิ้นละ 8 MB
+  if (!m) { const x = fileMeta_(id); m = { mime: x.mime, size: x.size, name: x.name, id: x.f.getId() }; cache_().put(mk, JSON.stringify(m), 600); } m.f = { getId: () => m.id };
+  const CH = 8 * 1024 * 1024, st = Math.max(0, Math.floor(Number(start) || 0));
+  if (m.size > 600 * 1048576) throw err_('ไฟล์ใหญ่เกิน 600 MB — กรุณาดาวน์โหลดแทน');
+  if (st >= m.size) return { data: '', start: st, size: m.size, mime: m.mime, name: m.name };
+  const end = Math.min(m.size, st + CH) - 1;
+  const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + m.f.getId() + '?alt=media&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Range: 'bytes=' + st + '-' + end }, muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw err_('อ่านไฟล์ไม่สำเร็จ (' + r.getResponseCode() + ')');
+  return { data: Utilities.base64Encode(r.getBlob().getBytes()), start: st, size: m.size, mime: m.mime, name: m.name };
+}
+
+/* ---------- v5.5 แจ้งเตือนครู/ผู้ดูแลระบบร่วมกัน ---------- */
+const CFG_TH = { schoolName: 'ชื่อโรงเรียน', logo: 'โลโก้', welcome: 'ข้อความต้อนรับ', allowAdminSignup: 'การสมัครบัญชีครู', requireApproval: 'การอนุมัติบัญชี', sessionHours: 'อายุเซสชัน', rememberDays: 'จดจำการเข้าสู่ระบบ',
+  emailNotify: 'อีเมลแจ้งเตือน', lineToken: 'LINE', autoBackup: 'สำรองข้อมูลอัตโนมัติ', webNotify: 'แจ้งเตือนบนเว็บ', siteUrl: 'ลิงก์หน้าเว็บ', assignmentTypes: 'ประเภทงาน', themeColor: 'สีระบบ', studentMenus: 'เมนูนักเรียน', scoreSources: 'ที่มาของคะแนนเก็บ' };
+function notifyStaff_(me, title, body, link, ids) {
+  try { const to = (ids || rows_('Users').filter(u => staff_(u) && u.status === 'active').map(u => u.id)).filter((x, i, a) => x && x !== me.id && a.indexOf(x) === i);
+    if (to.length) notifyUsers_(to, title, str_(body, 300), link || ''); } catch (e) { console.error('notifyStaff', e); }
+}
+function settingsChanged_(me, what, tab) { notifyStaff_(me, 'มีการเปลี่ยนการตั้งค่าระบบ', userName_(me) + ' แก้ไข: ' + what, 'settings:' + (tab || 'general')); }
+
+/* ---------- v5.6 เมนู "คะแนนนักเรียน" (ครู/ผู้ดูแลระบบ) ---------- */
+function myScoreSources_(me) {
+  const out = json_(cfg_().scoreSources, []).map(x => Object.assign({ scope: 'system' }, x)), cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+  rows_('Users').filter(t => staff_(t) && t.prefs && (t.id === me.id || isAdmin_(me))).forEach(t => ((json_(t.prefs, {}) || {}).scoreSources || []).forEach(x => out.push(Object.assign({ scope: t.id === me.id ? 'mine' : 'teacher', by: userName_(t) }, x))));
+  return out.filter(x => isAdmin_(me) || x.scope === 'mine' || !(x.courseIds || []).length || x.courseIds.some(c => teaches_(me, cs[c])))
+    .map(x => Object.assign({}, x, { courseNames: (x.courseIds || []).map(c => (cs[c] || {}).name).filter(Boolean) }));
+}
+function scoreBooks_(ctx) { const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c); return myScoreSources_(ctx.user).map(x => ({ id: x.id, name: x.name, terms: x.terms || [], courseNames: x.courseNames, areas: [...new Set((x.courseIds || []).map(c => cs[c] ? catArea_(cs[c].category) : '').filter(Boolean))], grades: x.grades || [], rooms: x.rooms || [], scope: x.scope, by: x.by || '' })); }
+function scoreBook_(ctx, id, refresh) {
+  const x = myScoreSources_(ctx.user).find(y => y.id === String(id)); if (!x) throw err_('ไม่พบที่มาของคะแนนนี้', 'NOTFOUND');
+  const ck = 'sb_' + (props_().getProperty('SCORE_V') || '') + x.id + '_' + luOf_(srcUrl_(x.url)); if (!refresh) { const c = getBig_(ck); if (c) return json_(c, null); } // v7.6 แก้ไขไฟล์คะแนน → อ่านใหม่อัตโนมัติ
+  const t = sheetTables_(srcUrl_(x.url), true), sheets = [];
+  t.tables.forEach((tb, i) => { const b = parseBook_(tb); if (b && b.students.length) sheets.push(Object.assign({ name: (t.names || [])[i] || 'แผ่นงาน ' + (i + 1) }, b, { fxCols: fxCols_(b, t.fx && t.fx[i]) })); });
+  // รหัสนักเรียนจากข้อมูลผู้ใช้งาน (จับคู่ชื่อ-สกุล) เมื่อในชีตไม่มีรหัส
+  const byName = {}; rows_('Users').forEach(u => { if (u.role === 'student' && u.fullName) byName[nmKey_(u.fullName)] = u; });
+  sheets.forEach(sh => sh.students.forEach(st => { if (st.code) return; const m = byName[nmKey_(st.name)] || byName[nmKey_(st.prefix + st.name)]; if (m) st.code = m.studentCode; }));
+  const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+  const out = { id: x.id, name: x.name, file: t.name, url: srcUrl_(x.url), editable: !!t.editable, courseNames: (x.courseIds || []).map(c => (cs[c] || {}).name).filter(Boolean), terms: x.terms || [], sheets: sheets, at: now_() };
+  putBig_(ck, JSON.stringify(out), 900); return out;
+}
+/** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
+function greetAudio_() { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return ''; const ck = 'ga_' + id, c = getBig_(ck); if (c) return c;
+  try { const f = DriveApp.getFileById(id); if (f.getSize() > 1.5 * 1048576) return ''; const out = 'data:' + (f.getMimeType() || 'audio/mpeg') + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes()); putBig_(ck, out, 21600); return out; } catch (e) { return ''; } }
+/** v7.6 เวลาแก้ไขล่าสุดของไฟล์ (จำ 20 วินาที) */
+function luOf_(url) { const id = (String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/^([\w-]{25,})$/) || [])[1]; if (!id) return ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : '0'; cache_().put('lu_' + id, lt, 20); } return lt; } catch (e) { return ''; } }
+/** v7.1 คอลัมน์ที่เป็นสูตร (≥ ครึ่งหนึ่งของแถวนักเรียน) → แก้ไขในระบบไม่ได้ (คำนวณใหม่ในชีตอัตโนมัติ) */
+function fxCols_(b, fx) { if (!fx || !b) return []; const out = [], n = b.students.length;
+  b.columns.forEach(c => { let k = 0; b.students.forEach(st => { const r = fx[st.row - 1]; if (r && r[c.j]) k++; }); if (n && k * 2 >= n) out.push(c.j); }); return out; }
+/** v7.1 แก้ไข/ลบข้อมูลนักเรียน 1 แถวในตารางคะแนน → เขียนลง Google Sheet ต้นฉบับทันที แล้วอ่านแผ่นงานนั้นใหม่ (สูตรคำนวณใหม่)
+ *  d = { sheet, row, name (ชื่อเดิมใช้ตรวจว่าแถวยังตรง), set: {colIndex0: value}, del: true } */
+function scoreBookEdit_(ctx, id, d) {
+  d = d || {}; const x = myScoreSources_(ctx.user).find(y => y.id === String(id)); if (!x) throw err_('ไม่พบที่มาของคะแนนนี้', 'NOTFOUND');
+  const fid = (String(srcUrl_(x.url)).match(/\/d\/([\w-]{20,})/) || [])[1]; if (!fid) throw err_('ลิงก์ Google Sheet ไม่ถูกต้อง');
+  let ss; try { ss = SpreadsheetApp.openById(fid); } catch (e) { throw err_('แก้ไขชีตนี้ไม่ได้ — แชร์สิทธิ์ "ผู้แก้ไข" ให้บัญชีที่ Deploy เว็บแอปก่อน'); }
+  const sh = ss.getSheetByName(String(d.sheet || '')); if (!sh) throw err_('ไม่พบแผ่นงาน ' + d.sheet);
+  const row = Math.floor(Number(d.row) || 0); if (row < 2 || row > sh.getLastRow()) throw err_('ไม่พบแถวข้อมูล — กดรีเฟรชแล้วลองใหม่');
+  const clean = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim(), want = nmKey_(d.name || '');
+  return lock_(() => {
+    const lc = sh.getLastColumn(), cur = sh.getRange(row, 1, 1, lc).getDisplayValues()[0];
+    if (want && !cur.some(c => nmKey_(c) === want)) throw err_('ข้อมูลในชีตมีการเปลี่ยนแปลง (แถวนี้ไม่ใช่ ' + d.name + ') — กดรีเฟรชแล้วลองใหม่', 'CONFLICT');
+    let skipped = [], n = 0;
+    try {
+      if (d.del) { sh.deleteRow(row); n = 1; }
+      else { const set = d.set || {}, cols = Object.keys(set).map(Number).filter(j => j >= 0 && j < Math.max(lc, 200));
+        if (!cols.length) throw err_('ไม่มีข้อมูลที่แก้ไข');
+        const fx = sh.getRange(row, 1, 1, Math.max(lc, Math.max.apply(null, cols) + 1)).getFormulas()[0];
+        cols.forEach(j => { if (fx[j]) { skipped.push(j); return; } const v = clean(str_(set[j], 200)), num = /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null;
+          sh.getRange(row, j + 1).setValue(num !== null ? num : v === '' ? '' : (/^[=+\-@]/.test(v) ? "'" + v : v)); n++; }); }
+    } catch (e) { if (e && e.code) throw e; throw err_('บันทึกลง Google Sheet ไม่ได้ — ตรวจสอบสิทธิ์ "ผู้แก้ไข" ของบัญชีที่ Deploy เว็บแอป (' + (e && e.message || e) + ')'); }
+    SpreadsheetApp.flush();
+    const rg = sh.getDataRange(), b = parseBook_(rg.getDisplayValues());
+    const out = b ? Object.assign({ name: sh.getName() }, b, { fxCols: fxCols_(b, rg.getFormulas()) }) : null;
+    if (out) { const byName = {}; rows_('Users').forEach(u => { if (u.role === 'student' && u.fullName) byName[nmKey_(u.fullName)] = u; });
+      out.students.forEach(st => { if (st.code) return; const m = byName[nmKey_(st.name)] || byName[nmKey_(st.prefix + st.name)]; if (m) st.code = m.studentCode; }); }
+    // ล้างแคชตารางคะแนนนี้ + แคชคะแนนรวมของนักเรียน (อ่านใหม่จากชีต)
+    try { cache_().remove('lu_' + fid); props_().setProperty('SCORE_V', id_().slice(0, 6)); chg_(); } catch (e) {} // v7.6 คะแนนเปลี่ยน → แคชคะแนนทุกแหล่งอ่านใหม่
+    log_(ctx.user.id, d.del ? 'scoreRowDelete' : 'scoreEdit', x.name + ' · ' + sh.getName() + ' แถว ' + row + (d.name ? ' · ' + d.name : ''));
+    return { sheet: out, changed: n, skipped: skipped }; });
+}
+/** แคชข้อมูลขนาดใหญ่ (แบ่งเป็นชิ้น ≤ 90KB สูงสุด ~2.7MB) */
+function putBig_(k, str, sec) { try { const n = Math.ceil(str.length / 90000); if (n > 30) return; const o = { [k + '#n']: String(n) }; for (let i = 0; i < n; i++) o[k + '#' + i] = str.slice(i * 90000, (i + 1) * 90000); cache_().putAll(o, sec || 21600); } catch (e) {} }
+function getBig_(k) { try { const c = cache_(), n = Number(c.get(k + '#n') || 0); if (!n) return null; const keys = []; for (let i = 0; i < n; i++) keys.push(k + '#' + i); const g = c.getAll(keys); if (keys.some(x => g[x] == null)) return null; return keys.map(x => g[x]).join(''); } catch (e) { return null; } }
+/* ---------- v5.6 เช็คชื่อ: คัดลอกจากคาบก่อน · ส่งออก ---------- */
+function attCopyFrom_(ctx, slotId, date) {
+  const me = ctx.user, x = find_('TtSlots', slotId); date = dateOk_(date);
+  if (!slotCan_(me, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN');
+  const mine = slotStudentIds_(x), cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+  const slots = {}; rows_('TtSlots').forEach(y => slots[y.id] = y);
+  return rows_('Attendance').filter(a => a.date === date && a.slotId !== x.id && slots[a.slotId]).map(a => {
+    const y = slots[a.slotId], recs = json_(a.records, {}), r = {}; mine.forEach(id => { if (recs[id]) r[id] = { st: recs[id].st, note: recs[id].note || '' }; });
+    return { slotId: y.id, period: Number(y.period), courseName: (cs[y.courseId] || {}).name || '-', grade: y.grade, room: y.room, checked: !!a.checkedBy, matched: Object.keys(r).length, records: r };
+  }).filter(o => o.matched).sort((a, b) => b.period - a.period);
+}
+function attExport_(ctx, d) {
+  d = d || {}; const me = ctx.user, vis = {}, cs = {}, users = {};
+  ttVisible_(me).forEach(x => vis[x.id] = x); rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
+  const rows = [];
+  rows_('Attendance').filter(a => vis[a.slotId] && a.checkedBy && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to) && (!d.slotId || a.slotId === d.slotId))
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(vis[a.slotId].period) - Number(vis[b.slotId].period)).forEach(a => {
+      const x = vis[a.slotId], c = cs[x.courseId] || {}, recs = json_(a.records, {});
+      Object.keys(recs).forEach(id => { const u = users[id] || {}; rows.push([a.date, DAY_TH_[dowOf_(a.date)], Number(x.period), c.code || '', c.name || '', (u.grade || x.grade || '') + '/' + (u.room || x.room || ''), u.classNo || '', u.studentCode || '', userName_(u), ATT_TH[recs[id].st] || recs[id].st, recs[id].note || '', userName_(users[a.checkedBy])]); });
+    });
+  rows.sort((a, b) => a[0].localeCompare(b[0]) || a[2] - b[2] || String(a[5]).localeCompare(String(b[5])) || (Number(a[6]) || 999) - (Number(b[6]) || 999));
+  return { headers: ['วันที่', 'วัน', 'คาบ', 'รหัสวิชา', 'รายวิชา', 'ชั้น/ห้อง', 'เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'สถานะ', 'หมายเหตุ', 'ผู้เช็คชื่อ'], rows: rows };
+}
+const DAY_TH_ = ['', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
