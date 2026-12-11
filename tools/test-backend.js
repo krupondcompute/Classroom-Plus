@@ -693,6 +693,9 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   ok(R('pvGet', s9, k).ok === false, 'v7.7 preview edits: staff only');
   ok(R('pvSave', AD, k, { E: { a: 'x'.repeat(60000) } }).ok === false, 'v7.7 oversized edits rejected');
   R('pvSave', AD, k, null); ok(R('pvGet', AD, k).data === null, 'v7.7 clearing saved edits');
+  { const c = ctx.examCfg_({ count: 10, sheet: { part2: true, p2count: 2, p2imgs: [{ src: 'https://lh3.googleusercontent.com/d/abc', x: 100, y: 10, w: 50, r: .5 }, null], ed: { '1:3': { t: 'แก้หน้า 2', b: true }, '5': { dx: 2 } }, add: [{ type: 'img', src: 'data:image/png;base64,iVBORw0KGgo=', pg: 1, x: 50, y: 80, w: 40, r: 1 }, { t: 'ข้อความ', pg: 2, x: 30, y: 40 }, { type: 'img', src: 'javascript:alert(1)' }] } });
+    ok(c.sheet.p2imgs.length === 2 && c.sheet.p2imgs[0].w === 50 && c.sheet.p2imgs[1] === null && c.sheet.ed['1:3'].t === 'แก้หน้า 2' && c.sheet.ed['5'].dx === 2, 'v7.8 answer sheet: part-2 images + page-2 text edits kept on save');
+    ok(c.sheet.add.length === 2 && c.sheet.add[0].type === 'img' && c.sheet.add[0].pg === 1 && c.sheet.add[1].pg === 2, 'v7.8 added images/text per page kept, unsafe image dropped'); }
   ok(R('greetAudio', null).ok && R('greetAudio', null).data === '', 'v7.7 greeting audio route (public, empty by default)'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

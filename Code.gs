@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.7.0';
+const APP_VERSION = '7.8.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -332,6 +332,15 @@ function syncStamp_(ctx) { return { s: String(cache_().get('CHG_' + (tenant_().i
 function bumpSheet_(id) { id = String(id || ''); if (!id) return; const o = {};
   Object.keys(SCHEMA).forEach(n => { if (NO_CACHE[n]) return; if (id === mainSheetId_()) o['v_' + mainSheetId_().slice(-8) + '!' + n] = id_(); o['v_' + id.slice(-10) + '#' + n] = id_(); o['v_' + id.slice(-10) + ':' + n] = id_(); });
   try { cache_().putAll(o, 21600); } catch (e) {} }
+/** v7.8 อุ่นเครื่องทุก 10 นาที: กันเซิร์ฟเวอร์ "เย็น" (เปิดครั้งแรกช้า) + เติมแคชตารางหลักของไฟล์หลักและภาคเรียนปัจจุบัน → เปิดหน้าเร็ว/เสถียรขึ้น */
+function warmUp() {
+  const T = ['Config', 'Classes', 'Categories', 'Courses', 'Lessons', 'Assignments', 'Announcements', 'Events', 'TtSlots', 'Timetables'];
+  const one = () => { T.forEach(n => { try { rows_(n); } catch (e) {} }); try { cfg_(); } catch (e) {} };
+  try { one(); } catch (e) {}
+  try { Object.keys(tenants_()).slice(0, 8).forEach(t => { try { useTenant_(t); TERM_ = null; one(); } catch (e) {} }); } catch (e) {}
+  try { cache_().put('WARM_AT', now_(), 21600); } catch (e) {}
+}
+function ensureWarm_() { try { if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'warmUp')) ScriptApp.newTrigger('warmUp').timeBased().everyMinutes(10).create(); return true; } catch (e) { return false; } }
 /** ทริกเกอร์ onChange ของไฟล์ข้อมูล/ไฟล์คะแนน (ทำงานเมื่อมีคนแก้ไขในชีตโดยตรง) */
 function onDbChange(e) {
   try { const id = e && e.source && e.source.getId ? e.source.getId() : ''; if (!id) return;
@@ -357,7 +366,7 @@ function ensureDbTriggers_(force) {
     have.forEach(t => { const sid = t.getTriggerSourceId(); if (want.indexOf(sid) < 0 || src[sid]) ScriptApp.deleteTrigger(t); else { src[sid] = 1; out.kept++; } });
     want.forEach(id => { if (src[id]) return; try { ScriptApp.newTrigger('onDbChange').forSpreadsheet(id).onChange().create(); out.added++; } catch (e) { out.failed++; } });
   } catch (e) { out.error = e.message; }
-  cache_().put('TRG_OK', '1', 6 * 3600); return out;
+  out.warm = ensureWarm_(); cache_().put('TRG_OK', '1', 6 * 3600); return out;
 }
 /** v7.3 อ่านเวอร์ชัน/จำนวนชิ้นแคชของทุกตารางในคำขอเดียว (getAll ครั้งเดียว แทนการเรียกทีละตาราง → เปิดหน้าเร็วขึ้น) */
 let VC_ = null;
@@ -1193,10 +1202,14 @@ function examCfg_(c) {
     hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
-    Object.keys(ed).slice(0, 300).forEach(k => { if (!/^\d{1,4}$/.test(k)) return; const e = ed[k] || {}, r = {};
+    Object.keys(ed).slice(0, 400).forEach(k => { if (!/^(\d{1,2}:)?\d{1,4}$/.test(k)) return; /* v7.8 หน้า:ลำดับ (หน้าตอนที่ 2) */ const e = ed[k] || {}, r = {};
       if (e.dx) r.dx = num(e.dx, -200, 200); if (e.dy) r.dy = num(e.dy, -290, 290); if (typeof e.t === 'string') r.t = e.t.slice(0, 300); if (['start', 'middle', 'end'].indexOf(e.a) >= 0) r.a = e.a;
       if (typeof e.b === 'boolean') r.b = e.b; if (e.i === true) r.i = true; if (e.fs) r.fs = num(e.fs, .5, 3); if (e.del === true) r.del = true; if (Object.keys(r).length) oe[k] = r; });
-    out.sheet.ed = oe; out.sheet.add = (Array.isArray(s.add) ? s.add : []).slice(0, 30).map(a => ({ x: num(a && a.x, 0, 210), y: num(a && a.y, 0, 297), t: String((a && a.t) || '').slice(0, 300), s: num(a && a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a && a.a) >= 0 ? a.a : 'start', b: !!(a && a.b), i: !!(a && a.i) })); }
+    const isrc = v => { v = String(v || ''); return /^https:\/\/[^\s"'<>]{8,600}$/.test(v) || (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length <= 30000) ? v : ''; }; // v7.8 รูปที่เพิ่มบนกระดาษคำตอบ
+    out.sheet.ed = oe; out.sheet.add = (Array.isArray(s.add) ? s.add : []).slice(0, 40).map(a => { a = a || {}; const pg = Math.min(50, Math.max(0, Math.round(Number(a.pg) || 0)));
+      if (a.type === 'img') { const src = isrc(a.src); return src ? { type: 'img', src: src, pg: pg, x: num(a.x, -20, 210), y: num(a.y, -20, 297), w: num(a.w, 5, 190) || 40, r: num(a.r, .05, 20) || .75 } : null; }
+      return { x: num(a.x, 0, 210), y: num(a.y, 0, 297), t: String(a.t || '').slice(0, 300), s: num(a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a.a) >= 0 ? a.a : 'start', b: !!a.b, i: !!a.i, pg: pg }; }).filter(Boolean);
+    out.sheet.p2imgs = (Array.isArray(s.p2imgs) ? s.p2imgs : []).slice(0, 50).map(a => { const src = a && isrc(a.src); return src ? { src: src, x: num(a.x, 0, 165), y: num(a.y, 0, 250), w: num(a.w, 10, 160) || 45, r: num(a.r, .05, 20) || .75 } : null; }); if (!out.sheet.p2imgs.some(Boolean)) out.sheet.p2imgs = []; }
   out.sheet.font = str_(s.font, 40); out.sheet.fs = Math.min(1.35, Math.max(.8, Number(s.fs) || 1)); const hi = String(s.howtoImg || ''); out.sheet.howtoImg = /^data:image\/(png|jpe?g|webp);base64,/.test(hi) && hi.length <= 30000 ? hi : '';
   out.sheet.howtoText = str_(s.howtoText, 600); out.sheet.school = str_(s.school, 120); out.sheet.subtitle = str_(s.subtitle, 200); out.sheet.courseCode = str_(s.courseCode, 30); out.sheet.courseName = str_(s.courseName, 120); out.sheet.hdr = s.hdr === true; out.sheet.examType = str_(s.examType, 40); out.sheet.area = str_(s.area, 80); out.sheet.courseId = str_(s.courseId, 40); // v6.6 ข้อมูลรายวิชา
   return out;

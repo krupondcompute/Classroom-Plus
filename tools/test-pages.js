@@ -16,7 +16,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; con
     const k = Object.keys(LIB).find(k => u.endsWith('/' + k)); if (k) return r.fulfill({ body: fs.readFileSync(path.join(NM, LIB[k])), contentType: k.endsWith('css') ? 'text/css' : 'application/javascript' });
     if (u.startsWith('file:')) return r.continue(); return r.abort();
   });
-  const idle = () => p.waitForFunction(() => !document.querySelector('#loader.show'), null, { timeout: 20000 }).then(() => p.waitForTimeout(250));
+  const idle = () => p.waitForFunction(() => !document.querySelector('#loader.show, #topbar.on'), null, { timeout: 20000 }).then(() => p.waitForTimeout(250));
   const tmp = path.join(require('os').tmpdir(), 'cp-pages-test.html');
   fs.writeFileSync(tmp, fs.readFileSync(path.join(__dirname, '..', 'docs', 'index.html'), 'utf8').replace(/window\.CP_API_URL = '[^']*'/, "window.CP_API_URL = ''"));
   await p.goto('file://' + tmp); await idle();
