@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.10.0';
+const APP_VERSION = '7.11.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -3372,12 +3372,13 @@ function fileMeta_(id) {
     cache_().put(ck, '1', 21600); }
   return { f: f, mime: f.getMimeType(), size: f.getSize(), name: f.getName() };
 }
-function fileData_(ctx, id) {
-  id = str_(id, 80); const ck = 'fd_' + id, c = getBig_(ck); if (c) return c;
+function fileData_(ctx, id, w) {
+  id = str_(id, 80); const W = [240, 480, 900].indexOf(Number(w)) >= 0 ? Number(w) : 1600; // v7.11 ขนาดตามที่แสดง (ภาพย่อ = ไฟล์เล็กลงมาก)
+  const ck = 'fd_' + id + (W < 1600 ? '@' + W : ''), c = getBig_(ck); if (c) return c;
   const m = fileMeta_(id); if (!/^image\//.test(m.mime)) throw err_('ไม่ใช่ไฟล์รูปภาพ');
   // v7.6 รูปใหญ่ (> 350 KB): ใช้ภาพย่อคุณภาพสูงจาก Drive (กว้างสุด 1600 px) → ขนาดเล็กลงมาก โหลดเร็ว และเก็บแคชได้
-  if (m.size > 350 * 1024 && !/svg|gif/.test(m.mime)) { try { const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + id + '?fields=thumbnailLink&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-      const tl = r.getResponseCode() < 300 ? (json_(r.getContentText(), {}) || {}).thumbnailLink : ''; if (tl) { const t = UrlFetchApp.fetch(tl.replace(/=s\d+$/, '') + '=s1600', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  if ((m.size > 350 * 1024 || (W < 1600 && m.size > 60 * 1024)) && !/svg|gif/.test(m.mime)) { try { const r = UrlFetchApp.fetch(DRIVE_API + '/drive/v3/files/' + id + '?fields=thumbnailLink&supportsAllDrives=true', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+      const tl = r.getResponseCode() < 300 ? (json_(r.getContentText(), {}) || {}).thumbnailLink : ''; if (tl) { const t = UrlFetchApp.fetch(tl.replace(/=s\d+$/, '') + '=s' + W, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
         if (t.getResponseCode() < 300 && t.getBlob().getBytes().length > 2000) { const b = t.getBlob(), o2 = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes()); putBig_(ck, o2, 21600); return o2; } } } catch (e) {} }
   if (m.size > 6 * 1024 * 1024) throw err_('ไฟล์รูปใหญ่เกินไป');
   const out = 'data:' + m.mime + ';base64,' + Utilities.base64Encode(m.f.getBlob().getBytes());

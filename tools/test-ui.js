@@ -168,7 +168,8 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[data-contact] >> nth=0'); await page.waitForSelector('#modal.show'); ok(await page.isVisible('#modal:has-text("ข้อมูลการติดต่อ")'), 'contact modal'); await closeM();
   // v5: แก้ไขนักเรียนจากหน้าต่างรายชื่อห้อง
   await page.click('.room-tile >> nth=0'); await page.waitForSelector('#modal.show'); await page.click('#modal [data-edit] >> nth=0'); await page.waitForTimeout(900);
-  ok(await page.isVisible('#modal.show') && /แก้ไขผู้ใช้/.test(await page.textContent('#modal .modal-title')), 'edit student from room list'); await page.click('#modal .btn-close'); await page.waitForTimeout(500);
+  ok(await page.isVisible('#modal.show') && /แก้ไขผู้ใช้/.test(await page.textContent('#modal .modal-title')), 'edit student from room list'); await page.click('#modal .btn-close'); await page.waitForSelector('#modal.show table', { timeout: 8000 }); await page.waitForTimeout(400);
+  ok(/นักเรียนห้อง/.test(await page.textContent('#modalTitle')), 'v7.11 closing edit returns to the room list'); await closeM();
   // v5: ดึงนักเรียนจากภาคเรียนอื่น
   await page.evaluate(() => api('createTermDb', '2550/1', {})); await page.evaluate(() => setViewTerm('2550/1')); await idle(); await page.waitForTimeout(400);
   ok(!(await page.$('.room-tile')), 'past term db has no students'); await page.click('[data-import=students]'); await page.waitForSelector('#modal.show #imList input[data-im]');
@@ -456,9 +457,9 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   if (await page.$('.exs-room')) { ok(true, 'v6.3 scan: room picker before camera'); const rk = await page.evaluate(() => { const s = window.__exScan.st; return `${s.grade || '-'}/${s.room || '-'}`; }); await page.click(`.exs-room[data-room="${rk}"]`); await page.waitForTimeout(500); }
   ok(await page.evaluate(() => { const t = document.querySelector('#exScan .exs-top'), c = t.querySelector('[data-x=close]'); return c && c === t.lastElementChild && c.getBoundingClientRect().right > innerWidth - 80; }), 'v6.3 scan: exit button at right');
   const png = await page.evaluate(() => window.__exScan.c.toDataURL('image/png').split(',')[1]); require('fs').writeFileSync('/tmp/omr-sheet.png', Buffer.from(png, 'base64'));
-  await page.setInputFiles('#exsFile', '/tmp/omr-sheet.png'); await page.waitForSelector('#exsCv', { timeout: 20000 }); ok(!!(await page.$('.exs-auto')), 'v6.4 scan: student matched → auto-save countdown'); await page.click('[data-x=stopauto]').catch(() => {});
+  await page.setInputFiles('#exsFile', '/tmp/omr-sheet.png'); await page.waitForSelector('#exsCv', { timeout: 20000 }); ok(!(await page.$('.exs-auto')) && !!(await page.$('[data-x=next]')) && !!(await page.$('[data-x=saveall]')), 'v7.11 scan (not continuous): no auto-save, buttons สแกนใหม่ + บันทึกผลคะแนน');
   ok(await page.$eval('#exsStu', s2 => !!s2.value), 'scan review: student matched from ID bubbles'); await page.screenshot({ path: SHOT + '/51-exam-review.png' });
-  await page.click('[data-x=save]'); await page.waitForTimeout(2500); ok(!(await page.$('#exScan')) || await page.isVisible('#exsV'), 'scan saved');
+  await page.click('[data-x=saveall]'); await page.waitForTimeout(2500); ok(!(await page.$('#exScan')) || await page.isVisible('#exsV') || await page.isVisible('.exs-rooms'), 'scan saved');
   await page.evaluate(() => { document.querySelector('#exScan') && document.querySelector('#exScan [data-x=close]').click(); go('exam', { tab: 'sheets', id: S.params.id }, { force: true }); }); await idle(); await page.waitForSelector('.ex-info'); await page.waitForTimeout(800);
   ok((await page.textContent('.ex-info')).includes('สอบแล้ว1 คน') || (await page.textContent('.ex-info')).includes('1 คน'), 'detail shows tested count');
   await page.click('[data-act=item]'); await page.waitForTimeout(1500); if (!(await page.isVisible('#iaChart'))) { await page.screenshot({ path: SHOT + '/dbg-ia.png' }); console.log('DBG errs', errs.join(' | ').slice(0, 1500)); } await page.waitForSelector('#iaChart'); ok((await page.textContent('#modal')).includes('KR-20'), 'item analysis'); await closeM();
