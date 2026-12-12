@@ -696,7 +696,7 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   { const c = ctx.examCfg_({ count: 10, sheet: { part2: true, p2count: 2, p2imgs: [{ src: 'https://lh3.googleusercontent.com/d/abc', x: 100, y: 10, w: 50, r: .5 }, null], ed: { '1:3': { t: 'แก้หน้า 2', b: true }, '5': { dx: 2 } }, add: [{ type: 'img', src: 'data:image/png;base64,iVBORw0KGgo=', pg: 1, x: 50, y: 80, w: 40, r: 1 }, { t: 'ข้อความ', pg: 2, x: 30, y: 40 }, { type: 'img', src: 'javascript:alert(1)' }] } });
     ok(c.sheet.p2imgs.length === 2 && c.sheet.p2imgs[0].w === 50 && c.sheet.p2imgs[1] === null && c.sheet.ed['1:3'].t === 'แก้หน้า 2' && c.sheet.ed['5'].dx === 2, 'v7.8 answer sheet: part-2 images + page-2 text edits kept on save');
     ok(c.sheet.add.length === 2 && c.sheet.add[0].type === 'img' && c.sheet.add[0].pg === 1 && c.sheet.add[1].pg === 2, 'v7.8 added images/text per page kept, unsafe image dropped'); }
-  ok(R('greetAudio', null).ok && R('greetAudio', null).data === '', 'v7.7 greeting audio route (public, empty by default)'); }
+  ok(R('greetAudio', null).ok && R('greetAudio', null).data.id === '', 'v7.7 greeting audio route (public, empty by default)'); }
 // ---- v7.9 ----
 { const T = [['แบบบันทึกผลการเรียน'], ['เลขที่', 'รหัส', 'ชื่อ-สกุล', 'หน่วยการเรียนรู้ที่ 1', '', '', 'หน่วยการเรียนรู้ที่ 2', '', 'สอบเก็บคะแนน', 'สอบกลางภาค', 'ปลายภาค', 'รวมคะแนนทั้งหมด', 'เกรด', 'คุณลักษณะฯ', 'อ่าน คิด วิเคราะห์ฯ'],
     ['', '', '', 'ตัวชี้วัดที่ 1', 'ตัวชี้วัดที่ 2', 'รวมคะแนนหน่วยการเรียนรู้ที่ 1', 'ตัวชี้วัดที่ 3', 'รวมคะแนนหน่วยการเรียนรู้ที่ 2', '', '', '', '', '', '', ''],

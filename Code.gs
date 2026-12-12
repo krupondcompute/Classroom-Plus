@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.9.0';
+const APP_VERSION = '7.10.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -85,10 +85,12 @@ const REQUIRED = { Classes: ['grade'], Categories: ['name'], Courses: ['name'], 
 function doGet() {
   let title = 'Classroom +';
   try { title = cfg_().schoolName || title; } catch (e) {}
-  return HtmlService.createHtmlOutputFromFile('Index')
+  let fav = 'https://krupondcompute.github.io/Classroom-Plus/favicon.png'; try { const su = String(cfg_().siteUrl || ''); if (/^https:\/\/[^\s]+\.github\.io\//.test(su)) fav = su.replace(/[^/]*$/, '') + 'favicon.png'; } catch (e) {} // v7.10 ไอคอนแท็บ (ไฟล์ใน GitHub Pages)
+  const out = HtmlService.createHtmlOutputFromFile('Index')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .setTitle(title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
+  try { out.setFaviconUrl(fav); } catch (e) {} return out;
 }
 
 /** API สำหรับหน้าเว็บบน GitHub Pages: POST (text/plain) {fn, token, args} → JSON */
@@ -1220,7 +1222,7 @@ function examCfg_(c) {
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
   const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
-    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
     Object.keys(ed).slice(0, 400).forEach(k => { if (!/^(\d{1,2}:)?\d{1,4}$/.test(k)) return; /* v7.8 หน้า:ลำดับ (หน้าตอนที่ 2) */ const e = ed[k] || {}, r = {};
@@ -1232,7 +1234,8 @@ function examCfg_(c) {
       return { x: num(a.x, 0, 210), y: num(a.y, 0, 297), t: String(a.t || '').slice(0, 300), s: num(a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a.a) >= 0 ? a.a : 'start', b: !!a.b, i: !!a.i, pg: pg }; }).filter(Boolean);
     out.sheet.p2imgs = (Array.isArray(s.p2imgs) ? s.p2imgs : []).slice(0, 50).map(a => { const src = a && isrc(a.src); return src ? { src: src, x: num(a.x, 0, 165), y: num(a.y, 0, 250), w: num(a.w, 10, 160) || 45, r: num(a.r, .05, 20) || .75 } : null; }); if (!out.sheet.p2imgs.some(Boolean)) out.sheet.p2imgs = [];
     out.sheet.p2ln = (Array.isArray(s.p2ln) ? s.p2ln : []).slice(0, 50).map(x => x !== false); if (!out.sheet.p2ln.some(x => !x)) out.sheet.p2ln = []; // v7.9 เส้นปะรายข้อ
-    out.sheet.p2h = (Array.isArray(s.p2h) ? s.p2h : []).slice(0, 50).map(x => { const v = Number(x) || 0; return v ? Math.min(230, Math.max(30, Math.round(v * 10) / 10)) : 0; }); if (!out.sheet.p2h.some(Boolean)) out.sheet.p2h = []; }
+    out.sheet.p2h = (Array.isArray(s.p2h) ? s.p2h : []).slice(0, 50).map(x => { const v = Number(x) || 0; return v ? Math.min(230, Math.max(30, Math.round(v * 10) / 10)) : 0; }); if (!out.sheet.p2h.some(Boolean)) out.sheet.p2h = [];
+    out.sheet.p2w = (Array.isArray(s.p2w) ? s.p2w : []).slice(0, 50).map(x => { const v = Number(x) || 0; return v ? Math.min(164.2, Math.max(70, Math.round(v * 10) / 10)) : 0; }); if (!out.sheet.p2w.some(Boolean)) out.sheet.p2w = []; out.sheet.ansLabel = str_(s.ansLabel, 80); out.sheet.scoreLabel = str_(s.scoreLabel, 60); }
   out.sheet.font = str_(s.font, 40); out.sheet.fs = Math.min(1.35, Math.max(.8, Number(s.fs) || 1)); const hi = String(s.howtoImg || ''); out.sheet.howtoImg = /^data:image\/(png|jpe?g|webp);base64,/.test(hi) && hi.length <= 30000 ? hi : '';
   out.sheet.howtoText = str_(s.howtoText, 600); out.sheet.school = str_(s.school, 120); out.sheet.subtitle = str_(s.subtitle, 200); out.sheet.courseCode = str_(s.courseCode, 30); out.sheet.courseName = str_(s.courseName, 120); out.sheet.hdr = s.hdr === true; out.sheet.examType = str_(s.examType, 40); out.sheet.area = str_(s.area, 80); out.sheet.courseId = str_(s.courseId, 40); // v6.6 ข้อมูลรายวิชา
   return out;
@@ -1782,7 +1785,7 @@ function folderFor_(user, path) {
     segs = segs[0] === 'รูปภาพ' ? ['รูปภาพ', 'โปรไฟล์'] : [types.indexOf(segs[0]) >= 0 ? segs[0] : 'งานอื่น ๆ', 'งานที่นักเรียนส่ง'];
   }
   if (!segs.length) segs = ['ไฟล์ทั่วไป'];
-  const root = segs[0] === 'Backups' || (segs[0] === 'รูปภาพ' && /โปรไฟล์|โลโก้/.test(segs[1] || '')) ? coreDriveId_() : driveId_(); // ไฟล์ส่วนกลางอยู่โฟลเดอร์หลักเสมอ
+  const root = segs[0] === 'Backups' || segs[0] === 'ระบบ' || (segs[0] === 'รูปภาพ' && /โปรไฟล์|โลโก้/.test(segs[1] || '')) ? coreDriveId_() : driveId_(); // v7.10 'ระบบ/…' (เช่น เสียงทักทาย) อยู่โฟลเดอร์หลัก ไม่แยกภาคเรียน // ไฟล์ส่วนกลางอยู่โฟลเดอร์หลักเสมอ
   const key = 'fd_' + root + '_' + segs.join('/'), cached = cache_().get(key);
   if (cached) { try { return DriveApp.getFolderById(cached); } catch (e) {} }
   let f = DriveApp.getFolderById(root);
@@ -3424,8 +3427,11 @@ function scoreBook_(ctx, id, refresh) {
   putBig_(ck, JSON.stringify(out), 900); return out;
 }
 /** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
-function greetAudio_() { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return ''; const ck = 'ga_' + id, c = getBig_(ck); if (c) return c;
-  try { const f = DriveApp.getFileById(id); if (f.getSize() > 1.5 * 1048576) return ''; const out = 'data:' + (f.getMimeType() || 'audio/mpeg') + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes()); putBig_(ck, out, 21600); return out; } catch (e) { return ''; } }
+/** v7.7/v7.10 เสียงทักทาย (Config หลัก ไม่แยกภาคเรียน) → { id, data } · ส่ง have = id ที่เครื่องมีแล้ว → ไม่ส่งไฟล์ซ้ำ (เครื่องเก็บไว้ใน IndexedDB) */
+function greetAudio_(ctx, have) { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return { id: '' }; if (have && String(have) === id) return { id: id, same: true };
+  const ck = 'ga_' + id; let d = getBig_(ck);
+  if (!d) { try { const f = DriveApp.getFileById(id); if (f.getSize() > 4 * 1048576) return { id: id, err: 'ไฟล์ใหญ่เกิน 4 MB' }; d = 'data:' + (f.getMimeType() || 'audio/mpeg') + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes()); putBig_(ck, d, 21600); } catch (e) { return { id: id, err: 'เปิดไฟล์เสียงไม่ได้' }; } }
+  return { id: id, data: d }; }
 /** v7.6 เวลาแก้ไขล่าสุดของไฟล์ (จำ 20 วินาที) */
 function luOf_(url) { const id = (String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/^([\w-]{25,})$/) || [])[1]; if (!id) return ''; try { let lt = cache_().get('lu_' + id); if (!lt) { const lu = DriveApp.getFileById(id).getLastUpdated(); lt = lu ? String(lu.getTime()) : '0'; cache_().put('lu_' + id, lt, 20); } return lt; } catch (e) { return ''; } }
 /** v7.1 คอลัมน์ที่เป็นสูตร (≥ ครึ่งหนึ่งของแถวนักเรียน) → แก้ไขในระบบไม่ได้ (คำนวณใหม่ในชีตอัตโนมัติ) */
