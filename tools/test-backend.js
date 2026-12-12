@@ -697,5 +697,13 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
     ok(c.sheet.p2imgs.length === 2 && c.sheet.p2imgs[0].w === 50 && c.sheet.p2imgs[1] === null && c.sheet.ed['1:3'].t === 'แก้หน้า 2' && c.sheet.ed['5'].dx === 2, 'v7.8 answer sheet: part-2 images + page-2 text edits kept on save');
     ok(c.sheet.add.length === 2 && c.sheet.add[0].type === 'img' && c.sheet.add[0].pg === 1 && c.sheet.add[1].pg === 2, 'v7.8 added images/text per page kept, unsafe image dropped'); }
   ok(R('greetAudio', null).ok && R('greetAudio', null).data === '', 'v7.7 greeting audio route (public, empty by default)'); }
+// ---- v7.9 ----
+{ const T = [['แบบบันทึกผลการเรียน'], ['เลขที่', 'รหัส', 'ชื่อ-สกุล', 'หน่วยการเรียนรู้ที่ 1', '', '', 'หน่วยการเรียนรู้ที่ 2', '', 'สอบเก็บคะแนน', 'สอบกลางภาค', 'ปลายภาค', 'รวมคะแนนทั้งหมด', 'เกรด', 'คุณลักษณะฯ', 'อ่าน คิด วิเคราะห์ฯ'],
+    ['', '', '', 'ตัวชี้วัดที่ 1', 'ตัวชี้วัดที่ 2', 'รวมคะแนนหน่วยการเรียนรู้ที่ 1', 'ตัวชี้วัดที่ 3', 'รวมคะแนนหน่วยการเรียนรู้ที่ 2', '', '', '', '', '', '', ''],
+    ['', '', '', '10', '10', '20', '10', '10', '10', '20', '30', '100', '', '', ''], ['1', '11111', 'เด็กชายหนึ่ง ทดสอบ', '8', '9', '17', '7', '7', '8', '15', '25', '72', '3', '3', '2']];
+  const b = ctx.parseBook_(T), K = l => (b.columns.find(c => c.label === l) || {});
+  ok(b && b.students.length === 1 && K('ตัวชี้วัดที่ 1').kind === 'ind' && K('ตัวชี้วัดที่ 1').group === 'หน่วยการเรียนรู้ที่ 1' && K('ตัวชี้วัดที่ 3').group === 'หน่วยการเรียนรู้ที่ 2' && K('ตัวชี้วัดที่ 1').max === '10', 'v7.9 multi-row header: indicator under unit group + max row ' + JSON.stringify(b && b.columns.slice(0, 3)));
+  ok(K('รวมคะแนนหน่วยการเรียนรู้ที่ 1').kind === 'unit' && K('สอบเก็บคะแนน').kind === 'exam' && K('สอบกลางภาค').kind === 'exam' && K('ปลายภาค').kind === 'exam' && b.students[0].grade === '3' && b.students[0].read === '2' && b.students[0].total === '72', 'v7.9 unit totals / exams / grade / traits detected');
+  const ss = ctx.studentScore_([T], { studentCode: '11111', fullName: 'หนึ่ง ทดสอบ' }); ok(ss && ss.units.length === 2 && ss.exams.length === 3 && ss.indicators.length === 3 && ss.details.length === 8, 'v7.9 student sees indicators, unit totals, exams'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.8.0';
+const APP_VERSION = '7.9.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -971,10 +971,22 @@ function scanTotal_(tables, codeIn, nameIn) {
 function sheetTables_(url, withFx) {
   const id = (String(url).match(/\/d\/([\w-]{20,})/) || String(url).match(/^([\w-]{25,})$/) || [])[1], gid = ''; // อ่านทุกแผ่นงาน (ชื่อแผ่นงาน = ห้อง) แม้ลิงก์จะระบุ gid
   if (!id) throw err_('ลิงก์ Google Sheet ไม่ถูกต้อง');
+  { const f = sheetTablesFast_(id, withFx); if (f) return f; } // v7.9 อ่านทุกแผ่นงานในคำขอเดียวผ่าน Sheets API (เร็วกว่าอ่านทีละแผ่นหลายเท่า)
   try { const ss = SpreadsheetApp.openById(id), shs = ss.getSheets().filter(sh => !gid || String(sh.getSheetId()) === gid); const rg = shs.map(sh => sh.getDataRange()); return { name: ss.getName(), names: shs.map(sh => sh.getName()), tables: rg.map(r => r.getDisplayValues()), fx: withFx ? rg.map(r => { try { return r.getFormulas(); } catch (x) { return null; } }) : null, editable: true }; }
   catch (e) { const r = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid : ''), { muteHttpExceptions: true });
     if (r.getResponseCode() !== 200 || /<html/i.test(r.getContentText().slice(0, 200))) throw err_('เปิด Google Sheet นี้ไม่ได้ — แชร์ไฟล์ให้บัญชีที่ Deploy เว็บแอป (' + (function () { try { return Session.getEffectiveUser().getEmail(); } catch (x) { return 'เจ้าของสคริปต์'; } })() + ') หรือตั้งค่า "ทุกคนที่มีลิงก์ดูได้"');
     return { name: 'CSV', names: ['Sheet1'], tables: [Utilities.parseCsv(r.getContentText())] }; }
+}
+/** v7.9 Sheets API: ชื่อแผ่นงาน 1 ครั้ง + ค่าที่แสดงทุกแผ่น 1 ครั้ง (+ สูตร 1 ครั้งเมื่อต้องการ) — ล้มเหลว → คืน null ให้ใช้วิธีเดิม */
+function sheetTablesFast_(id, withFx) {
+  try { const H = { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }, B = 'https://sheets.googleapis.com/v4/spreadsheets/' + id;
+    const m = UrlFetchApp.fetch(B + '?fields=properties.title,sheets.properties(title,sheetType)', H); if (m.getResponseCode() !== 200) return null;
+    const j = JSON.parse(m.getContentText()), names = (j.sheets || []).filter(x => !x.properties.sheetType || x.properties.sheetType === 'GRID').map(x => x.properties.title); if (!names.length) return null;
+    const q = names.map(n => 'ranges=' + encodeURIComponent("'" + n.replace(/'/g, "''") + "'")).join('&'), get = r => { const v = UrlFetchApp.fetch(B + '/values:batchGet?majorDimension=ROWS&valueRenderOption=' + r + '&' + q, H); if (v.getResponseCode() !== 200) throw new Error('batchGet ' + v.getResponseCode()); return JSON.parse(v.getContentText()).valueRanges || []; };
+    const tables = get('FORMATTED_VALUE').map(r => (r.values || []).map(row => row.map(c => c === null || c === undefined ? '' : String(c)))); if (tables.length !== names.length) return null;
+    const fx = withFx ? get('FORMULA').map(r => (r.values || []).map(row => row.map(c => typeof c === 'string' && c.charAt(0) === '=' ? c : ''))) : null;
+    return { name: (j.properties || {}).title || '', names: names, tables: tables, fx: fx, editable: true, fast: true };
+  } catch (e) { return null; }
 }
 const srcUrl_ = u => /^[\w-]{25,}$/.test(u) ? 'https://docs.google.com/spreadsheets/d/' + u + '/edit' : u;
 /** แยกตารางคะแนน 1 แผ่นงาน: หัวตาราง (แถวที่มี "รวมคะแนนทั้งหมด") · แถวคะแนนเต็ม · รายชื่อนักเรียน · ส่วนสรุป (ระดับผลการเรียน / คุณลักษณะ / อ่านคิดวิเคราะห์) */
@@ -986,8 +998,9 @@ function colKind_(label) {
   if (/เกรด|ผลการเรียน|ระดับผลการเรียน/.test(n)) return 'grade';
   if (/คุณลักษณะ/.test(n)) return 'trait';
   if (/อ่าน|คิดวิเคราะห์|วิเคราะห์/.test(n)) return 'read';
-  if (/^สอบ|คะแนนสอบ/.test(n)) return 'exam';
-  if (/ตัวชี้วัด|บทเรียน|หน่วยการเรียน/.test(n)) return 'ind';
+  if (/สอบ/.test(n) || /^(คะแนน)?(กลางภาค|ปลายภาค)(\(\d+\))?$/.test(n)) return 'exam'; // v7.9 สอบเก็บคะแนน · สอบกลางภาค · สอบปลายภาค · คะแนนสอบ
+  if (/รวม.*หน่วย|^หน่วยการเรียนรู้ที่?\d*$|^หน่วยที่\d+$/.test(n)) return 'unit'; // v7.9 รวมคะแนนหน่วยการเรียนรู้ที่ …
+  if (/ตัวชี้วัด|บทเรียน|หน่วยการเรียน|มาตรฐาน/.test(n)) return 'ind';
   if (/รวม|ระหว่างภาค|กลางภาค|ปลายภาค/.test(n)) return 'sub';
   return 'raw';
 }
@@ -1009,13 +1022,21 @@ function parseBook_(t) {
   let noC = -1; for (let j = 0; j < nameC; j++) if (j !== preC && body.filter(r => /^\d{1,3}$/.test(clean(r[j]))).length >= Math.max(1, nameN / 2) && body.some(r => clean(r[j]) === '1' || clean(r[j]) === '2')) { noC = j; break; }
   const codeC = t[h].findIndex(x => /รหัส|เลขประจำตัว/.test(norm(x)));
   // หัวคอลัมน์ (รวมแถวหัวหลายแถว เช่น หัวรวมเซลล์ + หัวรอง)
-  const lab = j => { let x = clean(t[h][j]); if (!x && h > 0) x = clean(t[h - 1][j]); return x; };
-  const r1 = t[h + 1] || []; let maxRow = null; if (!isName(r1[nameC]) && /\d/.test(clean(r1[tc]))) maxRow = r1;
+  // v7.9 หัวตารางหลายแถว (หน่วยการเรียนรู้ที่ … รวมเซลล์ด้านบน → ตัวชี้วัดที่ … / รวมคะแนนหน่วย … ด้านล่าง) + แถวคะแนนเต็ม
+  let ds = h + 1; while (ds < end && !(isName((t[ds] || [])[nameC]) && !isPrefix((t[ds] || [])[nameC]))) ds++;
+  const numRow = r => { const v = (r || []).slice(nameC + 1).map(clean).filter(Boolean); return v.length >= 2 && v.filter(x => /^\(?\d+(\.\d+)?\)?$/.test(x)).length >= v.length * .6; };
+  let maxRow = null; const HR = [h]; for (let i = h + 1; i < ds && i <= h + 4; i++) { if (numRow(t[i])) { if (!maxRow) maxRow = t[i]; } else HR.push(i); }
+  const W = Math.max.apply(null, t.slice(Math.max(0, h - 1), ds).map(r => r.length).concat([0]));
+  const ffill = r => { const o = []; let cur = ''; for (let j = 0; j < W; j++) { const v = clean((r || [])[j]); if (v) cur = v; o.push(v || (j > nameC ? cur : '')); } return o; };
+  const top = ffill(t[h]), up = h > 0 ? ffill(t[h - 1]) : [];
+  const lab = j => { let leaf = '', li = -1; HR.forEach(i => { const v = clean((t[i] || [])[j]); if (v) { leaf = v; li = i; } }); if (!leaf && h > 0) { leaf = clean(t[h - 1][j]); li = h - 1; }
+    let grp = ''; if (li > h) grp = top[j] || ''; else if (li === h && h > 0) grp = up[j] || ''; if (grp === leaf || /^(คะแนน|รวม)?$/.test(grp) || colKind_(grp) === 'total') grp = ''; return { leaf: leaf, grp: grp }; };
   const idC = [noC, preC, codeC, nameC], cols = [];
-  for (let j = 0; j < Math.max.apply(null, t.slice(h, h + 2).map(r => r.length)); j++) { const x = lab(j); if (!x || idC.indexOf(j) >= 0 || j < nameC) continue; const n = norm(x); if (/ชื่อเล่น|ชื่องาน/.test(n)) continue;
-    cols.push({ j: j, label: x, max: maxRow ? clean(maxRow[j]) : '', kind: colKind_(x) }); }
+  for (let j = 0; j < W; j++) { const L = lab(j), x = L.leaf; if (!x || idC.indexOf(j) >= 0 || j < nameC) continue; const n = norm(x); if (/ชื่อเล่น|ชื่องาน/.test(n)) continue;
+    let k = colKind_(x); if (k === 'raw' && L.grp) { const kg = colKind_(L.grp); if (kg === 'ind' || kg === 'unit' || kg === 'exam') k = kg === 'unit' ? 'ind' : kg; }
+    cols.push({ j: j, label: x, group: L.grp, max: maxRow ? clean(maxRow[j]) : '', kind: k }); }
   const students = [], hasRead = cols.some(c => c.kind === 'read'); // ไม่มีคอลัมน์อ่านคิดวิเคราะห์ → ใช้ผลประเมินคุณลักษณะฯ (ตามที่โรงเรียนกำหนดให้ตรงกัน)
-  body.forEach((r, bi) => { if (!isName(r[nameC]) || isPrefix(r[nameC])) return; const vals = {}; cols.forEach(c => vals[c.j] = clean(r[c.j]));
+  body.forEach((r, bi) => { if (!isName(r[nameC]) || isPrefix(r[nameC])) return; const vals = {}; cols.forEach(c => vals[c.j] = clean(r[c.j])); /* v7.9 */
     const pick = k => { const c = cols.find(x => x.kind === k); return c ? vals[c.j] : ''; };
     students.push({ row: h + 2 + bi, no: noC >= 0 ? clean(r[noC]) : '', prefix: preC >= 0 ? clean(r[preC]) : '', name: clean(r[nameC]), code: codeC >= 0 ? clean(r[codeC]) : '', vals: vals, total: clean(r[tc]), grade: pick('grade'), trait: pick('trait'), read: hasRead ? pick('read') : pick('trait') }); });
   const section = re => { for (let i = end; i < t.length; i++) { const j = t[i].findIndex(c => re.test(norm(c))); if (j < 0) continue;
@@ -1037,7 +1058,7 @@ function studentScore_(tables, u, names) {
     const of = k => b.columns.filter(c => c.kind === k).map(c => ({ label: c.label, value: st.vals[c.j], max: c.max })).filter(d => d.value !== '');
     const tcol = b.columns.find(c => c.j === b.totalCol);
     return { value: st.total, header: tcol ? tcol.label : 'รวมคะแนนทั้งหมด', max: tcol ? tcol.max : '', grade: st.grade, trait: st.trait, read: st.read, no: st.no, room: (names || [])[ti] || '',
-      indicators: of('ind'), exams: of('exam'), details: of('ind').concat(of('exam')) };
+      indicators: of('ind'), units: of('unit'), exams: of('exam'), details: b.columns.filter(c => ['ind', 'unit', 'exam'].indexOf(c.kind) >= 0).map(c => ({ label: c.label, group: c.group || '', kind: c.kind, value: st.vals[c.j], max: c.max })).filter(d => d.value !== '') };
   }
   return null;
 }
@@ -1199,7 +1220,7 @@ function examCfg_(c) {
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
   const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
-    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
     Object.keys(ed).slice(0, 400).forEach(k => { if (!/^(\d{1,2}:)?\d{1,4}$/.test(k)) return; /* v7.8 หน้า:ลำดับ (หน้าตอนที่ 2) */ const e = ed[k] || {}, r = {};
@@ -1209,7 +1230,9 @@ function examCfg_(c) {
     out.sheet.ed = oe; out.sheet.add = (Array.isArray(s.add) ? s.add : []).slice(0, 40).map(a => { a = a || {}; const pg = Math.min(50, Math.max(0, Math.round(Number(a.pg) || 0)));
       if (a.type === 'img') { const src = isrc(a.src); return src ? { type: 'img', src: src, pg: pg, x: num(a.x, -20, 210), y: num(a.y, -20, 297), w: num(a.w, 5, 190) || 40, r: num(a.r, .05, 20) || .75 } : null; }
       return { x: num(a.x, 0, 210), y: num(a.y, 0, 297), t: String(a.t || '').slice(0, 300), s: num(a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a.a) >= 0 ? a.a : 'start', b: !!a.b, i: !!a.i, pg: pg }; }).filter(Boolean);
-    out.sheet.p2imgs = (Array.isArray(s.p2imgs) ? s.p2imgs : []).slice(0, 50).map(a => { const src = a && isrc(a.src); return src ? { src: src, x: num(a.x, 0, 165), y: num(a.y, 0, 250), w: num(a.w, 10, 160) || 45, r: num(a.r, .05, 20) || .75 } : null; }); if (!out.sheet.p2imgs.some(Boolean)) out.sheet.p2imgs = []; }
+    out.sheet.p2imgs = (Array.isArray(s.p2imgs) ? s.p2imgs : []).slice(0, 50).map(a => { const src = a && isrc(a.src); return src ? { src: src, x: num(a.x, 0, 165), y: num(a.y, 0, 250), w: num(a.w, 10, 160) || 45, r: num(a.r, .05, 20) || .75 } : null; }); if (!out.sheet.p2imgs.some(Boolean)) out.sheet.p2imgs = [];
+    out.sheet.p2ln = (Array.isArray(s.p2ln) ? s.p2ln : []).slice(0, 50).map(x => x !== false); if (!out.sheet.p2ln.some(x => !x)) out.sheet.p2ln = []; // v7.9 เส้นปะรายข้อ
+    out.sheet.p2h = (Array.isArray(s.p2h) ? s.p2h : []).slice(0, 50).map(x => { const v = Number(x) || 0; return v ? Math.min(230, Math.max(30, Math.round(v * 10) / 10)) : 0; }); if (!out.sheet.p2h.some(Boolean)) out.sheet.p2h = []; }
   out.sheet.font = str_(s.font, 40); out.sheet.fs = Math.min(1.35, Math.max(.8, Number(s.fs) || 1)); const hi = String(s.howtoImg || ''); out.sheet.howtoImg = /^data:image\/(png|jpe?g|webp);base64,/.test(hi) && hi.length <= 30000 ? hi : '';
   out.sheet.howtoText = str_(s.howtoText, 600); out.sheet.school = str_(s.school, 120); out.sheet.subtitle = str_(s.subtitle, 200); out.sheet.courseCode = str_(s.courseCode, 30); out.sheet.courseName = str_(s.courseName, 120); out.sheet.hdr = s.hdr === true; out.sheet.examType = str_(s.examType, 40); out.sheet.area = str_(s.area, 80); out.sheet.courseId = str_(s.courseId, 40); // v6.6 ข้อมูลรายวิชา
   return out;
