@@ -480,6 +480,9 @@ ok(R('toolLogAdd', AD, 'wheel', { result: 'แดง', n: 6 }).ok && R('toolLogA
 const tl = R('toolLogList', AD, 'wheel').data; ok(tl.items.length === 2 && tl.items[0].data.result && /^25\d\d\/[12]$/.test(tl.term), 'tool log list by term');
 ok(R('toolLogList', KB, 'wheel').data.items.length === 0, 'tool log per owner');
 ok(R('toolLogAdd', AD, 'hack', {}).ok === false, 'tool log rejects unknown tool');
+{ const t1 = Date.now(); ok(R('toolStateSave', AD, 'wheel', 'ก\nข\nค', t1).ok && R('toolStateGet', AD).data.wheel.v === 'ก\nข\nค', 'v7.12 tool state saved to account');
+  ok(R('toolStateSave', AD, 'wheel', 'เก่า', t1 - 5000).data.stale === true && R('toolStateGet', AD).data.wheel.v === 'ก\nข\nค', 'v7.12 older tool state does not overwrite newer');
+  ok(R('toolStateSave', AD, 'bad key!', 'x').ok === false, 'v7.12 tool state rejects bad key'); }
 ok(R('toolLogClear', AD, 'wheel').data.removed === 2 && R('toolLogList', AD, 'wheel').data.items.length === 0, 'tool log clear');
 ok(R('toolLogAdd', DM, 'wheel', { result: 'x' }).ok && R('toolLogClear', DM, 'wheel').code === 'DEMO', 'demo tool log soft / clear blocked');
 const qom = ctx.quiz_({ questions: [{ id: 'a1', type: 'mc', q: 'ภาพใด', points: 1, options: ['', 'แมว'], om: [{ img: 'https://drive.google.com/thumbnail?id=abc', link: 'javascript:alert(1)' }, { file: { id: 'f', name: 'a.pdf', url: 'https://drive.google.com/file/d/f/view', mime: 'application/pdf' } }], answer: 0 }] });

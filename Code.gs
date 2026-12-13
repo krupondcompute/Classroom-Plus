@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.11.0';
+const APP_VERSION = '7.12.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -202,7 +202,7 @@ const ROUTES = {
   examAll: ['staff', examAll_], examFolderSave: ['staff', examFolderSave_], examFolderRemove: ['staff', examFolderRemove_], evList: ['user', evList_], evSave: ['user', evSave_], evMove: ['user', evMove_], evRemove: ['user', evRemove_], evDue: ['user', evDue_], examMove: ['staff', examMove_], examSave: ['staff', examSave_], examRemove: ['staff', examRemove_], examGet: ['staff', examGet_],
   examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
   classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_],
-  toolLogAdd: ['staff', toolLogAdd_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
+  toolLogAdd: ['staff', toolLogAdd_], toolStateSave: ['staff', toolStateSave_], toolStateGet: ['staff', toolStateGet_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
   myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_], attQrOpen: ['staff', attQrOpen_], attQrStatus: ['staff', attQrStatus_], attQrClose: ['staff', attQrClose_], attQrCheckIn: ['user', attQrCheckIn_],
   editSubmission: ['staff', editSubmission_], removeSubmission: ['staff', removeSubmission_], renameClass: ['admin', renameClass_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
 };
@@ -813,6 +813,7 @@ function prefs_(v) {
   if (o.menus) out.menus = json_(menus_(Array.isArray(o.menus) ? { custom: o.menus } : o.menus), {}).custom || [];
   if (o.scoreSources) out.scoreSources = json_(scoreSources_(o.scoreSources), []);
   if (o.exam && typeof o.exam === 'object') out.exam = o.exam; // ค่าตั้งระบบสอบ (ตรวจค่าแล้วใน examPrefs_)
+  if (o.tools && typeof o.tools === 'object') out.tools = toolsPrefs_(o.tools); // v7.12 ข้อมูลที่กรอกในเครื่องมือครู (ทุกอุปกรณ์)
   return JSON.stringify(out);
 }
 /** ที่มาของคะแนนเก็บ (Google Sheet ที่มีคอลัมน์ "รวมคะแนนทั้งหมด") + ขอบเขต ภาคเรียน/รายวิชา/ชั้น/ห้อง */
@@ -856,7 +857,7 @@ function updateProfile_(ctx, d) {
   if (d.contacts !== undefined) patch.contacts = contacts_(d.contacts);
   if (d.birthDate !== undefined) { const b = str_(d.birthDate, 10); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) throw err_('วันเกิดไม่ถูกต้อง'); patch.birthDate = b; }
   if (d.nickname !== undefined) patch.nickname = str_(d.nickname, 40);
-  if (d.prefs !== undefined && staff_(u)) { patch.prefs = prefs_(d.prefs); props_().setProperty('SCORE_V', id_().slice(0, 6)); }
+  if (d.prefs !== undefined && staff_(u)) { patch.prefs = prefs_(d.prefs); { const np = json_(patch.prefs, {}) || {}, ot = (json_(u.prefs, {}) || {}).tools || {}, nt = np.tools || {}; Object.keys(ot).forEach(k => { if (!nt[k] || Number(ot[k].t) > Number(nt[k].t)) nt[k] = ot[k]; }); if (Object.keys(nt).length) { np.tools = nt; patch.prefs = JSON.stringify(np); } } props_().setProperty('SCORE_V', id_().slice(0, 6)); }
   return lock_(() => {
     if (u.role === 'student' && d.studentCode !== undefined && d.studentCode !== u.studentCode) {
       const code = str_(d.studentCode, 5);
@@ -1222,8 +1223,9 @@ function examCfg_(c) {
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
   const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
-    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), blk: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), tipGap: ly.tipGap === '' || ly.tipGap === undefined || ly.tipGap === null ? 6 : Math.min(20, Math.max(0, Math.round((Number(ly.tipGap) || 0) * 10) / 10)), boxL: Math.min(100, Math.max(60, Number(ly.boxL) || 84)), bandH: Math.min(45, Math.max(16, Number(ly.bandH) || 31)), blk: {}, mv: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
+  { const mv = ly.mv && typeof ly.mv === 'object' ? ly.mv : {}; ['id', 'ans', 'qr', 'score'].forEach(k => { const b = mv[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.mv[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); } // v7.12 ย้ายวัตถุในกรอบฝนคำตอบ
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
     Object.keys(ed).slice(0, 400).forEach(k => { if (!/^(\d{1,2}:)?\d{1,4}$/.test(k)) return; /* v7.8 หน้า:ลำดับ (หน้าตอนที่ 2) */ const e = ed[k] || {}, r = {};
       if (e.dx) r.dx = num(e.dx, -200, 200); if (e.dy) r.dy = num(e.dy, -290, 290); if (typeof e.t === 'string') r.t = e.t.slice(0, 300); if (['start', 'middle', 'end'].indexOf(e.a) >= 0) r.a = e.a;
@@ -1398,6 +1400,17 @@ function toolLogAdd_(ctx, tool, data) {
     return { id: row.id, term: term };
   });
 }
+/** v7.12 ข้อมูลที่กรอกไว้ในเครื่องมือครู (รายชื่อวงล้อ หัวข้อ ตั้งค่า ฯลฯ) เก็บกับบัญชี → เปิดเครื่องไหนก็ได้ข้อมูลเดิม */
+function toolsPrefs_(t) { const out = {}; Object.keys(t || {}).slice(0, 40).forEach(k => { if (!/^[A-Za-z][\w]{0,30}$/.test(k)) return; const e = t[k] && typeof t[k] === 'object' ? t[k] : { v: t[k] }; out[k] = { v: String(e.v === undefined || e.v === null ? '' : e.v).slice(0, 12000), t: Number(e.t) || 0 }; }); return out; }
+function toolStateSave_(ctx, k, v, t) {
+  k = String(k || ''); if (!/^[A-Za-z][\w]{0,30}$/.test(k)) throw err_('ไม่รู้จักข้อมูลนี้');
+  return lock_(() => { const u = staff_(ctx.user) ? allStaff_().find(x => x.id === ctx.user.id) : null; if (!u) throw err_('ไม่พบผู้ใช้');
+    const p = json_(u.prefs, {}) || {}, tl = Object.assign({}, p.tools || {}), old = tl[k]; const at = Number(t) || Date.now();
+    if (old && Number(old.t) > at) return { k: k, t: Number(old.t), v: old.v, stale: true };
+    tl[k] = { v: v, t: at }; p.tools = toolsPrefs_(tl); const js = JSON.stringify(p); if (js.length > 48000) throw err_('ข้อมูลเครื่องมือมากเกินไป');
+    updateRow_('Users', u, { prefs: js, updatedAt: now_() }); return { k: k, t: at }; });
+}
+function toolStateGet_(ctx) { const u = staff_(ctx.user) ? allStaff_().find(x => x.id === ctx.user.id) : null; return u ? ((json_(u.prefs, {}) || {}).tools || {}) : {}; }
 function toolLogList_(ctx, tool, term) {
   const run = () => { const k = tkey_();
     return { term: k, items: rows_('ToolLogs').filter(r => r.ownerId === ctx.user.id && (!tool || r.tool === tool) && r.term === k)
