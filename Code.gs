@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.12.0';
+const APP_VERSION = '7.13.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -413,6 +413,9 @@ function headers_(name, part) {
 /** คอลัมน์ที่เป็นวันที่ล้วน (กันชีตแปลงข้อความเป็นวันที่ → เทียบวันที่ไม่ตรง เช่น ประวัติการเช็คชื่อหาย) */
 const DAY_COLS_ = { date: 1, birthDate: 1 };
 /** อ่านแถวจากไฟล์จริงหนึ่งไฟล์ */
+/** v7.13 ค่าภาคเรียน "2569/2" ที่ชีตแปลงเป็นวันที่ไปแล้ว (แถวเก่า) → คืนเป็น "ปี/ภาค" */
+function termFromDate_(d) { const y = Number(Utilities.formatDate(d, TZ, 'yyyy')), m = Number(Utilities.formatDate(d, TZ, 'M')), dd = Number(Utilities.formatDate(d, TZ, 'd'));
+  if (y >= 2400 && (m === 1 || m === 2)) return y + '/' + m; if (y >= 2400 && dd <= 2 && m === 1) return y + '/' + dd; if (dd >= 2400) return dd + '/' + m; return Utilities.formatDate(d, TZ, "yyyy-MM-dd'T'HH:mm:ss"); }
 function prows_(name, part) {
   const cached = cacheGet_(name, part);
   if (cached) { cached.forEach(o => o._db = part); return cached; }
@@ -421,7 +424,7 @@ function prows_(name, part) {
   const h = values.shift() || [];
   const list = values.map((r, i) => {
     const o = { _r: i + 2 };
-    h.forEach((k, j) => { if (k) o[k] = r[j] instanceof Date ? Utilities.formatDate(r[j], TZ, DAY_COLS_[k] ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss") : String(r[j]); });
+    h.forEach((k, j) => { if (k) o[k] = r[j] instanceof Date ? (k === 'term' ? termFromDate_(r[j]) : Utilities.formatDate(r[j], TZ, DAY_COLS_[k] ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss")) : String(r[j]); });
     return o;
   }).filter(o => o[h[0]] !== '');
   if (v0) cachePut_(name, list, part, v0);
@@ -442,7 +445,7 @@ function rows_(name) {
 function cell_(v) {
   let s = v === null || v === undefined ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
   if (/^[=+@\t\r]|^-[^\d.]/.test(s)) s = "'" + s; // กัน formula injection
-  else if (/^\d{1,2}:\d{2}(:\d{2})?$|^\d{4}-\d{2}-\d{2}$|^0\d+$/.test(s)) s = "'" + s; // v6.5 กันชีตแปลงเวลา/วันที่/เลข 0 นำหน้าเป็นค่าอื่น (แถวใหม่ที่ยังไม่ได้ตั้งเป็นข้อความ)
+  else if (/^\d{1,2}:\d{2}(:\d{2})?$|^\d{4}-\d{2}-\d{2}$|^0\d+$|^\d{1,4}\/\d{1,4}(\/\d{1,4})?$/.test(s)) s = "'" + s; // v7.13 กัน "2569/2" (ภาคเรียน) ถูกแปลงเป็นวันที่ → ประวัติเครื่องมือหาไม่เจอ // v6.5 กันชีตแปลงเวลา/วันที่/เลข 0 นำหน้าเป็นค่าอื่น (แถวใหม่ที่ยังไม่ได้ตั้งเป็นข้อความ)
   return s;
 }
 function insert_(name, obj) {
@@ -1223,7 +1226,7 @@ function examCfg_(c) {
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
   const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
-    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), tipGap: ly.tipGap === '' || ly.tipGap === undefined || ly.tipGap === null ? 6 : Math.min(20, Math.max(0, Math.round((Number(ly.tipGap) || 0) * 10) / 10)), boxL: Math.min(100, Math.max(60, Number(ly.boxL) || 84)), bandH: Math.min(45, Math.max(16, Number(ly.bandH) || 31)), blk: {}, mv: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), tipGap: ly.tipGap === '' || ly.tipGap === undefined || ly.tipGap === null ? 6 : Math.min(20, Math.max(0, Math.round((Number(ly.tipGap) || 0) * 10) / 10)), boxL: Math.min(100, Math.max(60, Number(ly.boxL) || 84)), bandH: Math.min(45, Math.max(16, Number(ly.bandH) || 31)), boxDh: Math.min(60, Math.max(-120, Math.round((Number(ly.boxDh) || 0) * 10) / 10)), colSep: ly.colSep !== false, colSepS: ['solid', 'dashed', 'dotted'].indexOf(ly.colSepS) >= 0 ? ly.colSepS : 'solid', colSepW: Math.min(1.5, Math.max(.1, Number(ly.colSepW) || .25)), colSepC: col(ly.colSepC) || '#cccccc', blk: {}, mv: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
   { const mv = ly.mv && typeof ly.mv === 'object' ? ly.mv : {}; ['id', 'ans', 'qr', 'score'].forEach(k => { const b = mv[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.mv[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); } // v7.12 ย้ายวัตถุในกรอบฝนคำตอบ
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
