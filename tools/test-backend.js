@@ -50,6 +50,7 @@ ok(R('notifications', A).data.some(n => n.title === 'มีงานส่งใ
 const subs = R('listSubmissions', A, asg[0].id).data; ok(subs.rows.length === 1 && subs.rows[0].sub, 'list submissions');
 ok(!R('gradeSubmission', A, subs.rows[0].sub.id, 11, '').ok, 'score > max');
 ok(R('gradeSubmission', A, subs.rows[0].sub.id, 8, 'ดีมาก').ok, 'grade');
+{ const g = R('gradeMany', A, [{ id: subs.rows[0].sub.id, score: 9, feedback: 'เยี่ยม' }, { id: 'nope', score: 1 }, { id: subs.rows[0].sub.id, score: 99 }]); ok(g.ok && g.data.ok.length === 1 && g.data.fail.length === 2, 'v7.14 gradeMany saves valid rows, reports failures'); }
 ok(!R('submitWork', T, asg[0].id, { text: 'x' }).ok, 'cannot edit graded');
 ok(R('notifications', T).data.some(n => n.title === 'ครูตรวจงานแล้ว'), 'student notified grade');
 // admin CRUD + notifications

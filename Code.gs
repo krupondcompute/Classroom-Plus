@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.13.0';
+const APP_VERSION = '7.14.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -200,9 +200,9 @@ const ROUTES = {
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
   paperList: ['staff', paperList_], paperSave: ['staff', paperSave_], paperRemove: ['staff', paperRemove_],
   examAll: ['staff', examAll_], examFolderSave: ['staff', examFolderSave_], examFolderRemove: ['staff', examFolderRemove_], evList: ['user', evList_], evSave: ['user', evSave_], evMove: ['user', evMove_], evRemove: ['user', evRemove_], evDue: ['user', evDue_], examMove: ['staff', examMove_], examSave: ['staff', examSave_], examRemove: ['staff', examRemove_], examGet: ['staff', examGet_],
-  examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
+  examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultImg: ['staff', examResultImg_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
   classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_],
-  toolLogAdd: ['staff', toolLogAdd_], toolStateSave: ['staff', toolStateSave_], toolStateGet: ['staff', toolStateGet_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
+  gradeMany: ['staff', gradeMany_], toolLogAdd: ['staff', toolLogAdd_], toolStateSave: ['staff', toolStateSave_], toolStateGet: ['staff', toolStateGet_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
   myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_], attQrOpen: ['staff', attQrOpen_], attQrStatus: ['staff', attQrStatus_], attQrClose: ['staff', attQrClose_], attQrCheckIn: ['user', attQrCheckIn_],
   editSubmission: ['staff', editSubmission_], removeSubmission: ['staff', removeSubmission_], renameClass: ['admin', renameClass_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
 };
@@ -1178,7 +1178,8 @@ function evMove_(ctx, id, date) { const r = find_('Events', id); if (!r) throw e
   const span = Math.round((new Date(String(r.endDate || r.date) + 'T00:00:00Z') - new Date(r.date + 'T00:00:00Z')) / 864e5), e = new Date(date + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() + Math.max(0, span || 0));
   return lock_(() => { const p = { date: date, endDate: e.toISOString().slice(0, 10), notified: '', updatedAt: now_() }; updateRow_('Events', r, p); return evOut_(Object.assign({}, r, p)); }); }
 function evRemove_(ctx, id) { const r = find_('Events', id); if (!r) throw err_('ไม่พบกิจกรรม', 'NOTFOUND'); if (r.ownerId !== ctx.user.id && !isAdmin_(ctx.user)) throw err_('ลบได้เฉพาะกิจกรรมของคุณ', 'FORBIDDEN'); return lock_(() => { deleteWhere_('Events', x => x.id === r.id); // v6.6 ลบการแจ้งเตือนและประกาศที่เกิดจากกิจกรรมนี้ด้วย
-    try { deleteWhere_('Notifications', n => n.link === 'calendar:' + r.id || (r.annId && n.link === 'announcement:' + r.annId)); } catch (e) {} try { if (r.annId) deleteWhere_('Announcements', a => a.id === r.annId); else deleteWhere_('Announcements', a => a.type === 'กิจกรรม' && a.title === '📅 ' + r.title && a.ownerId === r.ownerId); } catch (e) {} return true; }); }
+    let ann = {}; try { rows_('Announcements').filter(a => (r.annId && a.id === r.annId) || (a.type === 'กิจกรรม' && String(a.title).replace(/^📅\s*/, '') === String(r.title) && a.ownerId === r.ownerId)).forEach(a => ann[a.id] = 1); } catch (e) {} if (r.annId) ann[r.annId] = 1; // v7.14 ลบประกาศ/แจ้งเตือนที่เกิดจากกิจกรรมนี้ทั้งหมด (นักเรียนไม่เห็นอีก)
+    try { deleteWhere_('Notifications', n => n.link === 'calendar:' + r.id || ann[String(n.link || '').replace(/^announcement:/, '')] === 1 && /^announcement:/.test(n.link || '')); } catch (e) {} try { if (Object.keys(ann).length) deleteWhere_('Announcements', a => ann[a.id] === 1); } catch (e) {} return true; }); }
 const naiveAdd_ = (s, min) => new Date(new Date(s.slice(0, 16) + ':00Z').getTime() + min * 6e4).toISOString().slice(0, 16);
 /** ถึงเวลาแจ้งเตือน → ประกาศลงระบบ (ครั้งเดียว) + ส่งรายการกิจกรรมที่ใกล้ถึง/กำลังจัดให้หน้าเว็บแสดงแจ้งเตือน */
 function evDue_(ctx) {
@@ -1226,7 +1227,8 @@ function examCfg_(c) {
   if (out.sheet.p2pts.some(x => x > 0)) out.sheet.p2max = Math.round(out.sheet.p2pts.reduce((t, x) => t + x, 0) * 100) / 100; else out.sheet.p2pts = []; // v6.5 ตอนที่ 2 อัตนัย
   out.grid = ['none', 'h', 'v', 'hv'].indexOf(c.grid) >= 0 ? c.grid : 'none'; out.flow = c.flow === 'below' ? 'below' : 'side';
   const ly = s.lay && typeof s.lay === 'object' ? s.lay : {}, col = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; out.sheet.lay = { logo: Math.min(36, Math.max(10, Number(ly.logo) || 23)), lgap: Math.min(8, Math.max(3.5, Number(ly.lgap) || 4.8)), qrSwap: ly.qrSwap === true, text: col(ly.text) || '#111111', line: col(ly.line) || '#000000', boxDy: Math.min(20, Math.max(-6, Number(ly.boxDy) || 0)), sepT: ly.sepT === true, sepI: ly.sepI === true, sepP: ly.sepP === true, sepF: ly.sepF === true, sep12: ly.sep12 !== false, sepFt: ly.sepFt !== false,
-    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), tipGap: ly.tipGap === '' || ly.tipGap === undefined || ly.tipGap === null ? 6 : Math.min(20, Math.max(0, Math.round((Number(ly.tipGap) || 0) * 10) / 10)), boxL: Math.min(100, Math.max(60, Number(ly.boxL) || 84)), bandH: Math.min(45, Math.max(16, Number(ly.bandH) || 31)), boxDh: Math.min(60, Math.max(-120, Math.round((Number(ly.boxDh) || 0) * 10) / 10)), colSep: ly.colSep !== false, colSepS: ['solid', 'dashed', 'dotted'].indexOf(ly.colSepS) >= 0 ? ly.colSepS : 'solid', colSepW: Math.min(1.5, Math.max(.1, Number(ly.colSepW) || .25)), colSepC: col(ly.colSepC) || '#cccccc', blk: {}, mv: {} }; // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
+    hgap: Math.min(1.6, Math.max(.8, Number(ly.hgap) || 1)), p2gap: Math.min(14, Math.max(5, Number(ly.p2gap) || 8)), gapP1: Math.min(20, Math.max(-4, Math.round((Number(ly.gapP1) || 0) * 10) / 10)), gap12: Math.min(40, Math.max(0, Math.round((Number(ly.gap12) || 0) * 10) / 10)), tipGap: ly.tipGap === '' || ly.tipGap === undefined || ly.tipGap === null ? 6 : Math.min(20, Math.max(0, Math.round((Number(ly.tipGap) || 0) * 10) / 10)), boxL: Math.min(100, Math.max(60, Number(ly.boxL) || 84)), bandH: Math.min(45, Math.max(16, Number(ly.bandH) || 31)), boxDh: Math.min(60, Math.max(-120, Math.round((Number(ly.boxDh) || 0) * 10) / 10)), colSep: ly.colSep !== false, colSepS: ['solid', 'dashed', 'dotted'].indexOf(ly.colSepS) >= 0 ? ly.colSepS : 'solid', colSepW: Math.min(1.5, Math.max(.1, Number(ly.colSepW) || .25)), colSepC: col(ly.colSepC) || '#cccccc', txtGap: ly.txtGap === '' || ly.txtGap === undefined || ly.txtGap === null ? '' : Math.min(30, Math.max(0, Number(ly.txtGap) || 0)), blk: {}, mv: {} };
+  ['mT', 'mB', 'mL', 'mR'].forEach(k => { const v = ly[k]; if (v !== '' && v !== undefined && v !== null && !isNaN(Number(v))) out.sheet.lay[k] = Math.min(40, Math.max(2, Math.round(Number(v) * 10) / 10)); }); // v7.14 ระยะขอบหน้ากระดาษ // v6.6 ระยะบรรทัดทุกส่วน + ย้ายแต่ละส่วน
   { const bk = ly.blk && typeof ly.blk === 'object' ? ly.blk : {}; ['info', 'p1', 'cmd', 'howto', 'tips', 'p2t', 'p2b'].forEach(k => { const b = bk[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.blk[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); }
   { const mv = ly.mv && typeof ly.mv === 'object' ? ly.mv : {}; ['id', 'ans', 'qr', 'score'].forEach(k => { const b = mv[k]; if (!b) return; const dx = Math.min(150, Math.max(-150, Number(b.dx) || 0)), dy = Math.min(250, Math.max(-250, Number(b.dy) || 0)); if (dx || dy) out.sheet.lay.mv[k] = { dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10 }; }); } // v7.12 ย้ายวัตถุในกรอบฝนคำตอบ
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
@@ -1329,6 +1331,13 @@ function examResultSave_(ctx, examId, d) {
   if (d.img) { try { img = saveDataUrl_(ctx, d.img, (stu ? stu.studentCode + '_' : '') + 'scan_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.jpg', 'กระดาษคำตอบ/' + cleanSeg_(r.name));
     if (img) lock_(() => { const x = find_('ExamResults', row.id); if (x) updateRow_('ExamResults', x, { img: JSON.stringify(img) }); }); } catch (e) { imgErr = e.message || String(e); } }
   return { id: row.id, score: s.score, max: s.max, right: s.right, replaced: !!row.replaced, img: img, imgError: imgErr };
+}
+/** v7.14 แนบรูปกระดาษคำตอบภายหลัง (หน้าเว็บส่งเบื้องหลัง หลังบันทึกคะแนนแล้ว) */
+function examResultImg_(ctx, id, dataUrl) {
+  const x = find_('ExamResults', id), r = x && find_('Exams', x.examId); if (!x || !exOwn_(ctx.user, r)) throw err_('ไม่พบผลสอบ', 'NOTFOUND');
+  const stu = x.studentId ? find_('Users', x.studentId) : null;
+  const img = saveDataUrl_(ctx, dataUrl, (stu ? stu.studentCode + '_' : '') + 'scan_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss') + '.jpg', 'กระดาษคำตอบ/' + cleanSeg_(r.name));
+  if (img) lock_(() => { const y = find_('ExamResults', id); if (y) { const old = json_(y.img, null); updateRow_('ExamResults', y, { img: JSON.stringify(img) }); } }); return img;
 }
 /** v6.4 โหมดสแกนต่อเนื่อง: บันทึกผลหลายคนในครั้งเดียว (หลังตรวจครบห้อง) */
 function examResultSaveMany_(ctx, examId, list) {
@@ -2308,6 +2317,19 @@ function gradeSubmission_(ctx, subId, score, feedback, qScores) {
     log_(ctx.user.id, 'grade', { sub: subId, score: n });
     return pub_(s);
   });
+}
+
+/** v7.14 บันทึกคะแนนหลายคนในคำขอเดียว (บันทึกการตรวจทั้งหมด · เร็วกว่าส่งทีละคนมาก) — list = [{ id, score, feedback }] */
+function gradeMany_(ctx, list) {
+  list = (Array.isArray(list) ? list : []).slice(0, 300); if (!list.length) return { ok: [], fail: [] };
+  return lock_(() => { const ok = [], fail = [], notes = [], subs = rows_('Submissions'), asg = {};
+    list.forEach(x => { try { const s = subs.find(r => r.id === String(x.id)); if (!s) throw err_('ไม่พบงานที่ส่ง');
+        const a = asg[s.assignmentId] || (asg[s.assignmentId] = find_('Assignments', s.assignmentId)); if (!a || !ownCourse_(ctx.user, a.courseId)) throw err_('ไม่มีสิทธิ์ตรวจงานนี้');
+        const n = Number(x.score); if (x.score === '' || x.score === null || isNaN(n) || n < 0 || n > Number(a.maxScore)) throw err_('คะแนนต้องอยู่ระหว่าง 0–' + a.maxScore);
+        updateRow_('Submissions', s, { score: String(n), feedback: str_(x.feedback, 2000), gradedBy: ctx.user.id, gradedAt: now_(), updatedAt: now_() });
+        [s.ownerId].concat(members_(s)).forEach(uid => notes.push({ id: id_(), ownerId: uid, title: 'ครูตรวจงานแล้ว', body: a.title + ' ได้ ' + n + '/' + a.maxScore + ' คะแนน', link: 'assignment:' + a.id, read: 'false', createdAt: now_() }));
+        ok.push({ id: s.id, score: String(n), feedback: s.feedback }); } catch (e) { fail.push({ id: String(x.id), error: e.message }); } });
+    if (notes.length) insertMany_('Notifications', notes); log_(ctx.user.id, 'grade_many', { n: ok.length }); return { ok: ok, fail: fail }; });
 }
 
 /* ============================== Admin: Dashboard / รายงาน ============================== */
@@ -3310,18 +3332,22 @@ const AQ_WIN = 30000, AQ_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', AQ_LATE = 30;
 const aqCode_ = () => { let c = ''; const b = Utilities.getUuid().replace(/-/g, ''); for (let i = 0; i < 6; i++) c += AQ_ABC.charAt(parseInt(b.substr(i * 2, 2), 16) % AQ_ABC.length); return c; };
 const aqSig_ = (code, w) => sha_(attSecret_() + '|aq|' + code + '|' + w).replace(/[^\w]/g, '').slice(0, 10);
 const aqTok_ = code => { const w = Math.floor(Date.now() / AQ_WIN); return 'CPQ1.' + code + '.' + w + '.' + aqSig_(code, w); };
-function aqSess_(code) { return json_(cache_().get('aqs_' + code), null); }
+/* v7.14 รหัส/QR เช็คชื่อรายสัปดาห์: รหัสเดิมทั้งสัปดาห์ของคาบนั้น (ไม่เปลี่ยน/ไม่หมดกลางคาบ) · เก็บใน Script Properties กันแคชถูกล้าง */
+const aqWeek_ = () => { const t = todayInfo_(), d = new Date(t.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (t.dow - 1)); return { key: d.toISOString().slice(0, 10), exp: Date.now() + ((8 - t.dow) * 1440 - t.min) * 60000 }; };
+const aqWeekCode_ = slotId => { const h = sha_(attSecret_() + '|aqw|' + tenant_().id + '|' + slotId + '|' + aqWeek_().key).replace(/[^\w]/g, ''); let c = ''; for (let i = 0; i < 6; i++) c += AQ_ABC.charAt((h.charCodeAt(i * 2) * 31 + h.charCodeAt(i * 2 + 1)) % AQ_ABC.length); return c; };
+const aqDate_ = s => s && s.weekly ? todayInfo_().date : s.date;
+function aqSess_(code) { let s = json_(cache_().get('aqs_' + code), null); if (s) return s;
+  try { s = json_(props_().getProperty('AQW_' + code), null); if (s && s.exp > Date.now()) { cache_().put('aqs_' + code, JSON.stringify(s), Math.min(21600, Math.max(60, Math.ceil((s.exp - Date.now()) / 1000)))); return s; } if (s) props_().deleteProperty('AQW_' + code); } catch (e) {} return null; }
+function aqClean_() { try { const p = props_().getProperties(); Object.keys(p).filter(k => /^AQW_/.test(k)).forEach(k => { const s = json_(p[k], null); if (!s || s.exp < Date.now()) props_().deleteProperty(k); }); } catch (e) {} }
 function aqSlot_(ctx, slotId, date) { const x = find_('TtSlots', slotId); if (!slotCan_(ctx.user, x)) throw err_('ไม่พบคาบเรียนนี้', 'FORBIDDEN'); return x; }
 /** เปิด/ต่ออายุ QR ของคาบ (วันนี้เท่านั้น) */
 function attQrOpen_(ctx, slotId, date) {
   const t = todayInfo_(); date = date ? dateOk_(date) : t.date; if (date !== t.date) throw err_('เปิด QR เช็คชื่อได้เฉพาะคาบของวันนี้');
   const x = aqSlot_(ctx, slotId, date), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
-  const key = 'aqx_' + tenant_().id + '_' + x.id + '_' + date; let code = cache_().get(key), old = code ? aqSess_(code) : null;
-  if (!old) { code = aqCode_(); for (let i = 0; i < 4 && aqSess_(code); i++) code = aqCode_(); }
-  // v7.7 ใช้ได้จนหมดคาบ (+5 นาที) — เปิดซ้ำได้รหัสเดิม
-  const exp = old && old.exp > Date.now() ? old.exp : Date.now() + Math.max(10 * 60, Math.min(6 * 3600, (pt.end + 5 - t.min) * 60)) * 1000, ttl = Math.max(60, Math.ceil((exp - Date.now()) / 1000));
-  const sess = { slotId: x.id, date: date, tenant: tenant_().id, term: termDb_().key, by: ctx.user.id, exp: exp };
-  cache_().put('aqs_' + code, JSON.stringify(sess), ttl); cache_().put(key, code, ttl);
+  const key = 'aqx_' + tenant_().id + '_' + x.id + '_' + date, wk = aqWeek_(), code = aqWeekCode_(x.id); // v7.14 รหัสเดียวทั้งสัปดาห์
+  const exp = wk.exp, ttl = Math.min(21600, Math.max(60, Math.ceil((exp - Date.now()) / 1000)));
+  const sess = { slotId: x.id, date: date, tenant: tenant_().id, term: termDb_().key, by: ctx.user.id, exp: exp, weekly: true, week: wk.key };
+  cache_().put('aqs_' + code, JSON.stringify(sess), ttl); cache_().put(key, code, ttl); try { props_().setProperty('AQW_' + code, JSON.stringify(sess)); if (Math.random() < .2) aqClean_(); } catch (e) {}
   log_(ctx.user.id, 'att_qr_open', x.id + ' ' + date);
   return Object.assign({ code: code, exp: sess.exp, win: 0, late: Math.max(AQ_LATE, Number(cfg.lateMin) || 0), start: pt.start, end: pt.end }, attQrStatus_(ctx, code));
 }
@@ -3329,19 +3355,19 @@ function attQrOpen_(ctx, slotId, date) {
 function attQrStatus_(ctx, code) {
   const s = aqSess_(code); if (!s) return { closed: true };
   if (s.term && s.term !== termDb_().key) useTerm_(s.term);
-  const x = aqSlot_(ctx, s.slotId, s.date), r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, studs = attStudents_(x);
+  const sd = aqDate_(s), x = aqSlot_(ctx, s.slotId, sd), r = rows_('Attendance').find(a => a.slotId === x.id && a.date === sd), recs = r ? json_(r.records, {}) : {}, studs = attStudents_(x);
   const done = studs.filter(u => recs[u.id]).map(u => Object.assign({}, u, { st: recs[u.id].st, at: recs[u.id].at || '', by: recs[u.id].by || '' })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  return { closed: false, token: 'CPQ2.' + code, code: code, exp: s.exp, total: studs.length, scanned: done.filter(u => u.by === 'qr').length, list: done, saved: !!(r && r.checkedBy) };
+  return { closed: false, weekly: !!s.weekly, token: 'CPQ2.' + code, code: code, exp: s.exp, total: studs.length, scanned: done.filter(u => u.by === 'qr').length, list: done, saved: !!(r && r.checkedBy) };
 }
 /** ปิด QR · fill = 'absent' → บันทึกการเช็คชื่อทันที (คนที่ยังไม่สแกน = ขาด) */
 function attQrClose_(ctx, code, opt) {
   const s = aqSess_(code); opt = opt || {}; if (!s) return { closed: true };
   if (s.term && s.term !== termDb_().key) useTerm_(s.term);
-  const x = aqSlot_(ctx, s.slotId, s.date); cache_().remove('aqs_' + code); cache_().remove('aqx_' + s.tenant + '_' + x.id + '_' + s.date);
-  let saved = null; if (opt.fill === 'absent') { delete MEM_.Attendance; const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {};
+  const sd = aqDate_(s), x = aqSlot_(ctx, s.slotId, sd); cache_().remove('aqs_' + code); cache_().remove('aqx_' + s.tenant + '_' + x.id + '_' + sd); try { props_().deleteProperty('AQW_' + code); } catch (e) {}
+  let saved = null; if (opt.fill === 'absent') { delete MEM_.Attendance; const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === sd), recs = r ? json_(r.records, {}) : {};
     slotStudentIds_(x).forEach(id => { if (!recs[id]) recs[id] = { st: 'absent', note: '', at: '', by: 'teacher' }; });
-    saved = attSave_(ctx, x.id, s.date, recs, { edit: !!(r && r.checkedBy) }); }
-  log_(ctx.user.id, 'att_qr_close', x.id + ' ' + s.date); return { closed: true, saved: saved };
+    saved = attSave_(ctx, x.id, sd, recs, { edit: !!(r && r.checkedBy) }); }
+  log_(ctx.user.id, 'att_qr_close', x.id + ' ' + sd); return { closed: true, saved: saved };
 }
 /** นักเรียนสแกน QR ของคาบ → บันทึก มาเรียน/สาย ทันที */
 function attQrCheckIn_(ctx, token) {
@@ -3352,10 +3378,10 @@ function attQrCheckIn_(ctx, token) {
   else { const m2 = tx.match(/CPQ2\.([A-Za-z0-9]{6})/) || tx.match(/[?&]att=(?:CPQ2\.)?([A-Za-z0-9]{6})\b/) || tx.replace(/[\s-]/g, '').match(/^([A-Za-z0-9]{6})$/); // v7.7 รหัสคงที่ / พิมพ์รหัสเอง
     if (!m2) throw err_('QR/รหัสนี้ไม่ใช่รหัสเช็คชื่อของ Classroom +'); code = m2[1].toUpperCase(); }
   const miss = throttle_('aqc_' + u.id, 15, 30); // กันเดารหัส: ผิดได้ 15 ครั้ง / 30 นาที
-  const s = aqSess_(code); if (!s || (s.exp && s.exp < Date.now())) { miss(); throw err_(m ? 'ครูปิดการเช็คชื่อด้วย QR ของคาบนี้แล้ว' : 'ไม่พบรหัสเช็คชื่อนี้ หรือหมดเวลาแล้ว — ตรวจสอบรหัสบนหน้าจอครู', 'EXPIRED'); }
+  let s = aqSess_(code); if (!s || (s.exp && s.exp < Date.now())) { miss(); throw err_(m ? 'ครูปิดการเช็คชื่อด้วย QR ของคาบนี้แล้ว' : 'ไม่พบรหัสเช็คชื่อนี้ หรือหมดเวลาแล้ว — ตรวจสอบรหัสบนหน้าจอครู', 'EXPIRED'); }
   throttle_('aq_' + u.id, 12, 5)();
   if (s.tenant !== tenant_().id) useTenant_(s.tenant); if (s.term && s.term !== termDb_().key) useTerm_(s.term);
-  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้');
+  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้'); if (s.weekly) { if (Number(x.day) !== t.dow) throw err_('รหัสนี้ใช้เช็คชื่อได้เฉพาะวันที่มีคาบเรียนนี้'); s = Object.assign({}, s, { date: t.date }); }
   const me = find_('Users', u.id) || rows_('Users').find(y => y.role === 'student' && y.studentCode === u.studentCode); // ฐานข้อมูลภาคเรียนของคาบ (รหัสเดียวกัน)
   if (!me || slotStudentIds_(x).indexOf(me.id) < 0) throw err_('คุณไม่ได้อยู่ในรายชื่อของคาบนี้ — แจ้งครูผู้สอน', 'FORBIDDEN');
   const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span), c = find_('Courses', x.courseId) || {};
