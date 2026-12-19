@@ -9,7 +9,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 860 }, ignoreHTTPSErrors: true });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.stack.slice(0,400)));
-  page.on('console', m => m.type() === 'error' && !/youtube|ERR_|favicon|net::|googlevideo|doubleclick|Failed to load resource/i.test(m.text()) && errs.push(m.text()));
+  page.on('console', m => m.type() === 'error' && !/youtube|ERR_|favicon|net::|googlevideo|doubleclick|Failed to load resource|fonts\.googleapis/i.test(m.text()) && errs.push(m.text()));
   const idle = () => page.waitForFunction(() => !document.querySelector('#loader.show, #topbar.on'), null, { timeout: 20000 }).then(() => page.waitForTimeout(250));
   const closeM = async () => { await page.waitForTimeout(350); await page.click('#modal .btn-close').catch(() => {}); await page.waitForSelector('#modal', { state: 'hidden', timeout: 5000 }).catch(() => page.evaluate(() => bootstrap.Modal.getInstance('#modal')?.hide())); await page.waitForTimeout(250); };
   const confirm = async () => { await page.click('.swal2-confirm'); await idle(); };
@@ -137,7 +137,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.selectOption('#qzStyle', 'en'); await page.waitForTimeout(200);
   ok(await page.inputValue('[name=maxScore]') === '6' && (await page.textContent('.qz-card .lab')).trim() === 'A', 'quiz total auto + label style');
   await page.screenshot({ path: SHOT + '/13-quiz-builder.png' });
-  await page.click('#crudSave'); await confirm(); await idle();
+  await page.click('#crudSave'); await confirm(); await idle(); await page.evaluate(() => go('aassign', { course: '*' })); await idle();
   ok(await page.isVisible('text=แบบทดสอบบทที่ 1'), 'quiz assignment saved');
   await page.click('#modeSwitch'); await idle(); await page.click('[data-go=assignments]'); await idle();
   await page.click('.card-x:has-text("แบบทดสอบบทที่ 1") [data-sub]'); await page.waitForSelector('#qzTake');
@@ -146,7 +146,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.screenshot({ path: SHOT + '/14-quiz-take.png' });
   await page.click('#doSub'); await confirm(); await idle(); await page.waitForTimeout(300);
   ok(await page.isVisible('.swal2-popup:has-text("รอครูตรวจ")'), 'quiz pending manual'); await page.click('.swal2-confirm'); await page.waitForTimeout(300);
-  await page.click('#modeSwitch'); await idle(); await page.click('.dock [data-go=aassign]'); await idle();
+  await page.click('#modeSwitch'); await idle(); await page.evaluate(() => go('aassign', { course: '*' })); await idle();
   await page.click('tr:has-text("แบบทดสอบบทที่ 1") [data-go=grade]'); await idle();
   await page.click('.room-card2:has-text("1/")'); await page.click('[data-view] >> nth=0'); await page.waitForSelector('[data-qscore]');
   await page.fill('[data-qscore]', '2.5'); await page.click('#qzSave'); await idle(); await page.waitForTimeout(400);
@@ -187,7 +187,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('#sideToggle'); await page.waitForTimeout(700);
   ok(await page.evaluate(() => { const a = document.querySelector('#sideNav button.active'), i = document.querySelector('#sideNav > .ind'); if (!a || !i) return false; const r1 = a.getBoundingClientRect(), r2 = i.getBoundingClientRect(); return Math.abs(r1.left - r2.left) < 3 && Math.abs(r1.width - r2.width) < 3; }), 'collapsed highlight aligned');
   await page.screenshot({ path: SHOT + '/24-collapsed.png' }); await page.click('#sideToggle'); await page.waitForTimeout(600);
-  await page.click('#sideNav [data-go=aassign]'); await idle(); const nA = await page.$$eval('#al tbody tr', x => x.length);
+  await page.evaluate(() => go('aassign', { course: '*' })); await idle(); const nA = await page.$$eval('#al tbody tr', x => x.length);
   const pastV = await page.$eval('[data-termsel]', s => s.options[2].value); await page.selectOption('[data-termsel]', pastV); await idle(); await page.waitForTimeout(400);
   ok(nA > 0 && !(await page.$('#al tbody tr:has-text("แบบทดสอบบทที่ 1")')), 'past term hides current assignments');
   await page.selectOption('[data-termsel]', await page.$eval('[data-termsel]', s => s.options[0].value)); await idle(); await page.waitForTimeout(300);
@@ -508,7 +508,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   ok(await page.evaluate(() => !!document.querySelector('.dash-g2') && document.querySelector('.dash-g2').children.length === 5 && /7 วัน/.test(document.querySelector('.dash-g2').textContent)), 'dashboard: 2 cards per row, 7-day charts');
   ok(await page.evaluate(() => !!document.querySelector('#dashSum') && (!!document.querySelector('#dsG') || /ยังไม่มีข้อมูลคะแนน/.test(document.querySelector('#dashSum').textContent))), 'dashboard: term summary donuts');
   ok(await page.evaluate(() => !document.querySelector('#chSub') || S.charts.chSub.config.type === 'doughnut'), 'dashboard: submission donut');
-  await page.evaluate(() => go('aassign')); await idle(); await page.waitForTimeout(300);
+  await page.evaluate(() => go('aassign', { course: '*' })); await idle(); await page.waitForTimeout(300);
   ok(await page.evaluate(() => { const r = document.querySelector('#al .ttl-row'); if (!r) return 'none'; const c = r.querySelector('.chip').getBoundingClientRect(), t = r.querySelector('.ttl').getBoundingClientRect(); return Math.abs((c.top + c.bottom) / 2 - (t.top + t.bottom) / 2) < 8; }) !== false, 'assignment: type chip on the title row');
   await page.evaluate(() => go('scorebook')); await idle(); ok(await page.isVisible('[data-sbprintall]') || (await page.textContent('#page')).includes('ยังไม่มีที่มาของคะแนน'), 'scores: print-all report button');
   // แม่แบบใหม่: หัวตาราง 5 บรรทัด (แนวนอน) ต้องไม่ทับเลขหน้า
@@ -618,7 +618,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('#tla [data-laed] >> nth=7'); await page.waitForSelector('.swal2-input'); await page.fill('.swal2-input', 'ภาษาต่างประเทศ (อังกฤษ)'); await page.click('.swal2-confirm'); await idle(); await page.waitForTimeout(500);
   ok(await page.evaluate(() => [...document.querySelectorAll('#tla .la-main')].some(b => b.textContent.includes('ภาษาต่างประเทศ (อังกฤษ)')) && learnAreas().includes('ภาษาต่างประเทศ (อังกฤษ)') && !learnAreas().includes('ภาษาต่างประเทศ')), 'v7.1 rename learning area');
   await page.evaluate(() => go('acourses')); await idle(); ok(!!(await page.$('#cl [data-f=area]')), 'v6.6 courses: learning area filter');
-  await page.evaluate(() => go('aassign')); await idle(); ok(!!(await page.$('#al [data-f=area]')), 'v6.6 assignments: learning area filter');
+  await page.evaluate(() => go('aassign', { course: '*' })); await idle(); ok(!!(await page.$('#al [data-f=area]')), 'v6.6 assignments: learning area filter');
   ok(await page.evaluate(() => { const svg = sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { p2max: 10, lay: { blk: { info: { dx: 2, dy: 3 } } } } }, key: {} }); return /data-blk="info" transform="translate\(2 3\)"/.test(svg) && /data-blk="p2b"/.test(svg) && !/data-blk="p2b"/.test(sheetSvg({ id: 'x', name: 't', cfg: { digits: 2, count: 20, fmt: 'c4', nopt: 4, sets: 1, cols: 0, sheet: { part2: false } }, key: {} })); }), 'v6.6 answer sheet: movable sections + part 2 optional');
   await page.evaluate(() => printTable('t', ['a', 'b'], [[1, 2], [3, 4]])); await page.waitForTimeout(1800);
   ok(await page.evaluate(() => !!document.querySelector('[data-pvu=undo]') && !!document.querySelector('[data-pvu=redo]')), 'v6.6 preview: undo / redo buttons');
@@ -631,7 +631,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.evaluate(() => crudForm('Courses', {})); await page.waitForSelector('#modal [data-cdrop=subject]'); ok(await page.evaluate(() => ['subject', 'grade', 'room', 'teachers'].every(k => !!document.querySelector(`[data-cdrop=${k}]`)) && document.querySelector('[name=acadYear]').value === viewT().year), 'v6.7 course form: dropdowns + year defaults to viewed term');
   await page.evaluate(() => document.querySelector('#modal [data-bs-dismiss=modal]').click()); await page.waitForTimeout(600);
   await page.evaluate(() => go('classes')); await idle(); ok(await page.evaluate(() => !!document.querySelector('[data-import=classes]') && !!document.querySelector('[data-import=areas]') && !!document.querySelector('#tla.la-list')), 'v6.7 classes: import buttons + vertical learning areas');
-  await page.evaluate(() => go('aassign')); await idle(); ok(!!(await page.$('[data-import=assignments]')), 'v6.7 assignments: import from previous term');
+  await page.evaluate(() => go('aassign')); await idle(); ok(!!(await page.$('[data-acourse]')), 'v7.15 assignments: course cards first'); ok(!!(await page.$('[data-import=assignments]')), 'v6.7 assignments: import from previous term');
   // ---------- v6.8 ----------
   ok(await page.evaluate(async () => { const d = document.createElement('div'); d.innerHTML = distHtml(distOf([{ name: 'ก', no: '1', code: '11111', grade: '4', total: '90', _room: 'ม.1/1' }, { name: 'ข', no: '2', code: '22222', grade: '3', total: '75' }])); document.body.appendChild(d); d.querySelector('[data-dk="g|4"]').click(); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('#modal').textContent; d.remove(); document.querySelector('#modal [data-bs-dismiss=modal]').click(); return /ผลการเรียน 4 — 1 คน/.test(t) && /11111/.test(t) && !/22222/.test(t); }), 'v6.8 click a grade level → list of students with that grade');
   await page.waitForTimeout(500);
@@ -681,7 +681,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await mp.screenshot({ path: SHOT + '/10-mobile-users-dark.png' });
   const ov = await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); ok(!ov, 'no horizontal overflow on mobile');
   ok(await mp.evaluate(() => getComputedStyle(document.querySelector('#authView')).display === 'none'), 'mobile: login screen gone after login');
-  await mp.evaluate(() => go('aassign')); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(500);
+  await mp.evaluate(() => go('aassign', { course: '*' })); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(500);
   ok(await mp.evaluate(() => { const r = document.querySelector('#al .ttl-row'); if (!r) return true; const c = r.querySelector('.chip').getBoundingClientRect(), t = r.querySelector('.ttl').getBoundingClientRect(); return c.left > t.left && Math.abs(c.top - t.top) < 14 && getComputedStyle(r.querySelector('.ttl')).textOverflow === 'ellipsis'; }), 'mobile: assignment type chip right of title, ellipsis');
   const aid = await mp.evaluate(() => (document.querySelector('#al [data-go=grade]') || {}).dataset?.id);
   if (aid) { await mp.evaluate(id => go('grade', { id }), aid); await mp.waitForFunction(() => !document.querySelector('#loader.show')); await mp.waitForTimeout(600);

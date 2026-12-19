@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.14.0';
+const APP_VERSION = '7.15.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -3273,7 +3273,7 @@ function attCount_(recs) { const c = {}; ATT_ST.forEach(k => c[k] = 0); Object.k
 function attHistory_(ctx, d) {
   d = d || {}; const me = ctx.user, vis = {}, cs = {}, users = {};
   ttVisible_(me).forEach(x => vis[x.id] = x); rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
-  return rows_('Attendance').filter(a => vis[a.slotId] && a.checkedBy && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to))
+  return rows_('Attendance').filter(a => vis[a.slotId] && (a.checkedBy || Object.keys(json_(a.records, {})).length) && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to))
     .sort((a, b) => b.date.localeCompare(a.date) || String(b.checkedAt).localeCompare(String(a.checkedAt))).slice(0, 300)
     .map(a => { const x = vis[a.slotId], so = slotOut_(x, me, cs, users); return { id: a.id, slotId: a.slotId, date: a.date, period: so.period, span: so.span, start: so.start, end: so.end, courseName: so.courseName, grade: so.grade, room: so.room,
       counts: attCount_(json_(a.records, {})), total: so.students.length, checkedBy: userName_(users[a.checkedBy]), checkedAt: a.checkedAt }; });
@@ -3529,7 +3529,7 @@ function attExport_(ctx, d) {
   d = d || {}; const me = ctx.user, vis = {}, cs = {}, users = {};
   ttVisible_(me).forEach(x => vis[x.id] = x); rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
   const rows = [];
-  rows_('Attendance').filter(a => vis[a.slotId] && a.checkedBy && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to) && (!d.slotId || a.slotId === d.slotId))
+  rows_('Attendance').filter(a => vis[a.slotId] && (a.checkedBy || Object.keys(json_(a.records, {})).length) && (!d.from || a.date >= d.from) && (!d.to || a.date <= d.to) && (!d.slotId || a.slotId === d.slotId))
     .sort((a, b) => a.date.localeCompare(b.date) || Number(vis[a.slotId].period) - Number(vis[b.slotId].period)).forEach(a => {
       const x = vis[a.slotId], c = cs[x.courseId] || {}, recs = json_(a.records, {});
       Object.keys(recs).forEach(id => { const u = users[id] || {}; rows.push([a.date, DAY_TH_[dowOf_(a.date)], Number(x.period), c.code || '', c.name || '', (u.grade || x.grade || '') + '/' + (u.room || x.room || ''), u.classNo || '', u.studentCode || '', userName_(u), ATT_TH[recs[id].st] || recs[id].st, recs[id].note || '', userName_(users[a.checkedBy])]); });
