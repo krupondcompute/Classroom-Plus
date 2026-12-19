@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.16.0';
+const APP_VERSION = '7.17.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -42,9 +42,9 @@ const SCHEMA = {
   Lessons: ['id','courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links',
     'duration','order','publishAt','closeAt','ownerId','createdAt','updatedAt'],
   Progress: ['id','ownerId','lessonId','courseId','completed','videoPos','videoDone','views','updatedAt'],
-  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz','groupMax','submitTypes'],
+  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz','groupMax','submitTypes','groupRoles'],
   Submissions: ['id','assignmentId','ownerId','text','files','driveLink','status','submittedAt','score','feedback',
-    'gradedBy','gradedAt','history','updatedAt','members','answers','autoScore'],
+    'gradedBy','gradedAt','history','updatedAt','members','answers','autoScore','roles'],
   Announcements: ['id','type','title','body','attachments','image','pinned','courseId','grade','room','ownerId','createdAt','updatedAt'],
   Notifications: ['id','ownerId','title','body','link','read','createdAt'],
   AuditLog: ['id','userId','action','detail','createdAt'],
@@ -75,7 +75,7 @@ const EDITABLE = {
   Categories: ['code','name','area'],
   Courses: ['code','name','description','category','grade','room','cover','teacher','order','ownerId','teachers','acadYear','term'],
   Lessons: ['courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links','duration','order','publishAt','closeAt','ownerId'],
-  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz','groupMax','submitTypes'],
+  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz','groupMax','submitTypes','groupRoles'],
   Announcements: ['type','title','body','attachments','image','pinned','courseId','grade','room','ownerId']
 };
 const REQUIRED = { Classes: ['grade'], Categories: ['name'], Courses: ['name'], Lessons: ['courseId','title'],
@@ -186,7 +186,7 @@ const ROUTES = {
   listUsers: ['staff', listUsers_], saveUser: ['staff', saveUser_], importStudents: ['staff', importStudents_],
   listTeachers: ['staff', listTeachers_], saveStudentMenus: ['staff', saveStudentMenus_], saveStaffMenus: ['admin', saveStaffMenus_], annTypeAdd: ['staff', annTypeAdd_], cfgListAdd: ['staff', cfgListAdd_], learnAreaEdit: ['staff', learnAreaEdit_], docExport: ['user', docExport_], uploadFinish: ['user', uploadFinish_],
   chatContacts: ['user', chatContacts_], chatList: ['user', chatList_], chatOpen: ['user', chatOpen_], chatMessages: ['user', chatMessages_],
-  chatSend: ['user', chatSend_], chatEdit: ['user', chatEdit_], chatDelete: ['user', chatDelete_], chatHide: ['user', chatHide_], chatRename: ['user', chatRename_], chatTeamMembers: ['user', chatTeamMembers_], chatPurge: ['user', chatPurge_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
+  chatSend: ['user', chatSend_], chatEdit: ['user', chatEdit_], chatDelete: ['user', chatDelete_], chatRemove: ['user', chatRemove_], chatHide: ['user', chatHide_], chatRename: ['user', chatRename_], chatTeamMembers: ['user', chatTeamMembers_], chatPurge: ['user', chatPurge_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
   // admin (ผู้ดูแลระบบคนเดียว)
   deleteUser: ['admin', deleteUser_], deleteUsers: ['admin', deleteUsers_], setCoAdmin: ['admin', setCoAdmin_],
   setRole: ['admin', setRole_], getSettings: ['admin', getSettings_], saveSettings: ['admin', saveSettings_],
@@ -1234,11 +1234,11 @@ function examCfg_(c) {
   { const num = (v, a, b) => Math.min(b, Math.max(a, Number(v) || 0)), ed = s.ed && typeof s.ed === 'object' ? s.ed : {}, oe = {}; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ
     Object.keys(ed).slice(0, 400).forEach(k => { if (!/^(\d{1,2}:)?\d{1,4}$/.test(k)) return; /* v7.8 หน้า:ลำดับ (หน้าตอนที่ 2) */ const e = ed[k] || {}, r = {};
       if (e.dx) r.dx = num(e.dx, -200, 200); if (e.dy) r.dy = num(e.dy, -290, 290); if (typeof e.t === 'string') r.t = e.t.slice(0, 300); if (['start', 'middle', 'end'].indexOf(e.a) >= 0) r.a = e.a;
-      if (typeof e.b === 'boolean') r.b = e.b; if (e.i === true) r.i = true; if (e.fs) r.fs = num(e.fs, .5, 3); if (e.del === true) r.del = true; if (Object.keys(r).length) oe[k] = r; });
+      if (typeof e.b === 'boolean') r.b = e.b; if (e.i === true) r.i = true; if (e.fs) r.fs = num(e.fs, .5, 3); if (e.del === true) r.del = true; if (/^#[0-9a-f]{6}$/i.test(e.c || '')) r.c = e.c; /* v7.17 สีตัวอักษร */ if (Object.keys(r).length) oe[k] = r; });
     const isrc = v => { v = String(v || ''); return /^https:\/\/[^\s"'<>]{8,600}$/.test(v) || (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length <= 30000) ? v : ''; }; // v7.8 รูปที่เพิ่มบนกระดาษคำตอบ
     out.sheet.ed = oe; out.sheet.add = (Array.isArray(s.add) ? s.add : []).slice(0, 40).map(a => { a = a || {}; const pg = Math.min(50, Math.max(0, Math.round(Number(a.pg) || 0)));
       if (a.type === 'img') { const src = isrc(a.src); return src ? { type: 'img', src: src, pg: pg, x: num(a.x, -20, 210), y: num(a.y, -20, 297), w: num(a.w, 5, 190) || 40, r: num(a.r, .05, 20) || .75 } : null; }
-      return { x: num(a.x, 0, 210), y: num(a.y, 0, 297), t: String(a.t || '').slice(0, 300), s: num(a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a.a) >= 0 ? a.a : 'start', b: !!a.b, i: !!a.i, pg: pg }; }).filter(Boolean);
+      return { x: num(a.x, 0, 210), y: num(a.y, 0, 297), t: String(a.t || '').slice(0, 300), s: num(a.s, 1.5, 8) || 3, a: ['start', 'middle', 'end'].indexOf(a.a) >= 0 ? a.a : 'start', b: !!a.b, i: !!a.i, pg: pg, c: /^#[0-9a-f]{6}$/i.test(a.c || '') ? a.c : undefined }; }).filter(Boolean);
     out.sheet.p2imgs = (Array.isArray(s.p2imgs) ? s.p2imgs : []).slice(0, 50).map(a => { const src = a && isrc(a.src); return src ? { src: src, x: num(a.x, 0, 165), y: num(a.y, 0, 250), w: num(a.w, 10, 160) || 45, r: num(a.r, .05, 20) || .75 } : null; }); if (!out.sheet.p2imgs.some(Boolean)) out.sheet.p2imgs = [];
     out.sheet.p2ln = (Array.isArray(s.p2ln) ? s.p2ln : []).slice(0, 50).map(x => x !== false); if (!out.sheet.p2ln.some(x => !x)) out.sheet.p2ln = []; // v7.9 เส้นปะรายข้อ
     out.sheet.p2h = (Array.isArray(s.p2h) ? s.p2h : []).slice(0, 50).map(x => { const v = Number(x) || 0; return v ? Math.min(230, Math.max(30, Math.round(v * 10) / 10)) : 0; }); if (!out.sheet.p2h.some(Boolean)) out.sheet.p2h = [];
@@ -1546,14 +1546,14 @@ function quiz_(v) {
     if (q.time !== undefined && q.time !== '') { const tm = Math.round(Number(q.time)); if (tm >= 5 && tm <= 600) out.time = tm; } // เวลารายข้อ (วินาที) สำหรับกิจกรรมตอบปัญหา
     if (!out.q) throw err_(n + 'กรุณาพิมพ์คำถาม');
     // สื่อประกอบคำถาม: รูป ลิงก์ ไฟล์
-    const img = str_(q.image, 48000); if (img && imgOk_(img)) out.image = img;
+    const img = str_(q.image, 48000); if (img && imgOk_(img)) out.image = img; const iw = Math.round(Number(q.imgW) || 0); if (out.image && iw >= 15 && iw < 100) out.imgW = iw; /* v7.17 ขนาดรูป (%) */
     const link = str_(q.link, 500); if (link && /^https?:\/\//.test(link)) out.link = link;
     const files = cleanFiles_(q.files || []); if (files.length) out.files = files.slice(0, 5);
     if (type === 'mc') {
       out.options = (Array.isArray(q.options) ? q.options : []).map(x => str_(x, 500)).slice(0, 10);
       // สื่อประกอบตัวเลือก (รูป / ไฟล์ เช่น PDF / ลิงก์) — ตัวเลือกที่มีสื่อเว้นข้อความได้
       const om = (Array.isArray(q.om) ? q.om : []).slice(0, out.options.length).map(m => { m = m || {}; const o2 = {};
-        const im = str_(m.img, 48000); if (im && imgOk_(im)) o2.img = im;
+        const im = str_(m.img, 48000); if (im && imgOk_(im)) o2.img = im; const ow = Math.round(Number(m.imgW) || 0); if (o2.img && ow >= 15 && ow < 100) o2.imgW = ow;
         const lk = str_(m.link, 500); if (lk && /^https?:\/\//.test(lk)) o2.link = lk;
         const fl = cleanFiles_(m.file ? [m.file] : []); if (fl.length) o2.file = fl[0];
         return o2; });
@@ -1586,7 +1586,7 @@ function quizPub_(json) {
   if (!q) return '';
   q.questions = q.questions.map(x => {
     const o = { id: x.id, type: x.type, q: x.q, points: x.points };
-    ['image', 'link', 'files'].forEach(k => { if (x[k]) o[k] = x[k]; });
+    ['image', 'imgW', 'link', 'files'].forEach(k => { if (x[k]) o[k] = x[k]; });
     if (x.time) o.time = x.time;
     if (x.type === 'mc') { o.options = x.options; if (x.om) o.om = x.om; if (x.multi) o.multi = true; }
     if (x.type === 'match') { o.left = x.pairs.map(p => p.l); o.right = x.pairs.map(p => p.r).slice().sort(); }
@@ -1612,6 +1612,14 @@ function gradeQuiz_(q, ans) {
   });
   return { scores: scores, pending: pending, total: r2_(Object.keys(scores).reduce((t, k) => t + (Number(scores[k]) || 0), 0)) };
 }
+/** v7.17 สรุปผลแบบทดสอบทันทีหลังส่ง: ถูก / ผิด / รอตรวจ (เติมคำ-เขียนตอบ) */
+function qStat_(o, q, g) {
+  if (!o || !q || !g) return o;
+  let ok = 0, bad = 0, pend = 0, part = 0, max = 0;
+  q.questions.forEach(x => { const v = g.scores[x.id]; max += Number(x.points) || 0; if (v === null || v === undefined) pend++; else if (v >= x.points) ok++; else if (v > 0) part++; else bad++; });
+  o.quizStat = { correct: ok, wrong: bad, partial: part, pending: pend, total: q.questions.length, score: g.total, max: r2_(max) };
+  return o;
+}
 function cleanAnswers_(q, ans) {
   const o = {}; ans = ans && typeof ans === 'object' ? ans : {};
   q.questions.forEach(x => { const a = ans[x.id]; if (a === undefined || a === null || a === '') return;
@@ -1633,7 +1641,8 @@ function submitWork_(ctx, assignmentId, d) {
   const quiz = json_(a.quiz, null), answers = quiz ? cleanAnswers_(quiz, d.answers) : null;
   if (link && !/^https:\/\/(drive|docs)\.google\.com\//.test(link)) throw err_('ลิงก์ต้องเป็น Google Drive/Docs');
   if (quiz && !Object.keys(answers).length && !(d.timeup && quiz.timeLimit)) throw err_('กรุณาตอบแบบทดสอบอย่างน้อย 1 ข้อ');
-  if (!quiz && !text && !files.length && !link) throw err_('กรุณาแนบไฟล์ ลิงก์ หรือพิมพ์ข้อความอย่างน้อย 1 อย่าง');
+  const noneT = String(a.submitTypes || '') === 'none';
+  if (!quiz && !noneT && !text && !files.length && !link) throw err_('กรุณาแนบไฟล์ ลิงก์ หรือพิมพ์ข้อความอย่างน้อย 1 อย่าง');
   const g = quiz ? gradeQuiz_(quiz, answers) : null;
   const qPatch = g ? { answers: answers, autoScore: g.scores, score: g.pending ? '' : String(g.total), gradedAt: g.pending ? '' : now_(), gradedBy: g.pending ? '' : 'auto',
     feedback: g.pending ? '' : 'ตรวจอัตโนมัติ' } : {};
@@ -1651,25 +1660,27 @@ function submitWork_(ctx, assignmentId, d) {
       if (bad) throw err_(nameOf_(bad) + ' อยู่ในกลุ่มอื่นหรือส่งงานนี้แล้ว');
     }
     const added = members.filter(m => !s || members_(s).indexOf(m) < 0);
+    let roles = s ? s.roles || '' : ''; /* v7.17 หน้าที่ของสมาชิกในกลุ่ม */
+    if (isGroup_(a) && a.groupRoles === 'true' && d.roles && typeof d.roles === 'object') { const rr = {}; [u.id].concat(members).forEach(m => { const v = str_(d.roles[m], 120).trim(); if (v) rr[m] = v; }); roles = Object.keys(rr).length ? JSON.stringify(rr) : ''; }
     const late = dt_(a.dueAt) < now_();
     if (s) {
       if (s.score !== '') throw err_('งานนี้ครูตรวจแล้ว แก้ไขไม่ได้');
       if (late) throw err_('หมดเวลาแก้ไขงานแล้ว');
       const hist = json_(s.history, []); hist.push({ at: s.updatedAt || s.submittedAt, text: s.text, files: json_(s.files, []).length, link: s.driveLink });
       const removed = fileIds_({ files: s.files }).filter(id => fileIds_({ files: files }).indexOf(id) < 0);
-      updateRow_('Submissions', s, Object.assign({ text: text, files: files, driveLink: link, history: hist.slice(-20), updatedAt: now_(), members: isGroup_(a) ? members : members_(s) }, qPatch));
+      updateRow_('Submissions', s, Object.assign({ text: text, files: files, driveLink: link, history: hist.slice(-20), updatedAt: now_(), members: isGroup_(a) ? members : members_(s), roles: roles }, qPatch));
       purge_(removed);
       if (added.length) notifyUsers_(added, 'คุณถูกเพิ่มเข้ากลุ่มงาน', u.fullName + ' เพิ่มคุณในกลุ่ม "' + a.title + '"', 'assignment:' + a.id);
       log_(u.id, 'edit_submission', a.id);
       notifyUsers_(teachersOf_(a), 'นักเรียนแก้ไขงานที่ส่ง', u.fullName + ' แก้ไข "' + a.title + '"', 'grade:' + a.id + ':' + s.id);
-      return subPub_(s, u.id);
+      return qStat_(subPub_(s, u.id), quiz, g);
     }
     const n = insert_('Submissions', Object.assign({ id: id_(), assignmentId: a.id, ownerId: u.id, text: text, files: files, driveLink: link,
-      status: late ? 'late' : 'ontime', submittedAt: now_(), score: '', feedback: '', history: '[]', updatedAt: now_(), members: members }, qPatch));
+      status: late ? 'late' : 'ontime', submittedAt: now_(), score: '', feedback: '', history: '[]', updatedAt: now_(), members: members, roles: roles }, qPatch));
     log_(u.id, 'submit', a.id);
     if (added.length) notifyUsers_(added, 'คุณถูกเพิ่มเข้ากลุ่มงาน', u.fullName + ' เพิ่มคุณในกลุ่ม "' + a.title + '"', 'assignment:' + a.id);
     notifyUsers_(teachersOf_(a), 'มีงานส่งใหม่', u.fullName + ' ส่ง "' + a.title + '"' + (late ? ' (ส่งช้า)' : ''), 'grade:' + a.id + ':' + n.id);
-    return subPub_(n, u.id);
+    return qStat_(subPub_(n, u.id), quiz, g);
   });
 }
 /** ครูที่ควรได้รับแจ้งเตือนงานส่ง: ผู้สร้างงาน + เจ้าของ/ครูร่วมของรายวิชา */
@@ -1985,7 +1996,9 @@ function save_(ctx, entity, obj) {
   EDITABLE[entity].forEach(k => { if (obj[k] !== undefined) data[k] = typeof obj[k] === 'object' ? obj[k] : str_(obj[k], k === 'description' || k === 'body' ? 20000 : (k === 'cover' || k === 'image' ? 48000 : k === 'quiz' ? 45000 : 2000)); });
   if (data.groupMax !== undefined) { const n = Math.floor(Number(data.groupMax)); if (data.groupMax !== '' && !(n >= 2 && n <= 50)) throw err_('จำนวนสมาชิกต่อกลุ่มต้องอยู่ระหว่าง 2–50 คน'); data.groupMax = data.groupMax === '' ? '' : String(n); }
   if (entity === 'Announcements' && data.courseId !== undefined) data.courseId = String(data.courseId).split(',').map(x => x.trim()).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 30).join(',');
-  if (data.submitTypes !== undefined) data.submitTypes = String(Array.isArray(data.submitTypes) ? data.submitTypes.join(',') : data.submitTypes || '').split(',').map(x => x.trim()).filter(x => ['file', 'link', 'text'].indexOf(x) >= 0).filter((x, i, a2) => a2.indexOf(x) === i).join(','); // v7.16 รูปแบบการส่งงานที่อนุญาต
+  if (data.submitTypes !== undefined) data.submitTypes = String(Array.isArray(data.submitTypes) ? data.submitTypes.join(',') : data.submitTypes || '').split(',').map(x => x.trim()).filter(x => ['file', 'link', 'text', 'none'].indexOf(x) >= 0).filter((x, i, a2) => a2.indexOf(x) === i).join(','); // v7.16 รูปแบบการส่งงานที่อนุญาต
+  if (data.submitTypes && /(^|,)none(,|$)/.test(data.submitTypes)) data.submitTypes = 'none'; /* v7.17 ไม่ต้องแนบอะไร */
+  if (data.groupRoles !== undefined) data.groupRoles = String(data.groupRoles) === 'true' ? 'true' : '';
   if (data.quiz !== undefined) { const q = quiz_(data.quiz); data.quiz = q ? JSON.stringify(q) : ''; if (q && q.total > 0) data.maxScore = String(q.total); }
   if (!isAdmin_(me)) {
     delete data.ownerId;
@@ -2574,6 +2587,15 @@ function chatDelete_(ctx, msgId) {
     if (!msgCan_(me, m)) throw err_('คุณไม่มีสิทธิ์ลบข้อความนี้', 'FORBIDDEN');
     if (m.senderId !== me.id) log_(me.id, 'chat_delete_other', m.id);
     purge_(fileIds_({ files: m.files })); updateRow_('ChatMessages', m, { text: '', files: '[]', deleted: 'true', editedAt: now_() }); return true; });
+}
+/** v7.17 ครู/ผู้ดูแลระบบ ลบข้อความที่ "ถูกลบ" แล้วออกจากระบบ (ลบแถวจริง) */
+function chatRemove_(ctx, msgId) {
+  const me = ctx.user; if (!staff_(me)) throw err_('เฉพาะครู/ผู้ดูแลระบบ', 'FORBIDDEN');
+  return lock_(() => { delete MEM_.ChatMessages; const m = find_('ChatMessages', msgId); if (!m) return true;
+    const r = find_('ChatRooms', m.roomId) || (/^cls:/.test(m.roomId) ? { id: m.roomId, type: 'class', grade: m.roomId.slice(4).split('|')[0], room: m.roomId.slice(4).split('|')[1] || '' } : null);
+    if (!chatCan_(me, r)) throw err_('ไม่พบห้องแชท', 'FORBIDDEN');
+    if (m.deleted !== 'true') throw err_('ลบข้อความก่อน จึงจะลบออกจากระบบได้');
+    purge_(fileIds_({ files: m.files })); deleteWhere_('ChatMessages', x => x.id === m.id); log_(me.id, 'chat_remove', m.id); return true; });
 }
 /** ลบแชทถาวร (ทุกคนในห้องพิมพ์ต่อไม่ได้ ต้องเริ่มแชทใหม่): แชทรายบุคคล = คู่สนทนา · แชทกลุ่ม = ผู้สร้างกลุ่ม/ครู · ห้องเรียน = ครู/ผู้ดูแลระบบ */
 function chatCanPurge_(me, r) { if (!r || !chatCan_(me, r)) return false; if (r.type === 'dm') return true; if (r.type === 'team') return r.createdBy === me.id || staff_(me); return staff_(me); }

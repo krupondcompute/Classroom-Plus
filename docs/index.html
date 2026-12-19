@@ -654,6 +654,20 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .qz-sym button:hover{background:var(--blue);color:#fff;transform:translateY(-1px)}
 .qz-img{position:relative;display:inline-block;max-width:100%}.qz-img img{max-width:100%;max-height:260px;border-radius:14px;border:1px solid var(--border);display:block}
 .qz-img .btn{position:absolute;top:6px;right:6px}.qz-img.view img{cursor:zoom-in}
+.qz-qbox{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:visible}
+.qz-qbox:focus-within{border-color:var(--blue);box-shadow:0 0 0 .2rem rgba(37,99,235,.15)}
+.qz-tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:14px 14px 0 0}
+.qz-tb>button,.qz-tb .qz-tbsym{min-width:32px;height:32px;border:0;border-radius:50%;background:var(--surface);color:var(--text);font-size:.95rem;line-height:1;display:inline-grid;place-items:center;transition:background var(--t)}
+.qz-tb .qz-tbsym{border-radius:999px;padding:0 12px;display:inline-flex;gap:6px;align-items:center;font-size:.85rem;font-weight:600}
+.qz-tb>button:hover,.qz-tb .qz-tbsym:hover,.qz-tb>button.on{background:var(--blue);color:#fff}
+.qz-tbs{width:1px;height:20px;background:var(--border);margin:0 4px}
+.qz-rich{border:0!important;border-radius:0 0 14px 14px!important;min-height:64px;white-space:pre-wrap;word-break:break-word;box-shadow:none!important;background:transparent}
+.qz-rich:empty::before{content:attr(data-ph);color:#94a3b8}
+.qz-symm{width:min(340px,86vw);max-height:300px;overflow:auto;border-radius:14px}
+.qz-symh{font-size:.72rem;font-weight:700;color:#64748b;margin:4px 2px}.qz-symr{display:flex;flex-wrap:wrap;gap:3px}
+.qz-symr button{min-width:32px;height:32px;border:0;border-radius:9px;background:var(--surface-2);color:var(--text);font-weight:700}.qz-symr button:hover{background:var(--blue);color:#fff}
+.qz-iw{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0 8px;font-size:.8rem;color:#64748b;vertical-align:bottom}.qz-iw input{width:120px}.qz-iw span{min-width:38px;font-variant-numeric:tabular-nums}
+.qz-img[style] img{width:100%;max-height:none}
 .qz-thumb{max-height:90px;border-radius:10px;margin-top:6px;cursor:zoom-in;display:block}
 .qz-ans.multi .lab{border-radius:10px}
 .qz-card .qno{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800;flex:none}
@@ -1073,6 +1087,8 @@ body.live-mode footer,body.live-mode .chat-btn{display:none!important}
 .gc-foot{display:flex;flex-direction:column;gap:8px;margin-top:auto;border-top:1px dashed var(--border);padding-top:10px}.gc-foot .score-box{display:flex;flex-direction:row;gap:6px;align-items:stretch}
 .gc-foot .score-box .input-group{width:150px;flex:none;flex-wrap:nowrap}.gc-foot .score-box .fb{flex:1;min-width:0}
 .stu-row.grp{border-left:4px solid var(--blue)}
+.gm-role{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--blue-light);color:var(--blue);font-size:.78rem;font-weight:600;white-space:normal}
+@media (max-width:991.98px){.stu-row .score-box{justify-content:flex-end}.stu-row .score-box .input-group{width:auto;max-width:230px;margin-left:auto}.stu-row .score-box .input-group .form-control{max-width:110px}} /* v7.17 มือถือ: ช่องคะแนนชิดขวา */
 .grid.g3:has(.gcard2){grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
 .crow-wrap{position:relative}.crow-wrap .crow{padding-right:44px}
 .crow-del{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:#fef2f2;color:#dc2626;opacity:.85;transition:opacity var(--t),background var(--t)}
@@ -1082,6 +1098,7 @@ body.live-mode footer,body.live-mode .chat-btn{display:none!important}
 .cset{padding:14px;overflow:auto;flex:1}.cinput textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cset .cpeople{max-height:260px}
 .cmsg .cmact{border:0;background:none;color:inherit;opacity:.55;padding:0 3px;font-size:.72rem}.cmsg .cmact:hover{opacity:1}
 .cmsg.del .cb{opacity:.75}
+.cmsg.pending .cb{opacity:.7}.cmsg.del .cb{font-style:italic}
 .cfiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfiles img{max-width:180px;max-height:160px;border-radius:12px;cursor:zoom-in;object-fit:cover}
 .cfile{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.25);color:inherit;text-decoration:none;font-size:.86rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmsg:not(.me) .cfile{background:var(--surface-2)}
@@ -1527,7 +1544,8 @@ body.app footer{align-items:center!important;text-align:center!important;justify
 .tt thead th,.tt thead th *{text-align:center!important;color:#fff!important}.tt thead th.tt-day{background:var(--blue)!important}
 @media (max-width:767.98px){.att-bulk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.att-bulk .att-bk{white-space:normal;line-height:1.2;font-size:.78rem;padding:6px 4px;min-height:40px}.att-bulk .flex-fill{display:none}.att-bulk .chip{grid-column:1/-1}}
 /* เมนูจัดวางรูปแบบหน้ากระดาษ */
-.pv-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.pv-tools>.pv-ed,#ssEd{display:contents!important}.pv-tools .pv-bar,.pv-tools .pv-sub{order:99;flex-basis:100%;justify-content:flex-end}.pv-tools>.dropdown,.pv-tools>.btn-group,.pv-tools .pv-ed>.btn-group{flex:none}#ssEd>[data-se=on]{flex:none}.pv-ed{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pv-ed .btn.active,#ssEd .btn.active{background:var(--blue,#2563eb)!important;color:#fff!important;border-color:var(--blue,#2563eb)!important}.pv-bar{display:none;flex-wrap:wrap;gap:3px;align-items:center;padding:3px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.pv-bar.show{display:flex}.pv-bar .form-select{width:auto;max-width:130px;padding-top:2px;padding-bottom:2px;font-size:.8rem}.pv-bar .btn{width:32px;height:32px;padding:0}.pv-ed .pv-fmt:disabled{opacity:.35}.pv-ed .pv-n{font-size:.72rem}
+.pv-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.pv-tools>.pv-ed,#ssEd{display:contents!important}.pv-tools .pv-bar,.pv-tools .pv-sub{order:99;flex-basis:100%;justify-content:flex-end}.pv-tools>.dropdown,.pv-tools>.btn-group,.pv-tools .pv-ed>.btn-group{flex:none}#ssEd>[data-se=on]{flex:none}.pv-ed{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pv-ed .btn.active,#ssEd .btn.active{background:var(--blue,#2563eb)!important;color:#fff!important;border-color:var(--blue,#2563eb)!important}.pv-palb{position:relative}.pv-palbar{position:absolute;left:9px;right:9px;bottom:6px;height:3px;border-radius:2px}.pv-pal{min-width:0;border-radius:14px}.pv-sw{display:grid;grid-template-columns:repeat(5,26px);gap:6px}.dropdown-menu.pv-pal .pv-swb{width:26px!important;height:26px!important;min-width:0!important;border-radius:50%!important;border:2px solid rgba(0,0,0,.12)!important;padding:0!important;cursor:pointer}.pv-pal .pv-swb:hover{transform:scale(1.12)}.dropdown-menu.pv-pal .btn.pv-swx{display:block!important;border-radius:10px!important;width:100%!important;min-width:0!important;height:auto!important;padding:4px 8px!important;font-size:.78rem}
+.pv-bar{display:none;flex-wrap:wrap;gap:3px;align-items:center;padding:3px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.pv-bar.show{display:flex}.pv-bar .form-select{width:auto;max-width:130px;padding-top:2px;padding-bottom:2px;font-size:.8rem}.pv-bar .btn{width:32px;height:32px;padding:0}.pv-ed .pv-fmt:disabled{opacity:.35}.pv-ed .pv-n{font-size:.72rem}
 /* v7.10 เมนูหน้าตัวอย่าง/พิมพ์: ระยะ/ช่องว่างเท่ากันทุกส่วน */
 .pv-tools{gap:8px}.pv-tools .dropdown-menu{padding:16px 18px!important;border-radius:16px;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
 .lay-set,.rpt-set.show,.sheet-set{display:flex;flex-direction:column;gap:8px}
@@ -1601,7 +1619,7 @@ body.app footer{align-items:center!important;text-align:center!important;justify
 /* v6.9 */
 .pxy{position:relative;background:var(--surface-2);overflow:auto;-webkit-overflow-scrolling:touch}.pv-doc.pxy{height:min(78vh,900px)}.pxy-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;height:100%;color:var(--muted);text-align:center;padding:16px}.pxy-bar{width:min(260px,80%);height:6px;border-radius:6px;background:var(--border);overflow:hidden}.pxy-bar i{display:block;height:100%;width:0;background:var(--blue,#2563eb);transition:width .2s}
 .pdfv{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;background:#525659}.pdfv .pdfp{width:100%;max-width:1000px;height:auto;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:2px}.pdf-n{color:#fff;font-size:.8rem;opacity:.8;padding-bottom:4px}
-#viewer .vpdf{width:min(1000px,96vw);height:calc(100vh - 140px);overflow:auto}.pxy-btn{margin-top:6px}#viewer .pxy-vbtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3}
+#viewer .vpdf{width:100vw;height:100%;max-height:none;overflow:auto;border-radius:0!important}#viewer .vstage .vin:has(.vpdf){position:absolute;inset:0;width:auto;height:auto;display:block} /* v7.17 แถบเลื่อน PDF ชิดขวาของจอเสมอ */.pxy-btn{margin-top:6px}#viewer .pxy-vbtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3}
 .pxy iframe,.pxy video{width:100%;height:100%;border:0;min-height:300px}
 .ss-scope{min-width:0;max-width:100%}.ss-scope .chip{white-space:normal;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;text-align:left;word-break:break-word}
 .file-row:has(.ss-scope){overflow:hidden}.file-row:has(.ss-scope)>.flex-fill{min-width:0!important;flex:1 1 100%}
@@ -1663,6 +1681,24 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 .nw{white-space:nowrap}
 .stu-row .score-box,.gc-foot .score-box{min-width:0}.stu-row .score-box .input-group{flex-wrap:nowrap;width:auto}.stu-row .score-box input[data-score]{flex:0 0 66px;width:66px;min-width:0;padding-inline:4px}.stu-row .score-box .input-group-text{white-space:nowrap;flex:0 0 auto}@media (max-width:991.98px){.stu-row .score-box input[data-score]{flex:1 1 auto;width:auto}}
 .qz-timer{position:sticky;top:-1px;z-index:6;margin:-4px 0 12px;padding:10px 14px;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:700;text-align:center;box-shadow:0 6px 16px rgba(29,78,216,.3)}.qz-timer b{font-size:1.25rem;letter-spacing:.05em;font-variant-numeric:tabular-nums}.qz-timer.warn{background:#dc2626;animation:attHit 1s infinite}
+.mh-tools .qz-timer{position:static;margin:0 6px 0 auto;padding:6px 14px;border-radius:999px;font-size:.9rem;white-space:nowrap;box-shadow:none;flex:none}
+.mh-tools .qz-timer b{font-size:1.1rem}
+.qz-timer.t5{background:#facc15;color:#422006}.qz-timer.t3{background:#f97316;color:#fff}
+.qz-timer.warn{background:#dc2626!important;color:#fff!important;animation:qzBlink 1s steps(2,start) infinite}
+@keyframes qzBlink{50%{opacity:.35}}
+.qz-full .modal-body{max-width:1100px;width:100%;margin:0 auto}
+.qz-full .modal-header{gap:8px}
+@media (max-width:575.98px){.mh-tools .qz-timer .qz-tl{display:none}.mh-tools .qz-timer{padding:5px 10px}}
+.qr-score{font-size:1.1rem;margin-bottom:12px}.qr-score b{font-size:2.4rem;color:var(--blue,#2563eb);font-weight:800}.qr-score span{color:#64748b}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.qr-box{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:#f1f5f9}
+[data-theme=dark] .qr-box{background:#1e293b}
+.qr-box i{font-size:1.3rem}.qr-box b{font-size:1.1rem;white-space:nowrap}.qr-box small{color:#64748b}
+.qr-note{margin-top:12px;padding:8px 12px;border-radius:12px;background:#fef9c3;color:#713f12;font-size:.9rem;font-weight:600}
+.g-roles{display:flex;flex-direction:column;gap:6px}
+.g-rrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(160px,1.4fr) 34px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--surface)}
+.g-rrow.g-lead{border:1px solid rgba(234,179,8,.5)}.g-rrow .g-rn{min-width:0;font-weight:600}
+@media (max-width:575.98px){.g-rrow{grid-template-columns:1fr 34px}.g-rrow .g-role{grid-column:1/2;grid-row:2}.g-rrow.g-lead .g-role{grid-column:1/-1}}
 #viewer .vpdf .pdfp{width:calc(100% * var(--pz,1))!important;max-width:calc(1000px * var(--pz,1))!important;flex:none}#viewer .vpdf.pdfv{align-items:safe center}
 .al-bar .term-sel,.al-bar select{width:auto!important;margin:0!important}@media (max-width:575.98px){.al-bar{flex-wrap:wrap!important}.al-bar>div{flex:1 1 100%!important}.al-bar select{width:100%!important}}
 /* v7.16 ปุ่มเมนูแก้ไขในหน้าตัวอย่าง/พิมพ์ทุกส่วน: วงกลมสมมาตร */
@@ -3040,7 +3076,7 @@ async function doLogout() {
   localLogout(); toast('ออกจากระบบแล้ว', 'info');              // ออกทันที ไม่ต้องรอ server
 }
 function localLogout() {
-  chatStop(); CHAT.room = null; CHAT.contacts = null; $('#chatPanel').classList.add('hidden'); closeTool();
+  chatStop(); CHAT.room = null; CHAT.contacts = null; CHAT.mc = null; CHAT.list = null; $('#chatPanel').classList.add('hidden'); closeTool();
   S.token = null; S.user = null; store.del('cp_token'); store.del('cp_exp'); store.del('cp_me'); S.viewTerm = null; S.viewAll = false; try { applyBrand(); } catch (e) {}
   stopTimers();
   document.body.className = 'auth';
@@ -3389,13 +3425,13 @@ const filesShow = files => { const fs = J(files), pv = fs.filter(f => f.id || dr
 /** ไฟล์ที่นักเรียนส่ง + ไฟล์จากลิงก์ Google Drive (แสดงตัวอย่างได้เลย ไม่ต้องกดเปิดลิงก์) */
 const subShowFiles = s => J(s.files).concat(s.driveLink && driveId(s.driveLink) && !/\/folders\//.test(s.driveLink) ? [{ name: 'ไฟล์จากลิงก์ Google Drive', url: s.driveLink, id: driveId(s.driveLink), mime: 'application/drive' }] : []);
 /** รายละเอียดงาน (นักเรียน): งานที่ส่ง + คะแนน อยู่บนสุด → ข้อมูลการส่ง → คำสั่งและไฟล์จากครู */
-function assignmentDetail(a) {
+function assignmentDetail(a, back) {
   const s = a.sub, row = (k, v) => `<div><span class="text-muted">${k}</span><b class="text-end">${v}</b></div>`;
   const subBox = s ? `<section class="ad-sec ad-sub"><div class="ad-h"><i class="fa-solid fa-paper-plane"></i> งานที่ส่ง ${statusChip(a.status)}</div>
       ${s.score !== '' ? (() => { const pc = Math.max(0, Math.min(100, Math.round(+s.score * 100 / (+a.maxScore || 100))));
         return `<div class="ad-grade"><div class="ad-scorecard" style="--pc:${pc}"><div class="ring"><b>${fmtN(s.score)}</b><span>/ ${fmtN(a.maxScore)}</span></div><small>คะแนนที่ได้ · ${pc}%</small></div>
         <div class="ad-fb"><div class="ad-fb-h"><i class="fa-solid fa-comment-dots"></i> ความคิดเห็นจากครู</div><div class="ad-fb-b">${s.feedback ? linkify(s.feedback) : '<span class="text-muted">ไม่มีความคิดเห็นเพิ่มเติม</span>'}</div>${s.gradedAt ? `<small class="text-muted"><i class="fa-solid fa-check-double"></i> ตรวจเมื่อ ${thDate(s.gradedAt, true)}</small>` : ''}</div></div>`; })() : ''}
-      ${s.memberList.length ? `<div class="mb-2"><span class="chip info"><i class="fa-solid fa-crown"></i> ${esc(s.leaderName)}</span> ${s.memberList.map(m => `<span class="chip">${esc(m.name)}${m.classNo ? ' (' + esc(m.classNo) + ')' : ''}</span>`).join(' ')}</div>` : ''}
+      ${s.memberList.length ? `<div class="mb-2"><span class="chip info"><i class="fa-solid fa-crown"></i> ${esc(s.leaderName)}${J(s.roles, {})[s.ownerId] ? ' — ' + esc(J(s.roles, {})[s.ownerId]) : ''}</span> ${s.memberList.map(m => `<span class="chip">${esc(m.name)}${m.classNo ? ' (' + esc(m.classNo) + ')' : ''}${J(s.roles, {})[m.id] ? ' — ' + esc(J(s.roles, {})[m.id]) : ''}</span>`).join(' ')}</div>` : ''}
       ${s.text ? `<div class="ad-text">${linkify(s.text)}</div>` : ''}${(() => { const fs = subShowFiles(s); return fs.length ? `<div class="ad-files-h"><i class="fa-solid fa-paperclip"></i> ไฟล์ที่ส่ง (${fs.length})</div>${filesShow(fs)}` : ''; })()}${s.driveLink ? `<a class="file-row text-decoration-none mt-2" href="${safeUrl(s.driveLink)}" target="_blank" rel="noopener"><i class="fa-brands fa-google-drive fa-lg text-success"></i><span class="flex-fill text-truncate">${esc(s.driveLink)}</span><span class="btn btn-sm btn-soft">เปิด</span></a>` : ''}
       ${!s.text && !J(s.files).length && !s.driveLink && !s.answers ? '<div class="text-muted small">ไม่มีข้อความหรือไฟล์</div>' : ''}
       ${a.quiz && s.answers ? `<h6 class="fw-bold mt-3"><i class="fa-solid fa-square-check text-primary"></i> ผลแบบทดสอบ</h6>${quizReviewHtml(J(a.quiz, { questions: [] }), J(s.answers, {}), J(s.autoScore, {}), false)}` : ''}</section>` : '';
@@ -3404,7 +3440,18 @@ function assignmentDetail(a) {
     <section class="ad-sec"><div class="ad-h"><i class="fa-solid fa-circle-info"></i> ข้อมูลการส่งงาน</div><div class="summary">${row('รายวิชา', esc((a.courseCode ? a.courseCode + ' ' : '') + a.courseName))}${row('มอบหมายเมื่อ', thDate(a.createdAt, true))}${row('กำหนดส่ง', thDate(a.dueAt, true))}${row('คะแนนเต็ม', esc(a.maxScore) + ' คะแนน')}
       ${s ? row('ส่งเมื่อ', thDate(s.submittedAt, true)) + (s.updatedAt !== s.submittedAt ? row('แก้ไขล่าสุด', thDate(s.updatedAt, true)) : '') + (s.gradedAt ? row('ตรวจเมื่อ', thDate(s.gradedAt, true)) : '') : row('การส่ง', '<span class="chip warn">ยังไม่ส่ง</span>')}</div>
       ${s && J(s.history).length ? `<details class="mt-2 small"><summary class="text-muted">ประวัติการแก้ไข (${J(s.history).length})</summary>${J(s.history).map(h => `<div class="text-muted">${thDate(h.at, true)} · ไฟล์ ${h.files} รายการ</div>`).join('')}</details>` : ''}</section>
-    <section class="ad-sec"><div class="ad-h"><i class="fa-solid fa-list-check"></i> รายละเอียด / คำสั่ง</div><div class="mb-2">${linkify(a.description) || '<span class="text-muted">ไม่มีคำอธิบาย</span>'}</div>${filesShow(a.attachments)}</section>`, '', 'modal-xl');
+    <section class="ad-sec"><div class="ad-h"><i class="fa-solid fa-list-check"></i> รายละเอียด / คำสั่ง</div><div class="mb-2">${linkify(a.description) || '<span class="text-muted">ไม่มีคำอธิบาย</span>'}</div>${filesShow(a.attachments)}${back ? '<div class="text-center mt-3"><button type="button" class="btn btn-primary px-4" id="adBack"><i class="fa-solid fa-arrow-left"></i> ย้อนกลับ</button></div>' : ''}</section>`, '', 'modal-xl');
+  if (back) $('#adBack').onclick = back; /* v7.17 กลับไปหน้าส่งงาน */
+}
+/** v7.17 ประกาศผลแบบทดสอบทันที: คะแนน · ถูก/ผิด · เวลาที่ใช้ */
+function qzResult(res, a, ms, timeup) {
+  const q = (res && res.quizStat) || null, sec = Math.max(0, Math.round((ms || 0) / 1000)), tm = [sec >= 3600 ? Math.floor(sec / 3600) + ' ชม.' : '', sec >= 60 ? Math.floor(sec % 3600 / 60) + ' นาที' : '', sec % 60 || sec < 60 ? (sec % 60) + (sec >= 60 ? ' วิ' : ' วินาที') : ''].filter(Boolean).join(' ');
+  const sc = q ? q.score : res && res.score !== '' && res.score !== undefined ? res.score : '';
+  const box = (ic, c, n, t) => `<div class="qr-box"><i class="fa-solid ${ic}" style="color:${c}"></i><b>${n}</b><small>${t}</small></div>`;
+  Sw.fire({ icon: q && q.pending ? 'info' : 'success', title: timeup ? 'หมดเวลา — ส่งคำตอบอัตโนมัติแล้ว' : 'ส่งแบบทดสอบแล้ว',
+    html: `<div class="qr-score">${sc !== '' ? `<b>${fmtN(sc)}</b> / ${fmtN(q ? q.max : a.maxScore)}` : '<b>-</b>'} <span>คะแนน</span></div>
+      ${q ? `<div class="qr-grid">${box('fa-circle-check', '#16a34a', q.correct, 'ข้อถูก')}${box('fa-circle-xmark', '#dc2626', q.wrong, 'ข้อผิด')}${q.partial ? box('fa-circle-half-stroke', '#ca8a04', q.partial, 'ถูกบางส่วน') : ''}${q.pending ? box('fa-pen-to-square', '#2563eb', q.pending, 'รอครูตรวจ') : ''}${box('fa-stopwatch', '#7c3aed', tm, 'เวลาที่ใช้')}</div>` : `<div class="text-muted">เวลาที่ใช้ ${tm}</div>`}
+      ${q && q.pending ? '<div class="qr-note"><i class="fa-solid fa-circle-info"></i> คะแนนที่ได้ ยังไม่รวมกับข้อเติมคำ/เขียนตอบ</div>' : ''}`, confirmButtonText: 'ตกลง' });
 }
 function submitModal(a, after) {
   const key = 'cp_draft_' + S.user.id + '_' + a.id, draft = J(store.get(key), null);
@@ -3415,26 +3462,32 @@ function submitModal(a, after) {
   const F = [{ k: 'files', label: '<i class="fa-solid fa-paperclip text-primary"></i> แนบไฟล์', type: 'files', folder: (a.type || 'งาน') + '/งานที่นักเรียนส่ง' },
     { k: 'driveLink', label: '<i class="fa-brands fa-google-drive text-success"></i> ลิงก์ Google Drive (ไฟล์ใหญ่ให้แนบเป็นลิงก์)', attrs: 'placeholder="https://drive.google.com/..."', valid: v => v && !/^https:\/\/(drive|docs)\.google\.com\//.test(v) ? 'ต้องเป็นลิงก์ Google Drive/Docs' : '' },
     { k: 'text', label: '<i class="fa-solid fa-message text-primary"></i> ' + (QZ ? 'ข้อความเพิ่มเติม (ถ้ามี)' : 'ข้อความ / คำตอบ'), type: 'textarea', rows: QZ ? 2 : 4 }].filter(f => { const ST = String(a.submitTypes || '').split(',').filter(Boolean); return !ST.length || ST.includes({ files: 'file', driveLink: 'link', text: 'text' }[f.k]); }); /* v7.16 แสดงเฉพาะรูปแบบที่ครูอนุญาต */
+  const NONE = String(a.submitTypes || '') === 'none'; if (NONE) F.length = 0; /* v7.17 ครูตั้ง "ไม่ต้องแนบ" */
+  const ROLES = !!a.isGroup && a.groupRoles === 'true', roles = Object.assign({}, J(s.roles, {}), (draft && draft.roles) || {}); /* v7.17 หน้าที่ของสมาชิก */
   const groupBox = a.isGroup ? `<div class="card-x mb-3" style="background:var(--surface-2)"><h6 class="fw-bold mb-1"><i class="fa-solid fa-people-group text-primary"></i> สมาชิกในกลุ่ม <span class="chip info" id="gCount"></span></h6>
-    <p class="small text-muted mb-2">คุณเป็นตัวแทนกลุ่ม เลือกชั้น/ห้อง แล้วเพิ่มเพื่อนเข้ากลุ่ม — สมาชิกทุกคนจะเห็นงานนี้และได้คะแนนเท่ากัน</p>
-    <div id="gMembers" class="d-flex flex-wrap gap-2 mb-2"></div>
+    <p class="small text-muted mb-2">คุณเป็นตัวแทนกลุ่ม เลือกชั้น/ห้อง แล้วเพิ่มเพื่อนเข้ากลุ่ม — สมาชิกทุกคนจะเห็นงานนี้และได้คะแนนเท่ากัน${ROLES ? '<br><b class="text-primary">พิมพ์หน้าที่ของสมาชิกแต่ละคนต่อท้ายชื่อ</b>' : ''}</p>
+    <div id="gMembers" class="${ROLES ? 'g-roles' : 'd-flex flex-wrap gap-2'} mb-2"></div>
     <div class="row g-2"><div class="col-6 col-md-4"><select class="form-select" id="gGrade" aria-label="ชั้น">${opt([['', 'ทุกชั้น']].concat(grades()), S.user.grade)}</select></div>
       <div class="col-6 col-md-4"><select class="form-select" id="gRoom" aria-label="ห้อง">${opt([['', 'ทุกห้อง']].concat(rooms()), S.user.room)}</select></div>
       <div class="col-12 col-md-4"><button type="button" class="btn btn-primary w-100" id="gLoad"><i class="fa-solid fa-user-plus"></i> เพิ่มสมาชิกในกลุ่ม</button></div></div>
     <div id="gList" class="mt-2"></div></div>` : '';
-  const m = modal((a.sub ? 'แก้ไขงาน: ' : 'ส่งงาน: ') + a.title, `<div class="small text-muted mb-3"><i class="fa-solid fa-calendar-day text-danger"></i> กำหนดส่ง ${thDate(a.dueAt, true)} · คะแนนเต็ม ${esc(a.maxScore)}<br><a href="#" class="d-inline-block mt-1" data-adview><i class="fa-solid fa-circle-info me-1"></i>ดูรายละเอียดงาน</a></div>${groupBox}${QZ ? `<div id="qzTake">${quizTakeHtml(QZ, (draft && draft.answers) || J(s.answers, {}))}</div>` : ''}${formHtml(F, init)}<div class="small text-muted" id="dSaved"></div>`,
-    `<button class="btn btn-soft" data-bs-dismiss="modal">ยกเลิก</button>${a.sub ? '<button class="btn btn-outline-danger" id="unsub"><i class="fa-solid fa-trash"></i> ยกเลิกการส่ง</button>' : ''}<button class="btn btn-primary" id="doSub"><i class="fa-solid fa-paper-plane"></i> ${a.sub ? 'บันทึกการแก้ไข' : 'ส่งงาน'}</button>`);
+  const m = modal((a.sub ? 'แก้ไขงาน: ' : 'ส่งงาน: ') + a.title, `<div class="small text-muted mb-3"><i class="fa-solid fa-calendar-day text-danger"></i> กำหนดส่ง ${thDate(a.dueAt, true)} · คะแนนเต็ม ${esc(a.maxScore)}<br><a href="#" class="d-inline-block mt-1" data-adview><i class="fa-solid fa-circle-info me-1"></i>ดูรายละเอียดงาน</a></div>${groupBox}${QZ ? `<div id="qzTake">${quizTakeHtml(QZ, (draft && draft.answers) || J(s.answers, {}))}</div>` : ''}${NONE && !QZ ? '<div class="alert alert-info py-2"><i class="fa-solid fa-circle-info"></i> งานนี้ไม่ต้องแนบไฟล์หรือข้อความ — กด "ส่งงาน" ได้เลย</div>' : ''}${formHtml(F, init)}<div class="small text-muted" id="dSaved"></div>`,
+    `<button class="btn btn-soft" data-bs-dismiss="modal">ยกเลิก</button>${a.sub ? '<button class="btn btn-outline-danger" id="unsub"><i class="fa-solid fa-trash"></i> ยกเลิกการส่ง</button>' : ''}<button class="btn btn-primary" id="doSub"><i class="fa-solid fa-paper-plane"></i> ${a.sub ? 'บันทึกการแก้ไข' : 'ส่งงาน'}</button>`,
+    QZ ? 'modal-fullscreen qz-full' : 'modal-lg', QZ && +QZ.timeLimit > 0 && !a.sub ? `<div class="qz-timer" id="qzTimer" role="timer" title="เวลาทำแบบทดสอบ ${QZ.timeLimit} นาที"><i class="fa-solid fa-stopwatch"></i> <span class="qz-tl">เหลือ</span> <b id="qzLeft">--:--</b></div>` : ''); /* v7.17 แบบทดสอบเต็มจอ · เวลาอยู่ข้างปุ่ม X */
   bindForm(m.body, F); m.body.__keep = true; // ไฟล์ในฉบับร่างเก็บไว้ใช้ต่อ
-  /* v7.16 จับเวลาทำแบบทดสอบ: เริ่มนับทันทีเมื่อเปิดทำ (เปิดใหม่ก็นับต่อ) · หมดเวลา = ส่งคำตอบอัตโนมัติ */
-  let qzTick = 0; const tKey = 'cp_qzt_' + S.user.id + '_' + a.id;
-  if (QZ && +QZ.timeLimit > 0 && !a.sub) { const t0 = +store.get(tKey) || Date.now(); store.set(tKey, String(t0)); const end = t0 + QZ.timeLimit * 60000;
-    m.body.insertAdjacentHTML('afterbegin', `<div class="qz-timer" id="qzTimer" role="timer"><i class="fa-solid fa-stopwatch"></i> เวลาทำแบบทดสอบ ${QZ.timeLimit} นาที · เหลือ <b id="qzLeft">--:--</b></div>`);
-    const tick = async () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)), el2 = $('#qzLeft'); if (!el2) return clearInterval(qzTick); el2.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); $('#qzTimer').classList.toggle('warn', left <= 60);
-      if (left > 0) return; clearInterval(qzTick); try { const d = readForm(m.body, F); d.answers = readQuiz(m.body); d.timeup = true; if (a.isGroup) d.members = members.map(x => x.id); const res = await apiMsg('หมดเวลา — กำลังส่งคำตอบ...', 'submitWork', a.id, d); store.del(key); store.del(tKey); m.hide(); Sw.fire({ icon: 'info', title: 'หมดเวลาทำแบบทดสอบ', html: 'ระบบส่งคำตอบให้อัตโนมัติแล้ว' + (res && res.score !== '' && res.score !== undefined ? `<br>ได้ <b class="text-primary fs-4">${fmtN(res.score)}</b> / ${fmtN(a.maxScore)} คะแนน` : '') }); after && after(); } catch (e) { toast(e.message, 'error'); } };
-    tick(); qzTick = setInterval(tick, 1000); m.el.addEventListener('hidden.bs.modal', () => clearInterval(qzTick), { once: true }); }
-  $('[data-adview]', m.body).onclick = e => { e.preventDefault(); swapModal(() => assignmentDetail(a)); };
+  /* v7.16 จับเวลาทำแบบทดสอบ · v7.17 ปิด/ยกเลิก = เริ่มจับเวลาใหม่ · 5 นาที เหลือง · 3 นาที ส้ม · 1 นาที แดงกระพริบ */
+  let qzTick = 0, qzDone = false; const tKey = 'cp_qzt_' + S.user.id + '_' + a.id, qzT0 = Date.now();
+  if (QZ && +QZ.timeLimit > 0 && !a.sub) { store.del(tKey); const t0 = Date.now(); store.set(tKey, String(t0)); const end = t0 + QZ.timeLimit * 60000;
+    const tick = async () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)), el2 = $('#qzLeft'), tb = $('#qzTimer'); if (!el2) return clearInterval(qzTick); el2.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); tb.classList.toggle('t5', left <= 300 && left > 180); tb.classList.toggle('t3', left <= 180 && left > 60); tb.classList.toggle('warn', left <= 60);
+      if (left > 0 || qzDone) return; clearInterval(qzTick); qzDone = true; try { const d = readForm(m.body, F); d.answers = readQuiz(m.body); d.timeup = true; if (a.isGroup) d.members = members.map(x => x.id); const res = await apiMsg('หมดเวลา — กำลังส่งคำตอบ...', 'submitWork', a.id, d); store.del(key); store.del(tKey); m.hide(); qzResult(res, a, Date.now() - qzT0, true); after && after(); } catch (e) { qzDone = false; toast(e.message, 'error'); } };
+    tick(); qzTick = setInterval(tick, 1000); m.el.addEventListener('hidden.bs.modal', () => { clearInterval(qzTick); store.del(tKey); }, { once: true }); }
+  $('[data-adview]', m.body).onclick = e => { e.preventDefault(); try { store.set(key, JSON.stringify(Object.assign(readForm(m.body, F), QZ ? { answers: readQuiz(m.body) } : {}, ROLES ? { roles } : {}))); } catch (x) {} swapModal(() => assignmentDetail(a, () => swapModal(() => submitModal(a, after)))); }; /* v7.17 ดูรายละเอียด → ย้อนกลับมาหน้าส่งงาน */
   if (a.isGroup) {
-    const drawM = () => { $('#gMembers').innerHTML = `<span class="chip info"><i class="fa-solid fa-crown"></i> ${esc(S.user.prefix + S.user.fullName)} (ตัวแทน)</span>` + members.map((x, i) => `<span class="chip ok">${esc(x.name)}${x.classNo ? ' · เลขที่ ' + esc(x.classNo) : ''}<button type="button" class="btn btn-sm p-0 ms-1" data-gx="${i}" aria-label="นำออก ${esc(x.name)}"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
+    const rIn = (id, nm) => `<input class="form-control form-control-sm g-role" data-grole="${esc(id)}" maxlength="120" value="${esc(roles[id] || '')}" placeholder="หน้าที่ เช่น ค้นข้อมูล / ออกแบบ / นำเสนอ" aria-label="หน้าที่ของ ${esc(nm)}">`;
+    const drawM = () => { const me = S.user.prefix + S.user.fullName;
+      $('#gMembers').innerHTML = ROLES ? `<div class="g-rrow g-lead"><span class="g-rn"><i class="fa-solid fa-crown text-warning"></i> ${esc(me)} <small class="text-muted">(ตัวแทน)</small></span>${rIn(S.user.id, me)}<span></span></div>` + members.map((x, i) => `<div class="g-rrow"><span class="g-rn"><i class="fa-solid fa-user text-primary"></i> ${esc(x.name)}${x.classNo ? ' <small class="text-muted">· เลขที่ ' + esc(x.classNo) + '</small>' : ''}</span>${rIn(x.id, x.name)}<button type="button" class="btn btn-sm btn-soft text-danger" data-gx="${i}" aria-label="นำออก ${esc(x.name)}"><i class="fa-solid fa-xmark"></i></button></div>`).join('')
+        : `<span class="chip info"><i class="fa-solid fa-crown"></i> ${esc(me)} (ตัวแทน)</span>` + members.map((x, i) => `<span class="chip ok">${esc(x.name)}${x.classNo ? ' · เลขที่ ' + esc(x.classNo) : ''}<button type="button" class="btn btn-sm p-0 ms-1" data-gx="${i}" aria-label="นำออก ${esc(x.name)}"><i class="fa-solid fa-xmark"></i></button></span>`).join('');
+      $$('[data-grole]', m.body).forEach(x => x.oninput = () => { roles[x.dataset.grole] = x.value; });
       $$('[data-gx]', m.body).forEach(b => b.onclick = () => { members.splice(+b.dataset.gx, 1); drawM(); });
       $('#gCount').textContent = `${members.length + 1}/${gMax} คน`; $('#gLoad').disabled = members.length + 1 >= gMax; };
     drawM();
@@ -3447,7 +3500,7 @@ function submitModal(a, after) {
         pick.forEach(c => members.push({ id: c.value, name: c.dataset.gn, classNo: c.dataset.gc })); $('#gList').innerHTML = ''; drawM(); });
     };
   }
-  const autosave = debounce(() => { if (!$('#dSaved')) return; store.set(key, JSON.stringify(Object.assign(readForm(m.body, F), QZ ? { answers: readQuiz(m.body) } : {}))); $('#dSaved').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกฉบับร่างอัตโนมัติแล้ว ' + new Date().toLocaleTimeString('th-TH'); }, 800);
+  const autosave = debounce(() => { if (!$('#dSaved')) return; store.set(key, JSON.stringify(Object.assign(readForm(m.body, F), QZ ? { answers: readQuiz(m.body) } : {}, ROLES ? { roles } : {}))); $('#dSaved').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกฉบับร่างอัตโนมัติแล้ว ' + new Date().toLocaleTimeString('th-TH'); }, 800);
   const ac = new AbortController();
   m.body.addEventListener('input', autosave, { signal: ac.signal }); m.body.addEventListener('change', autosave, { signal: ac.signal });
   m.el.addEventListener('hide.bs.modal', () => ac.abort(), { once: true });
@@ -3456,13 +3509,13 @@ function submitModal(a, after) {
     if (QZ) { d.answers = readQuiz(m.body); const n = Object.keys(d.answers).length;
       if (!n) return toast('กรุณาตอบแบบทดสอบอย่างน้อย 1 ข้อ', 'warning');
       if (n < QZ.questions.length && !await confirmBox({ title: 'ยังตอบไม่ครบ', html: `ตอบแล้ว ${n} จาก ${QZ.questions.length} ข้อ<br>ข้อที่ไม่ได้ตอบจะได้ 0 คะแนน ต้องการส่งเลยหรือไม่?`, confirmText: 'ส่งเลย' })) return; }
-    else if (!d.text && !(d.files || []).length && !d.driveLink) return toast('กรุณา' + F.map(f => ({ files: 'แนบไฟล์', driveLink: 'แนบลิงก์', text: 'พิมพ์ข้อความ/คำตอบ' }[f.k])).join(' หรือ ') + 'อย่างน้อย 1 อย่าง', 'warning');
+    else if (!NONE && !d.text && !(d.files || []).length && !d.driveLink) return toast('กรุณา' + F.map(f => ({ files: 'แนบไฟล์', driveLink: 'แนบลิงก์', text: 'พิมพ์ข้อความ/คำตอบ' }[f.k])).join(' หรือ ') + 'อย่างน้อย 1 อย่าง', 'warning');
     if (a.isGroup) d.members = members.map(x => x.id);
+    if (ROLES) { const ids = [S.user.id].concat(d.members); d.roles = {}; ids.forEach(id => { const v = String(roles[id] || '').trim(); if (v) d.roles[id] = v; }); }
     if (!await confirmBox({ title: a.sub ? 'ยืนยันการแก้ไขงาน' : 'ยืนยันการส่งงาน', html: `<b>${esc(a.title)}</b>${a.isGroup ? `<br>สมาชิกกลุ่ม ${members.length + 1} คน` : ''}${a.dueAt.replace(' ', 'T') < nowStr() ? '<br><span class="text-danger">เลยกำหนดส่งแล้ว ระบบจะบันทึกว่า "ส่งช้า"</span>' : ''}` })) return;
     const res = await apiMsg('กำลังส่งงาน...', 'submitWork', a.id, d);
-    store.del(key); store.del(tKey); clearInterval(qzTick); m.hide(); toast('ส่งงานเรียบร้อย');
-    if (QZ && res.score !== '') Sw.fire({ icon: 'success', title: 'ตรวจอัตโนมัติแล้ว', html: `ได้ <b class="text-primary fs-4">${fmtN(res.score)}</b> / ${fmtN(a.maxScore)} คะแนน` });
-    else if (QZ) Sw.fire({ icon: 'info', title: 'ส่งแบบทดสอบแล้ว', text: 'มีข้อเขียนที่รอครูตรวจ คะแนนรวมจะแสดงเมื่อครูตรวจเสร็จ' }); (after || (() => go('assignments')))();
+    qzDone = true; store.del(key); store.del(tKey); clearInterval(qzTick); m.hide(); toast('ส่งงานเรียบร้อย');
+    if (QZ) qzResult(res, a, Date.now() - qzT0); (after || (() => go('assignments')))();
   };
   $('#unsub') && ($('#unsub').onclick = async () => {
     if (!await confirmBox({ title: 'ยกเลิกการส่งงาน?', html: `งาน <b>${esc(a.title)}</b> จะถูกลบออก`, danger: true, confirmText: 'ยกเลิกการส่ง' })) return;
@@ -3578,11 +3631,12 @@ const FIELDS = {
     { k: 'grade', label: 'มอบหมายให้ระดับชั้น', type: 'checkdrop', allText: 'ทุกชั้นที่เรียนรายวิชานี้', add: 'grade', addLabel: 'ระดับชั้น', col: 'col-6 col-md-4', opts: grades }, { k: 'room', label: 'มอบหมายให้ห้อง', type: 'checkdrop', allText: 'ทุกห้อง', add: 'room', addLabel: 'ห้อง', col: 'col-6 col-md-4', opts: () => rooms().map(r => [r, 'ห้อง ' + r]), prefix: 'ห้อง ' },
     { k: 'type', label: 'ประเภท', type: 'select', opts: aTypes, addable: true, col: 'col-md-4' }, { k: 'title', label: 'ชื่องาน', req: true, col: 'col-12' },
     { k: 'description', label: 'รายละเอียด / คำสั่ง', type: 'textarea', rows: 5 }, { k: 'attachments', label: 'ไฟล์แนบ', type: 'files', folder: '{type}/ไฟล์จากครู' },
-    { k: 'submitTypes', label: 'นักเรียนส่งงานได้ด้วย ("ทั้งหมด" = ทุกแบบ)', type: 'multi', noAdd: true, opts: [['file', 'แนบไฟล์'], ['link', 'แนบลิงก์ Google Drive'], ['text', 'ข้อความ / คำตอบ']] },
+    { k: 'submitTypes', label: 'นักเรียนส่งงานได้ด้วย ("ทั้งหมด" = ทุกแบบ · "ไม่ต้องแนบ" = กดส่งได้เลย)', type: 'multi', noAdd: true, opts: [['file', 'แนบไฟล์'], ['link', 'แนบลิงก์ Google Drive'], ['text', 'ข้อความ / คำตอบ'], ['none', 'ไม่ต้องแนบ (ไม่มีก็ได้)']] },
     { k: 'quiz', label: 'แบบฝึกหัด / แบบทดสอบ', type: 'quiz', valid: () => document.querySelector('#modal [data-quiz]')?.__validate?.() || '' },
     { k: 'dueAt', label: 'วันและเวลาส่ง', type: 'datetime', req: true, col: 'col-md-6' }, { k: 'maxScore', label: 'คะแนนเต็ม', type: 'number', req: true, def: 10, col: 'col-md-6', valid: v => +v > 0 ? '' : 'ต้องมากกว่า 0' },
     { k: 'group', label: 'งานกลุ่ม — นักเรียนเพิ่มเพื่อนเข้ากลุ่มได้ และสมาชิกได้คะแนนเท่ากัน', type: 'check', col: 'col-md-7', help: 'ประเภทที่มีคำว่า "กลุ่ม" (เช่น งานกลุ่ม) จะเป็นงานกลุ่มอัตโนมัติ' },
-    { k: 'groupMax', label: 'สมาชิกสูงสุดต่อกลุ่ม (รวมตัวแทน)', type: 'number', col: 'col-md-5', attrs: 'min="2" max="50" placeholder="เช่น 5"', help: 'ไม่ครบได้ แต่ห้ามเกิน · เว้นว่าง = ไม่จำกัด (สูงสุด 16)', valid: v => v && !(+v >= 2 && +v <= 50) ? 'ระหว่าง 2–50 คน' : '' }],
+    { k: 'groupMax', label: 'สมาชิกสูงสุดต่อกลุ่ม (รวมตัวแทน)', type: 'number', col: 'col-md-5', attrs: 'min="2" max="50" placeholder="เช่น 5"', help: 'ไม่ครบได้ แต่ห้ามเกิน · เว้นว่าง = ไม่จำกัด (สูงสุด 16)', valid: v => v && !(+v >= 2 && +v <= 50) ? 'ระหว่าง 2–50 คน' : '' },
+    { k: 'groupRoles', label: 'งานกลุ่ม: ให้นักเรียนระบุหน้าที่ของสมาชิกแต่ละคน', type: 'check', col: 'col-md-12', help: 'ตัวแทนกลุ่มพิมพ์หน้าที่ต่อท้ายชื่อเพื่อนได้ (ไม่ตั้งค่าก็ได้)' }],
   Announcements: () => [{ k: 'type', label: 'ประเภท', type: 'select', opts: annTypes, addable: true, addFn: 'ann', col: 'col-md-4' }, { k: 'title', label: 'หัวข้อ', req: true, col: 'col-md-8' },
     { k: 'body', label: 'รายละเอียด', type: 'textarea', rows: 5 }, { k: 'image', label: 'รูปภาพ', type: 'image', w: 1600, h: 1200, folder: 'รูปภาพ/ประกาศ' }, { k: 'attachments', label: 'ไฟล์แนบ', type: 'files', folder: 'ประกาศ' },
     { k: 'courseId', label: 'รายวิชา — ติ๊กเลือกได้หลายวิชา ("ทั้งหมด" = ทุกรายวิชา)', type: 'multi', noAdd: true, opts: () => S.cache.courses.map(c => [c.id, (c.code ? c.code + ' ' : '') + c.name]) },
@@ -4247,7 +4301,7 @@ PAGES.grade = { admin: true, parent: 'aassign', async render(el, p) {
   const isGrp = a.group === 'true' || /กลุ่ม/.test(a.type || '');
   /** การ์ดงานกลุ่ม: 1 การ์ด = 1 กลุ่ม (ตัวแทน + สมาชิก + การส่ง + คะแนน + ความคิดเห็น) */
   const memsOf = r => d.rows.filter(x => x.sub && x.sub.id === r.sub.id && x.user.id !== r.user.id);
-  const memLine = (x, lead) => `<div class="gm-row ${lead ? 'lead' : ''}"><i class="fa-solid ${lead ? 'fa-crown' : 'fa-user'}"></i><span class="gm-name">${esc(x.user.fullName)}</span><span class="gm-meta">${esc(x.user.grade || '')}/${esc(x.user.room || '')} · ${esc(x.user.classNo || '-')}</span></div>`;
+  const memLine = (x, lead) => `<div class="gm-row ${lead ? 'lead' : ''}"><i class="fa-solid ${lead ? 'fa-crown' : 'fa-user'}"></i><span class="gm-name">${esc(x.user.fullName)}${(r0 => r0 ? `<span class="gm-role"><i class="fa-solid fa-briefcase"></i> ${esc(r0)}</span>` : '')(J((x.sub || {}).roles, {})[x.user.id])}</span><span class="gm-meta">${esc(x.user.grade || '')}/${esc(x.user.room || '')} · ${esc(x.user.classNo || '-')}</span></div>`;
   const scoreBox = (s2, ph) => `<div class="score-box"><div class="input-group"><input class="form-control text-center" type="number" min="0" max="${esc(a.maxScore)}" step="0.5" value="${esc(s2.score)}" data-score="${esc(s2.id)}" aria-label="คะแนนที่ได้" placeholder="0"><span class="input-group-text">/ ${esc(a.maxScore)}</span></div>
       <input type="hidden" value="${esc(s2.feedback || '')}" data-fb="${esc(s2.id)}" data-ph="${esc(ph)}"></div>`;
   const fileBtns = r => `<button class="btn btn-sm btn-soft" data-view="${esc(r.user.id)}"><i class="fa-solid fa-eye"></i> ดูงาน</button>${subFiles(r.sub).length ? `<button class="btn btn-sm btn-success" data-dlsub="${esc(r.user.id)}"><i class="fa-solid fa-download"></i> ${subFiles(r.sub).length}</button>` : ''}`;
@@ -4580,6 +4634,10 @@ function rptBuild(spec, show) {
 /* ---------- v6.3 แก้ไขบนหน้าตัวอย่างก่อนพิมพ์ (ใช้ได้ทุกเอกสาร: รายงาน · ข้อสอบ · กระดาษคำตอบที่แนบ) ----------
  * โหมด "แก้ไขข้อความ": คลิกข้อความแล้วพิมพ์แก้ / ทำตัวหนา-เอียง-ขีดเส้นใต้ · โหมด "ย้าย/สลับ": ลากข้อความ เส้น ตาราง ไปวางตำแหน่งใหม่
  * ลากข้อความไปวางบนข้อความอื่น = สลับกัน · การแก้ไขถูกบันทึกในเครื่อง (ผูกกับเอกสารชุดนั้น) และติดไปตอนพิมพ์ด้วย */
+// v7.17 สีตัวอักษร / ไฮไลท์ (ใช้ร่วมกันทุกหน้าตัวอย่าง)
+const PV_COLORS = ['#000000', '#374151', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#db2777'], PV_HL = ['#fef08a', '#bbf7d0', '#bae6fd', '#fbcfe8', '#fed7aa', '#e9d5ff', '#d1d5db'];
+const pvPal = (a, cls = 'pv-fmt', kinds = ['color', 'hl']) => kinds.map(k => { const L = k === 'color' ? PV_COLORS : PV_HL, t = k === 'color' ? 'สีตัวอักษร' : 'ไฮไลท์ข้อความ';
+  return `<div class="dropdown d-inline-block pv-pal-w"><button type="button" class="btn btn-sm btn-soft ${cls} pv-palb" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" title="${t}" aria-label="${t}"><i class="fa-solid ${k === 'color' ? 'fa-font' : 'fa-highlighter'}"></i><span class="pv-palbar" style="background:${k === 'color' ? '#dc2626' : '#fef08a'}"></span></button><div class="dropdown-menu pv-pal p-2"><div class="small text-muted mb-1">${t}</div><div class="pv-sw">${L.map(c => `<button type="button" class="${cls} pv-swb" data-${a}="${k}" data-v="${c}" style="background:${c}" title="${c}" aria-label="${t} ${c}"></button>`).join('')}</div><button type="button" class="btn btn-light w-100 mt-2 ${cls} pv-swx" data-${a}="${k}" data-v="${k === 'color' ? 'inherit' : 'none'}">${k === 'color' ? 'สีเดิม' : 'ไม่ไฮไลท์'}</button></div></div>`; }).join('');
 const PV_ED_JS = `(function(){var E=window.__EDITS||{},MODE='off',INL=/^(B|I|U|STRONG|EM|BR|SPAN|SMALL|SUP|SUB|FONT|MARK)$/,REG='.rpt-run,.rpt-foot,thead,.rpt-head,.run,.foot';
 function pages(){var a=[],o=document.getElementById('out'),f=document.getElementById('after');if(o)a=a.concat([].slice.call(o.children));if(f)a=a.concat([].slice.call(f.children));return a;}
 function svgT(el){return el.namespaceURI==='http://www.w3.org/2000/svg'&&el.tagName.toLowerCase()==='text';}
@@ -4592,8 +4650,8 @@ function pgIdx(el){var P=pages();for(var i=0;i<P.length;i++)if(P[i].contains(el)
 function keyOf(el){var g=regOf(el),pi=pgIdx(el);if(g&&!(O().first&&pi===0)){var L=list(g.r),j=el===g.r?-1:L.indexOf(el);return 'G'+g.c+':'+j;}var P=pages();if(pi<0)return null;var L2=list(P[pi]),j2=L2.indexOf(el);if(j2<0)return null;return O().all&&!(O().first&&pi===0)?'A:'+j2:pi+':'+j2;}
 function inner(el){var c=el.cloneNode(true);[].forEach.call(c.querySelectorAll('.pv-add'),function(x){x.remove();});return c.innerHTML;}
 function pos(el,e){if(svgT(el)){el.setAttribute('transform',e.x||e.y?'translate('+(e.x||0)+' '+(e.y||0)+')':'');}else{el.style.transform=e.x||e.y?'translate('+(e.x||0)+'px,'+(e.y||0)+'px)':'';if(e.x||e.y){if(getComputedStyle(el).position==='static')el.style.position='relative';el.style.zIndex=3;}}}
-function sty(el,s){if(!s)return;if(svgT(el)){if(s.ff)el.setAttribute('font-family',s.ff);if(s.fs)el.setAttribute('font-size',parseFloat(s.fs)*0.3528);if(s.ta)el.setAttribute('text-anchor',{left:'start',center:'middle',right:'end'}[s.ta]||'start');if(s.fw)el.setAttribute('font-weight',s.fw);if(s.fst)el.setAttribute('font-style',s.fst);return;}
-  if(s.ff)el.style.fontFamily=s.ff;if(s.fs)el.style.fontSize=s.fs;if(s.fw)el.style.fontWeight=s.fw;if(s.fst)el.style.fontStyle=s.fst;if(s.td)el.style.textDecoration=s.td;if(s.ta){el.style.textAlign=s.ta;if(getComputedStyle(el).display==='inline')el.style.display='block';}}
+function sty(el,s){if(!s)return;if(svgT(el)){if(s.ff)el.setAttribute('font-family',s.ff);if(s.fs)el.setAttribute('font-size',parseFloat(s.fs)*0.3528);if(s.ta)el.setAttribute('text-anchor',{left:'start',center:'middle',right:'end'}[s.ta]||'start');if(s.fw)el.setAttribute('font-weight',s.fw);if(s.fst)el.setAttribute('font-style',s.fst);if(s.c)el.setAttribute('fill',s.c==='inherit'?'#000':s.c);return;}
+  if(s.ff)el.style.fontFamily=s.ff;if(s.fs)el.style.fontSize=s.fs;if(s.fw)el.style.fontWeight=s.fw;if(s.fst)el.style.fontStyle=s.fst;if(s.td)el.style.textDecoration=s.td;if(s.c)el.style.color=s.c==='inherit'?'':s.c;if(s.bg)el.style.backgroundColor=s.bg==='none'?'':s.bg;if(s.ta){el.style.textAlign=s.ta;if(getComputedStyle(el).display==='inline')el.style.display='block';}}
 function addBlk(el,html){var cell=/^(TD|TH|LI)$/.test(el.tagName),b=(cell?el:el.parentNode).querySelector?null:null;var x=el.__add;if(!x){x=document.createElement('div');x.className='pv-add';if(cell)el.appendChild(x);else el.parentNode.insertBefore(x,el.nextSibling);el.__add=x;x.__own=el;}x.innerHTML=html;if(MODE==='text')x.setAttribute('contenteditable','true');return x;}
 var SVGN='http://www.w3.org/2000/svg';
 function isMedia(t){var n=t.tagName.toLowerCase();return n==='img'||n==='svg'||n==='canvas';}
@@ -4655,6 +4713,8 @@ window.__pvFmt=function(c,v){if(MODE!=='text'||!sel)return;var el=sel,sv=svgT(el
   if(c==='bold'||c==='italic'||c==='underline'){if(!sv&&selRange()){document.execCommand(c,false,null);if(isAdd(el)){rec(el.__own,{ins:el.innerHTML});}else rec(el,{h:inner(el)});return;}
     var s={};if(c==='bold')s.fw=(sv?+el.getAttribute('font-weight')>=700:+cs.fontWeight>=600)?'400':'700';if(c==='italic')s.fst=(sv?el.getAttribute('font-style')==='italic':cs.fontStyle==='italic')?'normal':'italic';if(c==='underline'&&!sv)s.td=/underline/.test(cs.textDecorationLine)?'none':'underline';
     sty(el,s);if(isAdd(el)){el.style.cssText+='';rec(el.__own,{ins:el.outerHTML.replace(/^<div[^>]*>|<\\/div>$/g,'')});return;}rec(el,{s:s});return;}
+  if(c==='color'||c==='hl'){var k2=c==='color'?'c':'bg',rs=v==='inherit'||v==='none';if(!sv&&!rs&&selRange()){try{document.execCommand('styleWithCSS',false,true);}catch(x){}document.execCommand(c==='color'?'foreColor':'hiliteColor',false,v);if(isAdd(el)){rec(el.__own,{ins:el.innerHTML});}else rec(el,{h:inner(el)});return;}
+    if(sv&&c==='hl')return;var s3={};s3[k2]=v;sty(el,s3);if(isAdd(el)){rec(el.__own,{ins:el.outerHTML.replace(/^<div[^>]*>|<\/div>$/g,'')});return;}rec(el,{s:s3});if(window.__pvSel)window.__pvSel(info(sel));return;}
   if(c==='ff'){sty(el,{ff:v});if(!isAdd(el))rec(el,{s:{ff:v}});}
   if(c==='fs'){sty(el,{fs:v+'pt'});if(!isAdd(el))rec(el,{s:{fs:v+'pt'}});}
   if(c==='ta'){sty(el,{ta:v});if(!isAdd(el))rec(el,{s:{ta:v}});}
@@ -4670,7 +4730,7 @@ if(k==='all'&&!v){Object.keys(E).forEach(function(key){if(key.slice(0,2)!=='A:')
 if(k==='first'&&v&&P[0]){list(P[0]).forEach(function(el,i){var pk='0:'+i;if(E[pk])return;var g=regOf(el);if(g){var gk='G'+g.c+':'+(el===g.r?-1:list(g.r).indexOf(el));if(E[gk])E[pk]=cp(E[gk]);}if(!E[pk]&&E['A:'+i])E[pk]=cp(E['A:'+i]);});}
 o[k]=v;E.__o=o;save();};
 window.__afterGo=function(){apply();if(MODE!=='off')set(MODE);};
-var st=document.createElement('style');st.textContent='.pv-on .pv-u{outline:1px dashed rgba(37,99,235,.35);outline-offset:1px}.pv-tx .pv-u:hover,.pv-tx .pv-u:focus{outline:2px solid #2563eb;background:rgba(59,130,246,.06)}.pv-mv .pv-u,.pv-mv table{cursor:move}.pv-mv table:hover{outline:2px dashed #f59e0b}.pv-drag{opacity:.75;outline:2px solid #f59e0b!important}.pv-sel{outline:2px solid #2563eb!important;background:rgba(59,130,246,.08)}.pv-add{min-height:1em}#pvBox{position:fixed;z-index:99;border:1.5px solid #2563eb;pointer-events:none;display:none;box-sizing:border-box}#pvBox>*{pointer-events:auto;position:absolute;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}#pvBox b{left:-13px;top:-13px;width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/20px sans-serif;text-align:center;cursor:move}#pvBox i[data-h=e]{right:-6px;top:50%;width:11px;height:22px;margin-top:-11px;border-radius:6px;cursor:ew-resize}#pvBox i[data-h=s]{bottom:-6px;left:50%;width:22px;height:11px;margin-left:-11px;border-radius:6px;cursor:ns-resize}#pvBox i[data-h=se]{right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;cursor:nwse-resize}#pvBox.nosz i{display:none}@media print{.pv-u,.pv-sel{outline:none!important;background:none!important}#pvBox{display:none!important}}';document.head.appendChild(st);
+var st=document.createElement('style');st.textContent='.pv-on .pv-u{outline:0}.pv-on th.pv-sel,.pv-on th.pv-sel *,.pv-tx th.pv-u:focus,.pv-tx th.pv-u:hover{background:#fff;color:#000}.pv-tx .pv-u:hover,.pv-tx .pv-u:focus{outline:2px solid #2563eb;background:rgba(59,130,246,.06)}.pv-mv .pv-u,.pv-mv table{cursor:move}.pv-mv table:hover{outline:2px dashed #f59e0b}.pv-drag{opacity:.75;outline:2px solid #f59e0b!important}.pv-sel{outline:2px solid #2563eb!important;background:rgba(59,130,246,.08)}.pv-add{min-height:1em}#pvBox{position:fixed;z-index:99;border:1.5px solid #2563eb;pointer-events:none;display:none;box-sizing:border-box}#pvBox>*{pointer-events:auto;position:absolute;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}#pvBox b{left:-13px;top:-13px;width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/20px sans-serif;text-align:center;cursor:move}#pvBox i[data-h=e]{right:-6px;top:50%;width:11px;height:22px;margin-top:-11px;border-radius:6px;cursor:ew-resize}#pvBox i[data-h=s]{bottom:-6px;left:50%;width:22px;height:11px;margin-left:-11px;border-radius:6px;cursor:ns-resize}#pvBox i[data-h=se]{right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;cursor:nwse-resize}#pvBox.nosz i{display:none}@media print{.pv-u,.pv-sel{outline:none!important;background:none!important}#pvBox{display:none!important}}';document.head.appendChild(st);
 document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('click',click);document.addEventListener('dblclick',dbl);document.addEventListener('input',input);document.addEventListener('paste',paste);})();`;
 /** v6.5 เมนู "บันทึก" (PDF / Word / Google Doc) แยกจาก "พิมพ์" */
 const pvSaveMenu = id => `<button type="button" class="btn btn-success pv-keep" data-pvkeep title="บันทึกการแก้ไขทั้งหมดบนหน้านี้ (ข้อความ รูปแบบ การจัดหน้า การตั้งค่า) — เปิดครั้งต่อไปแสดงฉบับล่าสุด พิมพ์ได้ตรงกัน"><i class="fa-solid fa-floppy-disk"></i><span class="bt"> บันทึกการแก้ไข</span></button><div class="btn-group dropup"><button class="btn btn-soft dropdown-toggle" data-bs-toggle="dropdown" id="${id}" aria-expanded="false" title="บันทึกเป็นไฟล์"><i class="fa-solid fa-folder-open"></i><span class="bt"> บันทึกไฟล์</span></button><ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-pvx="pdf"><i class="fa-solid fa-file-pdf text-danger me-2"></i>PDF</button></li><li><button class="dropdown-item" data-pvx="docx-img"><i class="fa-solid fa-file-word text-primary me-2"></i>Word (.docx) — เหมือนต้นฉบับ 100%</button></li><li><button class="dropdown-item" data-pvx="docx"><i class="fa-solid fa-file-pen text-primary me-2"></i>Word (.docx) — แก้ไขข้อความได้</button></li><li><button class="dropdown-item" data-pvx="gdoc"><i class="fa-brands fa-google-drive text-success me-2"></i>Google Doc</button></li></ul></div>`;
@@ -4980,7 +5040,7 @@ function pvEditBind(f, key, toolsEl, xo = {}) {
   const B = (a, ic, t, cls = 'pv-fmt') => `<button type="button" class="btn btn-sm btn-soft ${cls}" ${a} title="${t}" aria-label="${t}"><i class="fa-solid ${ic}"></i></button>`;
   toolsEl.insertAdjacentHTML('afterbegin', `<div class="pv-ed" role="group" aria-label="แก้ไขบนหน้า"><div class="btn-group"><button type="button" class="btn btn-sm btn-soft" data-pve="text" title="แก้ไขบนหน้า: คลิกข้อความเพื่อพิมพ์แก้/จัดรูปแบบ" aria-label="แก้ไขข้อความ"><i class="fa-solid fa-i-cursor"></i><span class="bt"> แก้ไข</span></button><button type="button" class="btn btn-sm btn-soft" data-pve="move" title="ย้าย/สลับ ข้อความ เส้น ตาราง (ลากวาง · วางทับข้อความอื่น = สลับ)" aria-label="ย้ายหรือสลับ"><i class="fa-solid fa-up-down-left-right"></i></button>${B('data-pvu="undo"', 'fa-rotate-left', 'เลิกทำ (Ctrl+Z)', 'pv-und')}${B('data-pvu="redo"', 'fa-rotate-right', 'ทำซ้ำ (Ctrl+Y)', 'pv-und')}${B('data-pvr', 'fa-eraser', 'ล้างการแก้ไขบนหน้าทั้งหมด', 'pv-rst')}</div>
     <div class="pv-bar"><select class="form-select form-select-sm pv-fmt" data-pvs="ff" aria-label="แบบอักษร" title="แบบอักษร"><option value="">แบบอักษร</option>${DOC_FONTS.map(x => `<option value="${esc(x[0])}">${esc(x[1] || x[0])}</option>`).join('')}</select><select class="form-select form-select-sm pv-fmt" data-pvs="fs" aria-label="ขนาด" title="ขนาดตัวอักษร (pt)"><option value="">ขนาด</option>${[8, 9, 10, 10.5, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28].map(n => `<option value="${n}">${n}</option>`).join('')}</select>
-      ${B('data-pvf="bold"', 'fa-bold', 'ตัวหนา')}${B('data-pvf="italic"', 'fa-italic', 'ตัวเอียง')}${B('data-pvf="underline"', 'fa-underline', 'ขีดเส้นใต้')}${B('data-pvf="ta" data-v="left"', 'fa-align-left', 'ชิดซ้าย')}${B('data-pvf="ta" data-v="center"', 'fa-align-center', 'กึ่งกลาง')}${B('data-pvf="ta" data-v="right"', 'fa-align-right', 'ชิดขวา')}${B('data-pvf="copy"', 'fa-copy', 'คัดลอกข้อความ/รูปที่เลือก')}${B('data-pvf="paste"', 'fa-paste', 'วางต่อจากข้อความที่เลือก (หน้าเดียวกัน)')}${B('data-pvf="add"', 'fa-plus', 'เพิ่มข้อความ (ต่อจากข้อความที่เลือก)')}${B('data-pvf="del"', 'fa-trash', 'ลบข้อความที่เลือก (ส่วนที่ตามมาจะเลื่อนขึ้น)')}
+      ${B('data-pvf="bold"', 'fa-bold', 'ตัวหนา')}${B('data-pvf="italic"', 'fa-italic', 'ตัวเอียง')}${B('data-pvf="underline"', 'fa-underline', 'ขีดเส้นใต้')}${pvPal('pvf')}${B('data-pvf="ta" data-v="left"', 'fa-align-left', 'ชิดซ้าย')}${B('data-pvf="ta" data-v="center"', 'fa-align-center', 'กึ่งกลาง')}${B('data-pvf="ta" data-v="right"', 'fa-align-right', 'ชิดขวา')}${B('data-pvf="copy"', 'fa-copy', 'คัดลอกข้อความ/รูปที่เลือก')}${B('data-pvf="paste"', 'fa-paste', 'วางต่อจากข้อความที่เลือก (หน้าเดียวกัน)')}${B('data-pvf="add"', 'fa-plus', 'เพิ่มข้อความ (ต่อจากข้อความที่เลือก)')}${B('data-pvf="del"', 'fa-trash', 'ลบข้อความที่เลือก (ส่วนที่ตามมาจะเลื่อนขึ้น)')}
       <label class="pv-opt" title="แก้ไขจุดใด = แก้จุดเดียวกันในทุกหน้า"><input type="checkbox" data-pvo="all"> เหมือนกันทุกหน้า</label><label class="pv-opt" title="หัวกระดาษ/เลขหน้า/ท้ายกระดาษ หรือข้อความในหน้าแรก แก้แยกจากหน้าอื่น"><input type="checkbox" data-pvo="first"> หน้าแรกแตกต่าง</label></div></div>`);
   // v7.10 ซูมหน้าเอกสาร: ย่อ / พอดีหน้า / ขยาย
   toolsEl.insertAdjacentHTML('afterbegin', `<div class="btn-group pv-zoom" role="group" aria-label="ซูม"><button type="button" class="btn btn-sm btn-soft" data-pvz="-" title="ย่อ" aria-label="ย่อ"><i class="fa-solid fa-magnifying-glass-minus"></i></button><button type="button" class="btn btn-sm btn-soft pv-zl" data-pvz="0" title="พอดีหน้า (แสดงทั้งหน้า)">พอดี</button><button type="button" class="btn btn-sm btn-soft" data-pvz="+" title="ขยาย" aria-label="ขยาย"><i class="fa-solid fa-magnifying-glass-plus"></i></button></div>`);
@@ -5533,8 +5593,18 @@ const QZ_SYM = [['คณิตศาสตร์', ['+', '−', '×', '÷', '±'
   ['กรีก', ['α', 'β', 'γ', 'δ', 'Δ', 'ε', 'θ', 'λ', 'μ', 'ρ', 'σ', 'Σ', 'τ', 'φ', 'ω', 'Ω']],
   ['วิทยาศาสตร์', ['→', '←', '⇌', '↑', '↓', '⇒', '⇔', '·', 'Å', 'ℓ', '℃', '℉', 'Ω', 'µ', '•']]];
 let QZ_FOCUS = null;
-document.addEventListener('focusin', e => { if (e.target.closest('.qz-builder') && e.target.matches('textarea, input[data-opt], input[data-k=q], input[data-k=answer]:not([type=radio]):not([type=checkbox]), input[data-pl], input[data-pr]')) QZ_FOCUS = e.target; });
-document.addEventListener('mousedown', e => { if (e.target.closest('[data-sym],[data-qfmt]')) e.preventDefault(); });
+document.addEventListener('focusin', e => { if (e.target.closest('.qz-builder') && e.target.matches('.qz-rich, textarea, input[data-opt], input[data-k=q], input[data-k=answer]:not([type=radio]):not([type=checkbox]), input[data-pl], input[data-pr]')) QZ_FOCUS = e.target; });
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-sym],[data-qfmt],.qz-tb button')) e.preventDefault(); });
+/* v7.17 โจทย์แบบ WYSIWYG: แสดงตัวหนา/เอียง/ขีดเส้นใต้ทันที — เก็บข้อมูลเป็นเครื่องหมายเดิม (** _ __) เพื่อให้ใช้กับข้อมูลเก่าได้ */
+const qzMd2H = s => esc(s || '').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/__([^_\n]+)__/g, '<u>$1</u>').replace(/(^|[^\w/])_([^_\n]+)_(?=[^\w]|$)/g, '$1<i>$2</i>').replace(/\n/g, '<br>');
+const qzH2Md = n => { let o = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) { o += c.nodeValue; return; } if (c.nodeType !== 1) return; const t = c.tagName, w = qzH2Md(c), st = c.style || {}, wrap = m => w.trim() ? m + w + m : w;
+  if (t === 'BR') o += '\n'; else if (t === 'DIV' || t === 'P') o += (o && !o.endsWith('\n') ? '\n' : '') + w;
+  else if (t === 'B' || t === 'STRONG' || +st.fontWeight >= 600 || st.fontWeight === 'bold') o += wrap('**'); else if (t === 'I' || t === 'EM' || st.fontStyle === 'italic') o += wrap('_'); else if (t === 'U' || /underline/.test(st.textDecoration || '')) o += wrap('__'); else o += w; }); return o.replace(/\u00a0/g, ' '); };
+const qzTbHtml = () => `<div class="qz-tb" role="toolbar" aria-label="จัดรูปแบบโจทย์"><button type="button" data-qfmt="bold" title="ตัวหนา" aria-label="ตัวหนา"><b>B</b></button><button type="button" data-qfmt="italic" title="ตัวเอียง" aria-label="ตัวเอียง"><i>I</i></button><button type="button" data-qfmt="underline" title="ขีดเส้นใต้" aria-label="ขีดเส้นใต้"><u>U</u></button><span class="qz-tbs"></span>
+  <div class="dropdown d-inline-block"><button type="button" class="qz-tbsym" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="แทรกสัญลักษณ์ (ในโจทย์หรือตัวเลือกที่คลิกไว้)"><i class="fa-solid fa-square-root-variable"></i> สัญลักษณ์ <i class="fa-solid fa-caret-down small"></i></button>
+  <div class="dropdown-menu qz-symm p-2">${QZ_SYM.map(g => `<div class="qz-symh">${esc(g[0])}</div><div class="qz-symr">${g[1].map(c => `<button type="button" data-sym="${esc(c)}" title="แทรก ${esc(c)}">${esc(c)}</button>`).join('')}</div>`).join('')}</div></div></div>`;
+const qzImgW = w => +w > 0 && +w < 100 ? ` style="width:${+w}%"` : '';
+const qzIwHtml = (w, attr) => `<label class="qz-iw" title="ปรับขนาดรูป"><i class="fa-solid fa-up-right-and-down-left-from-center"></i><input type="range" min="15" max="100" step="5" ${attr} value="${+w || 100}" aria-label="ขนาดรูป"><span>${+w || 100}%</span></label>`;
 /** v7.16 แสดงโจทย์ที่มีตัวหนา/เอียง/ขีดเส้นใต้ */
 const qzFmt = s => linkify(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/__([^_\n]+)__/g, '<u>$1</u>').replace(/(^|[^\w/])_([^_\n]+)_(?=[^\w]|$)/g, '$1<i>$2</i>');
 const qzTotal = Q => Math.round((Q.questions || []).reduce((t, q) => t + (Number(q.points) || 0), 0) * 100) / 100;
@@ -5542,12 +5612,12 @@ const newQ = type => ({ id: 'q' + Math.random().toString(36).slice(2, 8), type, 
 /* v5.8 สื่อประกอบตัวเลือก (รูป / ไฟล์ เช่น PDF / ลิงก์) */
 const omHas = (q, j) => { const m = (q.om || [])[j]; return !!(m && (m.img || m.file || m.link)); };
 const omEditHtml = (q, j) => { const m = (q.om || [])[j] || {}; if (!m.img && !m.file && m.link === undefined) return '';
-  return `<div class="qz-om-edit">${m.img ? `<span class="qz-om-img"><img src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy"><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="odel" data-what="img" data-j="${j}" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></span>` : ''}
+  return `<div class="qz-om-edit">${m.img ? `<span class="qz-om-img"><img src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy"${+m.imgW ? ` style="width:${+m.imgW * 2.6}px;max-width:100%;max-height:none"` : ''}><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="odel" data-what="img" data-j="${j}" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></span>${qzIwHtml(m.imgW, `data-oimgw="${j}"`)}` : ''}
     ${m.file ? `<span class="chip info"><i class="fa-solid ${fileIcon(m.file.name)}"></i> ${esc(m.file.name)} <button type="button" class="btn-close btn-close-sm" data-qa="odel" data-what="file" data-j="${j}" aria-label="ลบไฟล์"></button></span>` : ''}
     ${m.link !== undefined ? `<div class="input-group input-group-sm flex-fill" style="min-width:220px"><span class="input-group-text"><i class="fa-solid fa-link"></i></span><input class="form-control" data-olink="${j}" value="${esc(m.link || '')}" placeholder="https://... (ลิงก์ของตัวเลือกนี้)"><button type="button" class="btn btn-soft text-danger" data-qa="odel" data-what="link" data-j="${j}" aria-label="ลบลิงก์"><i class="fa-solid fa-xmark"></i></button></div>` : ''}</div>`; };
 /** แสดงสื่อของตัวเลือก (หน้าทำแบบทดสอบ / เล่นสด / สรุปผล) */
 const omShowHtml = (q, j, live) => { const m = (q.om || [])[j]; if (!m) return '';
-  return (m.img ? `<img class="qz-om-pic" src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy" ${live ? '' : 'data-zoom'}>` : '')
+  return (m.img ? `<img class="qz-om-pic" src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy" ${live ? '' : 'data-zoom'}${+m.imgW ? ` style="width:${+m.imgW * 2.6}px;max-width:100%;max-height:none"` : ''}>` : '')
     + (m.file || m.link ? `<span class="qz-om-links">${m.file ? `<a class="chip info" href="${safeUrl(m.file.url)}" target="_blank" rel="noopener" data-omstop><i class="fa-solid ${fileIcon(m.file.name)}"></i> ${esc(m.file.name)}</a>` : ''}${m.link ? `<a class="chip info" href="${safeUrl(m.link)}" target="_blank" rel="noopener" data-omstop><i class="fa-solid fa-link"></i> เปิดลิงก์</a>` : ''}</span>` : ''); };
 function quizBuilder(box, hid, root, opts = {}) {
   let Q = J(hid.value, null) || { style: 'th', labels: '', questions: [] };
@@ -5567,8 +5637,8 @@ function quizBuilder(box, hid, root, opts = {}) {
       ${opts.live ? `<div class="input-group" style="width:170px" title="เวลาตอบข้อนี้ (เว้นว่าง = ค่าเริ่มต้น)"><span class="input-group-text"><i class="fa-solid fa-stopwatch"></i></span><input class="form-control text-center" type="number" min="5" max="600" data-k="time" value="${esc(q.time || '')}" placeholder="ค่าเริ่มต้น" aria-label="เวลาข้อนี้ (วินาที)"><span class="input-group-text">วิ</span></div>` : ''}
       <div class="ms-auto d-flex gap-1"><button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="up" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="down" ${i < Q.questions.length - 1 ? '' : 'disabled'} aria-label="เลื่อนลง"><i class="fa-solid fa-arrow-down"></i></button>
       <button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="dup" aria-label="ทำสำเนา"><i class="fa-solid fa-clone"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-qa="del" aria-label="ลบข้อ"><i class="fa-solid fa-trash"></i></button></div></div>
-      <textarea class="form-control mb-2" rows="2" data-k="q" placeholder="พิมพ์คำถาม / โจทย์">${esc(q.q)}</textarea>
-      <div class="qz-media mb-2">${q.image ? `<div class="qz-img"><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy"><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="delimg" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
+      <div class="qz-qbox mb-2">${qzTbHtml()}<div class="form-control qz-rich" contenteditable="true" role="textbox" aria-multiline="true" data-k="q" data-ph="พิมพ์คำถาม / โจทย์" aria-label="คำถามข้อ ${i + 1}">${qzMd2H(q.q)}</div></div>
+      <div class="qz-media mb-2">${q.image ? `<div class="qz-img"${qzImgW(q.imgW)}><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy"><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="delimg" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></div>${qzIwHtml(q.imgW, 'data-k="imgW"')}` : ''}
         ${q.link !== undefined ? `<div class="input-group input-group-sm mb-1"><span class="input-group-text"><i class="fa-solid fa-link"></i></span><input class="form-control" data-k="link" value="${esc(q.link || '')}" placeholder="https://... (ลิงก์ประกอบคำถาม)"><button type="button" class="btn btn-soft text-danger" data-qa="dellink" aria-label="ลบลิงก์"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
         ${(q.files || []).map((f, j) => `<div class="file-row m-0 mb-1 py-1"><i class="fa-solid ${fileIcon(f.name)} text-primary"></i><span class="flex-fill text-truncate small">${esc(f.name)}</span><button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-qa="delfile" data-j="${j}" aria-label="ลบไฟล์"><i class="fa-solid fa-xmark"></i></button></div>`).join('')}
         <div class="d-flex flex-wrap gap-1"><button type="button" class="btn btn-sm btn-soft" data-qa="img"><i class="fa-solid fa-image text-success"></i> ${q.image ? 'เปลี่ยนรูป' : 'แทรกรูป'}</button>${q.link === undefined ? '<button type="button" class="btn btn-sm btn-soft" data-qa="link"><i class="fa-solid fa-link text-primary"></i> แทรกลิงก์</button>' : ''}<button type="button" class="btn btn-sm btn-soft" data-qa="file" ${(q.files || []).length >= 5 ? 'disabled' : ''}><i class="fa-solid fa-paperclip text-warning"></i> แนบไฟล์</button></div></div>`;
@@ -5592,7 +5662,6 @@ function quizBuilder(box, hid, root, opts = {}) {
       ${on ? `<div class="card-x" style="background:var(--surface-2)"><div class="d-flex flex-wrap gap-2 align-items-center mb-3"><label class="small fw-bold" for="qzStyle">รูปแบบตัวเลือก</label>
         <select class="form-select w-auto" id="qzStyle">${opt([['th', 'ก ข ค ง'], ['en', 'A B C D'], ['num', '1 2 3 4'], ['custom', 'กำหนดเอง']], Q.style)}</select>
         ${Q.style === 'custom' ? `<input class="form-control w-auto" id="qzLabels" value="${esc(Q.labels || '')}" placeholder="เช่น ๑,๒,๓,๔">` : ''}<label class="small fw-bold ms-md-2" for="qzTime"><i class="fa-solid fa-stopwatch"></i> เวลาทำ</label><div class="input-group" style="width:150px"><input class="form-control text-center" type="number" min="0" max="600" id="qzTime" value="${esc(Q.timeLimit || '')}" placeholder="ไม่จำกัด"><span class="input-group-text">นาที</span></div><span class="qz-sum ms-auto small"></span></div>
-        <div class="qz-sym" role="toolbar" aria-label="จัดรูปแบบ / แทรกสัญลักษณ์"><span class="qz-symg" title="จัดรูปแบบข้อความที่เลือก"><button type="button" data-qfmt="b" title="ตัวหนา"><b>B</b></button><button type="button" data-qfmt="i" title="ตัวเอียง"><i>I</i></button><button type="button" data-qfmt="u" title="ขีดเส้นใต้"><u>U</u></button></span><span class="small fw-bold text-muted me-1"><i class="fa-solid fa-square-root-variable"></i> สัญลักษณ์</span>${QZ_SYM.map(g => `<span class="qz-symg" title="${esc(g[0])}">${g[1].map(c => `<button type="button" data-sym="${esc(c)}" title="แทรก ${esc(c)}">${esc(c)}</button>`).join('')}</span>`).join('')}</div>
         <div id="qzList">${Q.questions.map(qHtml).join('') || '<div class="text-muted small mb-2">ยังไม่มีข้อ — กดปุ่มด้านล่างเพื่อเพิ่ม</div>'}</div>
         <div class="d-flex flex-wrap gap-2">${QZ_TYPES.map(t => `<button type="button" class="btn btn-sm btn-primary" data-add="${t[0]}"><i class="fa-solid fa-plus"></i> ${t[1]}</button>`).join('')}</div>
         <div class="form-text mt-2">คะแนนเต็มของงาน = ผลรวมคะแนนทุกข้อ (คำนวณให้อัตโนมัติ) · เฉลยไม่ถูกส่งไปยังเครื่องนักเรียน</div></div>` : ''}`;
@@ -5616,7 +5685,10 @@ function quizBuilder(box, hid, root, opts = {}) {
     if (t.id === 'qzTime') { const v = Math.round(+t.value || 0); if (v > 0) Q.timeLimit = Math.min(600, v); else delete Q.timeLimit; save(); return; }
     const card = t.closest('[data-qi]'); if (!card) return;
     const q = Q.questions[+card.dataset.qi];
-    if (t.dataset.k === 'q') q.q = t.value;
+    if (t.dataset.k === 'q') q.q = t.isContentEditable ? qzH2Md(t).replace(/\n+$/, '') : t.value;
+    else if (t.dataset.k === 'imgW' || t.dataset.oimgw !== undefined) { const w = +t.value; t.nextElementSibling.textContent = w + '%'; /* v7.17 ปรับขนาดรูป */
+      if (t.dataset.k === 'imgW') { if (w >= 100) delete q.imgW; else q.imgW = w; const im = $('.qz-img', card); if (im) im.style.width = w < 100 ? w + '%' : ''; }
+      else { const j = +t.dataset.oimgw; q.om = q.om || []; const o = q.om[j] = q.om[j] || {}; if (w >= 100) delete o.imgW; else o.imgW = w; const im = t.closest('.qz-om-edit')?.querySelector('.qz-om-img img'); if (im) Object.assign(im.style, w < 100 ? { width: w * 2.6 + 'px', maxWidth: '100%', maxHeight: 'none' } : { width: '', maxWidth: '', maxHeight: '' }); } }
     else if (t.dataset.k === 'points') q.points = Number(t.value) || 0;
     else if (t.dataset.k === 'link') q.link = t.value.trim();
     else if (t.dataset.olink !== undefined) { q.om = q.om || []; q.om[+t.dataset.olink] = Object.assign({}, q.om[+t.dataset.olink], { link: t.value.trim() }); }
@@ -5627,10 +5699,17 @@ function quizBuilder(box, hid, root, opts = {}) {
     else if (t.dataset.pr !== undefined) q.pairs[+t.dataset.pr].r = t.value;
     save();
   });
+  const qzTbState = card => { if (!card) return; ['bold', 'italic', 'underline'].forEach(c => { const b = card.querySelector(`[data-qfmt=${c}]`); if (b) b.classList.toggle('on', (() => { try { return document.queryCommandState(c); } catch (x) { return false; } })()); }); };
+  box.addEventListener('paste', e => { const ed = e.target.closest && e.target.closest('.qz-rich'); if (!ed) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+  box.addEventListener('keyup', e => { if (e.target.closest && e.target.closest('.qz-rich')) qzTbState(e.target.closest('[data-qi]')); });
+  box.addEventListener('mouseup', e => { if (e.target.closest && e.target.closest('.qz-rich')) qzTbState(e.target.closest('[data-qi]')); });
+  box.addEventListener('keydown', e => { const ed = e.target.closest && e.target.closest('.qz-rich'); if (!ed || !(e.ctrlKey || e.metaKey)) return; const c = { b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()]; if (!c) return; e.preventDefault(); document.execCommand(c, false, null); ed.dispatchEvent(new Event('input', { bubbles: true })); qzTbState(ed.closest('[data-qi]')); });
   box.addEventListener('click', e => {
-    const qf = e.target.closest('[data-qfmt]'); if (qf) { const el = QZ_FOCUS && box.contains(QZ_FOCUS) ? QZ_FOCUS : null; if (!el) return toast('เลือกข้อความในช่องโจทย์/ตัวเลือกก่อน แล้วจึงกดปุ่ม', 'info'); /* v7.16 ตัวหนา/เอียง/ขีดเส้นใต้ ด้วยเครื่องหมาย **ข้อความ** _ข้อความ_ __ข้อความ__ */
-      const mk = { b: '**', i: '_', u: '__' }[qf.dataset.qfmt], st = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? st, mid = el.value.slice(st, en) || 'ข้อความ'; el.value = el.value.slice(0, st) + mk + mid + mk + el.value.slice(en); el.focus(); el.setSelectionRange(st + mk.length, st + mk.length + mid.length); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
-    const sy = e.target.closest('[data-sym]'); if (sy) { const el = QZ_FOCUS && box.contains(QZ_FOCUS) ? QZ_FOCUS : null; if (!el) return toast('คลิกช่องข้อความที่ต้องการก่อน แล้วจึงกดสัญลักษณ์', 'info');
+    const qf = e.target.closest('[data-qfmt]'); if (qf) { const card = qf.closest('[data-qi]'), ed = card && $('.qz-rich', card); if (!ed) return; /* v7.17 แถบเครื่องมือในโจทย์แต่ละข้อ: เห็นผลทันที */
+      if (document.activeElement !== ed) { ed.focus(); const sl = getSelection(); if (!sl.rangeCount || !ed.contains(sl.anchorNode)) { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sl.removeAllRanges(); sl.addRange(r); } }
+      try { document.execCommand('styleWithCSS', false, false); } catch (x) {} document.execCommand(qf.dataset.qfmt, false, null); ed.dispatchEvent(new Event('input', { bubbles: true })); qzTbState(card); return; }
+    const sy = e.target.closest('[data-sym]'); if (sy) { const card = sy.closest('[data-qi]'); let el = QZ_FOCUS && card && card.contains(QZ_FOCUS) ? QZ_FOCUS : card && $('.qz-rich', card); if (!el) return;
+      if (el.isContentEditable) { if (document.activeElement !== el) { el.focus(); const sl = getSelection(); if (!sl.rangeCount || !el.contains(sl.anchorNode)) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sl.removeAllRanges(); sl.addRange(r); } } document.execCommand('insertText', false, sy.dataset.sym); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
       const st = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? st; el.value = el.value.slice(0, st) + sy.dataset.sym + el.value.slice(en); el.focus(); el.setSelectionRange(st + sy.dataset.sym.length, st + sy.dataset.sym.length); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
     const a = e.target.closest('[data-add]'); if (a) { Q.questions.push(newQ(a.dataset.add)); draw(); $$('.qz-card', box).pop()?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-qa]'); if (!b) return;
@@ -5684,7 +5763,7 @@ function quizBuilder(box, hid, root, opts = {}) {
   draw();
 }
 /** สื่อประกอบคำถาม: รูป (แตะเพื่อขยาย) ลิงก์ และไฟล์แนบ */
-const qzMediaHtml = q => (q.image ? `<div class="qz-img view mb-2"><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy" data-zoom role="button" tabindex="0"></div>` : '')
+const qzMediaHtml = q => (q.image ? `<div class="qz-img view mb-2"${qzImgW(q.imgW)}><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy" data-zoom role="button" tabindex="0"></div>` : '')
   + (q.link ? `<a class="btn btn-sm btn-soft mb-2 me-1" href="${safeUrl(q.link)}" target="_blank" rel="noopener"><i class="fa-solid fa-link"></i> เปิดลิงก์ประกอบ</a>` : '')
   + (q.files && q.files.length ? `<div class="mb-2">${thumbsHtml(q.files)}</div>` : '');
 document.addEventListener('click', e => { const z = e.target.closest('img[data-zoom]'); if (z) viewer([{ name: 'รูปประกอบคำถาม', url: z.src, mime: 'image/jpeg' }], 0); });
@@ -5778,8 +5857,10 @@ async function chatHome() {
       <span class="text-end flex-none"><small class="text-muted d-block">${chatTime(r.lastAt)}</small>${r.unread ? `<span class="cbadge">${r.unread}</span>` : ''}</span></button></div>`).join('')
       : `<div class="empty py-4"><i class="fa-solid fa-comments"></i><div class="mb-3">ยังไม่มีการสนทนา</div><button class="btn btn-primary" data-cnew><i class="fa-solid fa-plus"></i> เริ่มแชทใหม่</button></div>`;
   };
-  try { draw(await apiQ('chatList')); } catch (e) { B.innerHTML = `<div class="p-3 text-danger small">${esc(e.message)}</div>`; }
-  if (CHAT.v === v) CHAT.listTimer = setInterval(() => apiQ('chatList').then(draw).catch(() => {}), 10000);
+  if (CHAT.list) draw(CHAT.list); /* v7.17 แสดงรายการล่าสุดทันที */
+  const getL = () => apiQ('chatList').then(l => { CHAT.list = l; return l; });
+  try { draw(await getL()); } catch (e) { if (!CHAT.list) B.innerHTML = `<div class="p-3 text-danger small">${esc(e.message)}</div>`; }
+  if (CHAT.v === v) CHAT.listTimer = setInterval(() => getL().then(draw).catch(() => {}), 10000);
 }
 async function chatNew(step = 'type', type) {
   chatStop();
@@ -5865,7 +5946,7 @@ async function chatRoomView(room) {
   const box = $('#cMsgs'); let first = true, lastDay = '';
   const msgBody = m => m.deleted ? '<i class="opacity-75"><i class="fa-solid fa-ban"></i> ข้อความถูกลบ</i>' : (m.text ? linkify(m.text) : '') + (m.files && m.files.length ? `<div class="cfiles" data-vfiles='${esc(JSON.stringify(m.files))}'>${m.files.map((f, i) => kindOf(f) === 'image' && (f.id || driveId(f.url)) ? `<img src="${safeUrl(thumbUrl(f))}" alt="${esc(f.name)}" data-vw="${i}" loading="lazy">` : `<a class="cfile" href="${safeUrl(f.url)}" target="_blank" rel="noopener" data-vw="${i}"><i class="fa-solid ${fileIcon(f.name)}"></i> ${esc(f.name)}</a>`).join('')}</div>` : '');
   const bubble = m => { const day = String(m.at).slice(0, 10), sep = day !== lastDay ? `<div class="cday">${thDate(day)}</div>` : ''; lastDay = day;
-    return sep + `<div class="cmsg ${m.mine ? 'me' : ''} ${m.deleted ? 'del' : ''}" data-mid="${esc(m.id)}">${!m.mine && room.type !== 'dm' ? `<small class="cname">${esc(m.sender)} <span class="chip ${ROLE_CHIP[m.role]?.[1] || ''}" style="font-size:.62rem;padding:0 6px">${ROLE_CHIP[m.role]?.[0] || ''}</span></small>` : ''}<div class="cb">${msgBody(m)}</div><small class="ct">${m.edited ? 'แก้ไขแล้ว · ' : ''}${chatTime(m.at)}${(m.can || m.mine) && !m.deleted ? ` <button class="cmact" data-cedit="${esc(m.id)}" title="แก้ไข" aria-label="แก้ไขข้อความ"><i class="fa-solid fa-pen"></i></button><button class="cmact" data-cdel="${esc(m.id)}" title="ลบ" aria-label="ลบข้อความ"><i class="fa-solid fa-trash"></i></button>` : ''}</small></div>`; };
+    return sep + `<div class="cmsg ${m.mine ? 'me' : ''} ${m.deleted ? 'del' : ''}" data-mid="${esc(m.id)}">${!m.mine && room.type !== 'dm' ? `<small class="cname">${esc(m.sender)} <span class="chip ${ROLE_CHIP[m.role]?.[1] || ''}" style="font-size:.62rem;padding:0 6px">${ROLE_CHIP[m.role]?.[0] || ''}</span></small>` : ''}<div class="cb">${msgBody(m)}</div><small class="ct">${m.pending ? '<i class="fa-regular fa-clock" title="กำลังส่ง"></i> ' : ''}${m.edited ? 'แก้ไขแล้ว · ' : ''}${chatTime(m.at)}${m.deleted && isStaff() && !m.pending ? ` <button class="cmact" data-cpurge="${esc(m.id)}" title="ลบออกจากระบบ" aria-label="ลบข้อความนี้ออกจากระบบ"><i class="fa-solid fa-trash-can"></i></button>` : ''}${(m.can || m.mine) && !m.deleted && !m.pending ? ` <button class="cmact" data-cedit="${esc(m.id)}" title="แก้ไข" aria-label="แก้ไขข้อความ"><i class="fa-solid fa-pen"></i></button><button class="cmact" data-cdel="${esc(m.id)}" title="ลบ" aria-label="ลบข้อความ"><i class="fa-solid fa-trash"></i></button>` : ''}</small></div>`; };
   const msgs = {}; let since = '';
   const seen = new Set(); let loading = false, again = false;
   /** เพิ่มเฉพาะข้อความที่ยังไม่เคยแสดง (กันข้อความซ้ำเมื่อการดึงข้อมูลกับการส่งเกิดพร้อมกัน) */
@@ -5875,14 +5956,16 @@ async function chatRoomView(room) {
     const fresh = list.filter(m => m && m.key && !seen.has(m.key)); if (!fresh.length) return 0;
     fresh.sort((a, b) => String(a.key).localeCompare(String(b.key))); fresh.forEach(m => seen.add(m.key)); $('[data-cempty]', box)?.remove();
     const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120; box.insertAdjacentHTML('beforeend', fresh.map(bubble).join(''));
-    const last = fresh[fresh.length - 1].key; if (!CHAT.after || last > CHAT.after) CHAT.after = last; if (near || fresh.some(m => m.mine)) box.scrollTop = box.scrollHeight; return fresh.length; };
+    const last = fresh[fresh.length - 1].key; if (!CHAT.after || last > CHAT.after) CHAT.after = last; if (near || fresh.some(m => m.mine)) box.scrollTop = box.scrollHeight; memo(); return fresh.length; };
+  /* v7.17 จำข้อความของแต่ละห้องไว้ในเครื่อง → เข้าห้อง/ย้อนกลับมาแสดงทันที แล้วโหลดเฉพาะข้อความใหม่ */
+  const memo = debounce(() => { if (CHAT.room !== room) return; CHAT.mc = CHAT.mc || {}; CHAT.mc[room.id] = { list: Object.values(msgs).filter(m => m.key && !m.pending).sort((a, b) => String(a.key).localeCompare(String(b.key))).slice(-150), after: CHAT.after, since }; }, 300);
   const load = async () => {
     if (loading) { again = true; return; } loading = true;
     try {
       const list = await apiQ('chatMessages', room.id, CHAT.after, since);
       if (CHAT.room !== room || !$('#cMsgs')) return;
       if (first) { box.innerHTML = list.length ? '' : '<div class="text-center text-muted small py-4" data-cempty>เริ่มต้นการสนทนาได้เลย 👋</div>'; first = false; }
-      add(list);
+      add(list); memo();
     } catch (e) { if (first) box.innerHTML = `<div class="p-3 text-danger small">${esc(e.message)}</div>`; }
     finally { loading = false; if (again) { again = false; setTimeout(load, 0); } }
   };
@@ -5900,14 +5983,23 @@ async function chatRoomView(room) {
     const ed = e.target.closest('[data-cedit]'), dl = e.target.closest('[data-cdel]');
     if (ed) { const m = msgs[ed.dataset.cedit]; const r = await Sw.fire({ title: 'แก้ไขข้อความ', input: 'textarea', inputValue: m ? m.text : '', showCancelButton: true, confirmButtonText: 'บันทึก', customClass: Object.assign({}, SW_CLASS(false), { container: 'swal-top' }), inputValidator: v => String(v).trim() ? null : 'กรุณาพิมพ์ข้อความ' });
       if (!r.isConfirmed) return; await call('chatEdit', [ed.dataset.cedit, r.value.trim()], { loader: false }); load(); }
-    if (dl) { const m = msgs[dl.dataset.cdel]; if (!await confirmBox({ title: 'ลบข้อความนี้?', html: (m && !m.mine ? `ข้อความของ <b>${esc(m.sender)}</b><br>` : '') + 'ทุกคนในแชทจะเห็นว่าข้อความถูกลบ', danger: true, confirmText: 'ลบ' })) return; await call('chatDelete', [dl.dataset.cdel], { loader: false }); load(); }
+    if (dl) { const m = msgs[dl.dataset.cdel]; if (!await confirmBox({ title: 'ลบข้อความนี้?', html: (m && !m.mine ? `ข้อความของ <b>${esc(m.sender)}</b><br>` : '') + 'ทุกคนในแชทจะเห็นว่า "ข้อความถูกลบ"', danger: true, confirmText: 'ลบ' })) return;
+      const id = dl.dataset.cdel; if (m) add([Object.assign({}, m, { text: '', files: [], deleted: true, edited: false, upd: true })]); /* v7.17 แสดงผลทันที */
+      call('chatDelete', [id], { loader: false }).then(() => load()).catch(err => { toast(err.message, 'error'); if (m) add([Object.assign({}, m, { upd: true })]); }); }
+    const pg = e.target.closest('[data-cpurge]'); if (pg) { if (!await confirmBox({ title: 'ลบออกจากระบบ?', html: 'ข้อความ "ข้อความถูกลบ" นี้จะหายไปจากแชทถาวร', danger: true, confirmText: 'ลบออกจากระบบ' })) return;
+      const id = pg.dataset.cpurge, el = $(`[data-mid="${id}"]`, box), keep = msgs[id]; el && el.remove(); delete msgs[id]; memo();
+      call('chatRemove', [id], { loader: false }).catch(err => { toast(err.message, 'error'); if (keep) { msgs[id] = keep; load(); } }); }
   };
   $('#cForm').onsubmit = async e => {
-    e.preventDefault(); const t = ta.value.trim(); if ((!t && !att.length) || CHAT.sending) return;
-    CHAT.sending = true; const files = att; ta.value = ''; ta.style.height = 'auto'; att = []; drawAtt();
-    try { const m = await call('chatSend', [room.id, t, files], { loader: false, retry: 0 }); if (CHAT.room === room) { add([m]); box.scrollTop = box.scrollHeight; load(); } }
-    catch (err) { ta.value = t; att = files; drawAtt(); toast(err.message, 'error'); } finally { CHAT.sending = false; }
+    e.preventDefault(); const t = ta.value.trim(); if (!t && !att.length) return;
+    const files = att; ta.value = ''; ta.style.height = 'auto'; att = []; drawAtt(); ta.focus();
+    /* v7.17 แสดงข้อความทันที (กำลังส่ง) แล้วแทนที่เมื่อเซิร์ฟเวอร์ตอบกลับ */
+    const tid = 'tmp' + Date.now() + Math.random().toString(36).slice(2, 5); $('[data-cempty]', box)?.remove();
+    box.insertAdjacentHTML('beforeend', bubble({ id: tid, text: t, files, at: nowStr(), mine: true, pending: true }).replace('class="cmsg ', 'class="cmsg pending ')); box.scrollTop = box.scrollHeight;
+    try { const m = await call('chatSend', [room.id, t, files], { loader: false, retry: 1 }); $(`[data-mid="${tid}"]`, box)?.remove(); if (CHAT.room === room) { add([m]); box.scrollTop = box.scrollHeight; load(); } }
+    catch (err) { $(`[data-mid="${tid}"]`, box)?.remove(); if (!ta.value) ta.value = t; att = files.concat(att); drawAtt(); toast(err.message, 'error'); }
   };
+  { const c = (CHAT.mc || {})[room.id]; if (c && c.list.length) { box.innerHTML = ''; first = false; since = c.since || ''; add(c.list); CHAT.after = c.after || CHAT.after; box.scrollTop = box.scrollHeight; } }
   await load(); box.scrollTop = box.scrollHeight; chatRefreshDot();
   if (CHAT.room === room) CHAT.timer = setInterval(() => { if (!document.hidden) load(); }, 2000);
 }
@@ -6621,7 +6713,7 @@ function sheetSvg(ex, o = {}) {
   const ED = sh.ed && typeof sh.ed === 'object' ? sh.ed : {}; let tkn = 0; // v6.4 แก้ไขข้อความบนกระดาษคำตอบ (ย้าย/แก้คำ/จัดชิด/หนา/ขนาด/ลบ)
   const T = (x, y, s, txt, a = 'start', w = 400, f = LC.text, id = '') => { const k = tkn++, e = ED[k] || {}; if (e.del && !o.edit) return;
     x = +x + (+e.dx || 0); y = +y + (+e.dy || 0); if (e.t !== undefined && e.t !== null) txt = e.t; if (e.a) a = e.a; if (e.b !== undefined) w = e.b ? 700 : 400; s = s * (+e.fs || 1);
-    t.push(`<text data-sk="${k}" ${id ? `id="${id}" ` : ''}x="${(+x).toFixed(2)}" y="${(+y).toFixed(2)}" font-size="${(s * K).toFixed(2)}" font-weight="${w}" text-anchor="${a}" fill="${f}"${e.i ? ' font-style="italic"' : ''}${e.del ? ' opacity=".25" text-decoration="line-through"' : ''}>${esc(txt)}</text>`); };
+    t.push(`<text data-sk="${k}" ${id ? `id="${id}" ` : ''}x="${(+x).toFixed(2)}" y="${(+y).toFixed(2)}" font-size="${(s * K).toFixed(2)}" font-weight="${w}" text-anchor="${a}" fill="${/^#[0-9a-f]{6}$/i.test(e.c || '') ? e.c : f}"${e.i ? ' font-style="italic"' : ''}${e.del ? ' opacity=".25" text-decoration="line-through"' : ''}>${esc(txt)}</text>`); };
   const C = (x, y, r, txt, ts) => { t.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#333" stroke-width=".26"/>`); if (txt !== undefined) t.push(`<text x="${x}" y="${y + ts * .36}" font-size="${ts}" font-weight="700" text-anchor="middle" fill="#374151">${esc(txt)}</text>`); }; /* v7.15 ตัวอักษร/วงในช่องฝนเข้มขึ้น (พิมพ์แล้วชัด) */
   const wrap = (txt, per) => wrapTh(txt, Math.floor(per / K));
   const cf = effCfg(), logo = o.logo !== undefined ? o.logo : cf.logo, [yy, tt] = String(sh.term || curVt() || tk(termOf())).split('/');
@@ -6687,7 +6779,7 @@ function sheetSvg(ex, o = {}) {
 /** v7.8 ข้อความ/รูปที่เพิ่มเองบนกระดาษคำตอบ (ทุกหน้า: pg = ลำดับหน้า) — ลากย้าย ปรับขนาด แก้ไขได้ในหน้าตัวอย่าง */
 function sheetAdds(t, sh, pg, K, fill, ed) { (Array.isArray(sh.add) ? sh.add : []).forEach((a, i) => { if (!a || (+a.pg || 0) !== pg) return;
   if (a.type === 'img') { if (!a.src) return; const w = Math.max(5, Math.min(190, +a.w || 40)), h = w * (+a.r || .75); t.push(`<image data-sa="${i}" href="${esc(a.src)}" x="${(+a.x || 20).toFixed(2)}" y="${(+a.y || 60).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`); if (ed) t.push(`<rect data-rsz="a:${i}" x="${((+a.x || 20) + w - 1.6).toFixed(2)}" y="${((+a.y || 60) + h - 1.6).toFixed(2)}" width="3.2" height="3.2" fill="#2563eb" stroke="#fff" stroke-width=".3"/>`); return; }
-  t.push(`<text data-sa="${i}" x="${+a.x || 105}" y="${+a.y || 150}" font-size="${((+a.s || 3) * K).toFixed(2)}" font-weight="${a.b ? 700 : 400}" text-anchor="${['start', 'middle', 'end'].includes(a.a) ? a.a : 'start'}" fill="${fill}"${a.i ? ' font-style="italic"' : ''}>${esc(a.t || '')}</text>`); }); }
+  t.push(`<text data-sa="${i}" x="${+a.x || 105}" y="${+a.y || 150}" font-size="${((+a.s || 3) * K).toFixed(2)}" font-weight="${a.b ? 700 : 400}" text-anchor="${['start', 'middle', 'end'].includes(a.a) ? a.a : 'start'}" fill="${/^#[0-9a-f]{6}$/i.test(a.c || '') ? a.c : fill}"${a.i ? ' font-style="italic"' : ''}>${esc(a.t || '')}</text>`); }); }
 const sheetFoot = (ex, sh, yy, tt) => `ข้อสอบ${sh.examType ? sh.examType + ' ' : ''}รหัสวิชา ${sh.courseCode || '-'} รายวิชา ${sh.courseName || ex.name || '-'} ชั้น${gradeWord(sh.grade) || '-'} ภาคเรียนที่ ${tt || '-'} ปีการศึกษา ${yy || '-'}`;
 function part2Box(t, T, wrap, sh, py, bottom, lc = '#000', LC = {}, G0 = () => {}, G1 = () => {}, q = 1, ed = false) {
   const HG = Math.max(.8, Math.min(1.6, +LC.hgap || 1)), PG = Math.max(5, Math.min(14, +LC.p2gap || 8)), NQ = Math.max(1, Math.min(20, +sh.p2count || 1)); // v6.9 หลายข้อ = ข้อละหน้า
@@ -6717,7 +6809,7 @@ function sheetPages(ex, o = {}) {
   qs.forEach((q, pi) => { const t = [], K = Math.max(.8, Math.min(1.35, +sh.fs || 1)) * (/^TH /.test(sh.font || '') ? 1.25 : 1), font = docFontOk(sh.font), [yy, tt] = String(sh.term || curVt() || tk(termOf())).split('/');
     const PG = 1 + pi, ED = sh.ed && typeof sh.ed === 'object' ? sh.ed : {}; let tkn = 0; // v7.8 แก้ไขข้อความหน้าตอนที่ 2 ได้ (คีย์ "หน้า:ลำดับ")
     const T = (x, y, s, txt, a = 'start', w = 400, f = '#111', id = '') => { const k = PG + ':' + (tkn++), e = ED[k] || {}; if (e.del && !o.edit) return; x = +x + (+e.dx || 0); y = +y + (+e.dy || 0); if (e.t !== undefined && e.t !== null) txt = e.t; if (e.a) a = e.a; if (e.b !== undefined) w = e.b ? 700 : 400; s = s * (+e.fs || 1);
-      t.push(`<text data-sk="${k}" ${id ? `id="${id}" ` : ''}x="${(+x).toFixed(2)}" y="${(+y).toFixed(2)}" font-size="${(s * K).toFixed(2)}" font-weight="${w}" text-anchor="${a}" fill="${f}"${e.i ? ' font-style="italic"' : ''}${e.del ? ' opacity=".25" text-decoration="line-through"' : ''}>${esc(txt)}</text>`); };
+      t.push(`<text data-sk="${k}" ${id ? `id="${id}" ` : ''}x="${(+x).toFixed(2)}" y="${(+y).toFixed(2)}" font-size="${(s * K).toFixed(2)}" font-weight="${w}" text-anchor="${a}" fill="${/^#[0-9a-f]{6}$/i.test(e.c || '') ? e.c : f}"${e.i ? ' font-style="italic"' : ''}${e.del ? ' opacity=".25" text-decoration="line-through"' : ''}>${esc(txt)}</text>`); };
     t.push(`<rect width="210" height="297" fill="#fff"/>`); t.push(sheetG0(sh)); if (sh.page) T(186, 16, 3.2, 'หน้า ' + ((o.page || 1) + 1 + pi), 'end', 400, '#111', o.pageId ? o.pageId + (2 + pi) : '');
     T(105, 22, 4.6, 'กระดาษคำตอบ (ต่อ)', 'middle', 700);
     // v7.9 หน้าถัดไปไม่ต้องมีช่องชื่อ – นามสกุล / เลขที่ / ชั้น (มีเฉพาะหน้าแรก)
@@ -7303,7 +7395,7 @@ function exPrintSheet(ex) {
     tools.insertAdjacentHTML('afterbegin', `<div class="btn-group pv-zoom" role="group" aria-label="ซูม"><button type="button" class="btn btn-sm btn-soft" data-ssz="-" title="ย่อ" aria-label="ย่อ"><i class="fa-solid fa-magnifying-glass-minus"></i></button><button type="button" class="btn btn-sm btn-soft pv-zl" data-ssz="0" title="พอดีหน้า">พอดี</button><button type="button" class="btn btn-sm btn-soft" data-ssz="+" title="ขยาย" aria-label="ขยาย"><i class="fa-solid fa-magnifying-glass-plus"></i></button></div>`);
     { let z = 1; tools.querySelector('.pv-zoom').addEventListener('click', e => { const b = e.target.closest('[data-ssz]'); if (!b) return; z = b.dataset.ssz === '0' ? 1 : Math.max(.4, Math.min(3, Math.round((z + (b.dataset.ssz === '+' ? .2 : -.2)) * 10) / 10)); { const P0 = $('#ssPrev'), cy = (P0.scrollTop + P0.clientHeight / 2) / Math.max(1, P0.scrollHeight); P0.style.setProperty('--ssz', z); P0.scrollLeft = (P0.scrollWidth - P0.clientWidth) / 2; P0.scrollTop = cy * P0.scrollHeight - P0.clientHeight / 2; } /* v7.12 ซูมแล้วกระดาษอยู่กึ่งกลาง */ b.closest('.pv-zoom').querySelector('.pv-zl').textContent = z === 1 ? 'พอดี' : Math.round(z * 100) + '%'; }); } // v7.10 ซูม
     tools.insertAdjacentHTML('afterbegin', `<div class="btn-group pv-ed flex-wrap" id="ssEd" role="group" aria-label="แก้ไขบนหน้า"><button type="button" class="btn btn-sm btn-soft" data-se="on" title="แก้ไขบนหน้า: คลิกข้อความเพื่อเลือก · ลากเพื่อย้าย · ดับเบิลคลิกเพื่อแก้คำ · ลากกรอบฝนคำตอบขึ้น-ลงได้"><i class="fa-solid fa-i-cursor"></i><span class="bt"> แก้ไข</span></button>
-      <span class="pv-sub d-none">${B2('edit', 'fa-pen', 'แก้ข้อความ', 'pv-fmt')}${B2('b', 'fa-bold', 'ตัวหนา', 'pv-fmt')}${B2('i', 'fa-italic', 'ตัวเอียง', 'pv-fmt')}${B2('sm', 'fa-minus', 'ลดขนาด', 'pv-fmt')}${B2('lg', 'fa-plus', 'เพิ่มขนาด', 'pv-fmt')}${B2('al|start', 'fa-align-left', 'ชิดซ้าย', 'pv-fmt')}${B2('al|middle', 'fa-align-center', 'กึ่งกลาง', 'pv-fmt')}${B2('al|end', 'fa-align-right', 'ชิดขวา', 'pv-fmt')}${B2('del', 'fa-trash', 'ลบ/คืนข้อความ', 'pv-fmt')}${B2('copy', 'fa-copy', 'คัดลอกข้อความ/รูปที่เลือก', 'pv-fmt')}${B2('paste', 'fa-paste', 'วาง (ในหน้าที่คลิกล่าสุด)')}${B2('add', 'fa-font', 'เพิ่มข้อความ (ในหน้าที่คลิกล่าสุด)')}${B2('img', 'fa-image', 'เพิ่มรูปภาพ (ในหน้าที่คลิกล่าสุด) — ลากย้าย · ปุ่ม +/− ปรับขนาด')}${B2('blk', 'fa-up-down-left-right', 'ย้ายทั้งส่วน (ช่องชื่อ · ตอนที่ · คำสั่ง · วิธีทำ · ข้อเสนอแนะ · ตอนที่ 2 · ในกรอบ: ช่องฝนเลขที่ · ช่องฝนคำตอบ · QR · กล่องคะแนน) — คลิกค้างที่ส่วนแล้วลาก', 'pv-blk')}${B2('undo', 'fa-rotate-left', 'เลิกทำ')}${B2('redo', 'fa-rotate-right', 'ทำซ้ำ')}${B2('rst', 'fa-eraser', 'ล้างการแก้ไขทั้งหมด')}</span></div>`);
+      <span class="pv-sub d-none">${B2('edit', 'fa-pen', 'แก้ข้อความ', 'pv-fmt')}${B2('b', 'fa-bold', 'ตัวหนา', 'pv-fmt')}${B2('i', 'fa-italic', 'ตัวเอียง', 'pv-fmt')}${B2('sm', 'fa-minus', 'ลดขนาด', 'pv-fmt')}${B2('lg', 'fa-plus', 'เพิ่มขนาด', 'pv-fmt')}${B2('al|start', 'fa-align-left', 'ชิดซ้าย', 'pv-fmt')}${B2('al|middle', 'fa-align-center', 'กึ่งกลาง', 'pv-fmt')}${B2('al|end', 'fa-align-right', 'ชิดขวา', 'pv-fmt')}${pvPal('se', 'pv-fmt', ['color'])}${B2('del', 'fa-trash', 'ลบ/คืนข้อความ', 'pv-fmt')}${B2('copy', 'fa-copy', 'คัดลอกข้อความ/รูปที่เลือก', 'pv-fmt')}${B2('paste', 'fa-paste', 'วาง (ในหน้าที่คลิกล่าสุด)')}${B2('add', 'fa-font', 'เพิ่มข้อความ (ในหน้าที่คลิกล่าสุด)')}${B2('img', 'fa-image', 'เพิ่มรูปภาพ (ในหน้าที่คลิกล่าสุด) — ลากย้าย · ปุ่ม +/− ปรับขนาด')}${B2('blk', 'fa-up-down-left-right', 'ย้ายทั้งส่วน (ช่องชื่อ · ตอนที่ · คำสั่ง · วิธีทำ · ข้อเสนอแนะ · ตอนที่ 2 · ในกรอบ: ช่องฝนเลขที่ · ช่องฝนคำตอบ · QR · กล่องคะแนน) — คลิกค้างที่ส่วนแล้วลาก', 'pv-blk')}${B2('undo', 'fa-rotate-left', 'เลิกทำ')}${B2('redo', 'fa-rotate-right', 'ทำซ้ำ')}${B2('rst', 'fa-eraser', 'ล้างการแก้ไขทั้งหมด')}</span></div>`);
     const G = $('#ssEd'), E = () => { if (!ssSel) return null; if (ssSel.k !== undefined) { sh.ed = sh.ed && typeof sh.ed === 'object' ? sh.ed : {}; return sh.ed[ssSel.k] = sh.ed[ssSel.k] || {}; } return (sh.add || [])[ssSel.a] || null; };
     let blkOn = false;
     const upd = () => { G.querySelector('[data-se=on]').classList.toggle('active', sedOn); G.querySelector('[data-se=blk]').classList.toggle('active', blkOn); $('#ssPrev').classList.toggle('blk', sedOn && blkOn); G.querySelector('.pv-sub').classList.toggle('d-none', !sedOn); G.querySelectorAll('.pv-fmt').forEach(b => b.disabled = !ssSel); };
@@ -7321,6 +7413,7 @@ function exPrintSheet(ex) {
       if (k === 'rst') { if (!await confirmBox({ title: 'ล้างการแก้ไขบนกระดาษคำตอบ?', html: 'ข้อความที่ย้าย/แก้/เพิ่มไว้จะกลับเป็นค่าเดิม', danger: true, confirmText: 'ล้าง' })) return; sh.ed = {}; sh.add = []; if (sh.lay) { sh.lay.blk = {}; sh.lay.mv = {}; } ssSel = null; upd(); return draw(); }
       if (!e) return; const isA = ssSel.a !== undefined;
       if (k === 'edit') return ask();
+      if (k === 'color' || k === 'hl') { if (e.type === 'img') return; if (k === 'hl') return toast('กระดาษคำตอบรองรับเฉพาะสีตัวอักษร', 'info'); if (b.dataset.v === 'inherit') delete e.c; else e.c = b.dataset.v; return draw(); } /* v7.17 สีตัวอักษร */
       if (k === 'b') e.b = !(el && +el.getAttribute('font-weight') >= 700); if (k === 'i') e.i = !e.i;
       if (e.type === 'img' && !['sm', 'lg', 'del'].includes(k)) return;
       if (k === 'sm' || k === 'lg') { const f = k === 'lg' ? 1.1 : 1 / 1.1; if (e.type === 'img') e.w = Math.max(5, Math.min(190, Math.round((+e.w || 40) * f * 10) / 10)); else if (isA) e.s = Math.max(1.5, Math.min(8, (+e.s || 3) * f)); else e.fs = Math.max(.5, Math.min(3, (+e.fs || 1) * f)); }
@@ -8445,7 +8538,7 @@ PAGES.attendance = { admin: true, async render(el, p = {}) {
       $('#ttf').onsubmit = async e => { e.preventDefault(); const d = readForm($('#ttf'), F); await api('ttSaveCfg', d); toast('บันทึกการตั้งค่าคาบแล้ว'); reload(); };
       return;
     }
-    B.innerHTML = `<div class="card-x"><div class="d-flex flex-wrap gap-2 align-items-end mb-3"><div><label class="form-label small mb-1" for="exF">ตั้งแต่วันที่</label><input class="form-control" type="date" id="exF"></div><div><label class="form-label small mb-1" for="exT">ถึงวันที่</label><input class="form-control" type="date" id="exT" value="${ymd(new Date())}"></div>
+    B.innerHTML = `<div class="card-x"><div class="d-flex flex-wrap gap-2 align-items-end mb-3"><div><label class="form-label small mb-1" for="exF">ตั้งแต่วันที่</label><input class="form-control" type="date" id="exF" value="${esc(hist.reduce((m, h) => !m || (h.date && h.date < m) ? h.date || m : m, ''))}" title="ค่าเริ่มต้น = วันแรกที่มีการเช็คชื่อ"></div><div><label class="form-label small mb-1" for="exT">ถึงวันที่</label><input class="form-control" type="date" id="exT" value="${ymd(new Date())}"></div>
       <div class="dropdown"><button class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown"><i class="fa-solid fa-file-export"></i> ส่งออกข้อมูล</button><ul class="dropdown-menu"><li><button class="dropdown-item" data-exp="xlsx"><i class="fa-solid fa-file-excel text-success me-2"></i>Excel (.xlsx) รายคน</button></li><li><button class="dropdown-item" data-exp="sum"><i class="fa-solid fa-table text-success me-2"></i>Excel สรุปรายคาบ</button></li><li><button class="dropdown-item" data-exp="csv"><i class="fa-solid fa-file-csv text-primary me-2"></i>CSV (.csv)</button></li></ul></div>
       <button class="btn btn-soft" data-exp="print"><i class="fa-solid fa-print"></i> พิมพ์รายงาน</button></div>
       <div class="small text-muted mb-2" id="hiN"></div><div id="hiT"></div></div>`;
@@ -8684,10 +8777,11 @@ PAGES.myscores = { async render(el) {
 /** ส่งออก/พิมพ์รายงานการเช็คชื่อ */
 async function attExportRun(kind, from, to, hist) {
   if (from && to && from > to) [from, to] = [to, from]; /* v7.16 ช่วงวันที่กลับด้าน → สลับให้ */
+  if (!from) from = (hist || []).reduce((m, h) => !m || (h.date && h.date < m) ? h.date || m : m, ''); /* v7.17 ไม่ระบุวันเริ่ม = วันแรกที่มีการเช็คชื่อ */
   const name = 'รายงานการเช็คชื่อ' + (from ? '_' + from : '') + (to ? '_ถึง_' + to : '');
   if (kind === 'sum') { const h = hist.filter(x => (!from || x.date >= from) && (!to || x.date <= to));
     return exportXlsx(name + '_สรุป', ['วันที่', 'คาบ', 'เวลา', 'รายวิชา', 'ชั้น/ห้อง'].concat(ATT_KEYS.map(k => ATT[k][0]), ['รวม', 'ผู้เช็คชื่อ']), h.map(x => [x.date, x.period, x.start + '-' + x.end, x.courseName, (x.grade || '') + '/' + (x.room || '')].concat(ATT_KEYS.map(k => x.counts[k] || 0), [x.total, x.checkedBy]))); }
-  const d = await apiMsg('กำลังเตรียมข้อมูล...', 'attExport', { from, to }); d.rows = (d.rows || []).filter(r => (!from || String(r[0]) >= from) && (!to || String(r[0]) <= to)); /* ตามช่วงวันที่ที่กรองเสมอ */
+  const d = await apiMsg('กำลังเตรียมข้อมูล...', 'attExport', { from, to }); d.rows = (d.rows || []).filter(r => (!from || String(r[0]) >= from) && (!to || String(r[0]) <= to)); /* ตามช่วงวันที่ที่กรองเสมอ */ if (d.rows.length) { const mn = d.rows.reduce((m, r) => !m || String(r[0]) < m ? String(r[0]) : m, ''); if (!from || mn < from) from = mn; }
   if (!d.rows.length) return toast('ไม่มีข้อมูลการเช็คชื่อในช่วงวันที่นี้', 'info');
   if (kind === 'xlsx') return exportXlsx(name, d.headers, d.rows);
   if (kind === 'csv') { const csv = '\ufeff' + [d.headers].concat(d.rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv'; a.click(); return; }

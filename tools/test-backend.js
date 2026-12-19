@@ -709,5 +709,33 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   ok(b && b.students.length === 1 && K('ตัวชี้วัดที่ 1').kind === 'ind' && K('ตัวชี้วัดที่ 1').group === 'หน่วยการเรียนรู้ที่ 1' && K('ตัวชี้วัดที่ 3').group === 'หน่วยการเรียนรู้ที่ 2' && K('ตัวชี้วัดที่ 1').max === '10', 'v7.9 multi-row header: indicator under unit group + max row ' + JSON.stringify(b && b.columns.slice(0, 3)));
   ok(K('รวมคะแนนหน่วยการเรียนรู้ที่ 1').kind === 'unit' && K('สอบเก็บคะแนน').kind === 'exam' && K('สอบกลางภาค').kind === 'exam' && K('ปลายภาค').kind === 'exam' && b.students[0].grade === '3' && b.students[0].read === '2' && b.students[0].total === '72', 'v7.9 unit totals / exams / grade / traits detected');
   const ss = ctx.studentScore_([T], { studentCode: '11111', fullName: 'หนึ่ง ทดสอบ' }); ok(ss && ss.units.length === 2 && ss.exams.length === 3 && ss.indicators.length === 3 && ss.details.length === 8, 'v7.9 student sees indicators, unit totals, exams'); }
+// ---- v7.17 ----
+R('saveUser', AD, { prefix: 'นาย', fullName: 'เจ็ด หนึ่งเจ็ด', grade: 'ม.6', room: '3', studentCode: '71701', birthDate: '2008-01-01' });
+R('saveUser', AD, { prefix: 'นาย', fullName: 'เพื่อน หนึ่งเจ็ด', grade: 'ม.6', room: '3', studentCode: '71702', birthDate: '2008-01-01' });
+const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.token;
+{ const nc = R('save', AD, 'Courses', { name: 'วิชา 717', grade: 'ม.6', room: '' }).data;
+  const na = R('save', AD, 'Assignments', { courseId: nc.id, title: 'ไม่ต้องแนบ', dueAt: '2099-01-01T10:00', maxScore: 5, grade: 'ม.6', submitTypes: 'file,none' }).data;
+  ok(na.submitTypes === 'none', 'v7.17 submitTypes none wins');
+  const sn = R('submitWork', S717, na.id, {}); ok(sn.ok, 'v7.17 empty submission allowed when "none" ' + (sn.error || ''));
+  const ra = R('save', AD, 'Assignments', { courseId: nc.id, title: 'กลุ่มหน้าที่', dueAt: '2099-01-01T10:00', maxScore: 5, grade: 'ม.6', group: 'true', groupRoles: 'true' }).data;
+  ok(ra.groupRoles === 'true', 'v7.17 groupRoles saved');
+  const cd = R('groupCandidates', S717, ra.id, 'ม.6', '').data; const mid = cd[0] && cd[0].id;
+  const me2 = R('me', S717).data; const myId = (me2 && (me2.user || me2).id) || '';
+  const rs = R('submitWork', S717, ra.id, { text: 'งาน', members: mid ? [mid] : [], roles: Object.assign({ [mid]: 'นำเสนอ', bogus: 'x' }, myId ? { [myId]: 'หัวหน้า' } : {}) });
+  const ro = rs.ok ? JSON.parse(rs.data.roles || '{}') : {}; ok(rs.ok && ro[mid] === 'นำเสนอ' && !ro.bogus, 'v7.17 member roles stored, unknown ids dropped ' + (rs.error || JSON.stringify(ro)));
+  const qa = R('save', AD, 'Assignments', { courseId: nc.id, title: 'ควิซ 717', dueAt: '2099-01-01T10:00', grade: 'ม.6', quiz: JSON.stringify({ questions: [{ id: 'a1', type: 'mc', q: '**1+1**', points: 1, options: ['1', '2'], answer: 1, image: 'https://lh3.googleusercontent.com/d/abc', imgW: 40 }, { id: 'a2', type: 'tf', q: 'x', points: 1, answer: 'true' }, { id: 'a3', type: 'text', q: 'อธิบาย', points: 2 }] }) }).data;
+  ok(JSON.parse(qa.quiz).questions[0].imgW === 40, 'v7.17 question image width kept');
+  const qr = R('submitWork', S717, qa.id, { answers: { a1: 1, a2: 'false', a3: 'เพราะ' } }); const st = qr.ok && qr.data.quizStat;
+  ok(st && st.correct === 1 && st.wrong === 1 && st.pending === 1 && st.score === 1 && st.max === 4, 'v7.17 quiz result: correct/wrong/pending ' + JSON.stringify(st || qr.error));
+  const la = R('listAssignments', S717).data.find(x => x.id === qa.id); ok(la && JSON.parse(la.quiz).questions[0].imgW === 40, 'v7.17 student quiz keeps image width'); }
+{ const ro = R('chatOpen', AD, { type: 'class', grade: 'ม.6', room: '3' }); const rid = ro.ok && (ro.data.id || (ro.data.room || {}).id);
+  if (rid) { const m = R('chatSend', S717, rid, 'ทดสอบลบ', []); const id = m.ok && m.data.id;
+    ok(R('chatRemove', AD, id).ok === false, 'v7.17 remove needs deleted message first');
+    R('chatDelete', S717, id); const l1 = R('chatMessages', S717, rid, '', '').data.find(x => x.id === id); ok(l1 && l1.deleted, 'v7.17 deleted message shows as deleted');
+    ok(R('chatRemove', S717, id).ok === false, 'v7.17 student cannot remove from system');
+    ok(R('chatRemove', AD, id).ok && !R('chatMessages', AD, rid, '', '').data.some(x => x.id === id), 'v7.17 staff removes deleted message from system'); }
+  else ok(false, 'v7.17 chat room open ' + JSON.stringify(ro).slice(0, 200)); }
+{ const c = ctx.examCfg_({ count: 10, sheet: { ed: { '5': { c: '#dc2626' }, '6': { c: 'red;x' } }, add: [{ t: 'สี', x: 10, y: 10, c: '#2563eb' }] } });
+  ok(c.sheet.ed['5'].c === '#dc2626' && !c.sheet.ed['6'] && c.sheet.add[0].c === '#2563eb', 'v7.17 answer sheet text colour kept, unsafe dropped'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
