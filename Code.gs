@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.15.0';
+const APP_VERSION = '7.16.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -42,7 +42,7 @@ const SCHEMA = {
   Lessons: ['id','courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links',
     'duration','order','publishAt','closeAt','ownerId','createdAt','updatedAt'],
   Progress: ['id','ownerId','lessonId','courseId','completed','videoPos','videoDone','views','updatedAt'],
-  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz','groupMax'],
+  Assignments: ['id','courseId','type','title','description','attachments','dueAt','maxScore','ownerId','createdAt','updatedAt','grade','room','group','quiz','groupMax','submitTypes'],
   Submissions: ['id','assignmentId','ownerId','text','files','driveLink','status','submittedAt','score','feedback',
     'gradedBy','gradedAt','history','updatedAt','members','answers','autoScore'],
   Announcements: ['id','type','title','body','attachments','image','pinned','courseId','grade','room','ownerId','createdAt','updatedAt'],
@@ -75,7 +75,7 @@ const EDITABLE = {
   Categories: ['code','name','area'],
   Courses: ['code','name','description','category','grade','room','cover','teacher','order','ownerId','teachers','acadYear','term'],
   Lessons: ['courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links','duration','order','publishAt','closeAt','ownerId'],
-  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz','groupMax'],
+  Assignments: ['courseId','type','title','description','attachments','dueAt','maxScore','ownerId','grade','room','group','quiz','groupMax','submitTypes'],
   Announcements: ['type','title','body','attachments','image','pinned','courseId','grade','room','ownerId']
 };
 const REQUIRED = { Classes: ['grade'], Categories: ['name'], Courses: ['name'], Lessons: ['courseId','title'],
@@ -1577,7 +1577,8 @@ function quiz_(v) {
     }
     return out;
   });
-  return { style: ['th', 'en', 'num', 'custom'].indexOf(o.style) >= 0 ? o.style : 'th', labels: str_(o.labels, 200), questions: qs, total: r2_(qs.reduce((t, q) => t + q.points, 0)) };
+  const tl = Math.round(Number(o.timeLimit) || 0); // v7.16 เวลาทำแบบทดสอบ (นาที · 0 = ไม่จำกัด)
+  return Object.assign({ style: ['th', 'en', 'num', 'custom'].indexOf(o.style) >= 0 ? o.style : 'th', labels: str_(o.labels, 200), questions: qs, total: r2_(qs.reduce((t, q) => t + q.points, 0)) }, tl > 0 ? { timeLimit: Math.min(600, tl) } : {});
 }
 /** แบบทดสอบสำหรับนักเรียน: ตัดเฉลยออก (ฝั่ง server) */
 function quizPub_(json) {
@@ -1631,7 +1632,7 @@ function submitWork_(ctx, assignmentId, d) {
   const text = str_(d.text, 5000), files = cleanFiles_(d.files), link = str_(d.driveLink, 500);
   const quiz = json_(a.quiz, null), answers = quiz ? cleanAnswers_(quiz, d.answers) : null;
   if (link && !/^https:\/\/(drive|docs)\.google\.com\//.test(link)) throw err_('ลิงก์ต้องเป็น Google Drive/Docs');
-  if (quiz && !Object.keys(answers).length) throw err_('กรุณาตอบแบบทดสอบอย่างน้อย 1 ข้อ');
+  if (quiz && !Object.keys(answers).length && !(d.timeup && quiz.timeLimit)) throw err_('กรุณาตอบแบบทดสอบอย่างน้อย 1 ข้อ');
   if (!quiz && !text && !files.length && !link) throw err_('กรุณาแนบไฟล์ ลิงก์ หรือพิมพ์ข้อความอย่างน้อย 1 อย่าง');
   const g = quiz ? gradeQuiz_(quiz, answers) : null;
   const qPatch = g ? { answers: answers, autoScore: g.scores, score: g.pending ? '' : String(g.total), gradedAt: g.pending ? '' : now_(), gradedBy: g.pending ? '' : 'auto',
@@ -1984,6 +1985,7 @@ function save_(ctx, entity, obj) {
   EDITABLE[entity].forEach(k => { if (obj[k] !== undefined) data[k] = typeof obj[k] === 'object' ? obj[k] : str_(obj[k], k === 'description' || k === 'body' ? 20000 : (k === 'cover' || k === 'image' ? 48000 : k === 'quiz' ? 45000 : 2000)); });
   if (data.groupMax !== undefined) { const n = Math.floor(Number(data.groupMax)); if (data.groupMax !== '' && !(n >= 2 && n <= 50)) throw err_('จำนวนสมาชิกต่อกลุ่มต้องอยู่ระหว่าง 2–50 คน'); data.groupMax = data.groupMax === '' ? '' : String(n); }
   if (entity === 'Announcements' && data.courseId !== undefined) data.courseId = String(data.courseId).split(',').map(x => x.trim()).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 30).join(',');
+  if (data.submitTypes !== undefined) data.submitTypes = String(Array.isArray(data.submitTypes) ? data.submitTypes.join(',') : data.submitTypes || '').split(',').map(x => x.trim()).filter(x => ['file', 'link', 'text'].indexOf(x) >= 0).filter((x, i, a2) => a2.indexOf(x) === i).join(','); // v7.16 รูปแบบการส่งงานที่อนุญาต
   if (data.quiz !== undefined) { const q = quiz_(data.quiz); data.quiz = q ? JSON.stringify(q) : ''; if (q && q.total > 0) data.maxScore = String(q.total); }
   if (!isAdmin_(me)) {
     delete data.ownerId;
@@ -2421,7 +2423,8 @@ function report_(ctx, type, f) {
 function auditLog_(ctx, f) {
   f = f || {};
   const q = str_(f.q, 50).toLowerCase(), users = {}; rows_('Users').forEach(u => users[u.id] = u.fullName);
-  const list = rows_('AuditLog').slice().reverse().map(l => ({ at: l.createdAt, user: users[l.userId] || l.userId, action: l.action, detail: l.detail }))
+  const cut = Utilities.formatDate(new Date(Date.now() - 21 * 864e5), TZ, "yyyy-MM-dd'T'HH:mm:ss"); // v7.16 แสดงเฉพาะ 3 สัปดาห์ล่าสุด
+  const list = rows_('AuditLog').filter(l => !l.createdAt || String(l.createdAt) >= cut).slice().reverse().map(l => ({ at: l.createdAt, user: users[l.userId] || l.userId, action: l.action, detail: l.detail }))
     .filter(l => !q || (l.user + l.action + l.detail).toLowerCase().indexOf(q) >= 0);
   const page = Math.max(1, Number(f.page) || 1), size = 30;
   return { total: list.length, page: page, pages: Math.ceil(list.length / size), rows: list.slice((page - 1) * size, page * size) };
@@ -3150,6 +3153,7 @@ function dailyJob() {
   });
   deleteWhere_('Sessions', s => Number(s.expiresAt) < Date.now());
   try { const old = Utilities.formatDate(new Date(Date.now() - 120 * 864e5), TZ, "yyyy-MM-dd'T'HH:mm:ss"); deleteWhere_('Notifications', x => x.read === 'true' && String(x.createdAt) < old); } catch (e) {} // v6.7 ล้างการแจ้งเตือนเก่าที่อ่านแล้ว (ตารางเล็กลง โหลดเร็วขึ้น)
+  try { const cut = Utilities.formatDate(new Date(Date.now() - 21 * 864e5), TZ, "yyyy-MM-dd'T'HH:mm:ss"); deleteWhere_('AuditLog', x => String(x.createdAt) < cut); } catch (e) {} // v7.16 ล้าง Audit Log ที่เก่ากว่า 3 สัปดาห์อัตโนมัติ
   if (cfg_().autoBackup === 'true') backup_();
 }
 
