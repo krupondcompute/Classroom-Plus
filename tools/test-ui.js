@@ -357,7 +357,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[data-slot]'); await page.waitForSelector('.swal2-popup'); await page.click('.swal2-confirm'); await page.waitForSelector('[data-bulk]');
   if (await page.$('#atQr')) { await page.click('#atQr'); await page.waitForSelector('.aq-ov .aq-qr svg', { timeout: 20000 });
     ok(await page.isVisible('#aqList') && /\d/.test(await page.textContent('#aqT')) && await page.isVisible('[data-aqx=save]'), 'v7.4 teacher QR check-in panel: QR + live list + save');
-    ok(/^[A-Z2-9]{3} [A-Z2-9]{3}$/.test((await page.textContent('#aqCode')).trim()) && !(await page.$('#aqBar')), 'v7.7 static QR + 6-char code shown (no rotation bar)');
+    ok(/^\d{3} \d{3}$/.test((await page.textContent('#aqCode')).trim()) && !(await page.$('#aqBar')), 'v7.7 static QR + 6-digit code shown (no rotation bar)');
     await page.screenshot({ path: SHOT + '/74-att-qr.png' }); await page.click('[data-aqx=review]'); await page.waitForSelector('[data-bulk]', { timeout: 20000 }); ok(!(await page.$('.aq-ov')), 'v7.4 close QR → review attendance sheet');
   } else ok(false, 'v7.4 QR button in attendance sheet (today)');
   await page.click('#modal .btn-close'); await page.waitForTimeout(500);

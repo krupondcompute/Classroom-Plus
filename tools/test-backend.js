@@ -658,7 +658,7 @@ const c62 = R('examSave', AD, { name: 'v62', cfg: { count: 10, grid: 'hv', flow:
   R('ttSaveCfg', AD, { periods: 14, minutes: 120, start: '00:00', breakAfter: 0, breakMin: 0, days: 7, lateMin: 600 });
   let qs = null; for (let p = 14; p >= 1 && !qs; p--) { const r = R('ttSaveSlot', AD, { day: nowD.dow, period: p, span: 1, courseId: crs.id, grade: 'ม.1', room: '1', students: [s9u.id] }); if (r.ok) qs = r.data; }
   const sl = { data: qs };
-  const op = R('attQrOpen', AD, sl.data.id, nowD.date); ok(op.ok && /^CPQ2\.[A-HJ-NP-Z2-9]{6}$/.test(op.data.token) && op.data.code.length === 6 && op.data.late >= 30 && op.data.total >= 1 && op.data.list.length === 0, 'v7.7 teacher opens a static per-period QR (6-char code, late >= 30 min) ' + (op.error || JSON.stringify(op.data && op.data.token)));
+  const op = R('attQrOpen', AD, sl.data.id, nowD.date); ok(op.ok && /^CPQ2\.\d{6}$/.test(op.data.token) && op.data.code.length === 6 && op.data.late >= 30 && op.data.total >= 1 && op.data.list.length === 0, 'v7.7 teacher opens a static per-period QR (6-char code, late >= 30 min) ' + (op.error || JSON.stringify(op.data && op.data.token)));
   ok(R('attQrOpen', AD, sl.data.id, nowD.date).data.code === op.data.code && R('attQrStatus', AD, op.data.code).data.token === op.data.token, 'v7.7 QR does not change (same code until the period ends)');
   ok(R('attQrOpen', s9, sl.data.id, nowD.date).ok === false && R('attQrOpen', AD, sl.data.id, '2020-01-01').ok === false, 'v7.4 QR: staff only, today only');
   const bad = R('attQrCheckIn', s9, op.data.code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ'); ok(!bad.ok, 'v7.7 wrong code rejected');
@@ -743,5 +743,14 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   const ls = ctx.rows_('Lessons').filter(l => l.courseId === c.id).sort((a, b) => a.order - b.order).map(l => l.id); ok(ls.join() === [ids[2], ids[0], ids[1]].join(), 'v7.18 lesson order saved');
   ok(R('lessonOrder', S717, c.id, ids).ok === false, 'v7.18 students cannot reorder lessons');
   ok(R('greetAudio', null, '', 1).data.id === '', 'v7.18 greeting id-only check'); }
+// ---- v7.19 ----
+{ const cs = R('list', AD, 'Courses').data.slice(0, 3).map(c => c.id); const r = R('reorder', AD, 'Courses', cs.slice().reverse()); ok(r.ok && r.data.orders[cs[2]] === 1, 'v7.19 course reorder ' + (r.error || ''));
+  ok(ctx.rows_('Courses').find(c => c.id === cs[0]).order == 3, 'v7.19 course order saved');
+  const c = R('save', AD, 'Courses', { name: 'วิชา 719', grade: 'ม.6', room: '' }).data; const a1 = R('save', AD, 'Assignments', { courseId: c.id, title: 'ง1', dueAt: '2099-01-01T10:00', maxScore: 5 }).data.id, a2 = R('save', AD, 'Assignments', { courseId: c.id, title: 'ง2', dueAt: '2099-01-02T10:00', maxScore: 5 }).data.id;
+  ok(R('reorder', AD, 'Assignments', [a2, a1]).ok && ctx.rows_('Assignments').find(a => a.id === a2).order == 1, 'v7.19 assignment reorder');
+  ok(R('reorder', S717, 'Assignments', [a1, a2]).ok === false, 'v7.19 students cannot reorder'); ok(R('reorder', AD, 'Users', [a1]).ok === false, 'v7.19 reorder whitelist');
+  const ex = R('examSave', AD, { name: 'อัตนัย 719', cfg: { digits: 5, count: 3, fmt: 'c4', sheet: { p2count: 2, p2pts: [5, 5] } } }).data;
+  const er = R('examResultSave', AD, ex.id, { answers: [[0], [1], [2]], score2: 7.5, s2: [4, 3.5] }); ok(er.ok && er.data.score2 === '7.5' && ctx.rows_('ExamResults').find(x => x.id === er.data.id).score2 == 7.5, 'v7.19 written score saved with scan ' + (er.error || ''));
+  ok(R('examResultSave', AD, ex.id, { answers: [[0]], score2: 11 }).ok === false, 'v7.19 written score over max rejected'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
