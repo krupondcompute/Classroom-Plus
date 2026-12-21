@@ -737,5 +737,11 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   else ok(false, 'v7.17 chat room open ' + JSON.stringify(ro).slice(0, 200)); }
 { const c = ctx.examCfg_({ count: 10, sheet: { ed: { '5': { c: '#dc2626' }, '6': { c: 'red;x' } }, add: [{ t: 'สี', x: 10, y: 10, c: '#2563eb' }] } });
   ok(c.sheet.ed['5'].c === '#dc2626' && !c.sheet.ed['6'] && c.sheet.add[0].c === '#2563eb', 'v7.17 answer sheet text colour kept, unsafe dropped'); }
+// ---- v7.18 ----
+{ const c = R('save', AD, 'Courses', { name: 'วิชา 718', grade: 'ม.6', room: '' }).data; const ids = ['ก', 'ข', 'ค'].map((t, i) => R('save', AD, 'Lessons', { courseId: c.id, title: 'บท' + t, order: i + 1 }).data.id);
+  const r = R('lessonOrder', AD, c.id, [ids[2], ids[0], ids[1]]); ok(r.ok && r.data.changed === 3, 'v7.18 lesson reorder ' + (r.error || ''));
+  const ls = ctx.rows_('Lessons').filter(l => l.courseId === c.id).sort((a, b) => a.order - b.order).map(l => l.id); ok(ls.join() === [ids[2], ids[0], ids[1]].join(), 'v7.18 lesson order saved');
+  ok(R('lessonOrder', S717, c.id, ids).ok === false, 'v7.18 students cannot reorder lessons');
+  ok(R('greetAudio', null, '', 1).data.id === '', 'v7.18 greeting id-only check'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

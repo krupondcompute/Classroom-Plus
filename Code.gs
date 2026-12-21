@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.17.0';
+const APP_VERSION = '7.18.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -179,7 +179,7 @@ const ROUTES = {
   discardUploads: ['user', discardUploads_], groupCandidates: ['user', groupCandidates_], batch: ['user', batch_],
   notifications: ['user', notifications_], markRead: ['user', markRead_],
   // staff = แอดมิน + ครูผู้สอน (ครูเห็นเฉพาะรายวิชาของตนเอง)
-  adminDashboard: ['staff', adminDashboard_], list: ['staff', list_], save: ['staff', save_], remove: ['staff', remove_],
+  adminDashboard: ['staff', adminDashboard_], list: ['staff', list_], save: ['staff', save_], lessonOrder: ['staff', lessonOrder_], remove: ['staff', remove_],
   changeCredentials: ['staff', changeCredentials_], listSubmissions: ['staff', listSubmissions_], gradeSubmission: ['staff', gradeSubmission_],
   report: ['staff', report_], classSummary: ['staff', classSummary_], addAssignmentType: ['staff', addAssignmentType_],
   myTeachers: ['user', myTeachers_], staffContact: ['user', staffContact_],
@@ -892,6 +892,15 @@ function lessonOk_(u, l) {
   return (!l.publishAt || dt_(l.publishAt) <= n) && (!l.closeAt || dt_(l.closeAt) > n);
 }
 function annOk_(u, a) { return match_(u, a.grade, a.room) && (!a.courseId || String(a.courseId).split(',').some(c => courseOk_(u, find_('Courses', c)))); }
+/** v7.18 จัดลำดับบทเรียนในรายวิชา (ลากวาง) — ids เรียงตามลำดับใหม่ */
+function lessonOrder_(ctx, courseId, ids) {
+  const me = ctx.user; if (!ownCourse_(me, courseId)) throw err_('คุณไม่ใช่ครูผู้สอนของรายวิชานี้', 'FORBIDDEN');
+  ids = (Array.isArray(ids) ? ids : []).map(String).slice(0, 500);
+  return lock_(() => { delete MEM_.Lessons; const ls = rows_('Lessons').filter(l => l.courseId === String(courseId)), by = {}; ls.forEach(l => by[l.id] = l);
+    const seq = ids.filter(id => by[id]).concat(ls.filter(l => ids.indexOf(l.id) < 0).sort(byOrder_).map(l => l.id)); let n = 0;
+    seq.forEach((id, i) => { const l = by[id]; if (String(l.order) !== String(i + 1)) { updateRow_('Lessons', l, { order: i + 1, updatedAt: now_() }); n++; } });
+    if (n) log_(me.id, 'lesson_order', courseId); return { changed: n }; });
+}
 function byOrder_(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt).localeCompare(String(b.createdAt)); }
 function subStatus_(a, s) {
   if (s && s.score !== '') return 'graded';
@@ -3497,7 +3506,7 @@ function scoreBook_(ctx, id, refresh) {
 }
 /** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
 /** v7.7/v7.10 เสียงทักทาย (Config หลัก ไม่แยกภาคเรียน) → { id, data } · ส่ง have = id ที่เครื่องมีแล้ว → ไม่ส่งไฟล์ซ้ำ (เครื่องเก็บไว้ใน IndexedDB) */
-function greetAudio_(ctx, have) { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return { id: '' }; if (have && String(have) === id) return { id: id, same: true };
+function greetAudio_(ctx, have, idOnly) { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return { id: '' }; if (idOnly || (have && String(have) === id)) return { id: id, same: !!have && String(have) === id }; /* v7.18 ถาม id อย่างเดียว (เร็ว) */
   const ck = 'ga_' + id; let d = getBig_(ck);
   if (!d) { try { const f = DriveApp.getFileById(id); if (f.getSize() > 4 * 1048576) return { id: id, err: 'ไฟล์ใหญ่เกิน 4 MB' }; d = 'data:' + (f.getMimeType() || 'audio/mpeg') + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes()); putBig_(ck, d, 21600); } catch (e) { return { id: id, err: 'เปิดไฟล์เสียงไม่ได้' }; } }
   return { id: id, data: d }; }

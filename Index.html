@@ -378,8 +378,13 @@ a.navlink{text-decoration:none}
 .ss-sec{font-weight:800;font-size:.85rem;padding:6px 10px;border-radius:10px;background:var(--blue-light);color:var(--blue)}
 .pv-opt{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;padding:0 6px;white-space:nowrap;cursor:pointer}
 .td-acts .btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px;padding-right:10px}
-@media (max-width:767.98px){.table-x .tdv{text-align:right;min-width:0}.table-x .tdv>div.small{display:inline;margin-left:6px}.table-x .tdv>b+div.small::before{content:'· '}}
-.rpager>span{flex-basis:100%;text-align:center;order:-1}.rpager{flex-wrap:wrap}.pg-nav{flex-wrap:nowrap!important;overflow-x:auto}@media (max-width:575.98px){.pg-nav [data-pg]:first-child,.pg-nav [data-pg]:last-child{font-size:0;width:40px;padding:0!important}.pg-nav [data-pg]:first-child i,.pg-nav [data-pg]:last-child i{font-size:.9rem}}
+@media (max-width:767.98px){.table-x .tdv{text-align:left;min-width:0;display:block;overflow-wrap:anywhere}.table-x td[data-label]:not([data-label=""])::before{border-right:2px solid var(--border);padding-right:8px;align-self:stretch;padding-top:2px}.tbl-keep .table-x .tdv{display:inline;text-align:inherit}.table-x .tdv>div.small{display:inline;margin-left:6px}.table-x .tdv>b+div.small::before{content:'· '}}
+.rpager>span{flex-basis:100%;text-align:center;order:-1}.rpager{flex-wrap:wrap}.pg-nav,nav:has(>.pg-b){display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center;gap:6px!important;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.pg-b{min-width:38px;height:38px;border-radius:999px!important;padding:0 12px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;font-weight:700;flex:none;white-space:nowrap;line-height:1}
+.pg-b.pg-ar{padding:0 14px!important}.pg-b:disabled{opacity:.4}
+.pg-dots{flex:none;color:var(--muted);padding:0 2px;font-weight:700;align-self:center}
+.pg-info{text-align:center;font-size:.82rem;color:var(--muted);margin-top:6px}
+@media (max-width:575.98px){.pg-b .pg-t{display:none}.pg-b.pg-ar{width:38px;padding:0!important}.pg-b{min-width:36px;height:36px;padding:0 8px!important}}@media (max-width:575.98px){}
 input[type=color].form-control-color{padding:3px!important;border-radius:12px;cursor:pointer;min-height:38px}input[type=color].form-control-color::-webkit-color-swatch-wrapper{padding:0}input[type=color].form-control-color::-webkit-color-swatch{border:0;border-radius:9px}input[type=color].form-control-color::-moz-color-swatch{border:0;border-radius:9px}.lay-row input[type=color]{width:64px;height:38px;flex:none}
 .lgrid{align-items:stretch}.lgrid>.lcard{height:100%;display:flex;flex-direction:column;gap:8px;min-width:0}.lgrid>.lcard .d-flex.flex-wrap{min-height:30px}
 .skel{border-radius:var(--r);background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:sk 1.2s infinite;min-height:120px}
@@ -665,6 +670,10 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .qz-symr button{min-width:32px;height:32px;border:0;border-radius:9px;background:var(--surface-2);color:var(--text);font-weight:700}.qz-symr button:hover{background:var(--blue);color:#fff}
 .qz-iw{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0 8px;font-size:.8rem;color:#64748b;vertical-align:bottom}.qz-iw input{width:120px}.qz-iw span{min-width:38px;font-variant-numeric:tabular-nums}
 .qz-img[style] img{width:100%;max-height:none}
+.qz-om-img{position:relative;display:inline-block}
+.qz-rs{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:nwse-resize;touch-action:none;z-index:2}
+.qz-rs::after{content:'';position:absolute;inset:6px;border-right:2px solid #fff;border-bottom:2px solid #fff}
+.qz-img.rsz img,.qz-om-img.rsz img{outline:2px dashed var(--blue);outline-offset:2px}
 .qz-thumb{max-height:90px;border-radius:10px;margin-top:6px;cursor:zoom-in;display:block}
 .qz-ans.multi .lab{border-radius:10px}
 .qz-card .qno{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:800;flex:none}
@@ -861,7 +870,7 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 @media (max-width:575.98px){.ui-head{flex-direction:column;align-items:center;text-align:center;padding:0 14px;margin-top:-66px;gap:8px}.ui-id{padding-top:0}.ui-chips{justify-content:center}.ui-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ui-r{flex-direction:column;align-items:flex-start;gap:6px;padding:9px 10px}.ui-ic{width:28px;height:28px}.ui-sec{padding:14px 14px 4px}.ui-cover{height:96px}}
 .aq-ov{position:fixed;inset:0;z-index:3050;background:rgba(2,6,23,.72);display:grid;place-items:center;padding:12px}.aq-card{background:var(--surface);color:var(--text);border-radius:22px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden}
 .aq-top{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}.aq-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;min-height:0;flex:1;overflow:auto}
-.aq-left{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.aq-qr{background:#fff;border-radius:18px;padding:10px;width:min(440px,100%);aspect-ratio:1}.aq-qr svg{width:100%;height:100%;display:block}
+.aq-left{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.aq-qr{background:#fff;border-radius:16px;padding:8px;width:min(440px,100%);aspect-ratio:1}.aq-left{gap:16px!important}.aq-code{margin-top:4px}.aq-qr svg{width:100%;height:100%;display:block}
 .aq-hint{font-size:.9rem;font-weight:600}.aq-bar{width:min(440px,100%);height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}.aq-bar span{display:block;height:100%;background:var(--blue);transition:width .5s linear}
 .aq-right{display:flex;flex-direction:column;gap:10px;min-height:0}.aq-cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aq-cnt>div{background:var(--surface-2);border-radius:14px;padding:8px;text-align:center}.aq-cnt b{display:block;font-size:1.6rem;line-height:1.1}.aq-cnt small{color:var(--muted)}
 .aq-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:52vh;padding-right:2px}.aq-it{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:6px 10px;animation:aqIn .35s ease}.aq-it.by-t{opacity:.75}
@@ -938,7 +947,7 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 .pv-item{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface-2)}
 .pv-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;font-weight:600;background:var(--surface);border-bottom:1px solid var(--border);min-height:58px}
 .pv-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--blue-light);color:var(--blue)}.pv-ic.k-pdf{background:#fee2e2;color:#dc2626}.pv-ic.k-video{background:#ede9fe;color:#7c3aed}.pv-ic.k-image{background:#dcfce7;color:#15803d}
-.pv-name{flex:1;min-width:0;font-size:.86rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}.pv-name small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.pv-name{flex:1;min-width:0;font-size:.86rem;line-height:1.4;display:block;overflow:visible;overflow-wrap:anywhere}.pv-name small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
 .pv-acts{display:flex;gap:6px;flex:none}.pv-acts .btn{min-height:34px;padding:4px 10px;font-size:.8rem;border-radius:10px}
 @container (max-width:380px){.pv-acts .btn span{display:none}}
 .pv-item{container-type:inline-size}
@@ -1108,7 +1117,9 @@ body.live-mode footer,body.live-mode .chat-btn{display:none!important}
 .fab{bottom:calc(var(--dock-h) + 96px + var(--sab))}
 .chat-btn{position:fixed;z-index:1032;right:calc(18px + var(--sar));bottom:calc(var(--dock-h) + 30px + var(--sab));width:58px;height:58px;border-radius:50%;border:0;color:#fff;font-size:1.4rem;
   background:linear-gradient(135deg,#22c55e,#0ea5e9);box-shadow:0 10px 24px rgba(14,165,233,.45);transition:transform var(--t)}
-.chat-btn:hover{transform:translateY(-2px) scale(1.05)}.chat-btn.on{transform:rotate(-10deg) scale(.95)}
+.chat-btn:hover{transform:translateY(-2px) scale(1.05)}
+.share-btn{position:fixed;z-index:1032;right:calc(18px + 58px + 12px + var(--sar));bottom:calc(var(--dock-h) + 37px + var(--sab));width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:1.05rem;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 8px 20px rgba(37,99,235,.35);display:grid;place-items:center;transition:transform var(--t)}
+.share-btn:hover{transform:translateY(-2px) scale(1.06)}.share-btn.hidden,body.auth .share-btn,body.live-mode .share-btn{display:none!important}.chat-btn.on{transform:rotate(-10deg) scale(.95)}
 .chat-btn .badge-dot{top:0;right:0;min-width:22px;height:22px;border-radius:11px;font-size:.75rem;box-shadow:0 0 0 3px var(--surface)}
 .chat-panel{position:fixed;z-index:1045;right:calc(18px + var(--sar));bottom:calc(var(--dock-h) + 98px + var(--sab));width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - var(--dock-h) - 140px));
   display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow-lg);overflow:hidden;animation:fadeUp .2s ease}
@@ -1298,6 +1309,11 @@ body.auth .chat-btn,body.auth .chat-panel{display:none!important}
 .ms-items div span{font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis}.ms-items div b{white-space:nowrap}
 .ms-extra{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .ms-extra div{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,#f59e0b 12%,transparent)}.ms-extra div:last-child{background:color-mix(in srgb,#0ea5e9 12%,transparent)}
+.ms-extra>div{border:1px solid transparent}.ms-extra>div.mx-trait{background:color-mix(in srgb,#ec4899 14%,var(--surface))!important;border-color:color-mix(in srgb,#ec4899 40%,transparent)}.ms-extra>div:last-child{background:color-mix(in srgb,#0ea5e9 14%,var(--surface))!important;border-color:color-mix(in srgb,#0ea5e9 40%,transparent)}
+.ms-extra>div.mx-trait small,.ms-extra>div.mx-trait b{color:#be185d}.ms-extra>div:last-child small,.ms-extra>div:last-child b{color:#0369a1}
+[data-theme=dark] .ms-extra>div.mx-trait small,[data-theme=dark] .ms-extra>div.mx-trait b{color:#f9a8d4}[data-theme=dark] .ms-extra>div:last-child small,[data-theme=dark] .ms-extra>div:last-child b{color:#7dd3fc}
+.sb-tbl thead th.k-trait{background:#db2777!important;color:#fff!important}.sb-tbl thead th.k-read{background:#0284c7!important;color:#fff!important}.sb-tbl thead th.k-trait *,.sb-tbl thead th.k-read *{color:#fff!important}
+.sb-tbl td.k-trait{background:color-mix(in srgb,#ec4899 9%,transparent)}.sb-tbl td.k-read{background:color-mix(in srgb,#0ea5e9 9%,transparent)} /* v7.18 คุณลักษณะ = ชมพู · อ่านฯ = ฟ้า */
 .ms-extra small{display:block;color:var(--muted);font-size:.76rem}.ms-extra b{font-size:1.05rem}
 @media (max-width:575.98px){.ms-head{grid-template-columns:1fr 1fr}.ms-head div:first-child{grid-column:1/-1}.ms-big b{font-size:2.2rem}}
 
@@ -1324,7 +1340,7 @@ body.auth .chat-btn,body.auth .chat-panel{display:none!important}
 .sb-find .sb-tbl-wrap{margin-top:6px}
 .ms-big .g{background:linear-gradient(135deg,#64748b,#334155)}
 .ms-big .g.tone-g{background:linear-gradient(135deg,#16a34a,#0d9488)}.ms-big .g.tone-y{background:linear-gradient(135deg,#eab308,#ca8a04)}.ms-big .g.tone-o{background:linear-gradient(135deg,#fb923c,#ea580c)}.ms-big .g.tone-r{background:linear-gradient(135deg,#ef4444,#b91c1c)}
-.ms-items div span{line-height:1.3}
+.ms-items div span{line-height:1.6;overflow:visible;overflow-wrap:anywhere;padding:1px 0}.ms-sec h6{line-height:1.6}
 .swal-hist .th-list{max-height:58vh;overflow:auto;text-align:left}.th-day{margin-bottom:10px}.th-date{font-weight:800;font-size:.9rem;margin:6px 0;color:var(--text)}
 .th-row{display:flex;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;background:var(--surface);color:var(--text);font-size:.92rem}.th-time{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;flex:none}
 .tool-hist{border-top:1px dashed var(--border);padding-top:10px}
@@ -1403,7 +1419,7 @@ body.auth .chat-btn,body.auth .chat-panel{display:none!important}
 .exs-btn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.15rem;flex:none}.exs-btn.on{background:#facc15;color:#1f1300}
 .exs-stage{flex:1;position:relative;overflow:hidden;display:grid;place-items:center}.exs-stage video{width:100%;height:100%;object-fit:contain;background:#000}
 .exs-guide{position:absolute;inset:6% 8%;pointer-events:none}.exs-guide i{position:absolute;width:44px;height:44px;border:4px solid rgba(255,255,255,.75)}.exs-guide i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.exs-guide i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.exs-guide i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.exs-guide i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.ex-scan.found .exs-guide i{border-color:#22c55e}.exs-status{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,23,42,.85);padding:8px 16px;border-radius:999px;font-size:.92rem;max-width:92%;text-align:center}.text-success-x{color:#4ade80}
+.ex-scan.found .exs-guide i{border-color:#22c55e}.exs-status{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,23,42,.85);padding:8px 16px;border-radius:999px;font-size:.9rem;max-width:96%;width:max-content;white-space:nowrap;text-align:center}.exs-status:has(.exs-fail){white-space:normal;width:auto} /* v7.18 ข้อความสถานะบรรทัดเดียว */.text-success-x{color:#4ade80}
 .exs-fail{white-space:normal;border-radius:18px;padding:6px}.exs-bar{display:flex;align-items:center;justify-content:center;gap:22px;padding:12px 12px calc(14px + var(--sab));background:rgba(15,23,42,.92);position:relative}
 .exs-shot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:transparent;padding:5px}.exs-shot span{display:block;width:100%;height:100%;border-radius:50%;background:#fff}.exs-shot:active span{background:#cbd5e1}
 .exs-mode{position:absolute;right:12px;font-size:.75rem;opacity:.7}@media (max-width:575.98px){.exs-mode{display:none}}
@@ -1572,14 +1588,26 @@ body.app footer{align-items:center!important;text-align:center!important;justify
 .cal-big{font-size:2.6rem;font-weight:800;line-height:1}
 .cal-ev{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--surface-2);border-radius:14px;padding:10px 12px;margin-bottom:6px;color:var(--text)}.cal-ev .t{font-weight:800;min-width:56px}.cal-ev .bar{width:5px;align-self:stretch;border-radius:4px}
 .cal-add{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:12px 20px;color:var(--muted);font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.08)}.cal-add i{color:var(--text);font-size:1.2rem}
-.cal-hol{display:block;font-size:.62rem;line-height:1.2;color:#dc2626;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}.cal-holday{color:#dc2626;font-weight:700;margin-bottom:8px}.ev-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}.cal-ev .t{flex:0 0 58px;text-align:center;font-weight:800}.cal-ev .ev-ic{width:30px;height:30px}
+.cal-hol{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:.62rem;line-height:1.35;color:#dc2626;font-weight:700;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-align:center;margin-bottom:2px;padding-top:1px} /* v7.18 ชื่อวันหยุดไม่ถูกตัด (ตัดบรรทัดได้) */.cal-holday{color:#dc2626;font-weight:700;margin-bottom:8px}
+.cal-cell .ev-chip{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.35} /* v7.18 ชื่อกิจกรรมตัดบรรทัดได้ 2 บรรทัด */
+.ldrag{flex:none;width:30px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:var(--surface-2);cursor:grab;touch-action:none;user-select:none}
+.ldrag:hover{color:var(--blue);background:var(--blue-light)}.lsorting{user-select:none}.lsorting .ldrag{cursor:grabbing}
+.lcard.ldragging{outline:2px dashed var(--blue);outline-offset:2px;opacity:.85;transform:scale(.98);box-shadow:0 12px 30px rgba(37,99,235,.25)}
+#calGrid.ld{opacity:.55;transition:opacity .2s}
+.ev-pv{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ev-pv-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:1.6rem;color:#fff;background:var(--c)}
+.ev-pv-img{max-width:100%;max-height:220px;border-radius:16px;object-fit:cover}
+.ev-pv-t{font-weight:800;margin:6px 0 2px;line-height:1.5;overflow-wrap:anywhere}
+.ev-pv-d{color:var(--muted);font-weight:600}.ev-pv-d i{color:var(--c);width:18px}
+.ev-pv-x{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--surface-2);text-align:left;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev-pop-acts{justify-content:center!important;gap:8px}.ev-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}.cal-ev .t{flex:0 0 58px;text-align:center;font-weight:800}.cal-ev .ev-ic{width:30px;height:30px}
 .ev-tbtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:1.1rem;color:var(--primary,#2563eb)}.ev-sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 1px rgba(0,0,0,.1)}.ev-pop{border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--surface-2)}.ev-pop .ev-colors{max-width:none}
 .cw-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.cw{position:relative;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,0) 70%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 14px rgba(15,23,42,.15);cursor:crosshair;touch-action:none;flex:none}.cw-dot{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none}.cw-side{display:flex;flex-direction:column;gap:8px;min-width:130px;flex:1}.cw-sw{display:block;height:28px;border-radius:10px;border:1px solid var(--border)}
 .ev-icons{display:flex;flex-wrap:wrap;gap:6px}.ev-icb{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}.ev-icb.on{background:var(--primary,#2563eb);color:#fff;border-color:transparent}.ev-sym{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}.ev-sym button{min-width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}.ev-imgp{display:block;max-height:140px;max-width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--border)}
 .cal-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}@media (max-width:991.98px){.cal-lists{grid-template-columns:minmax(0,1fr)}}
 .ev-col-card{padding:14px!important}.ev-col-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ev-col-ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff}.past .ev-col-ic{background:linear-gradient(135deg,#94a3b8,#64748b)}.now .ev-col-ic{background:linear-gradient(135deg,#f97316,#e11d48)}.next .ev-col-ic{background:linear-gradient(135deg,#38bdf8,#2563eb)}.now{border-top:3px solid #f97316!important}.next{border-top:3px solid #2563eb!important}.past{border-top:3px solid #94a3b8!important}
 .ev-card{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--border);border-left:4px solid var(--c);background:var(--surface);border-radius:14px;padding:8px 10px;margin-bottom:8px;color:var(--text);transition:transform .15s,box-shadow .15s}.ev-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}.past .ev-card{opacity:.8}
-.ev-date{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:38px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,var(--surface))}.ev-date b{font-size:1.15rem}.ev-date small{font-size:.68rem}.ev-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,var(--surface));color:var(--c);flex:none}.ev-img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
+.ev-date{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:38px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,var(--surface))}.ev-date b{font-size:1.15rem}.ev-date small{font-size:.66rem;white-space:nowrap;margin-top:2px}.ev-date{min-width:58px!important;padding:6px 4px!important} /* v7.18 ชื่อเดือนเต็ม */.ev-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,var(--surface));color:var(--c);flex:none}.ev-img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
 .ev-colors{display:flex;gap:4px;flex-wrap:wrap;max-width:150px}.ev-col{width:22px;height:22px;border-radius:50%;border:0;background:var(--c)}.ev-col.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
 .ev-range{display:flex;align-items:center;gap:10px}.ev-range>div{flex:1}
 .ev-alert{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0;text-align:left}
@@ -1676,6 +1704,7 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 @media (min-width:992px){.stu-row{grid-template-columns:minmax(200px,1.5fr) minmax(140px,.9fr) auto auto auto!important;gap:14px}.stu-row>:nth-child(3){display:flex;flex-wrap:nowrap!important;gap:6px}.stu-row>:nth-child(3) .btn{white-space:nowrap}.stu-row .score-box{max-width:240px}.stu-row .score-box .input-group-text{padding-inline:8px;font-size:.86rem}.stu-row .sub-acts{flex-wrap:nowrap}}
 @media (min-width:992px) and (max-width:1299.98px){.stu-row .sub-acts .btn .bt,.stu-row .sub-acts .btn span:not(.badge){display:none}.stu-row .sub-acts .btn{padding-inline:10px}}
 .nw{white-space:nowrap}
+.qz-stq{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .stu-row .score-box,.gc-foot .score-box{min-width:0}.stu-row .score-box .input-group{flex-wrap:nowrap;width:auto}.stu-row .score-box input[data-score]{flex:0 0 66px;width:66px;min-width:0;padding-inline:4px}.stu-row .score-box .input-group-text{white-space:nowrap;flex:0 0 auto}@media (max-width:991.98px){.stu-row .score-box input[data-score]{flex:1 1 auto;width:auto}}
 .qz-timer{position:sticky;top:-1px;z-index:6;margin:-4px 0 12px;padding:10px 14px;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:700;text-align:center;box-shadow:0 6px 16px rgba(29,78,216,.3)}.qz-timer b{font-size:1.25rem;letter-spacing:.05em;font-variant-numeric:tabular-nums}.qz-timer.warn{background:#dc2626;animation:attHit 1s infinite}
 .mh-tools .qz-timer{position:static;margin:0 6px 0 auto;padding:6px 14px;border-radius:999px;font-size:.9rem;white-space:nowrap;box-shadow:none;flex:none}
@@ -1685,6 +1714,10 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 @keyframes qzBlink{50%{opacity:.35}}
 .qz-full .modal-body{max-width:1100px;width:100%;margin:0 auto}
 .qz-full .modal-header{gap:8px}
+@media (max-width:767.98px){#modal .qz-full .modal-header{padding:66px 16px 10px!important;justify-content:flex-start}
+#modal .qz-full .modal-header .btn-close{top:12px!important;right:12px!important;transform:none!important}
+#modal .qz-full .mh-tools{position:absolute;top:11px;right:66px;width:auto!important;margin:0!important;order:0}
+#modal .qz-full #modalTitle{font-size:1.08rem;width:100%;text-align:left;line-height:1.5}} /* v7.18 มือถือ: เวลาอยู่ข้างปุ่ม X ชื่องานลงมาบรรทัดล่าง */
 @media (max-width:575.98px){.mh-tools .qz-timer .qz-tl{display:none}.mh-tools .qz-timer{padding:5px 10px}}
 .qr-score{font-size:1.1rem;margin-bottom:12px}.qr-score b{font-size:2.4rem;color:var(--blue,#2563eb);font-weight:800}.qr-score span{color:#64748b}
 .qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
@@ -1769,6 +1802,7 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
   </div>
   <nav class="dock" id="dock" aria-label="เมนูหลัก"></nav>
   <button class="fab hidden" id="fab" aria-label="เพิ่มรายการ"><i class="fa-solid fa-plus"></i></button>
+  <button class="share-btn hidden" id="shareBtn" aria-label="แชร์ลิงก์หน้านี้" title="แชร์ลิงก์หน้านี้ให้นักเรียน"><i class="fa-solid fa-share-nodes"></i></button>
   <button class="chat-btn" id="chatBtn" aria-label="แชท" title="แชท"><i class="fa-solid fa-comments"></i><span class="badge-dot hidden" id="chatDot"></span></button>
   <section class="chat-panel hidden" id="chatPanel" aria-label="แชท"><header class="chat-head" id="chatHead"></header><div class="chat-body" id="chatBody"></div></section>
 </div>
@@ -1850,6 +1884,7 @@ const SFX = {
     } catch (e) { done(); }
   },
   greet() {
+    try { greetSrc(); } catch (e) {} /* v7.18 โหลดเสียงล่วงหน้า */
     if (S.greeted || !this.on()) return;
     const go = e => { if (S.greeted || $('#authView').classList.contains('hidden')) return; S.greeted = 1; off(); setTimeout(() => this.robot(), 150); if (!(e && e.target && e.target.closest && e.target.closest('#musicBtn'))) LoginMusic.start(); };
     const off = () => ['pointerdown', 'keydown'].forEach(ev => document.removeEventListener(ev, go, true));
@@ -1860,13 +1895,22 @@ const SFX = {
 /** v7.7 เล่นเสียงทักทาย (ไฟล์ของโรงเรียน หรือเสียง Google ภาษาไทย) — คืน true เมื่อเล่นได้ */
 const GREET_TXT = 'ยินดีต้อนรับทุกท่าน สู่ห้องเรียนออนไลน์ แห่งอนาคต';
 let GREET_SRC = null;
+/** v7.18 เสียงทักทาย: ถาม id ล่าสุดก่อน (เร็ว) → id ใหม่ = โหลดไฟล์ใหม่ (ไม่ใช้ไฟล์เก่าค้าง) · ช้า = ใช้เสียง Google ไปก่อน แล้วเก็บไฟล์ใหม่ไว้ใช้ครั้งต่อไป */
+function greetSrc(force) {
+  if (force) { GREET_SRC = null; try { IDB.del('ga_greet'); } catch (e) {} }
+  if (!GREET_SRC) GREET_SRC = (async () => { let h = null; try { h = await IDB.get('ga_greet'); } catch (e) {}
+    const to = (p, ms) => Promise.race([p, new Promise(res => setTimeout(() => res(null), ms))]);
+    const r = await to(call('greetAudio', [h && h.id || '', 1], { loader: false, retry: 1 }).catch(() => null), 5000);
+    if (!r) return h && h.data || ''; if (!r.id) { try { IDB.del('ga_greet'); } catch (e) {} return ''; } if (h && h.id === r.id && h.data) return h.data;
+    const full = call('greetAudio', [''], { loader: false, retry: 2 }).then(x => { if (x && x.id && x.data) { IDB.set('ga_greet', { id: x.id, data: x.data }); return x.data; } return ''; }).catch(() => '');
+    return (await to(full, 12000)) || ''; })();
+  return GREET_SRC;
+}
 function greetAudioPlay() {
   const tryPlay = (src, rate) => new Promise(res => { if (!src) return res(false); let ok = false; try { const a = new Audio(); a.preload = 'auto'; try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
       a.playbackRate = rate; a.defaultPlaybackRate = rate; a.onplaying = () => { ok = true; res(true); }; a.onerror = () => res(false); a.src = src; const p = a.play(); if (p && p.catch) p.catch(() => res(false)); setTimeout(() => { if (!ok) { try { a.pause(); } catch (e) {} res(false); } }, 3500); } catch (e) { res(false); } });
   // v7.10 ถามเซิร์ฟเวอร์ทุกครั้งว่าไฟล์ล่าสุดคืออะไร (ส่ง id ที่มี → ไม่โหลดซ้ำ) · เก็บไฟล์ใน IndexedDB → ทุกขนาดจอได้เสียงเดียวกัน · ออฟไลน์/ช้า → ใช้ไฟล์ที่เก็บไว้
-  if (!GREET_SRC) GREET_SRC = (async () => { let h = null; try { h = await IDB.get('ga_greet'); } catch (e) {}
-    const r = await Promise.race([call('greetAudio', [h && h.id || ''], { loader: false, retry: 0 }).catch(() => null), new Promise(res => setTimeout(() => res(null), 4000))]);
-    if (!r) return h && h.data || ''; if (!r.id) { try { IDB.del('ga_greet'); } catch (e) {} return ''; } if (r.same) return h && h.data || ''; if (r.data) { IDB.set('ga_greet', { id: r.id, data: r.data }); return r.data; } return h && h.data || ''; })();
+  greetSrc();
   return GREET_SRC.then(own => own ? tryPlay(own, 1) : tryPlay('https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&ttsspeed=0.9&q=' + encodeURIComponent(GREET_TXT), 1.16));
 }
 /* v6.5 เสียงหุ่นยนต์เด็ก: ใช้เสียงพูดภาษาไทยของเครื่อง (ชัดเจน ถูกต้อง) ปรับโทนเด็ก ไม่แหลม + เสียงกลไกหุ่นยนต์ประกอบ */
@@ -2009,7 +2053,7 @@ function call(fn, args, o = {}) {
 const api = (fn, ...a) => call(fn, a);
 /* แคชข้อมูลฝั่งเว็บ: แสดงข้อมูลเดิมทันที แล้วอัปเดตเบื้องหลัง (เปิดหน้าเดิมซ้ำแทบไม่ต้องรอ) */
 const CACHE = new Map();
-const MUTATING = new Set(['gradeMany', 'setCurTerm', 'repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
+const MUTATING = new Set(['lessonOrder', 'gradeMany', 'setCurTerm', 'repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
 let rerenderT = 0;
 function rerender() { clearTimeout(rerenderT); rerenderT = setTimeout(() => { if (S.user && !document.querySelector('.modal.show') && !document.querySelector('.swal2-container') && !document.querySelector('[data-hold-render], #page .pdfv, #page .pxy[data-on], #page video, #page iframe')) go(S.page, S.params, { quiet: true }); }, 250); }
 /* แคชถาวรในเครื่อง (เปิดหน้าเว็บใหม่ก็แสดงข้อมูลล่าสุดทันที แล้วอัปเดตเบื้องหลัง) */
@@ -2441,7 +2485,7 @@ function tdWords(c) { const s0 = String(c == null ? '' : c); if (s0.length > 600
     return a + t2.split(' ').map(w => w ? (w.length < 40 ? `<span class="nw">${w}</span>` : w) : '').join(' '); }); }
 function tableHtml(headers, rows, so) {
   if (!rows.length) return empty('fa-inbox', 'ยังไม่มีข้อมูล');
-  return `<div class="table-responsive-md"><table class="table-x"><thead><tr>${headers.map((h, i) => `<th${String(h).replace(/<[^>]+>/g, '').trim() && !/<button|data-nosort/.test(String(h)) ? ` data-sort="${i}"${so && so.i === i ? ` data-dir="${so.dir}"` : ''} title="คลิกเพื่อเรียงลำดับ"` : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => { const lb = String(headers[i]).replace(/<[^>]+>/g, '').trim(); const c2 = tdWords(c); return `<td data-label="${esc(lb)}">${lb && /<div class="small/.test(String(c2)) ? `<span class="tdv">${c2}</span>` : c2}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-responsive-md"><table class="table-x"><thead><tr>${headers.map((h, i) => `<th${String(h).replace(/<[^>]+>/g, '').trim() && !/<button|data-nosort/.test(String(h)) ? ` data-sort="${i}"${so && so.i === i ? ` data-dir="${so.dir}"` : ''} title="คลิกเพื่อเรียงลำดับ"` : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => { const lb = String(headers[i]).replace(/<[^>]+>/g, '').trim(); const c2 = tdWords(c); return `<td data-label="${esc(lb)}">${lb && String(c2).trim() ? `<span class="tdv">${c2}</span>` : c2}</td>`; } /* v7.18 รวมรายละเอียดเป็นก้อนเดียว → บนมือถืออยู่ฝั่งขวาเสมอ */).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 /** v7.13 ตารางที่คงรูปแบบตารางบนมือถือ (เลื่อนแนวนอนได้) */
 const keepTbl = (h, r, so) => r.length ? `<div class="tbl-keep">${tableHtml(h, r, so)}</div>` : tableHtml(h, r, so);
@@ -2470,12 +2514,12 @@ document.addEventListener('click', e => { let th = e.target.closest('th[data-sor
   const tb = th.closest('table').tBodies[0]; if (!tb) return; $$('th[data-sort]', th.closest('tr')).forEach(x => x.removeAttribute('data-dir')); th.dataset.dir = dir;
   [...tb.rows].sort((a, b) => sortCmp(a.cells[i] ? a.cells[i].innerHTML : '', b.cells[i] ? b.cells[i].innerHTML : '', dir)).forEach(r => tb.appendChild(r)); });
 /** ปุ่มเลขหน้า (ใช้ร่วมกัน) */
-function pagerHtml(page, pages) {
+function pagerHtml(page, pages) { /* v7.18 แบ่งหน้าแบบกะทัดรัด: ปุ่มกลมเท่ากัน บรรทัดเดียว · จอเล็กแสดงรอบหน้าปัจจุบัน ±1 */
   if (pages <= 1) return '';
-  const nums = Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - page) <= 2);
-  return `<button class="btn btn-sm btn-soft" data-pg="${page - 1}" ${page > 1 ? '' : 'disabled'} aria-label="หน้าก่อนหน้า"><i class="fa-solid fa-chevron-left"></i> ก่อนหน้า</button>`
-    + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span class="align-self-center px-1">…</span>' : '') + `<button class="btn btn-sm ${n === page ? 'btn-primary' : 'btn-soft'}" data-pg="${n}" style="min-width:44px" aria-label="หน้า ${n}">${n}</button>`).join('')
-    + `<button class="btn btn-sm btn-primary" data-pg="${page + 1}" ${page < pages ? '' : 'disabled'} aria-label="หน้าถัดไป">ถัดไป <i class="fa-solid fa-chevron-right"></i></button>`;
+  const w = innerWidth < 576 ? 1 : 2, nums = Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - page) <= w);
+  return `<button class="btn btn-sm btn-soft pg-b pg-ar" data-pg="${page - 1}" ${page > 1 ? '' : 'disabled'} aria-label="หน้าก่อนหน้า" title="หน้าก่อนหน้า"><i class="fa-solid fa-chevron-left"></i><span class="pg-t">ก่อนหน้า</span></button>`
+    + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span class="pg-dots">…</span>' : '') + `<button class="btn btn-sm ${n === page ? 'btn-primary' : 'btn-soft'} pg-b" data-pg="${n}" aria-label="หน้า ${n}"${n === page ? ' aria-current="page"' : ''}>${n}</button>`).join('')
+    + `<button class="btn btn-sm btn-soft pg-b pg-ar" data-pg="${page + 1}" ${page < pages ? '' : 'disabled'} aria-label="หน้าถัดไป" title="หน้าถัดไป"><span class="pg-t">ถัดไป</span><i class="fa-solid fa-chevron-right"></i></button>`;
 }
 /** list view: ค้นหา debounce 300ms + Pagination */
 function listView(root, { items, headers, row, card, search, filters = '', size = 30, onFilter, emptyText, keep }) {
@@ -2489,10 +2533,7 @@ function listView(root, { items, headers, row, card, search, filters = '', size 
     const pages = Math.max(1, Math.ceil(list.length / size)); page = Math.min(page, pages);
     const part = list.slice((page - 1) * size, page * size);
     $('[data-t]', root).innerHTML = (card ? (part.length ? `<div class="grid g3">${part.map(card).join('')}</div>` : empty('fa-inbox', emptyText || 'ยังไม่มีข้อมูล')) : (keep && part.length ? `<div class="tbl-keep">${tableHtml(headers, part.map(row), so)}</div>` : tableHtml(headers, part.map(row), so))) + `<div class="text-muted small mt-2">ทั้งหมด ${list.length} รายการ</div>`;
-    const nums = Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - page) <= 2);
-    $('[data-p]', root).innerHTML = pages > 1 ? `<button class="btn btn-sm btn-soft" data-pg="${page - 1}" ${page > 1 ? '' : 'disabled'} aria-label="หน้าก่อนหน้า"><i class="fa-solid fa-chevron-left"></i> ก่อนหน้า</button>`
-      + nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span class="align-self-center px-1">…</span>' : '') + `<button class="btn btn-sm ${n === page ? 'btn-primary' : 'btn-soft'}" data-pg="${n}" style="min-width:44px" aria-label="หน้า ${n}">${n}</button>`).join('')
-      + `<button class="btn btn-sm btn-primary" data-pg="${page + 1}" ${page < pages ? '' : 'disabled'} aria-label="หน้าถัดไป">ถัดไป <i class="fa-solid fa-chevron-right"></i></button>` : '';
+    $('[data-p]', root).innerHTML = pagerHtml(page, pages); /* v7.18 ใช้ตัวแบ่งหน้าแบบเดียวกันทุกหน้า */
     $$('[data-pg]', root).forEach(b => b.onclick = () => { page = +b.dataset.pg; draw(); root.scrollIntoView({ behavior: 'smooth' }); });
   };
   $('[data-q]', root).addEventListener('input', debounce(() => { page = 1; draw(); }, 300));
@@ -2935,6 +2976,21 @@ function syncStart() { if (SYNC.t || (location.protocol === 'file:' && !window.C
       if (changed) { CACHE.forEach(v => { v.t = 0; }); PC.clear(); if (!document.querySelector('.modal.show,.swal2-container,.aq-ov,.qr-ov') && !document.activeElement?.matches('input,textarea,select,[contenteditable]')) rerender(); } } catch (e) {} };
   SYNC.t = setTimeout(tick, 6000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) { clearTimeout(SYNC.t); SYNC.t = setTimeout(tick, 800); } }); }
+/* v7.18 แชร์ลิงก์ประจำหน้า: ครู/แอดมินกดแชร์ → คัดลอกลิงก์ → นักเรียนเปิดลิงก์ เข้าสู่ระบบ แล้วไปที่หน้านั้นทันที */
+const SHARE_MAP = { acourses: ['courses'], acourse: p => ['course', { id: p.id }], aassign: p => ['assignments', p.course && p.course !== '*' ? { course: p.course } : {}], grade: p => ['assignments', { open: p.id }], aann: ['announcements'], attendance: ['attend'], scorebook: ['myscores'] };
+function shareTarget() { let pg = S.page, pr = S.params || {}; const m = SHARE_MAP[pg]; if (m) { const r = typeof m === 'function' ? m(pr) : m; pg = r[0]; pr = r[1] || {}; } else if (PAGES[pg] && PAGES[pg].admin) { pg = 'home'; pr = {}; }
+  const o = {}; Object.keys(pr).forEach(k => { const v = pr[k]; if ((typeof v === 'string' || typeof v === 'number') && String(v).length <= 100 && /^(id|open|course|tab|month|date)$/.test(k)) o[k] = v; }); return [pg, o]; }
+function shareUrl() { const [pg, o] = shareTarget(), base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]);
+  return base + (base.includes('?') ? '&' : '?') + 'go=' + encodeURIComponent(pg) + (Object.keys(o).length ? '&a=' + encodeURIComponent(JSON.stringify(o)) : ''); }
+async function shareNow() { const url = shareUrl(), ttl = ($('#pageTitle') || {}).textContent || 'Classroom +';
+  let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch (e) {}
+  const r = await Sw.fire({ title: '<i class="fa-solid fa-share-nodes text-primary"></i> แชร์หน้านี้', showCloseButton: true, closeButtonHtml: '<i class="fa-solid fa-xmark"></i>', customClass: Object.assign({}, SW_CLASS(false), { popup: 'cp-swal', denyButton: 'btn btn-soft px-4' }),
+    html: `<div class="small text-muted mb-2">${esc(ttl)}</div><input class="form-control text-center" id="shUrl" readonly value="${esc(url)}"><div class="small mt-2 ${copied ? 'text-success fw-bold' : 'text-muted'}">${copied ? '<i class="fa-solid fa-circle-check"></i> คัดลอกลิงก์แล้ว — วางให้นักเรียนได้เลย' : 'กดปุ่มคัดลอกลิงก์'}</div><div class="small text-muted mt-1">นักเรียนเปิดลิงก์ → เข้าสู่ระบบ → เปิดหน้านี้ทันที</div>`,
+    confirmButtonText: '<i class="fa-solid fa-copy"></i> คัดลอกลิงก์', showDenyButton: !!navigator.share, denyButtonText: '<i class="fa-solid fa-share-from-square"></i> แชร์ไปแอปอื่น', didOpen: () => { const i = $('#shUrl'); i && i.select(); } });
+  if (r.isConfirmed) { try { await navigator.clipboard.writeText(url); } catch (e) { const i = document.createElement('textarea'); i.value = url; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (x) {} i.remove(); } toast('คัดลอกลิงก์แล้ว'); }
+  if (r.isDenied) navigator.share({ title: ttl, url }).catch(() => {}); }
+document.addEventListener('click', e => { if (e.target.closest('#shareBtn')) shareNow(); });
+function shareTake() { let v = null; try { v = J(sessionStorage.getItem('cp_share'), null); sessionStorage.removeItem('cp_share'); } catch (e) {} if (!v || !v.page || !PAGES[v.page]) return false; go(v.page, v.params || {}); return true; }
 function enterApp() {
   LoginMusic.stop(); syncStart();
   setTimeout(() => { let t = ''; try { t = sessionStorage.getItem('cp_att') || ''; } catch (e) {} if (t && S.user) attQrDo(t); }, 900); // v7.4 สแกน QR เช็คชื่อก่อนเข้าสู่ระบบ → เช็คชื่อให้หลังเข้าสู่ระบบ
@@ -2947,7 +3003,8 @@ function enterApp() {
   document.body.classList.toggle('is-demo', isDemo());
   if (isDemo() && !$('#demoPill')) document.body.insertAdjacentHTML('beforeend', '<div id="demoPill" class="demo-pill" role="status"><i class="fa-solid fa-flask"></i> โหมดทดลองใช้งาน · ดูข้อมูลได้อย่างเดียว</div>');
   if (!isDemo() && $('#demoPill')) $('#demoPill').remove();
-  go(S.mode === 'admin' ? 'dash' : 'home');
+  $('#shareBtn').classList.toggle('hidden', !isAdmin);
+  if (!shareTake()) go(S.mode === 'admin' ? 'dash' : 'home');
   if (S.user.tenantSetup) return; // ยังไม่ตั้งฐานข้อมูล → ไม่ดึงข้อมูลอื่น
   refreshNotifs(); setTimeout(checkEvents, 2500);
   setTimeout(prefetch, 700);
@@ -4204,13 +4261,13 @@ PAGES.acourse = { admin: true, parent: 'acourses', async render(el, p) {
   if (!course) throw new Error('ไม่พบรายวิชา');
   $('#pageTitle').textContent = course.name;
   const [lessons, asg] = await apiB([['list', ['Lessons']], ['list', ['Assignments']]]);
-  const ls = lessons.filter(l => l.courseId === course.id), as = asg.filter(a => a.courseId === course.id), n = nowStr();
+  const ls = lessons.filter(l => l.courseId === course.id).sort((a, b) => (+a.order || 0) - (+b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt))), as = asg.filter(a => a.courseId === course.id), n = nowStr();
   const state = l => l.publishAt && l.publishAt > n ? '<span class="chip warn">รอเผยแพร่</span>' : l.closeAt && l.closeAt <= n ? '<span class="chip danger">ปิดแล้ว</span>' : '<span class="chip ok">เผยแพร่</span>';
   el.innerHTML = `<button class="btn btn-soft mb-3" data-go="acourses"><i class="fa-solid fa-arrow-left"></i> รายวิชาทั้งหมด</button>
   <div class="card-x mb-3 d-flex gap-3 align-items-center flex-wrap"><div style="width:200px;max-width:100%">${coverHtml(course)}</div><div class="flex-fill"><h4 class="fw-bold mb-1">${esc(course.name)}</h4><div class="text-muted small">${esc(course.code)} · ${esc(targetTxt(course.grade, course.room))} · ${esc(course.teacher)}</div></div><div class="d-flex gap-2 flex-wrap"><button class="btn btn-soft" id="eC"><i class="fa-solid fa-pen"></i> แก้ไขรายวิชา</button><button class="btn btn-soft" id="fixF" title="ตรวจสอบรูปปก/ไฟล์แนบ/วิดีโอ ที่นักเรียนเปิดไม่ได้ (เช่น ดึงมาจากภาคเรียนก่อน) → คัดลอกมาไว้ภาคเรียนนี้และแชร์ให้นักเรียนเปิดได้"><i class="fa-solid fa-screwdriver-wrench"></i><span class="bt"> ตรวจสอบ/ซ่อมไฟล์</span></button></div></div>
   <div class="card-x mb-3"><div class="d-flex mb-2 align-items-center"><h5 class="fw-bold flex-fill m-0">บทเรียน (${ls.length})</h5><button class="btn btn-primary btn-sm" id="aL"><i class="fa-solid fa-plus"></i> เพิ่มบทเรียน</button></div>
-    <div id="tl">${ls.length ? `<div class="grid g3 lgrid">${ls.map((l, i) => `<div class="card-x lcard">${coverHtml(l, 'fa-book-open-reader')}
-      <div class="d-flex align-items-center gap-2"><span class="ord">${i + 1}</span><div style="min-width:0" class="flex-fill"><div class="small text-muted text-truncate">${esc(l.unit || 'บทเรียน')}</div><b class="d-block text-truncate" title="${esc(l.title)}">${esc(l.title)}</b></div></div>
+    <div id="tl">${ls.length ? `<div class="grid g3 lgrid">${ls.map((l, i) => `<div class="card-x lcard" data-lid="${esc(l.id)}">${coverHtml(l, 'fa-book-open-reader')}
+      <div class="d-flex align-items-center gap-2"><span class="ldrag" title="ลากเพื่อสลับลำดับบทเรียน" aria-label="ลากเพื่อจัดลำดับ"><i class="fa-solid fa-grip-vertical"></i></span><span class="ord">${i + 1}</span><div style="min-width:0" class="flex-fill"><div class="small text-muted text-truncate">${esc(l.unit || 'บทเรียน')}</div><b class="d-block text-truncate" title="${esc(l.title)}">${esc(l.title)}</b></div></div>
       <div class="d-flex flex-wrap gap-2 align-items-center">${state(l)}${l.videoUrl ? '<span class="chip"><i class="fa-solid fa-circle-play text-danger"></i> วิดีโอ</span>' : ''}${J(l.attachments).length ? `<span class="chip"><i class="fa-solid fa-paperclip"></i> ${J(l.attachments).length}</span>` : ''}${J(l.links).length ? `<span class="chip"><i class="fa-solid fa-link"></i> ${J(l.links).length}</span>` : ''}${l.duration ? `<span class="chip"><i class="fa-solid fa-clock"></i> ${esc(l.duration)} นาที</span>` : ''}</div>
       ${l.publishAt ? `<small class="text-muted">เผยแพร่ ${thDate(l.publishAt, true)}</small>` : ''}
       <div class="d-flex gap-1 mt-auto pt-2"><button class="btn btn-sm btn-icon btn-soft" data-up="${i}" aria-label="เลื่อนขึ้น" ${i ? '' : 'disabled'}><i class="fa-solid fa-arrow-up"></i></button><button class="btn btn-sm btn-icon btn-soft" data-down="${i}" aria-label="เลื่อนลง" ${i < ls.length - 1 ? '' : 'disabled'}><i class="fa-solid fa-arrow-down"></i></button>
@@ -4231,10 +4288,16 @@ PAGES.acourse = { admin: true, parent: 'acourses', async render(el, p) {
     if (!up && !dn) return;
     const i = +(up ? up.dataset.up : dn.dataset.down), j = up ? i - 1 : i + 1, arr = ls.slice();
     [arr[i], arr[j]] = [arr[j], arr[i]];
-    Loader.show('กำลังจัดลำดับ...');
-    try { for (let k = 0; k < arr.length; k++) if (+arr[k].order !== k + 1) await apiQ('save', 'Lessons', { id: arr[k].id, order: k + 1 }); } finally { Loader.hide(); }
-    toast('จัดลำดับบทเรียนแล้ว'); re();
+    await apiMsg('กำลังจัดลำดับ...', 'lessonOrder', course.id, arr.map(x => x.id)); toast('จัดลำดับบทเรียนแล้ว'); re();
   });
+  /* v7.18 ลากวางเพื่อสลับลำดับบทเรียน (เมาส์/นิ้ว) */
+  { const grid = $('#tl .lgrid'); if (grid) grid.addEventListener('pointerdown', e => { const h = e.target.closest('.ldrag'); if (!h) return; e.preventDefault(); const card = h.closest('.lcard'), before = [...grid.children].map(x => x.dataset.lid).join();
+      card.classList.add('ldragging'); grid.classList.add('lsorting'); let sc = 0; /* ย้าย DOM ระหว่างลาก → ฟัง document (pointer capture หลุดเมื่อย้าย element) */
+      const mv = ev => { const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.lcard'); if (t && t !== card && grid.contains(t)) { const r = t.getBoundingClientRect(), idx = [...grid.children], after = idx.indexOf(t) > idx.indexOf(card); grid.insertBefore(card, after ? t.nextSibling : t); [...grid.children].forEach((x, k) => { const o = x.querySelector('.ord'); if (o) o.textContent = k + 1; }); }
+        clearInterval(sc); const dy = ev.clientY < 90 ? -14 : ev.clientY > innerHeight - 90 ? 14 : 0; if (dy) sc = setInterval(() => scrollBy(0, dy), 16); };
+      const up = async () => { clearInterval(sc); document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); card.classList.remove('ldragging'); grid.classList.remove('lsorting');
+        const ids = [...grid.children].map(x => x.dataset.lid); if (ids.join() === before) return; try { await call('lessonOrder', [course.id, ids], { loader: false }); toast('จัดลำดับบทเรียนแล้ว'); S.cache.at = 0; } catch (x) { toast(x.message, 'error'); re(); } };
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }); }
 } };
 
 /* ---------------- งานที่มอบหมาย / ตรวจงาน ---------------- */
@@ -4279,7 +4342,7 @@ PAGES.grade = { admin: true, parent: 'aassign', async render(el, p) {
   ${QZ ? (() => { const subs = d.rows.filter(r => r.sub && r.sub.answers && r.group !== 'member').map(r => J(r.sub.autoScore, {}));
     return `<details class="mt-3"><summary class="fw-bold"><i class="fa-solid fa-chart-column text-primary"></i> สถิติรายข้อของแบบทดสอบ (${subs.length} คนที่ส่ง)</summary><div class="mt-2">${tableHtml(['ข้อ', 'คำถาม', 'คะแนน', 'ตอบถูกเต็มคะแนน', 'คะแนนเฉลี่ย'], QZ.questions.map((q, i) => {
       const v = subs.map(x => x[q.id]).filter(x => x !== null && x !== undefined), full = v.filter(x => Number(x) >= q.points).length;
-      return [i + 1, esc(String(q.q).slice(0, 80)), fmtN(q.points), v.length ? `${full}/${v.length} (${Math.round(full * 100 / v.length)}%)` : '-', v.length ? fmtN(v.reduce((t, x) => t + Number(x), 0) / v.length) : '-']; }))}</div></details>`; })() : ''}</div>
+      return [i + 1, `<span class="qz-stq">${qzFmt(q.q)}</span>`, fmtN(q.points), v.length ? `${full}/${v.length} (${Math.round(full * 100 / v.length)}%)` : '-', v.length ? fmtN(v.reduce((t, x) => t + Number(x), 0) / v.length) : '-']; }))}</div></details>`; })() : ''}</div>
   <div class="g-filters mb-3"><input class="form-control" type="search" placeholder="ค้นหาชื่อ / รหัส / เลขที่..." id="gq" aria-label="ค้นหา"><div class="g-sel">
     <select class="form-select" id="gG" aria-label="ระดับชั้น"><option value="">ทุกชั้น</option>${opt(gList)}</select>
     <select class="form-select" id="gR" aria-label="ห้อง"><option value="">ทุกห้อง</option>${opt(rList.map(x => [x, 'ห้อง ' + x]))}</select>
@@ -5129,7 +5192,7 @@ PAGES.settings = { admin: true, async render(el, p) {
   let tab = s.needsDb && p.tab !== 'account' ? 'db' : p.tab || 'general';
   el.innerHTML = `<div class="page-head"><h3>${p.only ? 'บัญชีของฉัน' : 'ตั้งค่าระบบ'}</h3></div><ul ${p.only ? 'hidden' : ''} class="nav nav-pills gap-2 mb-3 flex-nowrap overflow-auto pb-1">${tabs.map(t => `<li class="nav-item"><button class="nav-link text-nowrap" data-st="${t[0]}"><i class="fa-solid ${t[2]}"></i> ${t[1]}</button></li>`).join('')}</ul><div class="card-x" id="sBody"></div>`;
   const GF = {
-    general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 4 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'ระบบ/เสียงทักทาย', help: 'เก็บในโฟลเดอร์หลักของระบบ (ไม่แยกปีการศึกษา) · ทุกอุปกรณ์/ทุกขนาดจอใช้ไฟล์ล่าสุดเดียวกัน · ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
+    general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 4 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'เสียงทักทาย', help: 'เก็บในโฟลเดอร์ของปีการศึกษา/ภาคเรียนที่เลือกอยู่ (โฟลเดอร์ "เสียงทักทาย") · บันทึกแล้วทุกอุปกรณ์เปลี่ยนเป็นไฟล์ใหม่ทันที · ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
     system: [{ k: 'allowAdminSignup', label: 'เปิดให้สมัครบัญชีครูผู้สอนเองได้', type: 'check' }, { k: 'demoEnabled', label: 'เปิดบัญชีทดลองใช้งาน (test / 12345 · นักเรียน 12345 — ดูข้อมูลได้อย่างเดียว)', type: 'check' }, { k: 'requireApproval', label: 'ต้องให้ Admin อนุมัติก่อนใช้งาน (บัญชีครูที่สมัครเอง)', type: 'check', help: 'แนะนำให้เปิด หากเปิดให้สมัครบัญชีครูเอง เพราะ Admin เข้าถึงข้อมูลทั้งหมดได้' },
       { k: 'sessionHours', label: 'อายุเซสชันปกติ (ชั่วโมง)', type: 'number', col: 'col-md-6' }, { k: 'rememberDays', label: 'อายุเซสชัน "จดจำฉัน" (วัน)', type: 'number', col: 'col-md-6' }],
     notify: [{ k: 'webNotify', label: 'แจ้งเตือนบนเว็บ (Web Notification + กระดิ่ง)', type: 'check' }, { k: 'emailNotify', label: 'ส่งอีเมลแจ้งเตือน (ถึงผู้ใช้ที่กรอกอีเมลไว้, โควตา Gmail ~100 ฉบับ/วัน)', type: 'check' },
@@ -5160,7 +5223,7 @@ PAGES.settings = { admin: true, async render(el, p) {
       $('#sf').onsubmit = async e => {
         e.preventDefault(); const d = validate($('#sf'), F); if (!d) return;
         if (!await confirmBox({ title: 'ยืนยันการแก้ไขการตั้งค่า', html: 'บันทึกการตั้งค่า <b>' + esc(tabs.find(t => t[0] === tab)[1]) + '</b>' })) return;
-        await api('saveSettings', { config: d }); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); delete S.config.lineToken; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
+        await api('saveSettings', { config: d }); if (d.greetAudio !== undefined && d.greetAudio !== c.greetAudio) greetSrc(true); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); delete S.config.lineToken; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
       };
     } else if (tab === 'db' && s.tenant) { // ผู้ดูแลระบบคนใหม่ (ฐานข้อมูลแยก)
       B.innerHTML = `<div class="gb-alert ${s.needsDb ? 'warn' : 'info'} mb-3"><i class="fa-solid fa-database"></i><div><b>ฐานข้อมูลของคุณ (แยกจากผู้ดูแลระบบเดิม)</b><br>
@@ -5222,7 +5285,7 @@ PAGES.settings = { admin: true, async render(el, p) {
       let page = 1, q = '';
       B.innerHTML = `<div class="d-flex flex-nowrap gap-2 mb-3 align-items-center al-bar"><input class="form-control" style="flex:1 1 auto;min-width:0" type="search" placeholder="ค้นหาใน log..." id="aq" aria-label="ค้นหา log"><div style="flex:0 0 auto">${termSelect()}</div></div><div class="small text-muted mb-2"><i class="fa-solid fa-arrow-down-wide-short"></i> เรียงจากล่าสุดไปอดีต · เก็บ 3 สัปดาห์ล่าสุด (เก่ากว่านั้นลบอัตโนมัติ) · ข้อมูลของ${S.viewAll ? 'ภาคเรียนปัจจุบัน' : S.viewTerm ? `ภาคเรียนที่ ${S.viewTerm.term}/${S.viewTerm.year}` : 'ภาคเรียนปัจจุบัน'}</div><div id="at"></div><div class="d-flex justify-content-center gap-2 mt-3" id="ap"></div>`;
       const load = async () => { const r = await apiQ('auditLog', { page, q }); if (!$('#at')) return; $('#at').innerHTML = keepTbl(['#', 'เวลา', 'ผู้ใช้', 'กิจกรรม', 'รายละเอียด'], r.rows.map((l, i) => [String((r.page - 1) * 30 + i + 1), `<span class="text-nowrap">${thDate(l.at, true)}</span>`, esc(l.user), `<span class="chip">${esc(l.action)}</span>`, `<small class="al-det">${esc(l.detail)}</small>`])); /* v7.14 ตาราง + หน้าละ 30 ทุกขนาดจอ */
-        $('#ap').innerHTML = `<div class="small text-muted w-100 text-center mb-1">ทั้งหมด ${r.total} รายการ · หน้า ${r.page}/${r.pages || 1}</div>` + pagerHtml(r.page, r.pages || 1); $('#ap').classList.add('pg-nav', 'flex-wrap');
+        $('#ap').innerHTML = pagerHtml(r.page, r.pages || 1); $('#ap').classList.add('pg-nav'); $('#ap').classList.remove('flex-wrap'); $('#ap').nextElementSibling?.classList.contains('pg-info') && $('#ap').nextElementSibling.remove(); $('#ap').insertAdjacentHTML('afterend', `<div class="pg-info">ทั้งหมด ${r.total} รายการ · หน้า ${r.page}/${r.pages || 1}</div>`);
         $('#ap').onclick = e => { const b = e.target.closest('[data-pg]'); if (!b || b.disabled) return; page = +b.dataset.pg; load(); }; };
       $('#aq').addEventListener('input', debounce(() => { q = $('#aq').value; page = 1; load(); }, 300)); load();
     }
@@ -5605,7 +5668,7 @@ const newQ = type => ({ id: 'q' + Math.random().toString(36).slice(2, 8), type, 
 /* v5.8 สื่อประกอบตัวเลือก (รูป / ไฟล์ เช่น PDF / ลิงก์) */
 const omHas = (q, j) => { const m = (q.om || [])[j]; return !!(m && (m.img || m.file || m.link)); };
 const omEditHtml = (q, j) => { const m = (q.om || [])[j] || {}; if (!m.img && !m.file && m.link === undefined) return '';
-  return `<div class="qz-om-edit">${m.img ? `<span class="qz-om-img"><img src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy"${+m.imgW ? ` style="width:${+m.imgW * 2.6}px;max-width:100%;max-height:none"` : ''}><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="odel" data-what="img" data-j="${j}" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></span>${qzIwHtml(m.imgW, `data-oimgw="${j}"`)}` : ''}
+  return `<div class="qz-om-edit">${m.img ? `<span class="qz-om-img"><img src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy"${+m.imgW ? ` style="width:${+m.imgW * 2.6}px;max-width:100%;max-height:none"` : ''}><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="odel" data-what="img" data-j="${j}" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button><span class="qz-rs" data-rs="o" data-j="${j}" title="ลากมุมเพื่อปรับขนาดรูป" aria-label="ลากเพื่อปรับขนาดรูป"></span></span>${qzIwHtml(m.imgW, `data-oimgw="${j}"`)}` : ''}
     ${m.file ? `<span class="chip info"><i class="fa-solid ${fileIcon(m.file.name)}"></i> ${esc(m.file.name)} <button type="button" class="btn-close btn-close-sm" data-qa="odel" data-what="file" data-j="${j}" aria-label="ลบไฟล์"></button></span>` : ''}
     ${m.link !== undefined ? `<div class="input-group input-group-sm flex-fill" style="min-width:220px"><span class="input-group-text"><i class="fa-solid fa-link"></i></span><input class="form-control" data-olink="${j}" value="${esc(m.link || '')}" placeholder="https://... (ลิงก์ของตัวเลือกนี้)"><button type="button" class="btn btn-soft text-danger" data-qa="odel" data-what="link" data-j="${j}" aria-label="ลบลิงก์"><i class="fa-solid fa-xmark"></i></button></div>` : ''}</div>`; };
 /** แสดงสื่อของตัวเลือก (หน้าทำแบบทดสอบ / เล่นสด / สรุปผล) */
@@ -5631,7 +5694,7 @@ function quizBuilder(box, hid, root, opts = {}) {
       <div class="ms-auto d-flex gap-1"><button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="up" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="down" ${i < Q.questions.length - 1 ? '' : 'disabled'} aria-label="เลื่อนลง"><i class="fa-solid fa-arrow-down"></i></button>
       <button type="button" class="btn btn-sm btn-icon btn-soft" data-qa="dup" aria-label="ทำสำเนา"><i class="fa-solid fa-clone"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-qa="del" aria-label="ลบข้อ"><i class="fa-solid fa-trash"></i></button></div></div>
       <div class="qz-qbox mb-2">${qzTbHtml()}<div class="form-control qz-rich" contenteditable="true" role="textbox" aria-multiline="true" data-k="q" data-ph="พิมพ์คำถาม / โจทย์" aria-label="คำถามข้อ ${i + 1}">${qzMd2H(q.q)}</div></div>
-      <div class="qz-media mb-2">${q.image ? `<div class="qz-img"${qzImgW(q.imgW)}><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy"><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="delimg" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button></div>${qzIwHtml(q.imgW, 'data-k="imgW"')}` : ''}
+      <div class="qz-media mb-2">${q.image ? `<div class="qz-img"${qzImgW(q.imgW)}><img src="${safeUrl(q.image)}" alt="รูปประกอบคำถาม" loading="lazy"><button type="button" class="btn btn-sm btn-icon btn-danger" data-qa="delimg" aria-label="ลบรูป"><i class="fa-solid fa-xmark"></i></button><span class="qz-rs" data-rs="q" title="ลากมุมเพื่อปรับขนาดรูป" aria-label="ลากเพื่อปรับขนาดรูป"></span></div>${qzIwHtml(q.imgW, 'data-k="imgW"')}` : ''}
         ${q.link !== undefined ? `<div class="input-group input-group-sm mb-1"><span class="input-group-text"><i class="fa-solid fa-link"></i></span><input class="form-control" data-k="link" value="${esc(q.link || '')}" placeholder="https://... (ลิงก์ประกอบคำถาม)"><button type="button" class="btn btn-soft text-danger" data-qa="dellink" aria-label="ลบลิงก์"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
         ${(q.files || []).map((f, j) => `<div class="file-row m-0 mb-1 py-1"><i class="fa-solid ${fileIcon(f.name)} text-primary"></i><span class="flex-fill text-truncate small">${esc(f.name)}</span><button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-qa="delfile" data-j="${j}" aria-label="ลบไฟล์"><i class="fa-solid fa-xmark"></i></button></div>`).join('')}
         <div class="d-flex flex-wrap gap-1"><button type="button" class="btn btn-sm btn-soft" data-qa="img"><i class="fa-solid fa-image text-success"></i> ${q.image ? 'เปลี่ยนรูป' : 'แทรกรูป'}</button>${q.link === undefined ? '<button type="button" class="btn btn-sm btn-soft" data-qa="link"><i class="fa-solid fa-link text-primary"></i> แทรกลิงก์</button>' : ''}<button type="button" class="btn btn-sm btn-soft" data-qa="file" ${(q.files || []).length >= 5 ? 'disabled' : ''}><i class="fa-solid fa-paperclip text-warning"></i> แนบไฟล์</button></div></div>`;
@@ -5693,6 +5756,15 @@ function quizBuilder(box, hid, root, opts = {}) {
     save();
   });
   const qzTbState = card => { if (!card) return; ['bold', 'italic', 'underline'].forEach(c => { const b = card.querySelector(`[data-qfmt=${c}]`); if (b) b.classList.toggle('on', (() => { try { return document.queryCommandState(c); } catch (x) { return false; } })()); }); };
+  /* v7.18 ลากมุมรูปเพื่อปรับขนาด (โจทย์/ตัวเลือก) — ง่ายกว่าแถบเลื่อน */
+  box.addEventListener('pointerdown', e => { const h = e.target.closest('.qz-rs'); if (!h) return; e.preventDefault(); const card = h.closest('[data-qi]'), q = Q.questions[+card.dataset.qi], isO = h.dataset.rs === 'o', j = +h.dataset.j;
+    const wrap = isO ? h.closest('.qz-om-img') : h.closest('.qz-img'), img = wrap.querySelector('img'), base = isO ? 260 : wrap.parentElement.getBoundingClientRect().width, x0 = e.clientX, w0 = img.getBoundingClientRect().width;
+    const sl = isO ? card.querySelector(`[data-oimgw="${j}"]`) : card.querySelector('[data-k=imgW]'); try { h.setPointerCapture(e.pointerId); } catch (x) {} wrap.classList.add('rsz');
+    const pct = ev => Math.max(15, Math.min(100, Math.round((w0 + ev.clientX - x0) / base * 100)));
+    const mv = ev => { const w = pct(ev); if (isO) Object.assign(img.style, { width: w * 2.6 + 'px', maxWidth: '100%', maxHeight: 'none' }); else wrap.style.width = w + '%'; if (sl) { sl.value = w; sl.nextElementSibling.textContent = w + '%'; } };
+    const up = ev => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); wrap.classList.remove('rsz'); const w = pct(ev);
+      if (isO) { q.om = q.om || []; const o = q.om[j] = q.om[j] || {}; if (w >= 100) delete o.imgW; else o.imgW = w; } else { if (w >= 100) delete q.imgW; else q.imgW = w; } save(); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
   box.addEventListener('paste', e => { const ed = e.target.closest && e.target.closest('.qz-rich'); if (!ed) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
   box.addEventListener('keyup', e => { if (e.target.closest && e.target.closest('.qz-rich')) qzTbState(e.target.closest('[data-qi]')); });
   box.addEventListener('mouseup', e => { if (e.target.closest && e.target.closest('.qz-rich')) qzTbState(e.target.closest('[data-qi]')); });
@@ -7081,7 +7153,7 @@ async function exScan(ctx, mode = 'result') {
     try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) {}
     track = stream.getVideoTracks()[0]; try { const sid = track.getSettings ? track.getSettings().deviceId : ''; if (sid) { camId = sid; devI = devs.findIndex(d => d.deviceId === sid); } } catch (e) {} const v = $('#exsV', ov); v.srcObject = stream; await v.play().catch(() => {});
     try { const cap = track.getCapabilities ? track.getCapabilities() : {}; $('#exsTorch', ov).hidden = !cap.torch; } catch (e) {}
-    st.textContent = 'วางกระดาษคำตอบให้เห็นครบ 4 มุมในกรอบ'; timer = setInterval(() => { if (!document.hidden) analyze(); }, 420); /* v7.14 ลดภาระเครื่อง (ปุ่มตอบสนองไวขึ้น) */
+    st.textContent = 'วางกระดาษคำตอบให้เห็นครบ 4 มุมในกรอบ'; timer = setInterval(() => { if (!document.hidden) analyze(); }, 300); /* v7.14 ลดภาระเครื่อง (ปุ่มตอบสนองไวขึ้น) */
   };
   const camFail = msg => { const st = $('#exsSt', ov); if (st) st.innerHTML = `<div class="exs-fail"><b><i class="fa-solid fa-triangle-exclamation"></i> ${esc(msg)}</b><div class="small mt-1">วิธีเปิดสิทธิ์กล้อง: แตะไอคอนแม่กุญแจ/การตั้งค่าเว็บไซต์บนแถบที่อยู่ → อนุญาต "กล้อง" แล้วโหลดหน้าใหม่ · หากเปิดผ่าน Apps Script ให้ใช้ลิงก์ GitHub Pages แทน หรือ<br><b>ถ่ายรูป/อัปโหลดรูปแทน</b> (เลือกได้หลายไฟล์)</div><button class="btn btn-light btn-lg mt-2" data-x="file"><i class="fa-solid fa-camera"></i> ถ่ายรูป / เลือกรูป</button></div>`; };
   const analyze = () => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; const G = grayOf(v, 600), m = findMarks(G, RAT), st = $('#exsSt', ov);
@@ -7091,12 +7163,18 @@ async function exScan(ctx, mode = 'result') {
     if (ok) { const c = m.map(p => [p.x / G.W, p.y / G.H]), mv = lastC ? Math.max(...c.map((p, i) => Math.hypot(p[0] - lastC[i][0], p[1] - lastC[i][1]))) : 1; lastC = c; stable = mv < .015 ? stable + 1 : 0; if (stable < 2 && mv >= .015) msgs.push('ถือนิ่ง ๆ'); }
     else { stable = 0; lastC = null; }
     st.innerHTML = (ok ? '<b class="text-success-x"><i class="fa-solid fa-circle-check"></i> พบกระดาษ</b> ' : '<i class="fa-solid fa-expand"></i> ยังไม่พบกระดาษครบ 4 มุม ') + msgs.join(' · ');
-    if (ok && P.auto && stable >= 3) shot(); };
-  const shot = async () => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; busy = true; exShutter(); const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0); stop(); process(cv); };
+    if (ok && P.auto && stable >= 2) shot(true); };
+  /* v7.18 ถ่ายอัตโนมัติ: อ่านภาพก่อนหยุดกล้อง — อ่านไม่ชัดจะลองเฟรมถัดไปเอง (สูงสุด 4 ครั้ง) ไม่ต้องกดถ่ายใหม่ */
+  let autoFail = 0;
+  const shot = async auto => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0);
+    if (auto === true) { busy = true; let r; try { r = omrRead(cv, ex); } catch (e) { r = { ok: false, err: 'อ่านภาพไม่สำเร็จ: ' + e.message }; }
+      if (!r.ok && ++autoFail < 4) { busy = false; stable = 0; const st = $('#exsSt', ov); if (st) st.innerHTML = '<i class="fa-solid fa-rotate"></i> อ่านไม่ชัด — กำลังลองใหม่ (ถือนิ่ง ๆ)'; return; }
+      autoFail = 0; exShutter(); stop(); return process(cv, 0, r); }
+    busy = true; exShutter(); stop(); process(cv); };
   const nextFile = async () => { if (!queue.length) { busy = false; return P.cont || mode === 'result' ? camView() : null; } const f = queue.shift(); busy = true; stop();
     try { const im = await loadImg(URL.createObjectURL(f)); process(im, queue.length); } catch (e) { toast('เปิดรูปไม่ได้: ' + f.name, 'error'); nextFile(); } };
-  const process = (src, left = 0) => { ov.innerHTML = `${head()}<div class="exs-busy"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><div class="mt-2">กำลังอ่านกระดาษคำตอบ...</div></div>`;
-    setTimeout(() => { let r; try { r = omrRead(src, ex); } catch (e) { r = { ok: false, err: 'อ่านภาพไม่สำเร็จ: ' + e.message }; }
+  const process = (src, left = 0, pre) => { ov.innerHTML = `${head()}<div class="exs-busy"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><div class="mt-2">กำลังอ่านกระดาษคำตอบ...</div></div>`;
+    setTimeout(() => { let r = pre; if (!r) try { r = omrRead(src, ex); } catch (e) { r = { ok: false, err: 'อ่านภาพไม่สำเร็จ: ' + e.message }; }
       if (!r.ok) { ov.innerHTML = `${head()}<div class="exs-busy"><i class="fa-solid fa-triangle-exclamation fa-2x text-warning"></i><div class="mt-2 fw-bold">${esc(r.err)}</div>${r.sharp !== undefined && r.sharp < 60 ? '<div class="small">ภาพเบลอ — ถือกล้องให้นิ่งและโฟกัสก่อนถ่าย</div>' : ''}${r.bright !== undefined && r.bright < 70 ? '<div class="small">แสงน้อย — เพิ่มแสงสว่าง</div>' : ''}
         <div class="d-flex gap-2 mt-3"><button class="btn btn-light btn-lg" data-x="retake"><i class="fa-solid fa-rotate-left"></i> ถ่ายใหม่</button>${left ? '<button class="btn btn-soft btn-lg" data-x="skip">ข้ามรูปนี้</button>' : ''}</div></div>`; return; }
       review(r, left); }, 30); };
@@ -7142,13 +7220,14 @@ async function exScan(ctx, mode = 'result') {
         if (queue.length) return nextFile(); if (total && scanned >= total && await confirmBox({ title: 'ตรวจครบทุกคนแล้ว', html: `บันทึกผลสอบทั้งหมด <b>${pending.length}</b> คนตอนนี้หรือไม่?`, confirmText: 'บันทึกทั้งหมด' })) await flush(); return camView(); }
       const exists = (ctx.results || []).find(x => x.studentId === sid); let overwrite = false;
       if (exists && P.single) { if (P.warnOver && !await confirmBox({ title: 'นักเรียนคนนี้สอบแล้ว', html: `มีผลสอบเดิม <b>${esc(exists.score)}</b> คะแนน — บันทึกทับหรือไม่? (ผลเดิมจะเก็บไว้ในประวัติ)`, danger: true, confirmText: 'บันทึกทับ' })) return; overwrite = true; }
-      const btn = $('[data-x=save]', ov); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
-      try { const res = await call('examResultSave', [ex.id, { studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: '', overwrite, single: P.single }], { loader: false, retry: 2 }); if (r.img) exImgQ(res.id, r.img);
-        if (res.imgError) toast('บันทึกคะแนนแล้ว แต่บันทึกรูปไม่สำเร็จ', 'warning'); else toast(`บันทึกแล้ว ${P.hideScore ? '' : res.score + '/' + res.max + ' คะแนน'}`);
-        if (!exists) scanned++; const i0 = (ctx.results || []).findIndex(x => x.studentId === sid); const row = { id: res.id, studentId: sid, score: String(res.score), max: String(res.max), answers: ans, set, img: res.img };
-        if (i0 >= 0) ctx.results[i0] = Object.assign(ctx.results[i0], row); else (ctx.results = ctx.results || []).push(row); ctx.onSaved && ctx.onSaved(res);
-        busy = false; if (queue.length) return nextFile(); if (P.cont || P.auto) return camView(); close();
-      } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึก'; if (e.code === 'EXISTS') toast('นักเรียนคนนี้มีผลสอบแล้ว (เปิด "เตือนก่อนการเขียนทับ" เพื่อบันทึกทับ)', 'warning'); else toast(e.message, 'error'); }
+      /* v7.18 บันทึกเบื้องหลัง: แสดงคะแนนและไปสแกนคนถัดไปทันที · บันทึกไม่สำเร็จ = พักไว้ในรายการรอบันทึก (กดบันทึกทั้งหมดภายหลัง) */
+      const sc = exScore(ex, set, ans), it = { studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: '', overwrite, single: P.single }, img = r.img;
+      toast(`บันทึกแล้ว ${P.hideScore ? '' : sc.score + '/' + sc.max + ' คะแนน'}`);
+      if (!exists) scanned++; { const i0 = (ctx.results || []).findIndex(x => x.studentId === sid), row = { id: exists ? exists.id : '', studentId: sid, score: String(sc.score), max: String(sc.max), answers: ans, set };
+        if (i0 >= 0) ctx.results[i0] = Object.assign(ctx.results[i0], row); else (ctx.results = ctx.results || []).push(row); }
+      call('examResultSave', [ex.id, it], { loader: false, retry: 3 }).then(res => { if (img) exImgQ(res.id, img); const i0 = (ctx.results || []).findIndex(x => x.studentId === sid); if (i0 >= 0) Object.assign(ctx.results[i0], { id: res.id, score: String(res.score), max: String(res.max), img: res.img }); ctx.onSaved && ctx.onSaved(res); })
+        .catch(e => { if (e.code === 'EXISTS') { toast('นักเรียนคนนี้มีผลสอบแล้ว (เปิด "เตือนก่อนการเขียนทับ" เพื่อบันทึกทับ)', 'warning'); return; } pending.push(Object.assign({}, it, { img })); toast('บันทึกบางรายการไม่สำเร็จ — พักไว้ในรายการรอบันทึก (' + pending.length + ' คน)', 'warning'); });
+      busy = false; if (queue.length) return nextFile(); if (P.cont || P.auto) return camView(); close();
     };
   };
   ov.addEventListener('click', e => { const q = e.target.closest('[data-qa]'); if (q && ov.__qa) { stopCd(); const [i, j] = q.dataset.qa.split('|').map(Number); return ov.__qa(i, j); }
@@ -8079,6 +8158,7 @@ const TH_HOL_VAR = { 2025: [['02-12', 'วันมาฆบูชา'], ['05-11
   2027: [['02-21', 'วันมาฆบูชา'], ['02-22', 'ชดเชยวันมาฆบูชา'], ['05-03', 'ชดเชยวันแรงงาน'], ['05-20', 'วันวิสาขบูชา'], ['07-18', 'วันอาสาฬหบูชา'], ['07-19', 'วันเข้าพรรษา / ชดเชยวันอาสาฬหบูชา'], ['10-25', 'ชดเชยวันปิยมหาราช'], ['12-06', 'ชดเชยวันพ่อแห่งชาติ']] };
 const thHolidays = y => { const m = {}; TH_HOL_FIX.concat(TH_HOL_VAR[y] || []).forEach(([d, n]) => { const k = y + '-' + d; m[k] = m[k] ? m[k] + ' · ' + n : n; }); return m; };
 const holOf = k => thHolidays(+k.slice(0, 4))[k] || '';
+const CAL_MC = new Map(); /* v7.18 แคชกิจกรรมรายเดือน */
 PAGES.calendar = { async render(el, p = {}) {
   const today = ymdOf(new Date()); let cur = p.month ? new Date(p.month + '-01T00:00:00') : new Date(); cur.setDate(1); let sel = p.date || today, evs = [];
   el.innerHTML = `<div class="page-head"><h3><i class="fa-solid fa-calendar-days text-primary"></i> ปฏิทินกิจกรรม<small class="d-block fs-6 text-muted fw-semibold mt-1">แตะวันเพื่อดู/เพิ่มกิจกรรม · ลากกิจกรรมไปวางวันอื่นเพื่อย้าย · ถึงเวลาแจ้งเตือนระบบจะประกาศให้ทุกคนเห็น</small></h3>${termSelect()}</div>${pastBanner()}
@@ -8086,15 +8166,21 @@ PAGES.calendar = { async render(el, p = {}) {
       <button class="btn btn-sm btn-soft" data-cm="0"><i class="fa-solid fa-calendar-day"></i> วันนี้</button><button class="btn btn-icon btn-soft" data-cm="1" aria-label="เดือนถัดไป"><i class="fa-solid fa-chevron-right"></i></button></div>
       <div class="cal-grid" id="calGrid"></div></div>
     <div class="card-x mt-3 cal-day" id="calDay"></div><div class="cal-lists mt-3" id="calLists"></div>`;
-  let allEv = []; const evCard = e => { const d = new Date(e.date + 'T00:00:00'); return `<button type="button" class="ev-card" data-eedit="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="ev-date"><b>${d.getDate()}</b><small>${TH_MONTH[d.getMonth()].slice(0, 3)}.</small></span>${e.img ? `<img class="ev-img" src="${esc(safeUrl(e.img))}" alt="">` : `<span class="ev-ic"><i class="fa-solid ${esc(e.icon || 'fa-calendar-day')}"></i></span>`}<span class="flex-fill text-start" style="min-width:0"><b class="d-block text-truncate">${esc(e.title)}</b><small class="text-muted d-block text-truncate">${esc(thDayFull(e.date, e.allDay ? '' : e.start))}</small></span></button>`; };
+  let allEv = []; const evCard = e => { const d = new Date(e.date + 'T00:00:00'); return `<button type="button" class="ev-card" data-eedit="${esc(e.id)}" style="--c:${esc(e.color)}"><span class="ev-date"><b>${d.getDate()}</b><small>${TH_MONTH[d.getMonth()]}</small></span>${e.img ? `<img class="ev-img" src="${esc(safeUrl(e.img))}" alt="">` : `<span class="ev-ic"><i class="fa-solid ${esc(e.icon || 'fa-calendar-day')}"></i></span>`}<span class="flex-fill text-start" style="min-width:0"><b class="d-block text-truncate">${esc(e.title)}</b><small class="text-muted d-block text-truncate">${esc(thDayFull(e.date, e.allDay ? '' : e.start))}</small></span></button>`; };
   const lpg = { past: 1, now: 1, next: 1 }, LPER = 30;
   const drawLists = () => { const B = $('#calLists'); if (!B) return; const past = allEv.filter(e => (e.endDate || e.date) < today).sort((a, b) => b.date.localeCompare(a.date)), now = allEv.filter(e => e.date <= today && (e.endDate || e.date) >= today), next = allEv.filter(e => e.date > today).sort((a, b) => a.date.localeCompare(b.date));
     const col = (cls, ic, t, L, emp) => { const pages = Math.max(1, Math.ceil(L.length / LPER)); lpg[cls] = Math.min(lpg[cls], pages); const pg = lpg[cls], part = L.slice((pg - 1) * LPER, pg * LPER);
       return `<div class="card-x ev-col-card ${cls}"><div class="ev-col-h"><span class="ev-col-ic"><i class="fa-solid ${ic}"></i></span><b>${t}</b><span class="chip ms-auto">${L.length}</span></div>${L.length ? part.map(evCard).join('') : `<div class="text-muted small text-center py-3">${emp}</div>`}${pages > 1 ? `<div class="ev-pg"><button type="button" class="btn btn-sm btn-soft" data-lpg="${cls}|-1" ${pg > 1 ? '' : 'disabled'} aria-label="ก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button><span class="small">${pg} / ${pages}</span><button type="button" class="btn btn-sm btn-soft" data-lpg="${cls}|1" ${pg < pages ? '' : 'disabled'} aria-label="ถัดไป"><i class="fa-solid fa-chevron-right"></i></button></div>` : ''}</div>`; };
     B.innerHTML = col('past', 'fa-clock-rotate-left', 'กิจกรรมที่ผ่านมา', past, 'ยังไม่มีกิจกรรมที่ผ่านมา') + col('now', 'fa-bolt', 'กำลังเกิดขึ้นวันนี้', now, 'วันนี้ไม่มีกิจกรรม') + col('next', 'fa-hourglass-half', 'กิจกรรมที่จะมาถึง', next, 'ยังไม่มีกิจกรรมที่จะมาถึง'); };
   const loadLists = async () => { const a = new Date(), b = new Date(); a.setDate(a.getDate() - 90); b.setDate(b.getDate() + 180); try { allEv = await apiQ('evList', { from: ymdOf(a), to: ymdOf(b) }); } catch (e) { allEv = []; } drawLists(); };
-  const load = async () => { const a = new Date(cur), b = new Date(cur); a.setDate(1 - a.getDay()); b.setMonth(b.getMonth() + 1, 0); b.setDate(b.getDate() + (6 - b.getDay()));
-    try { evs = await apiQ('evList', { from: ymdOf(a), to: ymdOf(b) }); } catch (e) { evs = []; } draw(); loadLists(); };
+  /* v7.18 เปลี่ยนเดือนทันที: แสดงจากแคชของเดือนนั้นก่อน แล้วอัปเดต · โหลดเดือนก่อน/ถัดไปไว้ล่วงหน้า */
+  const rng = c => { const a = new Date(c), b = new Date(c); a.setDate(1 - a.getDay()); b.setMonth(b.getMonth() + 1, 0); b.setDate(b.getDate() + (6 - b.getDay())); return { from: ymdOf(a), to: ymdOf(b) }; };
+  const MC = CAL_MC; let ldN = 0, listsOnce = false; const calReload = () => { MC.clear(); listsOnce = false; load(); };
+  const mk = c => (S.user ? S.user.id : '') + '|' + curVt() + '|' + rng(c).from; const fetchM = c => { const r = rng(c), k = mk(c); const p = apiQ('evList', r).then(v => { MC.set(k, v); return v; }); return p; };
+  const load = async () => { const n = ++ldN, k = mk(cur); if (MC.has(k)) { evs = MC.get(k); draw(); } else { evs = []; draw(); $('#calGrid')?.classList.add('ld'); }
+    try { const v = await fetchM(new Date(cur)); if (n === ldN) evs = v; } catch (e) { if (!MC.has(k)) evs = []; } if (n !== ldN) return; $('#calGrid')?.classList.remove('ld'); draw();
+    if (!listsOnce) { listsOnce = true; loadLists(); }
+    [-1, 1].forEach(d => { const c2 = new Date(cur); c2.setMonth(c2.getMonth() + d); if (!MC.has(mk(c2))) fetchM(c2).catch(() => {}); }); };
   const on = d => evs.filter(e => e.date <= d && (e.endDate || e.date) >= d);
   const draw = () => { if (!$('#calGrid')) return; $('#calTitle').textContent = `${TH_MONTH[cur.getMonth()]} ${cur.getFullYear() + 543}`;
     const s = new Date(cur); s.setDate(1 - s.getDay()); const cells = [];
@@ -8138,8 +8224,8 @@ PAGES.calendar = { async render(el, p = {}) {
     $('#evAll').onchange = tm; $('#evD1').onchange = () => { if ($('#evD2').value < $('#evD1').value) $('#evD2').value = $('#evD1').value; };
     $('#evOk').onclick = async () => { const t = $('#evT').value.trim(); if (!t) return toast('กรุณาระบุหัวข้อกิจกรรม', 'warning');
       const r = await apiMsg('กำลังบันทึก...', 'evSave', { id: e.id, title: t, detail: $('#evDt').value, date: $('#evD1').value, endDate: $('#evD2').value, start: $('#evS').value, end: $('#evE').value, allDay: $('#evAll').checked, color, remind: +$('#evR').value, icon, img, scope: $('#evMe') && $('#evMe').checked ? 'me' : 'all' });
-      m.hide(); toast('บันทึกกิจกรรมแล้ว'); sel = r.date; const d2 = new Date(r.date + 'T00:00:00'); cur = new Date(d2.getFullYear(), d2.getMonth(), 1); load(); };
-    $('#evDel') && ($('#evDel').onclick = async () => { if (!await confirmBox({ title: 'ลบกิจกรรม ' + e.title + '?', danger: true, confirmText: 'ลบ' })) return; await api('evRemove', e.id); m.hide(); toast('ลบแล้ว'); load(); });
+      m.hide(); toast('บันทึกกิจกรรมแล้ว'); sel = r.date; const d2 = new Date(r.date + 'T00:00:00'); cur = new Date(d2.getFullYear(), d2.getMonth(), 1); calReload(); };
+    $('#evDel') && ($('#evDel').onclick = async () => { if (!await confirmBox({ title: 'ลบกิจกรรม ' + e.title + '?', danger: true, confirmText: 'ลบ' })) return; await api('evRemove', e.id); m.hide(); toast('ลบแล้ว'); calReload(); });
     setTimeout(() => $('#evT') && $('#evT').focus(), 300); };
   // ลากกิจกรรมไปวันอื่น (เมาส์และนิ้ว)
   let drag = null;
@@ -8148,11 +8234,22 @@ PAGES.calendar = { async render(el, p = {}) {
     if (!drag.on) return; ev.preventDefault(); drag.g.style.left = ev.clientX + 8 + 'px'; drag.g.style.top = ev.clientY + 8 + 'px'; const t = document.elementFromPoint(ev.clientX, ev.clientY), cell = t && t.closest('.cal-cell'); $$('.cal-cell.drop', el).forEach(x => x !== cell && x.classList.remove('drop')); cell && cell.classList.add('drop'); });
   const end = async ev => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; d.g.remove(); const t = document.elementFromPoint(ev.clientX, ev.clientY), cell = t && t.closest('.cal-cell'); $$('.cal-cell.drop', el).forEach(x => x.classList.remove('drop'));
     d.moved = true; el.dataset.dragged = '1'; setTimeout(() => delete el.dataset.dragged, 50);
-    const e = evs.find(x => x.id === d.id); if (!cell || !e || cell.dataset.d === e.date) return; e.date = cell.dataset.d; draw(); await apiQ('evMove', d.id, cell.dataset.d).catch(x => toast(x.message, 'danger')); sel = cell.dataset.d; load(); toast('ย้ายกิจกรรมแล้ว'); };
+    const e = evs.find(x => x.id === d.id); if (!cell || !e || cell.dataset.d === e.date) return; e.date = cell.dataset.d; draw(); await apiQ('evMove', d.id, cell.dataset.d).catch(x => toast(x.message, 'danger')); sel = cell.dataset.d; calReload(); toast('ย้ายกิจกรรมแล้ว'); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => { if (drag && drag.g) drag.g.remove(); drag = null; });
   el.onclick = ev => { if (el.dataset.dragged) return; const m2 = ev.target.closest('[data-cm]'); if (m2) { if (+m2.dataset.cm === 0) { cur = new Date(); cur.setDate(1); sel = today; } else cur.setMonth(cur.getMonth() + +m2.dataset.cm); return load(); }
     const lp = ev.target.closest('[data-lpg]'); if (lp) { const [k, d] = lp.dataset.lpg.split('|'); lpg[k] += +d; return drawLists(); }
-    const openEv = e => { if (!e) return; if (e.ro) return isStaff() && S.mode === 'admin' ? go('grade', { id: e.link }) : go('assignments', { open: e.link }); if (e.scope !== 'me' && !isStaff()) return Sw.fire({ title: e.title, html: `<div class="text-start">${esc(thDayFull(e.date, e.allDay ? '' : e.start))}${e.detail ? '<hr>' + esc(e.detail).replace(/\n/g, '<br>') : ''}</div>`, icon: 'info' }); form(e); };
+    /* v7.18 คลิกกิจกรรม → หน้าต่างรายละเอียด + ปุ่ม "ไปที่กิจกรรม" (มุมขวาบนมีปุ่ม X) */
+    const openEv = async e => { if (!e) return; const canEdit = !e.ro && (e.scope === 'me' || isStaff()), end = e.endDate && e.endDate !== e.date ? ' – ' + thDayFull(e.endDate) : '';
+      const r = await Sw.fire({ showCloseButton: true, closeButtonHtml: '<i class="fa-solid fa-xmark"></i>', showConfirmButton: true, showDenyButton: canEdit, confirmButtonText: '<i class="fa-solid fa-arrow-right"></i> ไปที่กิจกรรม', denyButtonText: '<i class="fa-solid fa-pen"></i> แก้ไข',
+        customClass: Object.assign({}, SW_CLASS(false), { popup: 'cp-swal ev-pop-v', actions: 'ev-pop-acts', denyButton: 'btn btn-soft px-4' }),
+        html: `<div class="ev-pv" style="--c:${esc(e.color || '#2563eb')}">${e.img ? `<img class="ev-pv-img" src="${esc(safeUrl(e.img))}" alt="">` : `<span class="ev-pv-ic"><i class="fa-solid ${esc(e.icon || (e.ro ? 'fa-file-pen' : 'fa-calendar-day'))}"></i></span>`}
+          <h4 class="ev-pv-t">${esc(e.title)}</h4><div class="ev-pv-d"><i class="fa-regular fa-calendar"></i> ${esc(thDayFull(e.date))}${esc(end)}</div><div class="ev-pv-d"><i class="fa-regular fa-clock"></i> ${esc(evTime(e))}</div>
+          ${holOf(e.date) ? `<div class="ev-pv-d text-danger"><i class="fa-solid fa-umbrella-beach"></i> ${esc(holOf(e.date))}</div>` : ''}${e.detail ? `<div class="ev-pv-x">${linkify(e.detail)}</div>` : ''}</div>` });
+      if (r.isDenied) return form(e);
+      if (!r.isConfirmed) return;
+      if (e.ro) return isStaff() && S.mode === 'admin' ? go('grade', { id: e.link }) : go('assignments', { open: e.link });
+      sel = e.date; const d3 = new Date(e.date + 'T00:00:00'); if (d3.getMonth() !== cur.getMonth() || d3.getFullYear() !== cur.getFullYear()) { cur = new Date(d3.getFullYear(), d3.getMonth(), 1); await load(); } else draw();
+      $('#calDay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const chip = ev.target.closest('.ev-chip'); if (chip) { const e = evs.find(x => x.id === chip.dataset.ev); sel = ev.target.closest('.cal-cell').dataset.d; draw(); return openEv(e); }
     const c = ev.target.closest('.cal-cell'); if (c) { if (c.dataset.d === sel) return form({ date: sel, endDate: sel }); sel = c.dataset.d; if (c.classList.contains('other')) { const d2 = new Date(sel + 'T00:00:00'); cur = new Date(d2.getFullYear(), d2.getMonth(), 1); return load(); } return draw(); }
     const ed = ev.target.closest('[data-eedit]'); if (ed) return openEv(evs.find(x => x.id === ed.dataset.eedit) || allEv.find(x => x.id === ed.dataset.eedit));
@@ -8241,9 +8338,9 @@ function liveUrl(pin) {
   const base = location.protocol === 'file:' || !HAS_GAS ? location.href.split(/[?#]/)[0] : (S.config.siteUrl || S.webAppUrl || location.href.split(/[?#]/)[0]);
   return base + (base.includes('?') ? '&' : '?') + 'live=' + pin + '&t=' + encodeURIComponent(curVt() || tk(termOf())); // แนบภาคเรียนของกิจกรรม (ฐานข้อมูลแยกภาคเรียน)
 }
-function qrSvg(text, px = 260, ecc = 'M') {
-  try { const q = qrcode(0, ecc); q.addData(text); q.make(); const n = q.getModuleCount(), c = Math.max(2, Math.floor(px / (n + 8)));
-    return q.createSvgTag({ cellSize: c, margin: c * 4, scalable: true }).replace('<svg ', '<svg shape-rendering="crispEdges" '); } catch (e) { return `<div class="p-3 small">${esc(text)}</div>`; }
+function qrSvg(text, px = 260, ecc = 'M', quiet = 4) {
+  try { const q = qrcode(0, ecc); q.addData(text); q.make(); const n = q.getModuleCount(), c = Math.max(2, Math.floor(px / (n + quiet * 2)));
+    return q.createSvgTag({ cellSize: c, margin: c * quiet, scalable: true }).replace('<svg ', '<svg shape-rendering="crispEdges" '); } catch (e) { return `<div class="p-3 small">${esc(text)}</div>`; }
 }
 /** ตัวสร้างแบบสอบถาม */
 function surveyBuilder(box, hid) {
@@ -8418,7 +8515,7 @@ async function renderLive(pin) {
     else if (q.type === 'text') body = `<input class="form-control form-control-lg mb-2" id="lvTxt" placeholder="พิมพ์คำตอบ" autocomplete="off"><button class="btn btn-warning btn-lg w-100 fw-bold" id="lvOk">ส่งคำตอบ</button>`;
     else body = q.left.map((l, j) => `<div class="d-flex gap-2 align-items-center mb-2"><span class="chip info" style="font-size:.95rem">${esc(l)}</span><select class="form-select" data-lm="${j}"><option value="">— เลือก —</option>${opt(q.right)}</select></div>`).join('') + '<button class="btn btn-warning btn-lg w-100 fw-bold" id="lvOk">ส่งคำตอบ</button>';
     box.innerHTML = `<div class="lv-q"><div class="lv-qtop"><span class="chip">ข้อ ${n}/${d.questions.length}</span>${lim || total ? '<span class="lv-time" id="lvTime"></span>' : ''}<span class="chip ms-auto">${esc(d.me.name)}</span></div>
-      ${lim || total ? '<div class="lv-tbar"><i id="lvTb"></i></div>' : ''}<h3 class="lv-qtext">${linkify(q.q)}</h3>${qzMediaHtml(q)}${body}</div>`;
+      ${lim || total ? '<div class="lv-tbar"><i id="lvTb"></i></div>' : ''}<h3 class="lv-qtext">${qzFmt(q.q)}</h3>${qzMediaHtml(q)}${body}</div>`;
     const sel = new Set(), next = val => { clearInterval(L.timer); if (val !== undefined) L.ans[q.id] = val; L.tm[q.id] = Date.now() - L.qT0; L.idx++; if (L.idx >= d.questions.length) submit(); else showQ(); };
     $$('.lv-ans', box).forEach(b => b.onclick = e => { if (e.target.closest('[data-omstop]')) return; if (q.multi) { b.classList.toggle('on'); sel.has(b.dataset.a) ? sel.delete(b.dataset.a) : sel.add(b.dataset.a); return; } b.classList.add('on'); beep(880, .06); setTimeout(() => next(b.dataset.a), 180); });
     $('#lvOk') && ($('#lvOk').onclick = () => next(q.multi ? [...sel] : q.type === 'text' ? $('#lvTxt').value.trim() : q.type === 'match' ? Object.fromEntries($$('[data-lm]', box).map(s2 => [s2.dataset.lm, s2.value]).filter(x => x[1])) : undefined));
@@ -8602,7 +8699,7 @@ function scoreCardHtml(x) {
     ${(x.indicators || []).length ? `<div class="ms-sec"><h6><i class="fa-solid fa-list-check text-primary me-1"></i> คะแนนตามตัวชี้วัด</h6>${msGroups(x.indicators, items)}</div>` : ''}
     ${(x.units || []).length ? `<div class="ms-sec"><h6><i class="fa-solid fa-layer-group text-success me-1"></i> รวมคะแนนหน่วยการเรียนรู้</h6>${items(x.units, 'ms-unit')}</div>` : ''}
     ${(x.exams || []).length ? `<div class="ms-sec"><h6><i class="fa-solid fa-file-pen text-danger me-1"></i> สอบเก็บคะแนน / สอบกลางภาค / สอบปลายภาค</h6>${items(x.exams)}</div>` : ''}
-    <div class="ms-extra"><div><small><i class="fa-solid fa-heart"></i> คุณลักษณะอันพึงประสงค์</small><b>${lvText(x.trait)}</b></div><div><small><i class="fa-solid fa-book-open-reader"></i> การอ่าน คิด วิเคราะห์ และเขียน</small><b>${lvText(x.read)}</b></div></div></div>`;
+    <div class="ms-extra"><div class="mx-trait"><small><i class="fa-solid fa-heart"></i> คุณลักษณะอันพึงประสงค์</small><b>${lvText(x.trait)}</b></div><div><small><i class="fa-solid fa-book-open-reader"></i> การอ่าน คิด วิเคราะห์ และเขียน</small><b>${lvText(x.read)}</b></div></div></div>`;
 }
 const scoreHeadHtml = u => `<div class="ms-head"><div><small>ชื่อ-นามสกุล</small><b>${esc(u.name || '-')}</b></div><div><small>เลขที่</small><b>${esc(u.no || '-')}</b></div><div><small>รหัสนักเรียน</small><b>${esc(u.code || '-')}</b></div></div>`;
 /* v7.1 แก้ไข/ลบคะแนนรายห้อง → บันทึกลง Google Sheet ต้นฉบับทันที (ช่องที่เป็นสูตรแก้ไม่ได้ — ชีตคำนวณใหม่ให้) */
@@ -8741,9 +8838,9 @@ PAGES.scorebook = { admin: true, async render(el, p = {}) {
       <div id="sbKD">${kpi(sh.students)}${distHtml(distOf(sh.students))}</div>
       ${sh.readFromTrait ? '<div class="small text-muted mb-2"><i class="fa-solid fa-circle-info"></i> แผ่นงานนี้ไม่มีคอลัมน์ "อ่าน คิด วิเคราะห์ฯ" — แสดงผลตามคอลัมน์ "คุณลักษณะฯ"</div>' : ''}
       <div class="sb-tbl-wrap"><table class="sb-tbl sb-lines"><thead><tr><th class="num">เลขที่</th><th class="num">รหัส<br>นักเรียน</th><th class="nm">ชื่อ-นามสกุล</th>${c.ind.map(x => `<th class="num ${x.kind === 'unit' ? 'k-unit' : ''}" title="${esc(x.group || '')}"><span>${hdrLb(x.label)}</span>${mx(x)}</th>`).join('')}${c.exam.map(x => `<th class="num"><span>${hdrLb(x.label)}</span>${mx(x)}</th>`).join('')}
-        <th class="num k-total"><span>รวมคะแนน<br>ทั้งหมด</span>${mx(c.total)}</th><th class="num k-grade"><span>เกรด</span></th><th class="num"><span>คุณลักษณะฯ</span></th><th class="num"><span>อ่าน คิด<br>วิเคราะห์ฯ</span></th>
+        <th class="num k-total"><span>รวมคะแนน<br>ทั้งหมด</span>${mx(c.total)}</th><th class="num k-grade"><span>เกรด</span></th><th class="num k-trait"><span>คุณลักษณะฯ</span></th><th class="num k-read"><span>อ่าน คิด<br>วิเคราะห์ฯ</span></th>
       ${SBED ? '<th class="num"><span>ลบ</span></th>' : ''}</tr></thead>
-      <tbody>${sh.students.map((x, si) => SBED ? sbEdRow(sh, c, x, si) : `<tr><td class="num">${esc(x.no || '-')}</td><td class="num">${esc(x.code || '-')}</td><td class="nm">${esc((x.prefix || '') + x.name)}</td>${c.ind.concat(c.exam).map(k => `<td class="num">${esc(x.vals[k.j] || '')}</td>`).join('')}<td class="num k-total">${esc(x.total)}</td><td class="num k-grade">${grBadge(x.grade)}</td><td class="num">${esc(x.trait || '')}</td><td class="num">${esc(x.read || '')}</td></tr>`).join('')}</tbody></table></div></div>`;
+      <tbody>${sh.students.map((x, si) => SBED ? sbEdRow(sh, c, x, si) : `<tr><td class="num">${esc(x.no || '-')}</td><td class="num">${esc(x.code || '-')}</td><td class="nm">${esc((x.prefix || '') + x.name)}</td>${c.ind.concat(c.exam).map(k => `<td class="num">${esc(x.vals[k.j] || '')}</td>`).join('')}<td class="num k-total">${esc(x.total)}</td><td class="num k-grade">${grBadge(x.grade)}</td><td class="num k-trait">${esc(x.trait || '')}</td><td class="num k-read">${esc(x.read || '')}</td></tr>`).join('')}</tbody></table></div></div>`;
     $('[data-sbx]', el).onclick = () => exportXlsx(cn + ' ' + sh.name, H, sh.students.map(rowV));
     $('[data-sbprint]', el).onclick = () => printScore(b, d, [sh]);
     $$('[data-rgo]', el).forEach(bt => bt.onclick = () => room(id, +bt.dataset.rgo));
@@ -8861,7 +8958,7 @@ async function attQrPanel(slotId, date, x, done) {
     <div class="aq-foot"><button class="btn btn-soft" data-aqx="review"><i class="fa-solid fa-list-check"></i> <span class="bt">ปิด QR แล้วตรวจรายชื่อ</span></button><button class="btn btn-primary" data-aqx="save"><i class="fa-solid fa-floppy-disk"></i> <span class="bt">ปิด QR และบันทึก (ที่ยังไม่สแกน = ขาด)</span></button></div></div>`;
   document.body.appendChild(ov);
   let tok = '', seen = new Set(), stop = false;
-  const draw = r => { if (!$('#aqQr')) return; if (r.token && r.token !== tok) { tok = r.token; $('#aqQr').innerHTML = qrSvg(attQrUrl(r.code || code), 520, 'L'); }
+  const draw = r => { if (!$('#aqQr')) return; if (r.token && r.token !== tok) { tok = r.token; $('#aqQr').innerHTML = qrSvg(attQrUrl(r.code || code), 520, 'L', 1.5); /* v7.18 กรอบขาวบางลง */ }
     const L = r.list || []; $('#aqN').textContent = L.length; $('#aqT').textContent = r.total || 0; $('#aqL').textContent = L.filter(u => u.st === 'late').length;
     let fresh = false; L.forEach(u => { if (!seen.has(u.id)) { if (seen.size || L.length < 3) fresh = true; seen.add(u.id); } });
     $('#aqList').innerHTML = L.length ? L.map(u => `<div class="aq-it ${u.by === 'qr' ? '' : 'by-t'}">${avatarHtml({ avatar: u.avatar, fullName: u.name }, 38)}<div class="flex-fill" style="min-width:0"><b class="d-block text-truncate">${esc(u.name)}</b><small class="text-muted">เลขที่ ${esc(u.classNo || '-')} · ${esc(u.studentCode)}${u.at ? ' · ' + esc(String(u.at).slice(11, 16)) + ' น.' : ''}${u.by === 'qr' ? '' : ' · ครูบันทึก'}</small></div>${attChip(u.st)}</div>`).join('')
@@ -8990,6 +9087,7 @@ PAGES.attend = { async render(el) {
   if (!HAS_GAS && !API_URL()) { S.booting = false; applyBrand(); renderLogin('student'); return askApiUrl(); }
   const token = store.get('cp_token'), exp = +store.get('cp_exp'), cached = J(store.get('cp_boot'), null), done = () => { S.booting = false; applyBrand(); };
   const useBoot = b => { S.config = b.config; S.classes = b.classes; S.maxMB = b.maxUploadMB; S.webAppUrl = b.webAppUrl || S.webAppUrl || ''; try { store.set('cp_boot', JSON.stringify({ config: b.config, classes: b.classes, maxUploadMB: b.maxUploadMB, webAppUrl: b.webAppUrl })); } catch (e) {} };
+  { const sp = new URLSearchParams(location.search), g = sp.get('go'); if (g && /^[a-z]{2,20}$/.test(g)) { let a = {}; try { a = JSON.parse(sp.get('a') || '{}') || {}; } catch (e) {} try { sessionStorage.setItem('cp_share', JSON.stringify({ page: g, params: a })); } catch (e) {} try { sp.delete('go'); sp.delete('a'); history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp : '') + location.hash); } catch (e) {} } } /* v7.18 ลิงก์แชร์ */
   const attTok = await attParam(); if (attTok) { try { sessionStorage.setItem('cp_att', attTok); } catch (e) {} try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   const pin = await livePin(); // เปิดจาก QR กิจกรรม → หน้าเข้าร่วมบนมือถือ (ไม่ต้องเข้าสู่ระบบ)
   const hasTok = token && (!exp || exp > Date.now());
