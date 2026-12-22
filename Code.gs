@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.20.0';
+const APP_VERSION = '7.21.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -17,7 +17,7 @@ const ALLOWED_EXT = ['pdf','doc','docx','ppt','pptx','xls','xlsx','csv','txt','j
 const CONFIG_DEFAULTS = {
   schoolName: 'Classroom +', logo: '', welcome: 'ยินดีต้อนรับ สู่ห้องเรียนออนไลน์แห่งอนาคต',
   allowAdminSignup: 'true', requireApproval: 'false', sessionHours: '8', rememberDays: '30',
-  emailNotify: 'false', lineToken: '', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
+  emailNotify: 'false', lineToken: '', geminiKey: '', geminiModel: 'gemini-2.5-flash', aiEnabled: 'true', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
   assignmentTypes: 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา,งานเดี่ยว,งานกลุ่ม',
   themeColor: '#2563eb',   // สีหลักของระบบ
   learnAreas: '',          // v6.6 กลุ่มสาระการเรียนรู้เพิ่มเติม (คั่นด้วย ,)
@@ -30,7 +30,7 @@ const CONFIG_DEFAULTS = {
   studentMenus: '',        // JSON {hidden:[...], custom:[{name,url,icon}]} เมนูฝั่งนักเรียน
   scoreSources: '[]'       // JSON [{id,name,url,terms:[ปี/ภาค],courseIds,grades,rooms}] ที่มาของ "รวมคะแนนทั้งหมด"
 };
-const PRIVATE_CONFIG = ['lineToken', 'scoreSources'];
+const PRIVATE_CONFIG = ['lineToken', 'scoreSources', 'geminiKey'];
 const SCHEMA = {
   Config: ['key','value','updatedAt'],
   Users: ['id','role','username','studentCode','passSalt','passHash','prefix','fullName','birthDate','grade','room',
@@ -142,7 +142,7 @@ function demoMask_(fn, data) {
   if (!data) return data;
   const hide = '•••• (ซ่อนในบัญชีทดลอง)';
   if (fn === 'getSettings') { data = Object.assign({}, data, { sheetId: hide, driveId: hide, sheetUrl: '', driveUrl: '', webAppUrl: '' });
-    const c = Object.assign({}, data.config || {}); c.lineToken = ''; try { c.scoreSources = JSON.stringify(json_(c.scoreSources, []).map(x => Object.assign({}, x, { url: hide }))); } catch (e) {} data.config = c;
+    const c = Object.assign({}, data.config || {}); c.lineToken = ''; c.geminiKey = c.geminiKey ? '••••' : ''; try { c.scoreSources = JSON.stringify(json_(c.scoreSources, []).map(x => Object.assign({}, x, { url: hide }))); } catch (e) {} data.config = c;
     data.termDbs = (data.termDbs || []).map(t => Object.assign({}, t, { sheetId: hide, driveId: hide })); }
   if (fn === 'scoreBook') data = Object.assign({}, data, { url: '' });
   return data;
@@ -194,7 +194,7 @@ const ROUTES = {
   listBackups: ['admin', listBackups_], liveList: ['staff', liveList_], liveGet: ['staff', liveGet_], liveSave: ['staff', liveSave_], liveRemove: ['staff', liveRemove_],
   liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
   fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
-  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
+  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], aiChat: ['user', aiChat_], aiQuiz: ['staff', aiQuiz_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
   ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
@@ -565,7 +565,7 @@ function cfg_() {
   if (split_()) rows_('TermConfig').forEach(r => { if (TERM_CONFIG[r.key]) o[r.key] = r.value; });
   return o;
 }
-function publicCfg_() { const c = cfg_(); PRIVATE_CONFIG.forEach(k => delete c[k]); c.curTermOverride = curOverride_(); return c; }
+function publicCfg_() { const c = cfg_(); c.aiOn = !!String(c.geminiKey || '').trim() && c.aiEnabled !== 'false'; PRIVATE_CONFIG.forEach(k => delete c[k]); c.curTermOverride = curOverride_(); return c; }
 function setCfg_(key, value) {
   const t = TERM_CONFIG[key] && split_() ? 'TermConfig' : 'Config';
   const r = rows_(t).find(x => x.key === key);
@@ -3521,6 +3521,54 @@ function scoreBook_(ctx, id, refresh) {
 }
 /** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
 /** v7.7/v7.10 เสียงทักทาย (Config หลัก ไม่แยกภาคเรียน) → { id, data } · ส่ง have = id ที่เครื่องมีแล้ว → ไม่ส่งไฟล์ซ้ำ (เครื่องเก็บไว้ใน IndexedDB) */
+/* ============================== v7.21 ผู้ช่วย AI (Google Gemini API — คีย์เก็บในการตั้งค่าระบบ ไม่ส่งถึงหน้าเว็บ) ============================== */
+function aiCall_(contents, sys, gen) {
+  const c = cfg_(), key = String(c.geminiKey || '').trim(); if (!key || c.aiEnabled === 'false') throw err_('ผู้ดูแลระบบยังไม่ได้เปิดใช้ผู้ช่วย AI (ตั้งค่าระบบ → Gemini API key)');
+  const model = String(c.geminiModel || 'gemini-2.5-flash').replace(/[^\w.-]/g, '') || 'gemini-2.5-flash', url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents, generationConfig: Object.assign({ temperature: 0.6, maxOutputTokens: 4096 }, gen || {}) });
+  const go = h => UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: h, payload: body, muteHttpExceptions: true });
+  let r = go({ 'x-goog-api-key': key }); if ((r.getResponseCode() === 401 || r.getResponseCode() === 403) && !/^AIza/.test(key)) r = go({ Authorization: 'Bearer ' + key }); // คีย์รูปแบบใหม่/โทเคน
+  const j = json_(r.getContentText(), {}); if (r.getResponseCode() !== 200) { const m = (j.error && j.error.message) || ('HTTP ' + r.getResponseCode()); throw err_('AI ตอบกลับไม่สำเร็จ: ' + str_(m, 300)); }
+  const cand = (j.candidates || [])[0]; const txt = cand && cand.content && (cand.content.parts || []).map(p => p.text || '').join('');
+  if (!txt) throw err_(cand && cand.finishReason === 'SAFETY' ? 'AI ไม่ตอบคำถามนี้ (ข้อจำกัดความปลอดภัย)' : 'AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); return txt;
+}
+/** บริบทบทเรียน: ชื่อ คำอธิบาย ลิงก์ + ไฟล์ PDF/รูป ไฟล์แรก (≤ 12 MB) ส่งให้ AI อ่าน */
+function aiLessonCtx_(u, lessonId, withFile) {
+  const l = find_('Lessons', lessonId); if (!l || !lessonOk_(u, l)) return null; const c = find_('Courses', l.courseId) || {};
+  const parts = [{ text: 'บทเรียน: ' + l.title + (l.unit ? ' (' + l.unit + ')' : '') + '\nรายวิชา: ' + (c.name || '-') + '\nรายละเอียด:\n' + str_(l.description, 8000) }];
+  if (withFile) { const f = json_(l.attachments, []).find(x => /pdf|image\/(png|jpe?g|webp)/i.test(x.mime || '') || /\.(pdf|png|jpe?g)$/i.test(x.name || ''));
+    if (f) try { const id = f.id || driveIdOf_(f.url); const file = DriveApp.getFileById(id); if (file.getSize() <= 12 * 1048576) { const b = file.getBlob(); parts.push({ inline_data: { mime_type: b.getContentType() || f.mime || 'application/pdf', data: Utilities.base64Encode(b.getBytes()) } }); parts.push({ text: '(ไฟล์แนบของบทเรียน: ' + (f.name || '') + ')' }); } } catch (e) {} }
+  return parts;
+}
+/** แชทกับผู้ช่วย AI — messages = [{ role: 'user'|'model', text }] · opt = { lessonId, file } */
+function aiChat_(ctx, messages, opt) {
+  const u = ctx.user; opt = opt || {}; throttle_('ai_' + u.id, staff_(u) ? 60 : 25, 10)();
+  const msgs = (Array.isArray(messages) ? messages : []).slice(-14).map(m => ({ role: m && m.role === 'model' ? 'model' : 'user', parts: [{ text: str_(m && m.text, 6000) }] })).filter(m => m.parts[0].text);
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') throw err_('กรุณาพิมพ์คำถาม');
+  if (opt.lessonId) { const lc = aiLessonCtx_(u, opt.lessonId, !!opt.file); if (lc) msgs[0] = { role: 'user', parts: lc.concat(msgs[0].parts) }; }
+  const sch = cfg_().schoolName || 'Classroom +', stu = u.role === 'student';
+  const sys = 'คุณคือ "ผู้ช่วย AI" ของระบบห้องเรียนออนไลน์ ' + sch + ' ตอบเป็นภาษาไทยที่สุภาพ กระชับ เข้าใจง่าย ใช้หัวข้อย่อย/ตัวหนาแบบ Markdown เมื่อเหมาะสม'
+    + (stu ? ' ผู้ใช้เป็นนักเรียน ' + (u.grade ? 'ชั้น ' + u.grade : '') + ' ช่วยอธิบาย สรุป และชี้แนะวิธีคิดเพื่อให้เข้าใจเอง ห้ามเฉลยคำตอบของแบบทดสอบ/งานที่ต้องส่งโดยตรง แต่ให้คำใบ้และอธิบายหลักการแทน หลีกเลี่ยงเนื้อหาไม่เหมาะสมกับวัย'
+      : ' ผู้ใช้เป็นครู/ผู้ดูแลระบบ ช่วยวางแผนการสอน สรุปเนื้อหา สร้างโจทย์ ตรวจทานภาษา และตอบคำถามการใช้งานระบบ')
+    + ' หากไม่แน่ใจข้อเท็จจริงให้บอกตรง ๆ ว่าไม่แน่ใจ';
+  const txt = aiCall_(msgs, sys); log_(u.id, 'ai_chat', opt.lessonId || ''); return { text: txt };
+}
+/** ครู: สร้างโจทย์แบบฝึกหัด/แบบทดสอบจากเนื้อหา → รูปแบบเดียวกับตัวสร้างแบบทดสอบ */
+function aiQuiz_(ctx, d) {
+  const u = ctx.user; d = d || {}; throttle_('ai_' + u.id, 60, 10)();
+  const n = Math.min(30, Math.max(1, Math.round(Number(d.n) || 5))), types = (Array.isArray(d.types) ? d.types : ['mc']).filter(t => ['mc', 'tf', 'text'].indexOf(t) >= 0), lv = str_(d.level, 40);
+  let parts = [{ text: 'เนื้อหา:\n' + str_(d.text, 20000) }]; if (d.lessonId) { const lc = aiLessonCtx_(u, d.lessonId, true); if (lc) parts = lc.concat(d.text ? parts : []); }
+  if (!parts.some(p => p.inline_data) && !parts.map(p => p.text || '').join('').replace(/เนื้อหา:|\s/g, '').length) throw err_('กรุณาใส่เนื้อหา หรือเลือกบทเรียน');
+  parts.push({ text: 'สร้างโจทย์ภาษาไทยจำนวน ' + n + ' ข้อ จากเนื้อหาข้างต้น ชนิด: ' + (types.length ? types : ['mc']).map(t => ({ mc: 'ปรนัย 4 ตัวเลือก', tf: 'ถูก/ผิด', text: 'เติมคำสั้น ๆ' }[t])).join(', ') + (lv ? ' ระดับความยาก: ' + lv : '')
+    + '\nตอบเป็น JSON array เท่านั้น แต่ละข้อรูปแบบ {"type":"mc","q":"คำถาม","options":["ก","ข","ค","ง"],"answer":0} หรือ {"type":"tf","q":"ข้อความ","answer":"true"|"false"} หรือ {"type":"text","q":"คำถาม","answer":"คำตอบสั้น"} (answer ของ mc คือเลขลำดับตัวเลือกที่ถูก เริ่มจาก 0) ตัวเลือกต้องสมเหตุสมผลและมีคำตอบถูกเพียงข้อเดียว' });
+  const raw = aiCall_([{ role: 'user', parts: parts }], 'คุณเป็นครูผู้เชี่ยวชาญการออกข้อสอบ ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.5, responseMimeType: 'application/json', maxOutputTokens: 8192 });
+  let arr = json_(String(raw).replace(/^```(?:json)?|```$/g, '').trim(), null); if (arr && !Array.isArray(arr)) arr = arr.questions || arr.items || null; if (!Array.isArray(arr)) throw err_('AI ส่งรูปแบบโจทย์ไม่ถูกต้อง ลองใหม่อีกครั้ง');
+  const out = arr.slice(0, n).map(x => { x = x || {}; const t = ['mc', 'tf', 'text'].indexOf(x.type) >= 0 ? x.type : 'mc', q = str_(x.q || x.question, 1000); if (!q) return null;
+    if (t === 'mc') { const o = (Array.isArray(x.options) ? x.options : []).map(v => str_(v, 300)).filter(Boolean).slice(0, 6); const a = Math.round(Number(x.answer)); if (o.length < 2 || !(a >= 0 && a < o.length)) return null; return { type: 'mc', q, options: o, answer: a, points: 1 }; }
+    if (t === 'tf') return { type: 'tf', q, answer: String(x.answer) === 'false' || x.answer === false ? 'false' : 'true', points: 1 };
+    return { type: 'text', q, answer: str_(x.answer, 200), points: 1 }; }).filter(Boolean);
+  if (!out.length) throw err_('AI สร้างโจทย์ไม่สำเร็จ ลองเพิ่มเนื้อหาแล้วลองใหม่'); log_(u.id, 'ai_quiz', String(out.length)); return out;
+}
 /** v7.20 ตัวนับจำนวนการเข้าใช้งานระบบทั้งหมด (เพิ่ม 1 ครั้งต่อการเปิดเว็บ 1 ครั้ง/เครื่อง/วัน) */
 function visits_(ctx, inc) { const k = 'VISITS_' + (tenant_().id || 'main'); if (!inc) return { n: Number(props_().getProperty(k)) || 0 };
   try { throttle_('vis_' + (ctx && ctx.user ? ctx.user.id : 'anon'), 300, 1)(); } catch (e) { return { n: Number(props_().getProperty(k)) || 0 }; }

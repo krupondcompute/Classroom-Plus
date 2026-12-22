@@ -1642,6 +1642,11 @@ body.app footer{align-items:center!important;text-align:center!important;justify
 .ha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .ha-it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .ha-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}.ha-it b{display:block;font-size:1.25rem;line-height:1.1}.ha-it small{color:var(--muted);font-weight:600;font-size:.78rem}
+.btn-ai{background:linear-gradient(135deg,#7c3aed,#2563eb)!important;color:#fff!important;border:0!important}.btn-ai:hover{filter:brightness(1.1)}
+.cav.ai{background:linear-gradient(135deg,#2563eb,#7c3aed);padding:3px}.ai-av{display:grid;place-items:center;width:100%;height:100%}.ai-av svg{width:86%;height:94%}.crow-ai{border:1px solid rgba(124,58,237,.35);background:color-mix(in srgb,#7c3aed 8%,transparent);margin-bottom:6px}
+.ai-hello .ai-av{width:56px;height:64px;margin:0 auto}.cmsg.ai .cb{background:color-mix(in srgb,#7c3aed 10%,var(--surface-2))}.ai-h{font-weight:800;margin:6px 0 2px}.ai-li{padding-left:4px}.ai-pre{white-space:pre-wrap;background:rgba(15,23,42,.08);padding:8px;border-radius:10px;font-size:.82rem;margin:4px 0}
+.ai-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}.ai-chips .chip{white-space:nowrap;border:0;cursor:pointer}
+.ai-dots{display:inline-flex;gap:3px;margin-right:4px}.ai-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4;animation:aiDot 1s infinite}.ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}@keyframes aiDot{50%{opacity:1;transform:translateY(-3px)}}
 .btt{position:fixed;z-index:3100;right:calc(22px + var(--sar));bottom:calc(110px + var(--sab));width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:1.05rem;box-shadow:0 8px 22px rgba(37,99,235,.45);display:grid;place-items:center;opacity:0;transform:translateY(14px) scale(.8);pointer-events:none;transition:.22s}
 .btt.show{opacity:1;transform:none;pointer-events:auto}.ev-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}.cal-ev .t{flex:0 0 58px;text-align:center;font-weight:800}.cal-ev .ev-ic{width:30px;height:30px}
 .ev-tbtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:1.1rem;color:var(--primary,#2563eb)}.ev-sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 1px rgba(0,0,0,.1)}.ev-pop{border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--surface-2)}.ev-pop .ev-colors{max-width:none}
@@ -2086,7 +2091,7 @@ function call(fn, args, o = {}) {
       .rpc(fn, S.token, args, curVt());
   });
   // v6.9 กันค้าง: หมดเวลา → แจ้งเตือน (คำสั่งอ่านข้อมูลลองใหม่อัตโนมัติ 1 ครั้ง)
-  const LONG = /^(scoreBookEdit|importTerm|peekTerm|repairFiles|docExport|backup|restoreBackup|scoreBook|scoreBooks|attExport|report|createTermDb|examResultSaveMany)$/.test(fn), TMO = LONG ? 300000 : 75000;
+  const LONG = /^(aiChat|aiQuiz|scoreBookEdit|importTerm|peekTerm|repairFiles|docExport|backup|restoreBackup|scoreBook|scoreBooks|attExport|report|createTermDb|examResultSaveMany)$/.test(fn), TMO = LONG ? 300000 : 75000;
   const timed = () => new Promise((res, rej) => { const t = setTimeout(() => rej(Object.assign(new Error('เซิร์ฟเวอร์ตอบช้า กรุณาลองใหม่อีกครั้ง'), { code: 'TIMEOUT' })), TMO); run().then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
   const attempt = n => timed().catch(e => (e.code === 'NET' || (e.code === 'TIMEOUT' && !MUTATING.has(fn))) && n > 0 ? new Promise(r => setTimeout(r, 800)).then(() => attempt(n - 1)) : Promise.reject(e));
   let warm = null; if (MUTATING.has(fn) && !SOFT_MUT.has(fn)) { GEN++; INF.clear(); warm = [...CACHE.values()].filter(v => v.fn).sort((x, y) => (y.used || 0) - (x.used || 0)).slice(0, 8).map(v => [v.fn, v.a]); CACHE.clear(); PC.clear(); }
@@ -3512,7 +3517,7 @@ PAGES.lesson = { parent: 'courses', async render(el, p) {
   el.innerHTML = `<button class="btn btn-soft mb-3" data-go="course" data-id="${esc(l.courseId)}"><i class="fa-solid fa-arrow-left"></i> ${esc(d.course.name)}</button>
   <div class="row g-3"><div class="col-lg-8">
     ${l.videoUrl ? `<div class="card-x mb-3" id="vBox"></div>` : (l.cover ? `<div class="card-x mb-3">${coverHtml(l)}</div>` : '')}
-    <div class="card-x mb-3"><small class="text-primary fw-semibold">${esc(l.unit)}</small><h3 class="fw-bold">${esc(l.title)}</h3>
+    <div class="card-x mb-3"><small class="text-primary fw-semibold">${esc(l.unit)}</small><h3 class="fw-bold">${esc(l.title)}</h3>${S.config.aiOn ? `<div class="d-flex flex-wrap gap-2 mb-2 ai-lbar" data-lid="${esc(l.id)}" data-ltitle="${esc(l.title)}"><button type="button" class="btn btn-sm btn-ai" data-ailesson="สรุปเนื้อหาบทเรียนนี้เป็นข้อ ๆ ให้เข้าใจง่าย"><i class="fa-solid fa-wand-magic-sparkles"></i> สรุปด้วย AI</button><button type="button" class="btn btn-sm btn-soft" data-ailesson="ตั้งคำถามทบทวนบทเรียนนี้ 5 ข้อ พร้อมเฉลยท้ายสุด"><i class="fa-solid fa-circle-question"></i> คำถามทบทวน</button><button type="button" class="btn btn-sm btn-soft" data-ailesson=""><i class="fa-solid fa-comments"></i> ถาม AI เรื่องบทเรียนนี้</button></div>` : ''}
       <div class="d-flex flex-wrap gap-2 mb-3">${l.duration ? `<span class="chip"><i class="fa-solid fa-clock"></i> ${esc(l.duration)} นาที</span>` : ''}${l.videoDuration ? `<span class="chip"><i class="fa-solid fa-film"></i> ${esc(l.videoDuration)}</span>` : ''}<span class="chip"><i class="fa-solid fa-calendar"></i> ${thDate(l.createdAt)}</span></div>
       <div>${linkify(l.description) || '<span class="text-muted">ไม่มีคำอธิบาย</span>'}</div></div>
     ${files.length ? `<div class="card-x mb-3"><h6 class="fw-bold mb-0"><i class="fa-solid fa-photo-film text-primary me-1"></i> ไฟล์ประกอบบทเรียน <span class="chip">${files.length} ไฟล์</span></h6>${filesShow(files)}</div>` : ''}
@@ -5295,7 +5300,8 @@ PAGES.settings = { admin: true, async render(el, p) {
   const GF = {
     general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 4 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'เสียงทักทาย', help: 'เก็บในโฟลเดอร์ของปีการศึกษา/ภาคเรียนที่เลือกอยู่ (โฟลเดอร์ "เสียงทักทาย") · บันทึกแล้วทุกอุปกรณ์เปลี่ยนเป็นไฟล์ใหม่ทันที · ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
     system: [{ k: 'allowAdminSignup', label: 'เปิดให้สมัครบัญชีครูผู้สอนเองได้', type: 'check' }, { k: 'demoEnabled', label: 'เปิดบัญชีทดลองใช้งาน (test / 12345 · นักเรียน 12345 — ดูข้อมูลได้อย่างเดียว)', type: 'check' }, { k: 'requireApproval', label: 'ต้องให้ Admin อนุมัติก่อนใช้งาน (บัญชีครูที่สมัครเอง)', type: 'check', help: 'แนะนำให้เปิด หากเปิดให้สมัครบัญชีครูเอง เพราะ Admin เข้าถึงข้อมูลทั้งหมดได้' },
-      { k: 'sessionHours', label: 'อายุเซสชันปกติ (ชั่วโมง)', type: 'number', col: 'col-md-6' }, { k: 'rememberDays', label: 'อายุเซสชัน "จดจำฉัน" (วัน)', type: 'number', col: 'col-md-6' }],
+      { k: 'sessionHours', label: 'อายุเซสชันปกติ (ชั่วโมง)', type: 'number', col: 'col-md-6' }, { k: 'rememberDays', label: 'อายุเซสชัน "จดจำฉัน" (วัน)', type: 'number', col: 'col-md-6' },
+      { k: 'aiEnabled', label: 'เปิดใช้ผู้ช่วย AI (แชท AI · สรุปบทเรียน · สร้างโจทย์)', type: 'check', col: 'col-md-12' }, { k: 'geminiKey', label: 'Gemini API key (Google AI Studio — ฟรี)', type: 'password', col: 'col-md-8', help: 'ขอคีย์ที่ aistudio.google.com → Get API key · คีย์เก็บในเซิร์ฟเวอร์ ไม่ส่งถึงหน้าเว็บของผู้ใช้' }, { k: 'geminiModel', label: 'รุ่นโมเดล', col: 'col-md-4', attrs: 'placeholder="gemini-2.5-flash"' }],
     notify: [{ k: 'webNotify', label: 'แจ้งเตือนบนเว็บ (Web Notification + กระดิ่ง)', type: 'check' }, { k: 'emailNotify', label: 'ส่งอีเมลแจ้งเตือน (ถึงผู้ใช้ที่กรอกอีเมลไว้, โควตา Gmail ~100 ฉบับ/วัน)', type: 'check' },
       { k: 'lineToken', label: 'LINE Messaging API — Channel access token (เว้นว่าง = ไม่ใช้)', type: 'password', help: 'LINE Notify ปิดบริการแล้วตั้งแต่ 31 มี.ค. 2568 จึงใช้ LINE Official Account + Messaging API แทน (ส่งแบบ broadcast ถึงผู้ติดตาม OA)' }]
   };
@@ -5324,7 +5330,7 @@ PAGES.settings = { admin: true, async render(el, p) {
       $('#sf').onsubmit = async e => {
         e.preventDefault(); const d = validate($('#sf'), F); if (!d) return;
         if (!await confirmBox({ title: 'ยืนยันการแก้ไขการตั้งค่า', html: 'บันทึกการตั้งค่า <b>' + esc(tabs.find(t => t[0] === tab)[1]) + '</b>' })) return;
-        await api('saveSettings', { config: d }); if (d.greetAudio !== undefined && d.greetAudio !== c.greetAudio) greetSrc(true); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); delete S.config.lineToken; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
+        await api('saveSettings', { config: d }); if (d.greetAudio !== undefined && d.greetAudio !== c.greetAudio) greetSrc(true); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); S.config.aiOn = String(c.aiEnabled) !== 'false' && !!String(c.geminiKey || '').trim(); delete S.config.lineToken; delete S.config.geminiKey; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
       };
     } else if (tab === 'db' && s.tenant) { // ผู้ดูแลระบบคนใหม่ (ฐานข้อมูลแยก)
       B.innerHTML = `<div class="gb-alert ${s.needsDb ? 'warn' : 'info'} mb-3"><i class="fa-solid fa-database"></i><div><b>ฐานข้อมูลของคุณ (แยกจากผู้ดูแลระบบเดิม)</b><br>
@@ -5781,6 +5787,17 @@ const omEditHtml = (q, j) => { const m = (q.om || [])[j] || {}; if (!m.img && !m
 const omShowHtml = (q, j, live) => { const m = (q.om || [])[j]; if (!m) return '';
   return (m.img ? `<img class="qz-om-pic" src="${safeUrl(m.img)}" alt="รูปตัวเลือก" loading="lazy" ${live ? '' : 'data-zoom'}${+m.imgW ? ` style="width:${+m.imgW * 2.6}px;max-width:100%;max-height:none"` : ''}>` : '')
     + (m.file || m.link ? `<span class="qz-om-links">${m.file ? `<a class="chip info" href="${safeUrl(m.file.url)}" target="_blank" rel="noopener" data-omstop><i class="fa-solid ${fileIcon(m.file.name)}"></i> ${esc(m.file.name)}</a>` : ''}${m.link ? `<a class="chip info" href="${safeUrl(m.link)}" target="_blank" rel="noopener" data-omstop><i class="fa-solid fa-link"></i> เปิดลิงก์</a>` : ''}</span>` : ''); };
+/** v7.21 ครู: สร้างโจทย์ด้วย AI จากบทเรียน/เนื้อหาที่วาง */
+async function aiQuizGen(root, done) {
+  const cid = (root && root.querySelector('[name=courseId]') || {}).value || ''; let ls = []; try { ls = (await apiC('list', 'Lessons')).filter(l => !cid || String(cid).split(',').includes(l.courseId)); } catch (e) {}
+  const desc = (root && root.querySelector('[name=description]') || {}).value || '';
+  const r = await Sw.fire({ title: '<i class="fa-solid fa-wand-magic-sparkles text-primary"></i> สร้างโจทย์ด้วย AI', width: 640, showCancelButton: true, confirmButtonText: 'สร้างโจทย์', cancelButtonText: 'ยกเลิก', customClass: Object.assign({}, SW_CLASS(false), { container: 'swal-top' }),
+    html: `<div class="text-start"><label class="form-label small fw-bold" for="aiL">จากบทเรียน (AI อ่านรายละเอียดและไฟล์ PDF/รูปแรกของบทเรียน)</label><select class="form-select mb-2" id="aiL"><option value="">— ไม่เลือก (ใช้เนื้อหาด้านล่าง) —</option>${ls.map(l => `<option value="${esc(l.id)}">${esc((l.unit ? l.unit + ' · ' : '') + l.title)}</option>`).join('')}</select>
+      <label class="form-label small fw-bold" for="aiT">เนื้อหา / หัวข้อ (วางข้อความได้)</label><textarea class="form-control mb-2" id="aiT" rows="5" placeholder="เช่น ระบบสุริยะ ดาวเคราะห์ 8 ดวง...">${esc(desc)}</textarea>
+      <div class="row g-2"><div class="col-4"><label class="form-label small fw-bold" for="aiN">จำนวนข้อ</label><input class="form-control" type="number" id="aiN" min="1" max="30" value="5"></div><div class="col-8"><label class="form-label small fw-bold" for="aiV">ระดับ</label><select class="form-select" id="aiV"><option>ง่าย</option><option selected>ปานกลาง</option><option>ยาก</option></select></div></div>
+      <div class="d-flex flex-wrap gap-3 mt-2">${[['mc', 'ปรนัย', 1], ['tf', 'ถูก/ผิด', 0], ['text', 'เติมคำ', 0]].map(t => `<label class="form-check m-0"><input class="form-check-input" type="checkbox" data-aity="${t[0]}" ${t[2] ? 'checked' : ''}> ${t[1]}</label>`).join('')}</div></div>`,
+    preConfirm: () => { const d = { lessonId: $('#aiL').value, text: $('#aiT').value.trim(), n: +$('#aiN').value || 5, level: $('#aiV').value, types: $$('[data-aity]:checked').map(x => x.dataset.aity) }; if (!d.lessonId && d.text.length < 10) { Swal.showValidationMessage('เลือกบทเรียน หรือพิมพ์เนื้อหาอย่างน้อย 10 ตัวอักษร'); return false; } if (!d.types.length) d.types = ['mc']; return d; } });
+  if (!r.isConfirmed) return; try { const qs = await apiMsg('AI กำลังสร้างโจทย์ (อาจใช้เวลา 10–40 วินาที)', 'aiQuiz', r.value); done(qs); } catch (e) { toast(e.message, 'error'); } }
 function quizBuilder(box, hid, root, opts = {}) {
   let Q = J(hid.value, null) || { style: 'th', labels: '', questions: [] };
   let on = !!Q.questions.length || !!opts.live;
@@ -5825,7 +5842,7 @@ function quizBuilder(box, hid, root, opts = {}) {
         <select class="form-select w-auto" id="qzStyle">${opt([['th', 'ก ข ค ง'], ['en', 'A B C D'], ['num', '1 2 3 4'], ['custom', 'กำหนดเอง']], Q.style)}</select>
         ${Q.style === 'custom' ? `<input class="form-control w-auto" id="qzLabels" value="${esc(Q.labels || '')}" placeholder="เช่น ๑,๒,๓,๔">` : ''}<label class="small fw-bold ms-md-2" for="qzTime"><i class="fa-solid fa-stopwatch"></i> เวลาทำ</label><div class="input-group" style="width:150px"><input class="form-control text-center" type="number" min="0" max="600" id="qzTime" value="${esc(Q.timeLimit || '')}" placeholder="ไม่จำกัด"><span class="input-group-text">นาที</span></div><span class="qz-sum ms-auto small"></span></div>
         <div id="qzList">${Q.questions.map(qHtml).join('') || '<div class="text-muted small mb-2">ยังไม่มีข้อ — กดปุ่มด้านล่างเพื่อเพิ่ม</div>'}</div>
-        <div class="d-flex flex-wrap gap-2">${QZ_TYPES.map(t => `<button type="button" class="btn btn-sm btn-primary" data-add="${t[0]}"><i class="fa-solid fa-plus"></i> ${t[1]}</button>`).join('')}</div>
+        <div class="d-flex flex-wrap gap-2">${QZ_TYPES.map(t => `<button type="button" class="btn btn-sm btn-primary" data-add="${t[0]}"><i class="fa-solid fa-plus"></i> ${t[1]}</button>`).join('')}${S.config.aiOn && isStaff() ? '<button type="button" class="btn btn-sm btn-ai" data-aigen><i class="fa-solid fa-wand-magic-sparkles"></i> สร้างโจทย์ด้วย AI</button>' : ''}</div>
         <div class="form-text mt-2">คะแนนเต็มของงาน = ผลรวมคะแนนทุกข้อ (คำนวณให้อัตโนมัติ) · เฉลยไม่ถูกส่งไปยังเครื่องนักเรียน</div></div>` : ''}`;
     save();
   };
@@ -5882,6 +5899,7 @@ function quizBuilder(box, hid, root, opts = {}) {
     const sy = e.target.closest('[data-sym]'); if (sy) { const card = sy.closest('[data-qi]'); let el = QZ_FOCUS && card && card.contains(QZ_FOCUS) ? QZ_FOCUS : card && $('.qz-rich', card); if (!el) return;
       if (el.isContentEditable) { if (document.activeElement !== el) { el.focus(); const sl = getSelection(); if (!sl.rangeCount || !el.contains(sl.anchorNode)) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sl.removeAllRanges(); sl.addRange(r); } } document.execCommand('insertText', false, sy.dataset.sym); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
       const st = el.selectionStart ?? el.value.length, en = el.selectionEnd ?? st; el.value = el.value.slice(0, st) + sy.dataset.sym + el.value.slice(en); el.focus(); el.setSelectionRange(st + sy.dataset.sym.length, st + sy.dataset.sym.length); el.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (e.target.closest('[data-aigen]')) { aiQuizGen(root, qs => { Q.questions = Q.questions.filter(q => String(q.q || '').trim() || q.type !== 'mc' || (q.options || []).some(Boolean)).concat(qs.map(q => Object.assign(newQ(q.type), q, { id: 'q' + Math.random().toString(36).slice(2, 8) }))); draw(); toast('เพิ่มโจทย์จาก AI ' + qs.length + ' ข้อ — ตรวจทานก่อนบันทึก'); }); return; }
     const a = e.target.closest('[data-add]'); if (a) { Q.questions.push(newQ(a.dataset.add)); draw(); $$('.qz-card', box).pop()?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const b = e.target.closest('[data-qa]'); if (!b) return;
     const i = +b.closest('[data-qi]').dataset.qi, q = Q.questions[i], act = b.dataset.qa;
@@ -6014,7 +6032,7 @@ function chatStop() { clearInterval(CHAT.timer); clearInterval(CHAT.listTimer); 
 function chatToggle(open) {
   const p = $('#chatPanel'); open = open === undefined ? p.classList.contains('hidden') : open;
   p.classList.toggle('hidden', !open); $('#chatBtn').classList.toggle('on', open);
-  if (open) { if (CHAT.room) chatRoomView(CHAT.room); else chatHome(); } else chatStop();
+  if (open) { if (CHAT.room && CHAT.room.id === '__ai') aiChatView(); else if (CHAT.room) chatRoomView(CHAT.room); else chatHome(); } else chatStop();
 }
 function chatSetDot(n) { ['#chatDot', '#sdDot'].forEach(q => { const d = $(q); if (!d) return; d.textContent = n > 9 ? '9+' : n; d.classList.toggle('hidden', !n); }); }
 /* v7.20 ปุ่มลัดแบบ Speed dial: หุ่นยนต์ (ไอคอนระบบ) → แชท / แชร์ / ตั้งค่า · ไม่บังปุ่มในหน้า */
@@ -6031,6 +6049,36 @@ document.addEventListener('click', e => { const d = $('#sdial'); if (!d) return;
   if (e.target.closest('#shareBtn,#chatBtn')) { sdOpen(false); return; } if (!e.target.closest('#sdial') && !e.target.closest('#chatPanel')) sdOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') sdOpen(false); });
 async function chatRefreshDot() { if (!S.token) return; try { chatSetDot(await apiQ('chatUnread')); } catch (e) {} }
+/* ============== v7.21 ผู้ช่วย AI (Gemini ผ่านเซิร์ฟเวอร์ — คีย์ไม่ถึงหน้าเว็บ) ============== */
+const aiAvatar = () => `<span class="ai-av">${ROBOT_SVG.replace(/id="([\w-]+)"/g, 'id="$1_ai' + (aiAvatar.n = (aiAvatar.n || 0) + 1) + '"').replace(/url\(#([\w-]+)\)/g, 'url(#$1_ai' + aiAvatar.n + ')').replace(/href="#([\w-]+)"/g, 'href="#$1_ai' + aiAvatar.n + '"')}</span>`;
+/** Markdown อย่างง่าย (ปลอดภัย): **หนา** *เอียง* `โค้ด` หัวข้อ รายการ */
+const aiMd = t => esc(t).replace(/```([\s\S]*?)```/g, (m, c) => `<pre class="ai-pre">${c.replace(/^\w*\n/, '')}</pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+  .replace(/^#{1,4}\s*(.+)$/gm, '<div class="ai-h">$1</div>').replace(/^\s*[-*•]\s+(.+)$/gm, '<div class="ai-li">• $1</div>').replace(/^\s*(\d+)[.)]\s+(.+)$/gm, '<div class="ai-li"><b>$1.</b> $2</div>').replace(/\n/g, '<br>').replace(/(<\/div>)<br>/g, '$1');
+const AI = { msgs: (() => { try { return JSON.parse(sessionStorage.getItem('cp_ai') || '[]'); } catch (e) { return []; } })(), ctx: null, busy: false };
+const aiSave = () => { try { sessionStorage.setItem('cp_ai', JSON.stringify(AI.msgs.slice(-30))); } catch (e) {} };
+function aiChatView(opt = {}) {
+  chatStop(); CHAT.room = { id: '__ai' }; if (opt.lessonId) AI.ctx = { lessonId: opt.lessonId, title: opt.title || '', file: true }; else if (opt.clear) AI.ctx = null;
+  $('#chatHead').innerHTML = `<button class="cbtn" data-cback="home" aria-label="ย้อนกลับ"><i class="fa-solid fa-arrow-left"></i></button><span class="cav ai sm">${aiAvatar()}</span><span class="flex-fill" style="min-width:0"><b class="d-block text-truncate">ผู้ช่วย AI</b><small class="d-block text-truncate opacity-75">${AI.ctx ? 'บทเรียน: ' + esc(AI.ctx.title) : 'Google Gemini · ตอบตามความรู้ทั่วไป'}</small></span><button class="cbtn" data-aiclr aria-label="เริ่มบทสนทนาใหม่" title="เริ่มบทสนทนาใหม่"><i class="fa-solid fa-rotate"></i></button><button class="cbtn" data-cclose aria-label="ปิดแชท"><i class="fa-solid fa-xmark"></i></button>`;
+  $('#chatBody').innerHTML = `<div class="cmsgs" id="aiMsgs"></div><div class="ai-chips" id="aiChips">${(AI.ctx ? ['สรุปเนื้อหาบทเรียนนี้', 'อธิบายให้เข้าใจง่าย', 'ตั้งคำถามทบทวน 5 ข้อ'] : isStaff() ? ['ช่วยวางแผนการสอน 1 คาบ', 'สร้างโจทย์ 5 ข้อ เรื่อง...', 'วิธีใช้งานระบบตรวจงาน'] : ['อธิบายเรื่องที่ไม่เข้าใจ', 'ช่วยทวนก่อนสอบ', 'เทคนิคการจำ']).map(t => `<button type="button" class="chip" data-aiq="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <form class="cinput" id="aiForm"><textarea id="aiText" rows="1" maxlength="4000" placeholder="พิมพ์คำถามถึงผู้ช่วย AI..." aria-label="คำถาม"></textarea><button class="btn btn-primary btn-icon flex-none" aria-label="ส่ง"><i class="fa-solid fa-paper-plane"></i></button></form>`;
+  const box = $('#aiMsgs'), ta = $('#aiText');
+  const bub = m => `<div class="cmsg ${m.role === 'user' ? 'me' : 'ai'}"><div class="cb">${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : aiMd(m.text)}</div>${m.role === 'model' ? '<small class="ct"><button class="cmact" data-aicp title="คัดลอก" aria-label="คัดลอกคำตอบ"><i class="fa-solid fa-copy"></i></button></small>' : ''}</div>`;
+  const draw = () => { box.innerHTML = AI.msgs.length ? AI.msgs.map(bub).join('') : `<div class="text-center text-muted small py-3 ai-hello">${aiAvatar()}<div class="mt-2">สวัสดีค่ะ มีอะไรให้ผู้ช่วย AI ช่วยไหมคะ?</div><div class="mt-1 opacity-75">คำตอบของ AI อาจคลาดเคลื่อนได้ โปรดตรวจสอบก่อนนำไปใช้</div></div>`; box.scrollTop = box.scrollHeight; };
+  const send = async t => { t = String(t || '').trim(); if (!t || AI.busy) return; AI.busy = true; AI.msgs.push({ role: 'user', text: t }); aiSave(); draw(); ta.value = '';
+    box.insertAdjacentHTML('beforeend', '<div class="cmsg ai pending" id="aiWait"><div class="cb"><span class="ai-dots"><i></i><i></i><i></i></span> กำลังคิด...</div></div>'); box.scrollTop = box.scrollHeight;
+    try { const r = await call('aiChat', [AI.msgs.slice(-14), AI.ctx || {}], { loader: false, retry: 0 }); AI.msgs.push({ role: 'model', text: r.text }); aiSave(); if (AI.ctx) AI.ctx.file = false; }
+    catch (e) { AI.msgs.pop(); aiSave(); toast(e.message, 'error'); ta.value = t; } finally { AI.busy = false; if (CHAT.room && CHAT.room.id === '__ai') draw(); } };
+  $('#aiForm').onsubmit = e => { e.preventDefault(); send(ta.value); };
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(ta.value); } });
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+  $('#chatBody').onclick = e => { const q = e.target.closest('[data-aiq]'); if (q) { const t = q.dataset.aiq; if (/\.\.\.$/.test(t)) { ta.value = t.replace(/\.\.\.$/, ' '); ta.focus(); } else send(t); return; }
+    const cp = e.target.closest('[data-aicp]'); if (cp) { const i = [...box.querySelectorAll('.cmsg')].indexOf(cp.closest('.cmsg')), m = AI.msgs[i]; if (m) navigator.clipboard?.writeText(m.text).then(() => toast('คัดลอกแล้ว')).catch(() => {}); } };
+  $('#chatHead').onclick = e => { if (e.target.closest('[data-aiclr]')) { AI.msgs = []; AI.ctx = null; aiSave(); aiChatView({ clear: true }); } };
+  draw(); if (opt.ask) send(opt.ask); else ta.focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ailesson]'); if (!b) return; const w = b.closest('.ai-lbar'); aiOpenLesson(w.dataset.lid, w.dataset.ltitle, b.dataset.ailesson); });
+/** เปิดผู้ช่วย AI พร้อมบริบทบทเรียน (ปุ่มในหน้าบทเรียน) */
+function aiOpenLesson(id, title, ask) { if (!S.config.aiOn) return toast('ผู้ดูแลระบบยังไม่ได้เปิดใช้ผู้ช่วย AI', 'warning'); AI.msgs = []; aiSave(); chatToggle(true); setTimeout(() => aiChatView({ lessonId: id, title, ask }), 60); }
 async function chatHome() {
   chatStop(); CHAT.room = null; const v = CHAT.v;
   const B = $('#chatBody');
@@ -6039,11 +6087,11 @@ async function chatHome() {
   const draw = list => {
     if (!$('#chatBody') || CHAT.room || CHAT.v !== v) return; // ผู้ใช้เปลี่ยนไปหน้าอื่นของแชทแล้ว
     chatSetDot(list.reduce((t, r) => t + r.unread, 0));
-    B.innerHTML = list.length ? list.map(r => `<div class="crow-wrap"><button class="crow-del" data-chide="${esc(r.id)}" data-purge="${r.canPurge ? 1 : ''}" data-type="${esc(r.type)}" data-name="${esc(r.title)}" title="ลบออกจากรายการแชท" aria-label="ลบ ${esc(r.title)} ออกจากรายการ"><i class="fa-solid fa-trash"></i></button><button class="crow ${r.unread ? 'unread' : ''}" data-croom='${esc(JSON.stringify({ id: r.id, type: r.type, title: r.title, sub: r.sub }))}'>
+    B.innerHTML = (S.config.aiOn ? `<button class="crow crow-ai" data-cai><span class="cav ai">${aiAvatar()}</span><span class="flex-fill text-start" style="min-width:0"><b class="d-block text-truncate">ผู้ช่วย AI</b><small class="d-block text-truncate text-muted">ถามเรื่องบทเรียน สรุปเนื้อหา ฝึกทำโจทย์ หรือการใช้งานระบบ</small></span><span class="chip info flex-none">AI</span></button>` : '') + (list.length ? '' : '') + (list.length ? list.map(r => `<div class="crow-wrap"><button class="crow-del" data-chide="${esc(r.id)}" data-purge="${r.canPurge ? 1 : ''}" data-type="${esc(r.type)}" data-name="${esc(r.title)}" title="ลบออกจากรายการแชท" aria-label="ลบ ${esc(r.title)} ออกจากรายการ"><i class="fa-solid fa-trash"></i></button><button class="crow ${r.unread ? 'unread' : ''}" data-croom='${esc(JSON.stringify({ id: r.id, type: r.type, title: r.title, sub: r.sub }))}'>
       <span class="cav ${r.type}"><i class="fa-solid ${r.type === 'class' ? 'fa-door-open' : r.type === 'team' ? 'fa-people-group' : 'fa-user'}"></i></span>
       <span class="flex-fill text-start" style="min-width:0"><b class="d-block text-truncate">${esc(r.title)}</b><small class="d-block text-truncate text-muted">${r.lastText ? (r.lastBy ? esc(r.lastBy.split(' ')[0]) + ': ' : '') + esc(r.lastText) : esc(r.sub)}</small></span>
       <span class="text-end flex-none"><small class="text-muted d-block">${chatTime(r.lastAt)}</small>${r.unread ? `<span class="cbadge">${r.unread}</span>` : ''}</span></button></div>`).join('')
-      : `<div class="empty py-4"><i class="fa-solid fa-comments"></i><div class="mb-3">ยังไม่มีการสนทนา</div><button class="btn btn-primary" data-cnew><i class="fa-solid fa-plus"></i> เริ่มแชทใหม่</button></div>`;
+      : `<div class="empty py-4"><i class="fa-solid fa-comments"></i><div class="mb-3">ยังไม่มีการสนทนา</div><button class="btn btn-primary" data-cnew><i class="fa-solid fa-plus"></i> เริ่มแชทใหม่</button></div>`);
   };
   if (CHAT.list) draw(CHAT.list); /* v7.17 แสดงรายการล่าสุดทันที */
   const getL = () => apiQ('chatList').then(l => { CHAT.list = l; return l; });
@@ -6197,6 +6245,7 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-cclose]')) return chatToggle(false);
   const bk = e.target.closest('[data-cback]'); if (bk) return bk.dataset.cback === 'home' ? chatHome() : chatNew('type');
   if (e.target.closest('[data-cnew]')) return chatNew('type');
+  if (e.target.closest('[data-cai]')) return aiChatView();
   const ty = e.target.closest('[data-ctype]'); if (ty) return chatNew('pick', ty.dataset.ctype);
   const hd = e.target.closest('[data-chide]'); if (hd) { const pg = hd.dataset.purge === '1';
     const r = await Sw.fire({ title: 'ลบแชทนี้?', html: `<div class="cd-name"><i class="fa-solid fa-comments"></i><span>${esc(hd.dataset.name)}</span></div>${pg ? '<div class="cd-line"><b class="text-danger">ลบถาวร</b> = ลบข้อความของทุกคน พิมพ์ต่อไม่ได้</div>' : ''}<div class="cd-line"><b>ซ่อนจากรายการ</b> = ซ่อนเฉพาะคุณ (กลับมาเมื่อมีข้อความใหม่)</div>`,

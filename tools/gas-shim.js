@@ -101,6 +101,10 @@
       if (s.got < s.size) return resp(308, '', { Range: 'bytes=0-' + (s.got - 1) });
       const id = 'f' + Math.random().toString(36).slice(2, 14) + 'xxxxxxxxxxxxxxxx'; DB.files[id] = { name: s.meta.name, folder: s.meta.parents[0], size: s.size, at: Date.now(), desc: s.meta.description }; persist();
       return resp(200, JSON.stringify({ id, name: s.meta.name, mimeType: s.mime, size: String(s.size) })); }
+    if (/generativelanguage\.googleapis\.com/.test(url)) { const body = JSON.parse(o.payload || '{}'), last = (body.contents || []).slice(-1)[0] || {}, txt = (last.parts || []).map(p => p.text || '').join(' ');
+      if (!/^(AIza|AQ\.)/.test((o.headers || {})['x-goog-api-key'] || '')) return resp(400, JSON.stringify({ error: { message: 'API key not valid' } }));
+      const out = body.generationConfig && body.generationConfig.responseMimeType === 'application/json' ? JSON.stringify([{ type: 'mc', q: 'ข้อใดเป็นดาวเคราะห์', options: ['ดวงจันทร์', 'โลก', 'ดวงอาทิตย์', 'ดาวหาง'], answer: 1 }, { type: 'tf', q: 'โลกโคจรรอบดวงอาทิตย์', answer: 'true' }, { type: 'mc', q: 'ผิด', options: ['a'], answer: 3 }]) : 'ตอบ: ' + txt.slice(-40);
+      return resp(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }] })); } /* v7.21 จำลอง Gemini */
     const m = url.match(/drive\/v3\/files\/([\w-]+)/); if (m && o.method === 'delete') { delete DB.files[m[1]]; persist(); return resp(204); }
     return resp(200, '{}');
   } };

@@ -757,5 +757,13 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   const ks = R('list', AD, 'Categories').data.slice(0, 2).map(c => c.id); if (ks.length === 2) ok(R('reorder', AD, 'Categories', ks.reverse()).ok && ctx.rows_('Categories').find(c => c.id === ks[0]).order == 1, 'v7.20 category reorder'); else ok(true, 'v7.20 (few categories)');
   ok(R('reorder', S717, 'Categories', ks).ok === false, 'v7.20 students cannot reorder categories');
   const ma = R('myAttend', S717); ok(ma.ok && ma.data.summary && 'present' in ma.data.summary, 'v7.20 attendance summary for student home'); }
+// ---- v7.21 AI ----
+{ ok(R('aiChat', S717, [{ role: 'user', text: 'สวัสดี' }]).ok === false, 'v7.21 AI off without key');
+  R('saveSettings', AD, { config: { geminiKey: 'AQ.test-key', aiEnabled: true } });
+  ok(R('me', S717).data.config.aiOn === true && !('geminiKey' in R('me', S717).data.config), 'v7.21 aiOn public, key hidden');
+  const r = R('aiChat', S717, [{ role: 'user', text: 'ระบบสุริยะคืออะไร' }]); ok(r.ok && /ระบบสุริยะ/.test(r.data.text), 'v7.21 AI chat ' + (r.error || ''));
+  const q = R('aiQuiz', AD, { text: 'ระบบสุริยะมีดาวเคราะห์ 8 ดวง', n: 5, types: ['mc', 'tf'] }); ok(q.ok && q.data.length === 2 && q.data[0].answer === 1 && q.data[1].answer === 'true', 'v7.21 AI quiz parsed, invalid item dropped ' + (q.error || ''));
+  ok(R('aiQuiz', S717, { text: 'x' }).ok === false, 'v7.21 students cannot generate quiz');
+  R('saveSettings', AD, { config: { geminiKey: 'bad' } }); ok(/ไม่สำเร็จ/.test(R('aiChat', AD, [{ role: 'user', text: 'x' }]).error || ''), 'v7.21 bad key error shown'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
