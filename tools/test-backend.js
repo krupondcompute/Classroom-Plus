@@ -752,5 +752,10 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   const ex = R('examSave', AD, { name: 'อัตนัย 719', cfg: { digits: 5, count: 3, fmt: 'c4', sheet: { p2count: 2, p2pts: [5, 5] } } }).data;
   const er = R('examResultSave', AD, ex.id, { answers: [[0], [1], [2]], score2: 7.5, s2: [4, 3.5] }); ok(er.ok && er.data.score2 === '7.5' && ctx.rows_('ExamResults').find(x => x.id === er.data.id).score2 == 7.5, 'v7.19 written score saved with scan ' + (er.error || ''));
   ok(R('examResultSave', AD, ex.id, { answers: [[0]], score2: 11 }).ok === false, 'v7.19 written score over max rejected'); }
+// ---- v7.20 ----
+{ const v0 = R('visits', null, 0).data.n, v1 = R('visits', null, 1).data.n; ok(v1 === v0 + 1 && R('visits', null, 0).data.n === v1, 'v7.20 visit counter');
+  const ks = R('list', AD, 'Categories').data.slice(0, 2).map(c => c.id); if (ks.length === 2) ok(R('reorder', AD, 'Categories', ks.reverse()).ok && ctx.rows_('Categories').find(c => c.id === ks[0]).order == 1, 'v7.20 category reorder'); else ok(true, 'v7.20 (few categories)');
+  ok(R('reorder', S717, 'Categories', ks).ok === false, 'v7.20 students cannot reorder categories');
+  const ma = R('myAttend', S717); ok(ma.ok && ma.data.summary && 'present' in ma.data.summary, 'v7.20 attendance summary for student home'); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

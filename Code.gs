@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.19.0';
+const APP_VERSION = '7.20.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -37,7 +37,7 @@ const SCHEMA = {
     'email','avatar','status','mustChangePassword','createdAt','updatedAt','lastLoginAt','classNo','acadYear','nickname','contacts','coAdmin','prefs','tenant','demo','position','dept'],
   Sessions: ['id','userId','tokenHash','expiresAt','createdAt','tenant','term'],
   Classes: ['id','grade','room','order','createdAt'],
-  Categories: ['id','name','createdAt','code','area'],
+  Categories: ['id','name','createdAt','code','area','order'],
   Courses: ['id','code','name','description','category','grade','room','cover','teacher','order','ownerId','createdAt','updatedAt','teachers','acadYear','term'],
   Lessons: ['id','courseId','unit','title','description','cover','videoUrl','videoDuration','attachments','links',
     'duration','order','publishAt','closeAt','ownerId','createdAt','updatedAt'],
@@ -194,7 +194,7 @@ const ROUTES = {
   listBackups: ['admin', listBackups_], liveList: ['staff', liveList_], liveGet: ['staff', liveGet_], liveSave: ['staff', liveSave_], liveRemove: ['staff', liveRemove_],
   liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
   fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
-  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
+  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
   ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
@@ -894,10 +894,10 @@ function lessonOk_(u, l) {
 function annOk_(u, a) { return match_(u, a.grade, a.room) && (!a.courseId || String(a.courseId).split(',').some(c => courseOk_(u, find_('Courses', c)))); }
 /** v7.19 จัดลำดับด้วยการลากวาง: รายวิชา / งานในรายวิชา / บทเรียน — ids = ลำดับใหม่ทั้งรายการ → order = 1..n (เฉพาะรายการที่มีสิทธิ์) */
 function reorder_(ctx, entity, ids) {
-  if (['Courses', 'Assignments', 'Lessons'].indexOf(entity) < 0) throw err_('จัดลำดับข้อมูลนี้ไม่ได้');
+  if (['Courses', 'Assignments', 'Lessons', 'Categories'].indexOf(entity) < 0) throw err_('จัดลำดับข้อมูลนี้ไม่ได้');
   const me = ctx.user; ids = (Array.isArray(ids) ? ids : []).map(String).filter((x, i, a) => a.indexOf(x) === i).slice(0, 1000);
   return lock_(() => { delete MEM_[entity]; const by = {}; rows_(entity).forEach(r => by[r.id] = r); const okC = {}, out = {}; let n = 0;
-    const can = r => { const cid = entity === 'Courses' ? r.id : r.courseId; if (okC[cid] === undefined) okC[cid] = ownCourse_(me, cid); return okC[cid]; };
+    const can = r => { if (entity === 'Categories') return staff_(me); const cid = entity === 'Courses' ? r.id : r.courseId; if (okC[cid] === undefined) okC[cid] = ownCourse_(me, cid); return okC[cid]; };
     ids.forEach((id, i) => { const r = by[id]; if (!r || !can(r)) return; out[id] = i + 1; if (String(r.order) !== String(i + 1)) { updateRow_(entity, r, { order: i + 1 }); n++; } });
     if (n) log_(me.id, 'reorder', entity + ' ' + n); return { changed: n, orders: out }; });
 }
@@ -3350,9 +3350,9 @@ function myAttend_(ctx) {
     o.today = o.day === t.dow; o.open = o.today && t.min >= pt.start - 10 && t.min <= pt.end; o.past = o.today && t.min > pt.end; o.rec = o.today ? st(x.id, t.date) : null; return o; })
     .sort((a, b) => a.day - b.day || a.period - b.period);
   const history = att.map(a => { const rec = json_(a.records, {})[u.id]; if (!rec) return null; const x = mine.find(y => y.id === a.slotId); const c = cs[(x || a).courseId] || {};
-    return { date: a.date, period: x ? Number(x.period) : '', courseName: c.name || '-', st: rec.st, note: rec.note || '' }; }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 100);
-  const sum = {}; ATT_ST.forEach(k => sum[k] = history.filter(h => h.st === k).length);
-  return { slots: week, history: history, summary: sum, token: attToken_(u), today: t };
+    return { date: a.date, period: x ? Number(x.period) : '', courseName: c.name || '-', st: rec.st, note: rec.note || '' }; }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
+  const sum = {}; ATT_ST.forEach(k => sum[k] = history.filter(h => h.st === k).length); /* v7.20 สรุปจากประวัติทั้งหมด */
+  return { slots: week, history: history.slice(0, 300), summary: sum, token: attToken_(u), today: t };
 }
 function attCheckIn_(ctx, slotId) {
   const u = ctx.user; if (u.role !== 'student') throw err_('เฉพาะนักเรียน', 'FORBIDDEN');
@@ -3521,6 +3521,10 @@ function scoreBook_(ctx, id, refresh) {
 }
 /** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
 /** v7.7/v7.10 เสียงทักทาย (Config หลัก ไม่แยกภาคเรียน) → { id, data } · ส่ง have = id ที่เครื่องมีแล้ว → ไม่ส่งไฟล์ซ้ำ (เครื่องเก็บไว้ใน IndexedDB) */
+/** v7.20 ตัวนับจำนวนการเข้าใช้งานระบบทั้งหมด (เพิ่ม 1 ครั้งต่อการเปิดเว็บ 1 ครั้ง/เครื่อง/วัน) */
+function visits_(ctx, inc) { const k = 'VISITS_' + (tenant_().id || 'main'); if (!inc) return { n: Number(props_().getProperty(k)) || 0 };
+  try { throttle_('vis_' + (ctx && ctx.user ? ctx.user.id : 'anon'), 300, 1)(); } catch (e) { return { n: Number(props_().getProperty(k)) || 0 }; }
+  const lk = LockService.getScriptLock(); try { lk.waitLock(5000); const n = (Number(props_().getProperty(k)) || 0) + 1; props_().setProperty(k, String(n)); return { n: n }; } catch (e) { return { n: Number(props_().getProperty(k)) || 0 }; } finally { try { lk.releaseLock(); } catch (e) {} } }
 function greetAudio_(ctx, have, idOnly) { const id = driveIdOf_(cfg_().greetAudio || ''); if (!id) return { id: '' }; if (idOnly || (have && String(have) === id)) return { id: id, same: !!have && String(have) === id }; /* v7.18 ถาม id อย่างเดียว (เร็ว) */
   const ck = 'ga_' + id; let d = getBig_(ck);
   if (!d) { try { const f = DriveApp.getFileById(id); if (f.getSize() > 4 * 1048576) return { id: id, err: 'ไฟล์ใหญ่เกิน 4 MB' }; d = 'data:' + (f.getMimeType() || 'audio/mpeg') + ';base64,' + Utilities.base64Encode(f.getBlob().getBytes()); putBig_(ck, d, 21600); } catch (e) { return { id: id, err: 'เปิดไฟล์เสียงไม่ได้' }; } }

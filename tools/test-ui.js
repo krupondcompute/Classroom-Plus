@@ -214,7 +214,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('#wGo'); await page.waitForSelector('.tool-result', { timeout: 8000 }); ok(true, 'wheel spin result');
   await page.screenshot({ path: SHOT + '/16-wheel.png' }); await page.click('.swal2-confirm'); await page.click('[data-tvclose] >> nth=0');
   await page.click('[data-tool=letter]'); await page.click('#lGo'); await page.waitForTimeout(3500); ok((await page.textContent('#lBox')) !== '?' && await page.$$eval('#lHist .chip', x => x.length) === 1, 'random letter');
-  await page.waitForTimeout(800); await page.click('[data-thist=letter]'); await page.waitForSelector('.swal-hist .th-row', { timeout: 10000 }); ok((await page.textContent('.swal-hist')).includes('สุ่มได้'), 'tool history (server, per term)');
+  await page.waitForTimeout(800); await page.click('[data-thist=letter]'); await page.waitForSelector('.swal-hist .th-tbl tbody tr', { timeout: 10000 }); ok((await page.textContent('.swal-hist')).includes('สุ่มได้'), 'tool history (server, per term)');
   await page.screenshot({ path: SHOT + '/45-tool-history.png' }); await page.click('.swal2-close');
   await page.selectOption('#lSet', 'custom'); await page.fill('#lCustom', 'a,b');
   await page.click('[data-tclear="#lCustom"]'); ok(await page.inputValue('#lCustom') === '', 'tool clear button');
@@ -251,7 +251,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   const un0 = await page.$$eval('#notifList .unread', x => x.length); if (un0) { await page.click('#notifList .unread >> nth=0'); await idle(); await page.waitForTimeout(1500); }
   ok(!un0 || (await page.$$eval('#notifList .unread', x => x.length)) <= un0 - 1, 'notification marked read (' + un0 + ')');
   if (await page.isVisible('#modal.show')) { ok(true, 'notification opened detail'); await page.click('#modal .btn-close'); await page.waitForTimeout(500); }
-  await page.click('#chatBtn'); await page.waitForSelector('#chatPanel:not(.hidden)'); await page.click('#chatPanel [data-cnew] >> nth=0'); await page.click('[data-ctype=dm]'); await page.waitForSelector('[data-cdm]');
+  await page.evaluate(() => sdOpen(true)); await page.waitForTimeout(300); await page.click('#chatBtn'); await page.waitForSelector('#chatPanel:not(.hidden)'); await page.click('#chatPanel [data-cnew] >> nth=0'); await page.click('[data-ctype=dm]'); await page.waitForSelector('[data-cdm]');
   await page.click('[data-cdm]:has-text("ผู้ดูแลระบบ")'); await page.waitForSelector('#cText'); await page.fill('#cText', 'สวัสดีครับ ส่งงานแล้ว'); await page.press('#cText', 'Enter'); await page.waitForTimeout(600);
   ok(await page.isVisible('.cmsg.me:has-text("สวัสดีครับ")'), 'chat send');
   ok(await page.$('.cmsg.me [data-cedit]') !== null && await page.$('.cmsg.me [data-cdel]') !== null && await page.isVisible('#cAttBtn') && await page.isVisible('[data-cset]'), 'chat edit/delete/attach/settings controls');
@@ -264,7 +264,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[aria-label="เมนูโปรไฟล์"]'); await page.click('#logoutBtn'); await confirm(); await idle();
   await page.click('[data-tab=admin]'); await page.fill('#lgUser', 'admin'); await page.fill('#lgPass', 'admin123'); await page.click('#loginForm button[type=submit]'); await idle(); await page.waitForTimeout(800);
   ok(await page.isVisible('#chatDot:not(.hidden)'), 'admin chat unread badge');
-  await page.click('#chatBtn'); await page.waitForSelector('.crow.unread'); await page.click('.crow.unread'); await page.waitForSelector('.cmsg'); ok(await page.isVisible('.cmsg:not(.me):has-text("สวัสดีครับ")'), 'admin receives chat');
+  await page.evaluate(() => sdOpen(true)); await page.waitForTimeout(300); await page.click('#chatBtn'); await page.waitForSelector('.crow.unread'); await page.click('.crow.unread'); await page.waitForSelector('.cmsg'); ok(await page.isVisible('.cmsg:not(.me):has-text("สวัสดีครับ")'), 'admin receives chat');
   await page.click('[data-cclose] >> nth=0');
   // ---------- v5.2 ----------
   // ผู้ใช้งาน: รายชื่อทั้งหมด (หน้าละ 30) + ลบหลายคน
@@ -282,7 +282,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('.grade-card:has-text("ม.5") .dropdown-toggle'); await page.click('.grade-card:has-text("ม.5") [data-gdel]'); await confirm(); await page.waitForTimeout(500);
   ok(!(await page.evaluate(async () => (await api('listUsers')).some(u => u.grade === 'ม.5'))), 'delete whole grade');
   // แชทกลุ่ม: ตั้งค่า เปลี่ยนชื่อ + จัดการสมาชิก
-  await page.click('#chatBtn'); await page.waitForTimeout(800); if (await page.$('[data-cback=home]')) { await page.click('[data-cback=home]'); await page.waitForTimeout(600); } await page.click('[data-cnew] >> nth=0'); await page.click('[data-ctype=team]'); await page.waitForSelector('#cPeople input');
+  await page.evaluate(() => sdOpen(true)); await page.waitForTimeout(300); await page.click('#chatBtn'); await page.waitForTimeout(800); if (await page.$('[data-cback=home]')) { await page.click('[data-cback=home]'); await page.waitForTimeout(600); } await page.click('[data-cnew] >> nth=0'); await page.click('[data-ctype=team]'); await page.waitForSelector('#cPeople input');
   await page.fill('#cTeam', 'กลุ่ม UI'); const cbx = await page.$$('#cPeople input'); await cbx[0].check(); await page.click('#cMake'); await page.waitForSelector('#cText');
   await page.fill('#cText', 'ทดสอบกลุ่ม'); await page.keyboard.press('Enter'); await page.waitForSelector('.cmsg.me');
   await page.click('[data-cset]'); await page.waitForSelector('#csMem'); const n0 = await page.$$eval('#csMem .crow', x => x.length);
