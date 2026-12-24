@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.21.0';
+const APP_VERSION = '7.22.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -104,7 +104,7 @@ function doPost(e) {
 /** จุดเข้าเดียวจากหน้าเว็บ: google.script.run.rpc(fn, token, args) */
 function rpc(fn, token, args, vt) {
   try {
-    VC_ = null; useTenant_(''); useTerm_(''); LOGQ_ = []; // ยืนยันตัวตนกับภาคเรียนปัจจุบันเสมอ แล้วจึงสลับไปภาคเรียนที่กำลังดู
+    VC_ = null; LV_ = {}; LOCKD_ = 0; useTenant_(''); useTerm_(''); LOGQ_ = []; // ยืนยันตัวตนกับภาคเรียนปัจจุบันเสมอ แล้วจึงสลับไปภาคเรียนที่กำลังดู
     const route = ROUTES[fn];
     if (!route) throw err_('ไม่พบคำสั่ง ' + fn);
     const ctx = { token: token, user: null };
@@ -371,7 +371,7 @@ function ensureDbTriggers_(force) {
   out.warm = ensureWarm_(); cache_().put('TRG_OK', '1', 6 * 3600); return out;
 }
 /** v7.3 อ่านเวอร์ชัน/จำนวนชิ้นแคชของทุกตารางในคำขอเดียว (getAll ครั้งเดียว แทนการเรียกทีละตาราง → เปิดหน้าเร็วขึ้น) */
-let VC_ = null;
+let VC_ = null, LV_ = {}, LOCKD_ = 0; /* v7.22 LV_ = เวอร์ชันแคชที่ข้อมูลในคำขอนี้มาจาก · LOCKD_ = อยู่ใน lock_ หรือไม่ */
 function verPrefetch_() { if (VC_) return; VC_ = {}; try { const parts = ['g', 'c'].concat(split_() ? ['t'] : []), ks = [];
     Object.keys(SCHEMA).forEach(n => { if (NO_CACHE[n]) return; parts.forEach(p => ks.push('v_' + ck_(n, p))); });
     const got = cache_().getAll(ks); Object.keys(got).forEach(k => { if (got[k]) VC_[k] = got[k]; });
@@ -386,7 +386,7 @@ function cacheGet_(name, part) {
     const keys = []; for (let i = 0; i < n; i++) keys.push('c_' + q + v + '_' + i);
     const got = c.getAll(keys);
     if (keys.some(k => got[k] == null)) return null;
-    return JSON.parse(keys.map(k => got[k]).join(''));
+    const out = JSON.parse(keys.map(k => got[k]).join('')); LV_['v_' + q] = v; return out;
   } catch (e) { return null; }
 }
 function cachePut_(name, list, part, v0) {
@@ -399,6 +399,31 @@ function cachePut_(name, list, part, v0) {
     if (!n) obj['c_' + q + v + '_' + (n++)] = '[]';
     c.putAll(obj, 21600); c.put('n_' + q + v, String(n), 21600);
   } catch (e) {}
+}
+/** v7.22 อัปเดตแคชตามการบันทึก (write-through): แก้/เพิ่มแถวในแคชเดิมแล้วเก็บเป็นเวอร์ชันใหม่ แทนการล้างแคชทั้งตาราง
+ * → หลังบันทึก หน้าถัดไปไม่ต้องอ่านทั้งชีตใหม่ (ตารางใหญ่ เช่น งานที่ส่ง แชท เช็คชื่อ เร็วขึ้นมาก)
+ * ทำเฉพาะใน lock_ และเมื่อแคชยังเป็นเวอร์ชันเดียวกับที่อ่านมา ไม่งั้นล้างแคชตามเดิม (ปลอดภัยไว้ก่อน) */
+function wt_(name, part, row, isNew) {
+  try {
+    if (LOCKD_ > 0 && !NO_CACHE[name] && name !== 'AuditLog' && row && row._r) {
+      const c = cache_(), q = ck_(name, part), k = 'v_' + q, cur = c.get(k), lv = LV_[k] || cur; /* ยังไม่ได้อ่านตารางนี้ในคำขอนี้ → ใช้แคชเวอร์ชันปัจจุบัน (อยู่ใน lock แล้ว) */
+      if (lv && cur === lv) {
+        const n = Number(c.get('n_' + q + lv) || 0), keys = []; for (let i = 0; i < n; i++) keys.push('c_' + q + lv + '_' + i);
+        const got = n ? c.getAll(keys) : {};
+        if (n && !keys.some(x => got[x] == null)) {
+          const list = JSON.parse(keys.map(x => got[x]).join('')), h = headers_(name, part), o = { _r: row._r };
+          h.forEach(x => { if (x) o[x] = row[x] === undefined || row[x] === null ? '' : String(row[x]); });
+          const i = list.findIndex(x => x._r === row._r);
+          if (isNew ? i < 0 : i >= 0) {
+            if (isNew) list.push(o); else list[i] = o;
+            const v = id_(); cachePut_(name, list, part, v);
+            if (Number(c.get('n_' + q + v) || 0)) { c.put(k, v, 21600); if (VC_) VC_[k] = v; LV_[k] = v; if (name !== 'Notifications') chg_(); return true; }
+          }
+        }
+      }
+    }
+  } catch (e) {}
+  bump_(name, part); return false;
 }
 function headers_(name, part) {
   part = part || (name === 'Users' ? 'g' : partOf_(name));
@@ -427,7 +452,7 @@ function prows_(name, part) {
     h.forEach((k, j) => { if (k) o[k] = r[j] instanceof Date ? (k === 'term' ? termFromDate_(r[j]) : Utilities.formatDate(r[j], TZ, DAY_COLS_[k] ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm:ss")) : String(r[j]); });
     return o;
   }).filter(o => o[h[0]] !== '');
-  if (v0) cachePut_(name, list, part, v0);
+  if (v0) { cachePut_(name, list, part, v0); LV_['v_' + ck_(name, part)] = v0; }
   list.forEach(o => o._db = part);
   return list;
 }
@@ -450,9 +475,10 @@ function cell_(v) {
 }
 function insert_(name, obj) {
   const part = partOf_(name, obj), h = headers_(name, part), sh = sheet_(name, part);
-  sh.appendRow(h.map(k => cell_(obj[k]))); bump_(name, part);
+  sh.appendRow(h.map(k => cell_(obj[k])));
   const o = { _r: sh.getLastRow(), _db: part };
   h.forEach(k => o[k] = obj[k] === undefined || obj[k] === null ? '' : (typeof obj[k] === 'object' ? JSON.stringify(obj[k]) : String(obj[k])));
+  wt_(name, part, o, true);
   if (MEM_[name]) MEM_[name].push(o);
   if (name === 'Users') delete MEM_._staff;
   return o;
@@ -469,7 +495,7 @@ function insertMany_(name, list) {
 function updateRow_(name, row, patch) {
   const part = row._db || partOf_(name, row), h = headers_(name, part);
   Object.keys(patch).forEach(k => { if (h.indexOf(k) >= 0) row[k] = typeof patch[k] === 'object' && patch[k] !== null ? JSON.stringify(patch[k]) : String(patch[k] === null || patch[k] === undefined ? '' : patch[k]); });
-  sheet_(name, part).getRange(row._r, 1, 1, h.length).setValues([h.map(k => cell_(row[k]))]); bump_(name, part);
+  sheet_(name, part).getRange(row._r, 1, 1, h.length).setValues([h.map(k => cell_(row[k]))]); wt_(name, part, row, false);
   if (name === 'Users') { // บัญชีครูอ่านได้ 2 ทาง (allStaff_ / rows_) — ล้างสำเนาที่อาจค้าง
     delete MEM_._staff; const o = MEM_.Users && MEM_.Users.find(x => x.id === row.id); if (o && o !== row) Object.assign(o, row); }
   return row;
@@ -488,8 +514,8 @@ function deleteWhere_(name, pred) {
 }
 function lock_(fn) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try { return fn(); } finally { lock.releaseLock(); }
+  lock.waitLock(20000); LOCKD_++;
+  try { return fn(); } finally { LOCKD_--; lock.releaseLock(); }
 }
 function id_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
 function now_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ss"); }

@@ -765,5 +765,17 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   const q = R('aiQuiz', AD, { text: 'ระบบสุริยะมีดาวเคราะห์ 8 ดวง', n: 5, types: ['mc', 'tf'] }); ok(q.ok && q.data.length === 2 && q.data[0].answer === 1 && q.data[1].answer === 'true', 'v7.21 AI quiz parsed, invalid item dropped ' + (q.error || ''));
   ok(R('aiQuiz', S717, { text: 'x' }).ok === false, 'v7.21 students cannot generate quiz');
   R('saveSettings', AD, { config: { geminiKey: 'bad' } }); ok(/ไม่สำเร็จ/.test(R('aiChat', AD, [{ role: 'user', text: 'x' }]).error || ''), 'v7.21 bad key error shown'); }
+// ---- v7.22 write-through cache ----
+{ const same = name => { const c = ctx.cacheGet_(name); if (!c) return 'no cache'; const v = ctx.sheet_(name).getDataRange().getValues(), h = v.shift();
+    const rows = v.map((r, i) => ({ r, i })).filter(x => String(x.r[0]) !== ''); if (rows.length !== c.length) return 'len ' + rows.length + ' vs ' + c.length;
+    for (const x of rows) { const o = c.find(y => y._r === x.i + 2); if (!o) return 'missing row ' + (x.i + 2); for (let j = 0; j < h.length; j++) if (h[j] && String(x.r[j]).replace(/^'/, '') !== String(o[h[j]])) return 'diff ' + h[j] + ' ' + x.r[j] + ' / ' + o[h[j]]; } return ''; };
+  R('list', AD, 'Courses'); const c = R('save', AD, 'Courses', { name: 'วิชา 722', grade: 'ม.6', room: '' }).data;
+  const k1 = ctx.cacheGet_('Courses'); ok(k1 && k1.some(x => x.id === c.id && x.name === 'วิชา 722'), 'v7.22 insert kept in cache');
+  ok(same('Courses') === '', 'v7.22 cache matches sheet after insert ' + same('Courses'));
+  R('save', AD, 'Courses', Object.assign({}, c, { name: 'วิชา 722b' }));
+  ok(ctx.cacheGet_('Courses').find(x => x.id === c.id).name === 'วิชา 722b' && same('Courses') === '', 'v7.22 update kept in cache ' + same('Courses'));
+  ok(R('list', AD, 'Courses').data.some(x => x.id === c.id && x.name === 'วิชา 722b'), 'v7.22 list sees update');
+  R('remove', AD, 'Courses', c.id); ok(!R('list', AD, 'Courses').data.some(x => x.id === c.id) && same('Courses') === '', 'v7.22 delete falls back to reload');
+  ['Users','Classes','Categories','Courses','Lessons','Progress','Assignments','Submissions','Announcements','Notifications','AuditLog','ChatRooms','ChatMessages','ChatReads','TermConfig','LiveSessions','ToolLogs','QrCodes','PvEdits','Events','ExamPapers','ExamFolders','Exams','ExamResults','LiveAnswers','Timetables','TtSlots','Attendance'].forEach(n => { const m = same(n); ok(m === '' || m === 'no cache', 'v7.22 ' + n + ' cache consistent ' + m); if (process.env.V) console.log(n, m || 'ok'); }); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
