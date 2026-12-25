@@ -777,5 +777,16 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   ok(R('list', AD, 'Courses').data.some(x => x.id === c.id && x.name === 'วิชา 722b'), 'v7.22 list sees update');
   R('remove', AD, 'Courses', c.id); ok(!R('list', AD, 'Courses').data.some(x => x.id === c.id) && same('Courses') === '', 'v7.22 delete falls back to reload');
   ['Users','Classes','Categories','Courses','Lessons','Progress','Assignments','Submissions','Announcements','Notifications','AuditLog','ChatRooms','ChatMessages','ChatReads','TermConfig','LiveSessions','ToolLogs','QrCodes','PvEdits','Events','ExamPapers','ExamFolders','Exams','ExamResults','LiveAnswers','Timetables','TtSlots','Attendance'].forEach(n => { const m = same(n); ok(m === '' || m === 'no cache', 'v7.22 ' + n + ' cache consistent ' + m); if (process.env.V) console.log(n, m || 'ok'); }); }
+// ---- v7.23 ----
+{ R('saveSettings', AD, { config: { geminiKey: 'AQ.test-key', aiEnabled: true } });
+  const q = R('aiQuiz', AD, { text: 'ระบบสุริยะมีดาวเคราะห์ 8 ดวง', n: 10, types: ['mc', 'mcm', 'tf', 'match', 'text', 'essay'] }); const ty = (q.data || []).map(x => x.type + (x.multi ? 'm' : '')).join(',');
+  ok(q.ok && /match/.test(ty) && /mcm/.test(ty) && (q.data || []).some(x => x.type === 'text' && x.answer === '' && x.points === 5), 'v7.23 AI quiz all types ' + ty + ' ' + (q.error || ''));
+  const mm = (q.data || []).find(x => x.multi); ok(mm && mm.options[0] === 'โลก' && mm.answer.join() === '0,1', 'v7.23 AI multi-answer cleaned');
+  const sv = R('save', AD, 'Assignments', { courseId: R('list', AD, 'Courses').data[0].id, title: 'AI ทุกชนิด', dueAt: '2099-01-01T10:00', maxScore: 10, quiz: { style: 'th', questions: q.data } }); ok(sv.ok, 'v7.23 AI questions save as quiz ' + (sv.error || ''));
+  R('saveSettings', AD, { config: { aiEnabled: false } });
+  ctx.__lockBusy = true; const b = R('save', AD, 'Courses', { name: 'busy', grade: 'ม.1', room: '' }); ctx.__lockBusy = false; ok(b.ok === false && b.code === 'BUSY', 'v7.23 lock busy → BUSY code ' + b.code);
+  ok(!R('list', AD, 'Courses').data.some(c => c.name === 'busy'), 'v7.23 BUSY writes nothing');
+  const rp = R('report', AD, 'attendance', { grade: 'ม.1', rooms: '1' }); ok(rp.ok && rp.data.rows.every(r => r[2] === 'ม.1/1'), 'v7.23 report room filter');
+  const ra = R('chatReadAll', AD); ok(ra.ok && R('chatUnread', AD).data === 0, 'v7.23 chat read all ' + (ra.error || '')); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

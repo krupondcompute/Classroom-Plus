@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.22.0';
+const APP_VERSION = '7.23.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -123,6 +123,9 @@ function rpc(fn, token, args, vt) {
   } catch (e) {
     try { flushLogs_(); } catch (x) {}
     if (!e.code) console.error(fn, e && e.stack);
+    const msg = String(e && e.message || e); /* v7.23 ข้อผิดพลาดชั่วคราวจากโควตา/ผู้ใช้พร้อมกัน → BUSY (หน้าเว็บลองใหม่อัตโนมัติ) */
+    if (!e.code && /Lock timeout|too many (simultaneous|times)|Service invoked too many|Rate Limit|ล็อก|try again later/i.test(msg)) return { ok: false, error: 'ขณะนี้มีผู้ใช้งานพร้อมกันจำนวนมาก กรุณารอสักครู่', code: 'BUSY' };
+    if (!e.code && /Service Spreadsheets (timed out|failed)|Service error|Internal error|Address unavailable|Exceeded maximum execution/i.test(msg)) return { ok: false, error: 'เซิร์ฟเวอร์ Google ตอบช้าชั่วคราว กรุณาลองใหม่อีกครั้ง', code: 'BUSYW' };
     return { ok: false, error: e.message || String(e), code: e.code || 'ERR' };
   }
 }
@@ -186,7 +189,7 @@ const ROUTES = {
   listUsers: ['staff', listUsers_], saveUser: ['staff', saveUser_], importStudents: ['staff', importStudents_],
   listTeachers: ['staff', listTeachers_], saveStudentMenus: ['staff', saveStudentMenus_], saveStaffMenus: ['admin', saveStaffMenus_], annTypeAdd: ['staff', annTypeAdd_], cfgListAdd: ['staff', cfgListAdd_], learnAreaEdit: ['staff', learnAreaEdit_], docExport: ['user', docExport_], uploadFinish: ['user', uploadFinish_],
   chatContacts: ['user', chatContacts_], chatList: ['user', chatList_], chatOpen: ['user', chatOpen_], chatMessages: ['user', chatMessages_],
-  chatSend: ['user', chatSend_], chatEdit: ['user', chatEdit_], chatDelete: ['user', chatDelete_], chatRemove: ['user', chatRemove_], chatHide: ['user', chatHide_], chatRename: ['user', chatRename_], chatTeamMembers: ['user', chatTeamMembers_], chatPurge: ['user', chatPurge_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
+  chatSend: ['user', chatSend_], chatReadAll: ['user', chatReadAll_], chatEdit: ['user', chatEdit_], chatDelete: ['user', chatDelete_], chatRemove: ['user', chatRemove_], chatHide: ['user', chatHide_], chatRename: ['user', chatRename_], chatTeamMembers: ['user', chatTeamMembers_], chatPurge: ['user', chatPurge_], chatCreateTeam: ['user', chatCreateTeam_], chatUnread: ['user', chatUnread_],
   // admin (ผู้ดูแลระบบคนเดียว)
   deleteUser: ['admin', deleteUser_], deleteUsers: ['admin', deleteUsers_], setCoAdmin: ['admin', setCoAdmin_],
   setRole: ['admin', setRole_], getSettings: ['admin', getSettings_], saveSettings: ['admin', saveSettings_],
@@ -485,6 +488,7 @@ function insert_(name, obj) {
 }
 function insertMany_(name, list) {
   if (!list.length) return;
+  if (!LOCKD_) return lock_(() => insertMany_(name, list)); /* v7.23 เขียนหลายแถวต่อท้าย = ต้องอยู่ในคิว กันสองคำขอเขียนทับแถวเดียวกัน */
   ['g', 'c', 't'].forEach(part => {
     const sub = list.filter(o => partOf_(name, o) === part); if (!sub.length) return;
     const h = headers_(name, part), sh = sheet_(name, part);
@@ -502,6 +506,7 @@ function updateRow_(name, row, patch) {
 }
 function find_(name, id) { return rows_(name).find(r => r.id === String(id)); }
 function deleteWhere_(name, pred) {
+  if (!LOCKD_) return lock_(() => { delete MEM_[name]; return deleteWhere_(name, pred); });
   const list = rows_(name).filter(pred);
   ['g', 'c', 't'].forEach(part => {
     const sub = list.filter(r => (r._db || partOf_(name, r)) === part).sort((a, b) => b._r - a._r); if (!sub.length) return;
@@ -513,8 +518,11 @@ function deleteWhere_(name, pred) {
   return list.length;
 }
 function lock_(fn) {
+  if (LOCKD_ > 0) return fn(); /* v7.23 อยู่ใน lock แล้ว (เรียกซ้อน) ไม่ต้องรอซ้ำ */
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000); LOCKD_++;
+  /* v7.23 ผู้ใช้พร้อมกันจำนวนมาก: รอคิวได้นานขึ้น (สูงสุด ~28 วินาที) ถ้ายังไม่ได้คิว → แจ้ง BUSY ให้หน้าเว็บลองใหม่อัตโนมัติ (ยังไม่มีการบันทึกใด ๆ) */
+  if (!lock.tryLock(28000)) throw err_('ขณะนี้มีผู้ใช้งานพร้อมกันจำนวนมาก ระบบกำลังลองบันทึกใหม่ให้อัตโนมัติ', 'BUSY');
+  LOCKD_++;
   try { return fn(); } finally { LOCKD_--; lock.releaseLock(); }
 }
 function id_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
@@ -529,7 +537,9 @@ function log_(userId, action, detail) {
   if (LOGQ_) { LOGQ_.push(row); return; }
   try { insert_('AuditLog', row); } catch (e) {}
 }
-function flushLogs_() { const q = LOGQ_; LOGQ_ = null; if (q && q.length) try { insertMany_('AuditLog', q); } catch (e) {} }
+function flushLogs_() { const q = LOGQ_; LOGQ_ = null; if (!q || !q.length) return;
+  try { if (LOCKD_) return insertMany_('AuditLog', q); const lk = LockService.getScriptLock(); if (!lk.tryLock(5000)) return; /* คิวยาว: ข้ามบันทึก Log ไม่ให้ผู้ใช้รอ */
+    LOCKD_++; try { insertMany_('AuditLog', q); } finally { LOCKD_--; lk.releaseLock(); } } catch (e) {} }
 
 /* ============================== Setup & Config ============================== */
 /** รันครั้งแรกจากตัวแก้ไข Apps Script (หรือระบบรันเองเมื่อมีผู้เปิดเว็บครั้งแรก) — ไม่ลบข้อมูลเดิม */
@@ -2443,7 +2453,8 @@ function adminDashboard_(ctx, view) {
 }
 function report_(ctx, type, f) {
   f = f || {};
-  const users = myStudents_(ctx.user).filter(u => (!f.grade || u.grade === f.grade) && (!f.room || u.room === f.room));
+  const rset = f.rooms ? String(f.rooms).split(',').filter(String) : null; /* v7.23 เลือกได้หลายห้อง */
+  const users = myStudents_(ctx.user).filter(u => (!f.grade || u.grade === f.grade) && (!f.room || u.room === f.room) && (!rset || !rset.length || rset.indexOf(u.room) >= 0));
   const name = u => u.prefix + u.fullName;
   const courses = rows_('Courses').filter(c => courseOk_(ctx.user, c) && (!f.courseId || c.id === f.courseId));
   const cids = courses.map(c => c.id);
@@ -2538,6 +2549,14 @@ function chatList_(ctx) {
   return out.sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
 }
 function chatUnread_(ctx) { return chatList_(ctx).reduce((t, r) => t + r.unread, 0); }
+/** v7.23 ทำเครื่องหมายว่าอ่านแล้วทุกห้อง */
+function chatReadAll_(ctx) {
+  const me = ctx.user, rooms = chatList_(ctx).filter(r => r.unread > 0); if (!rooms.length) return 0;
+  const last = {}; rows_('ChatMessages').forEach(m => { if (!last[m.roomId] || m.createdAt > last[m.roomId]) last[m.roomId] = m.createdAt; });
+  return lock_(() => { delete MEM_.ChatReads; const have = {}; rows_('ChatReads').forEach(x => { if (x.userId === me.id) have[x.roomId] = x; });
+    rooms.forEach(r => { const at = last[r.id]; if (!at) return; const x = have[r.id]; if (x) { if (!x.at || x.at < at) updateRow_('ChatReads', x, { at: at }); } else insert_('ChatReads', { id: me.id + '|' + r.id, userId: me.id, roomId: r.id, at: at, hidden: '', alias: '' }); });
+    return rooms.length; });
+}
 /** เปิด/สร้างห้อง: {type:'dm', target:userId} | {type:'class', grade, room} | {id} */
 function chatOpen_(ctx, d) {
   d = d || {};
@@ -3582,16 +3601,32 @@ function aiChat_(ctx, messages, opt) {
 /** ครู: สร้างโจทย์แบบฝึกหัด/แบบทดสอบจากเนื้อหา → รูปแบบเดียวกับตัวสร้างแบบทดสอบ */
 function aiQuiz_(ctx, d) {
   const u = ctx.user; d = d || {}; throttle_('ai_' + u.id, 60, 10)();
-  const n = Math.min(30, Math.max(1, Math.round(Number(d.n) || 5))), types = (Array.isArray(d.types) ? d.types : ['mc']).filter(t => ['mc', 'tf', 'text'].indexOf(t) >= 0), lv = str_(d.level, 40);
+  const ALL = ['mc', 'mcm', 'tf', 'match', 'text', 'essay'];
+  const n = Math.min(30, Math.max(1, Math.round(Number(d.n) || 5))), types = (Array.isArray(d.types) ? d.types : ['mc']).filter(t => ALL.indexOf(t) >= 0), lv = str_(d.level, 40);
   let parts = [{ text: 'เนื้อหา:\n' + str_(d.text, 20000) }]; if (d.lessonId) { const lc = aiLessonCtx_(u, d.lessonId, true); if (lc) parts = lc.concat(d.text ? parts : []); }
   if (!parts.some(p => p.inline_data) && !parts.map(p => p.text || '').join('').replace(/เนื้อหา:|\s/g, '').length) throw err_('กรุณาใส่เนื้อหา หรือเลือกบทเรียน');
-  parts.push({ text: 'สร้างโจทย์ภาษาไทยจำนวน ' + n + ' ข้อ จากเนื้อหาข้างต้น ชนิด: ' + (types.length ? types : ['mc']).map(t => ({ mc: 'ปรนัย 4 ตัวเลือก', tf: 'ถูก/ผิด', text: 'เติมคำสั้น ๆ' }[t])).join(', ') + (lv ? ' ระดับความยาก: ' + lv : '')
-    + '\nตอบเป็น JSON array เท่านั้น แต่ละข้อรูปแบบ {"type":"mc","q":"คำถาม","options":["ก","ข","ค","ง"],"answer":0} หรือ {"type":"tf","q":"ข้อความ","answer":"true"|"false"} หรือ {"type":"text","q":"คำถาม","answer":"คำตอบสั้น"} (answer ของ mc คือเลขลำดับตัวเลือกที่ถูก เริ่มจาก 0) ตัวเลือกต้องสมเหตุสมผลและมีคำตอบถูกเพียงข้อเดียว' });
+  const TH = { mc: 'ปรนัย 4 ตัวเลือก (คำตอบเดียว)', mcm: 'ปรนัยเลือกได้หลายคำตอบ', tf: 'ถูก/ผิด', match: 'จับคู่ (3–5 คู่)', text: 'เติมคำสั้น ๆ', essay: 'อัตนัย/เขียนตอบ (ครูตรวจเอง)' };
+  const use = types.length ? types : ['mc'];
+  parts.push({ text: 'สร้างโจทย์ภาษาไทยจำนวน ' + n + ' ข้อ จากเนื้อหาข้างต้น ชนิด: ' + use.map(t => TH[t]).join(', ') + ' (กระจายชนิดให้ใกล้เคียงกัน)' + (lv ? ' ระดับความยาก: ' + lv : '')
+    + '\nตอบเป็น JSON array เท่านั้น แต่ละข้อใช้รูปแบบใดรูปแบบหนึ่ง:'
+    + '\n{"type":"mc","q":"คำถาม","options":["...","...","...","..."],"answer":0}  (answer = เลขลำดับตัวเลือกที่ถูก เริ่มจาก 0)'
+    + '\n{"type":"mcm","q":"คำถาม (เลือกได้หลายข้อ)","options":["...","...","...","..."],"answer":[0,2]}'
+    + '\n{"type":"tf","q":"ข้อความ","answer":"true"} หรือ "false"'
+    + '\n{"type":"match","q":"จงจับคู่ให้ถูกต้อง","pairs":[{"l":"ด้านซ้าย","r":"ด้านขวา"}]}'
+    + '\n{"type":"text","q":"คำถาม","answer":"คำตอบสั้น (หลายคำตอบที่ยอมรับคั่นด้วย |)"}'
+    + '\n{"type":"essay","q":"คำถามให้อธิบาย","guide":"แนวคำตอบ/เกณฑ์สำหรับครู"}'
+    + '\nตัวเลือกห้ามมีตัวอักษรนำหน้า (ก. ข. 1.) และใช้เฉพาะชนิดที่ขอเท่านั้น' });
   const raw = aiCall_([{ role: 'user', parts: parts }], 'คุณเป็นครูผู้เชี่ยวชาญการออกข้อสอบ ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.5, responseMimeType: 'application/json', maxOutputTokens: 8192 });
   let arr = json_(String(raw).replace(/^```(?:json)?|```$/g, '').trim(), null); if (arr && !Array.isArray(arr)) arr = arr.questions || arr.items || null; if (!Array.isArray(arr)) throw err_('AI ส่งรูปแบบโจทย์ไม่ถูกต้อง ลองใหม่อีกครั้ง');
-  const out = arr.slice(0, n).map(x => { x = x || {}; const t = ['mc', 'tf', 'text'].indexOf(x.type) >= 0 ? x.type : 'mc', q = str_(x.q || x.question, 1000); if (!q) return null;
-    if (t === 'mc') { const o = (Array.isArray(x.options) ? x.options : []).map(v => str_(v, 300)).filter(Boolean).slice(0, 6); const a = Math.round(Number(x.answer)); if (o.length < 2 || !(a >= 0 && a < o.length)) return null; return { type: 'mc', q, options: o, answer: a, points: 1 }; }
+  const clean = s0 => str_(s0, 300).replace(/^\s*(?:[ก-ฮ]|[a-dA-D]|\d)[.)]\s+/, '');
+  const out = arr.slice(0, n).map(x => { x = x || {}; let t = ALL.indexOf(x.type) >= 0 ? x.type : 'mc'; const q = str_(x.q || x.question, 1000); if (!q) return null;
+    if (t === 'mc' && Array.isArray(x.answer)) t = x.answer.length > 1 ? 'mcm' : 'mc';
+    if (t === 'mc' || t === 'mcm') { const o = (Array.isArray(x.options) ? x.options : []).map(clean).filter(Boolean).slice(0, 6); if (o.length < 2) return null;
+      if (t === 'mcm') { const a = (Array.isArray(x.answer) ? x.answer : [x.answer]).map(v => Math.round(Number(v))).filter((v, k, l) => v >= 0 && v < o.length && l.indexOf(v) === k).sort(); if (!a.length) return null; return a.length === 1 ? { type: 'mc', q, options: o, answer: a[0], points: 1 } : { type: 'mc', q, options: o, multi: true, answer: a, points: 1 }; }
+      const a = Math.round(Number(Array.isArray(x.answer) ? x.answer[0] : x.answer)); if (!(a >= 0 && a < o.length)) return null; return { type: 'mc', q, options: o, answer: a, points: 1 }; }
     if (t === 'tf') return { type: 'tf', q, answer: String(x.answer) === 'false' || x.answer === false ? 'false' : 'true', points: 1 };
+    if (t === 'match') { const pr = (Array.isArray(x.pairs) ? x.pairs : []).map(p0 => ({ l: str_(p0 && (p0.l || p0.left), 300), r: str_(p0 && (p0.r || p0.right), 300) })).filter(p0 => p0.l && p0.r).slice(0, 10); if (pr.length < 2) return null; return { type: 'match', q, pairs: pr, points: pr.length }; }
+    if (t === 'essay') return { type: 'text', q, answer: '', points: 5 }; /* ว่าง = ครูตรวจเอง */
     return { type: 'text', q, answer: str_(x.answer, 200), points: 1 }; }).filter(Boolean);
   if (!out.length) throw err_('AI สร้างโจทย์ไม่สำเร็จ ลองเพิ่มเนื้อหาแล้วลองใหม่'); log_(u.id, 'ai_quiz', String(out.length)); return out;
 }

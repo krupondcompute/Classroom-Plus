@@ -63,7 +63,7 @@
     getAll: ks => { const o = {}; ks.forEach(k => { if (cache[k] && cache[k].e > Date.now()) o[k] = cache[k].v; }); return o; },
     putAll: (o, s) => Object.keys(o).forEach(k => { cache[k] = { v: String(o[k]), e: Date.now() + (s || 600) * 1000 }; }) }) };
   G.__clearCache = () => Object.keys(cache).forEach(k => delete cache[k]);
-  G.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+  G.LockService = { getScriptLock: () => ({ waitLock() {}, tryLock() { return !G.__lockBusy; }, releaseLock() {} }) };
   const pad = n => String(n).padStart(2, '0');
   G.Utilities = {
     getUuid: () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }),
@@ -103,7 +103,7 @@
       return resp(200, JSON.stringify({ id, name: s.meta.name, mimeType: s.mime, size: String(s.size) })); }
     if (/generativelanguage\.googleapis\.com/.test(url)) { const body = JSON.parse(o.payload || '{}'), last = (body.contents || []).slice(-1)[0] || {}, txt = (last.parts || []).map(p => p.text || '').join(' ');
       if (!/^(AIza|AQ\.)/.test((o.headers || {})['x-goog-api-key'] || '')) return resp(400, JSON.stringify({ error: { message: 'API key not valid' } }));
-      const out = body.generationConfig && body.generationConfig.responseMimeType === 'application/json' ? JSON.stringify([{ type: 'mc', q: 'ข้อใดเป็นดาวเคราะห์', options: ['ดวงจันทร์', 'โลก', 'ดวงอาทิตย์', 'ดาวหาง'], answer: 1 }, { type: 'tf', q: 'โลกโคจรรอบดวงอาทิตย์', answer: 'true' }, { type: 'mc', q: 'ผิด', options: ['a'], answer: 3 }]) : 'ตอบ: ' + txt.slice(-40);
+      const out = body.generationConfig && body.generationConfig.responseMimeType === 'application/json' ? JSON.stringify([{ type: 'mc', q: 'ข้อใดเป็นดาวเคราะห์', options: ['ดวงจันทร์', 'โลก', 'ดวงอาทิตย์', 'ดาวหาง'], answer: 1 }, { type: 'tf', q: 'โลกโคจรรอบดวงอาทิตย์', answer: 'true' }, { type: 'mc', q: 'ผิด', options: ['a'], answer: 3 }].concat(/ชนิด:[^\n]*จับคู่/.test(txt) ? [{ type: 'match', q: 'จับคู่', pairs: [{ l: 'โลก', r: 'ดาวเคราะห์' }, { l: 'ดวงอาทิตย์', r: 'ดาวฤกษ์' }] }, { type: 'mcm', q: 'ข้อใดเป็นดาวเคราะห์ (หลายข้อ)', options: ['ก. โลก', 'ข. ดาวอังคาร', 'ค. ดวงจันทร์'], answer: [0, 1] }, { type: 'essay', q: 'อธิบายระบบสุริยะ', guide: 'x' }] : [])) : 'ตอบ: ' + txt.slice(-40);
       return resp(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }] })); } /* v7.21 จำลอง Gemini */
     const m = url.match(/drive\/v3\/files\/([\w-]+)/); if (m && o.method === 'delete') { delete DB.files[m[1]]; persist(); return resp(204); }
     return resp(200, '{}');
