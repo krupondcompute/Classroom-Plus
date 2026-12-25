@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.23.0';
+const APP_VERSION = '7.24.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -17,7 +17,7 @@ const ALLOWED_EXT = ['pdf','doc','docx','ppt','pptx','xls','xlsx','csv','txt','j
 const CONFIG_DEFAULTS = {
   schoolName: 'Classroom +', logo: '', welcome: 'ยินดีต้อนรับ สู่ห้องเรียนออนไลน์แห่งอนาคต',
   allowAdminSignup: 'true', requireApproval: 'false', sessionHours: '8', rememberDays: '30',
-  emailNotify: 'false', lineToken: '', geminiKey: '', geminiModel: 'gemini-2.5-flash', aiEnabled: 'true', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
+  emailNotify: 'false', lineToken: '', geminiKey: '', geminiModel: 'gemini-2.5-flash', aiEnabled: 'true', aiProvider: 'gemini', openaiKey: '', openaiModel: 'gpt-4.1-mini', claudeKey: '', claudeModel: 'claude-sonnet-4-5', aiData: 'true', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
   assignmentTypes: 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา,งานเดี่ยว,งานกลุ่ม',
   themeColor: '#2563eb',   // สีหลักของระบบ
   learnAreas: '',          // v6.6 กลุ่มสาระการเรียนรู้เพิ่มเติม (คั่นด้วย ,)
@@ -30,7 +30,7 @@ const CONFIG_DEFAULTS = {
   studentMenus: '',        // JSON {hidden:[...], custom:[{name,url,icon}]} เมนูฝั่งนักเรียน
   scoreSources: '[]'       // JSON [{id,name,url,terms:[ปี/ภาค],courseIds,grades,rooms}] ที่มาของ "รวมคะแนนทั้งหมด"
 };
-const PRIVATE_CONFIG = ['lineToken', 'scoreSources', 'geminiKey'];
+const PRIVATE_CONFIG = ['lineToken', 'scoreSources', 'geminiKey', 'openaiKey', 'claudeKey'];
 const SCHEMA = {
   Config: ['key','value','updatedAt'],
   Users: ['id','role','username','studentCode','passSalt','passHash','prefix','fullName','birthDate','grade','room',
@@ -145,7 +145,7 @@ function demoMask_(fn, data) {
   if (!data) return data;
   const hide = '•••• (ซ่อนในบัญชีทดลอง)';
   if (fn === 'getSettings') { data = Object.assign({}, data, { sheetId: hide, driveId: hide, sheetUrl: '', driveUrl: '', webAppUrl: '' });
-    const c = Object.assign({}, data.config || {}); c.lineToken = ''; c.geminiKey = c.geminiKey ? '••••' : ''; try { c.scoreSources = JSON.stringify(json_(c.scoreSources, []).map(x => Object.assign({}, x, { url: hide }))); } catch (e) {} data.config = c;
+    const c = Object.assign({}, data.config || {}); c.lineToken = ''; c.geminiKey = c.geminiKey ? '••••' : ''; c.openaiKey = c.openaiKey ? '••••' : ''; c.claudeKey = c.claudeKey ? '••••' : ''; try { c.scoreSources = JSON.stringify(json_(c.scoreSources, []).map(x => Object.assign({}, x, { url: hide }))); } catch (e) {} data.config = c;
     data.termDbs = (data.termDbs || []).map(t => Object.assign({}, t, { sheetId: hide, driveId: hide })); }
   if (fn === 'scoreBook') data = Object.assign({}, data, { url: '' });
   return data;
@@ -198,13 +198,13 @@ const ROUTES = {
   liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
   fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
   scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], aiChat: ['user', aiChat_], aiQuiz: ['staff', aiQuiz_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
-  ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
+  ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveDaily: ['staff', ttSaveDaily_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
   paperList: ['staff', paperList_], paperSave: ['staff', paperSave_], paperRemove: ['staff', paperRemove_],
   examAll: ['staff', examAll_], examFolderSave: ['staff', examFolderSave_], examFolderRemove: ['staff', examFolderRemove_], evList: ['user', evList_], evSave: ['user', evSave_], evMove: ['user', evMove_], evRemove: ['user', evRemove_], evDue: ['user', evDue_], examMove: ['staff', examMove_], examSave: ['staff', examSave_], examRemove: ['staff', examRemove_], examGet: ['staff', examGet_],
   examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultImg: ['staff', examResultImg_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
-  classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_],
+  classBulkAdd: ['staff', classBulkAdd_], classRemove2: ['admin', classRemove2_], gradeRemove: ['admin', gradeRemove_],
   gradeMany: ['staff', gradeMany_], toolLogAdd: ['staff', toolLogAdd_], toolStateSave: ['staff', toolStateSave_], toolStateGet: ['staff', toolStateGet_], toolLogList: ['staff', toolLogList_], toolLogClear: ['staff', toolLogClear_],
   myAttend: ['user', myAttend_], myScores: ['user', myScores_], attCheckIn: ['user', attCheckIn_], attQrOpen: ['staff', attQrOpen_], attQrStatus: ['staff', attQrStatus_], attQrClose: ['staff', attQrClose_], attQrCheckIn: ['user', attQrCheckIn_],
   editSubmission: ['staff', editSubmission_], removeSubmission: ['staff', removeSubmission_], renameClass: ['admin', renameClass_], restoreBackup: ['admin', restoreBackup_], installTriggers: ['admin', installTriggers_]
@@ -601,7 +601,7 @@ function cfg_() {
   if (split_()) rows_('TermConfig').forEach(r => { if (TERM_CONFIG[r.key]) o[r.key] = r.value; });
   return o;
 }
-function publicCfg_() { const c = cfg_(); c.aiOn = !!String(c.geminiKey || '').trim() && c.aiEnabled !== 'false'; PRIVATE_CONFIG.forEach(k => delete c[k]); c.curTermOverride = curOverride_(); return c; }
+function publicCfg_() { const c = cfg_(); c.aiOn = aiProviders_(c).length > 0 && c.aiEnabled !== 'false'; PRIVATE_CONFIG.forEach(k => delete c[k]); c.curTermOverride = curOverride_(); return c; }
 function setCfg_(key, value) {
   const t = TERM_CONFIG[key] && split_() ? 'TermConfig' : 'Config';
   const r = rows_(t).find(x => x.key === key);
@@ -1434,6 +1434,18 @@ function classRemove2_(ctx, grade, room, mode, to) {
     else if (studs.length && mode === 'delete') { const ids = {}; studs.forEach(u => ids[u.id] = 1); deleteWhere_('Users', u => ids[u.id]); }
     else if (studs.length) throw err_('ชั้นเรียนนี้มีนักเรียน ' + studs.length + ' คน — เลือกย้ายหรือลบนักเรียนก่อน', 'HAS_STUDENTS');
     deleteWhere_('Classes', c => c.grade === grade && (c.room || '') === room); log_(ctx.user.id, 'class_del', grade + '/' + room + ' ' + (mode || '')); return { students: studs.length };
+  });
+}
+/** v7.24 ลบระดับชั้นทั้งชั้น (ทุกห้อง) · นักเรียน: ย้ายไปชั้นอื่น (ห้องเดิม) หรือ ลบ */
+function gradeRemove_(ctx, grade, mode, to) {
+  grade = str_(grade, 20); to = str_(to, 20); if (!grade) throw err_('ไม่พบระดับชั้น');
+  const studs = rows_('Users').filter(u => u.role === 'student' && u.grade === grade);
+  return lock_(() => {
+    if (studs.length && mode === 'move') { if (!to || to === grade) throw err_('กรุณาเลือกระดับชั้นปลายทาง'); studs.forEach(u => updateRow_('Users', u, { grade: to, updatedAt: now_() }));
+      const have = {}; rows_('Classes').forEach(c => have[c.grade + '|' + (c.room || '')] = 1); const add = []; studs.forEach(u => { const k = to + '|' + (u.room || ''); if (!have[k]) { have[k] = 1; add.push({ id: id_(), grade: to, room: u.room || '', order: '', createdAt: now_() }); } }); if (add.length) insertMany_('Classes', add); }
+    else if (studs.length && mode === 'delete') { const ids = {}; studs.forEach(u => ids[u.id] = 1); deleteWhere_('Users', u => ids[u.id]); }
+    else if (studs.length) throw err_('ระดับชั้นนี้มีนักเรียน ' + studs.length + ' คน — เลือกย้ายหรือลบนักเรียนก่อน', 'HAS_STUDENTS');
+    const n = deleteWhere_('Classes', c => c.grade === grade); log_(ctx.user.id, 'grade_del', grade + ' ' + (mode || '') + ' ' + to); return { students: studs.length, classes: n };
   });
 }
 /** ค่าตั้งของระบบสอบ (ต่อผู้ใช้) */
@@ -3260,6 +3272,13 @@ function periodTime_(cfg, p, span) {
   const e0 = st + last * m + (ba && last > ba ? bm : 0);
   return { start: s0, end: e0 };
 }
+/* v7.24 ตั้งค่าตารางสอนเฉพาะวัน (cfg.daily['YYYY-MM-DD']): ใช้ตารางของวันอื่น · สลับคาบ · นาทีต่อคาบ/เวลาเริ่ม/เวลาพักใหม่ — มีผลเฉพาะวันนั้น */
+function ttDayOv_(cfg, date) { const o = cfg && cfg.daily && date ? cfg.daily[String(date).slice(0, 10)] : null; return o && typeof o === 'object' ? o : null; }
+function ttCfgOn_(cfg, date) { const o = ttDayOv_(cfg, date); if (!o) return cfg; const c = Object.assign({}, cfg); ['minutes', 'start', 'breakAfter', 'breakMin'].forEach(k => { if (o[k] !== undefined && o[k] !== '') c[k] = o[k]; }); return c; }
+function ttPeriodOn_(cfg, date, p) { const o = ttDayOv_(cfg, date); p = Number(p); (o && Array.isArray(o.swaps) ? o.swaps : []).forEach(sw => { const a = Number(sw[0]), b = Number(sw[1]); if (p === a) p = b; else if (p === b) p = a; }); return p; }
+/** คาบนี้มีเรียนในวันที่ date หรือไม่ (รวมการใช้ตารางของวันอื่น) + เวลาจริงของวันนั้น */
+function slotOn_(x, date) { const cfg = ttCfgOf_(x.ownerId), o = ttDayOv_(cfg, date), dow = dowOf_(date), useDay = o && Number(o.useDay) ? Number(o.useDay) : dow;
+  const c = ttCfgOn_(cfg, date), p = ttPeriodOn_(cfg, date, x.period); return { on: Number(x.day) === useDay, cfg: c, period: p, pt: periodTime_(c, p, x.span) }; }
 function todayInfo_() { const n = now_(), day = n.slice(0, 10), g = new Date(day + 'T00:00:00Z').getUTCDay(); return { date: day, dow: g || 7, min: Number(n.slice(11, 13)) * 60 + Number(n.slice(14, 16)) }; }
 function dowOf_(date) { const g = new Date(String(date).slice(0, 10) + 'T00:00:00Z').getUTCDay(); return g || 7; }
 /** คาบที่ครูคนนี้เห็น: ของตนเอง + รายวิชาที่สอนร่วม (ผู้ดูแลระบบเห็นทั้งหมด) */
@@ -3275,16 +3294,36 @@ function slotOut_(x, me, cs, users) {
 }
 function ttGet_(ctx) {
   const me = ctx.user, cs = {}, users = {}; rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(u => users[u.id] = u);
-  return { cfg: ttCfgOf_(me.id), slots: ttVisible_(me).map(x => slotOut_(x, me, cs, users)), today: todayInfo_(), statuses: ATT_ST };
+  const cfg = ttCfgOf_(me.id); cfg.daily = ttPrune_(cfg.daily); const daily = {}; ttVisible_(me).forEach(x => { if (x.ownerId !== me.id) { const c2 = ttCfgOf_(x.ownerId); if (c2.daily) daily[x.ownerId] = ttPrune_(c2.daily); } });
+  return { cfg: cfg, odaily: daily, slots: ttVisible_(me).map(x => slotOut_(x, me, cs, users)), today: todayInfo_(), statuses: ATT_ST };
 }
 function ttSaveCfg_(ctx, d) {
   d = d || {}; const me = ctx.user;
   const cfg = { periods: Math.max(1, Math.min(14, Number(d.periods) || 8)), minutes: Math.max(10, Math.min(240, Number(d.minutes) || 50)), start: hm_(d.start) !== null ? str_(d.start, 5) : '08:30',
     breakAfter: Math.max(0, Math.min(13, Number(d.breakAfter) || 0)), breakMin: Math.max(0, Math.min(180, Number(d.breakMin) || 0)), days: [5, 6, 7].indexOf(Number(d.days)) >= 0 ? Number(d.days) : 5,
     lateMin: Math.max(0, Math.min(120, d.lateMin === undefined ? 30 : Number(d.lateMin) || 0)) };
-  return lock_(() => { delete MEM_.Timetables; const r = rows_('Timetables').find(x => x.id === me.id);
+  return lock_(() => { delete MEM_.Timetables; const r = rows_('Timetables').find(x => x.id === me.id); if (r) { const old = json_(r.cfg, {}); if (old.daily) cfg.daily = ttPrune_(old.daily); }
     if (r) updateRow_('Timetables', r, { cfg: cfg, updatedAt: now_() }); else insert_('Timetables', { id: me.id, ownerId: me.id, cfg: cfg, updatedAt: now_() });
     log_(me.id, 'tt_cfg', JSON.stringify(cfg)); return cfg; });
+}
+function ttPrune_(daily) { const keep = {}, today = todayInfo_().date; Object.keys(daily || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k >= today) keep[k] = daily[k]; }); return keep; }
+/** v7.24 บันทึก/ลบการตั้งค่าเฉพาะวัน: d = { date, useDay, swaps:[[a,b]], minutes, start, breakAfter, breakMin, clear } */
+function ttSaveDaily_(ctx, d) {
+  d = d || {}; const me = ctx.user, date = dateOk_(d.date), today = todayInfo_().date; if (date < today) throw err_('ตั้งค่าได้เฉพาะวันนี้หรือวันถัดไป');
+  return lock_(() => { delete MEM_.Timetables; const r = rows_('Timetables').find(x => x.id === me.id), cfg = Object.assign({}, TT_DEF, r ? json_(r.cfg, {}) : {}); const daily = ttPrune_(cfg.daily);
+    if (d.clear) delete daily[date];
+    else { const o = {}, num = (v, lo, hi) => v === '' || v === undefined || v === null ? undefined : Math.max(lo, Math.min(hi, Math.round(Number(v)) || 0));
+      const ud = Number(d.useDay); if (ud >= 1 && ud <= 7 && ud !== dowOf_(date)) o.useDay = ud;
+      const sw = (Array.isArray(d.swaps) ? d.swaps : []).map(x => [Number(x && x[0]), Number(x && x[1])]).filter(x => x[0] >= 1 && x[1] >= 1 && x[0] <= cfg.periods && x[1] <= cfg.periods && x[0] !== x[1]).slice(0, 10); if (sw.length) o.swaps = sw;
+      const mi = num(d.minutes, 10, 240); if (mi !== undefined && mi !== Number(cfg.minutes)) o.minutes = mi;
+      if (d.start && hm_(d.start) !== null && d.start !== cfg.start) o.start = str_(d.start, 5);
+      const ba = num(d.breakAfter, 0, 13); if (ba !== undefined && ba !== Number(cfg.breakAfter)) o.breakAfter = ba;
+      const bm = num(d.breakMin, 0, 180); if (bm !== undefined && bm !== Number(cfg.breakMin)) o.breakMin = bm;
+      o.note = str_(d.note, 120); if (!o.note) delete o.note;
+      if (Object.keys(o).length) daily[date] = o; else delete daily[date]; }
+    cfg.daily = daily;
+    if (r) updateRow_('Timetables', r, { cfg: cfg, updatedAt: now_() }); else insert_('Timetables', { id: me.id, ownerId: me.id, cfg: cfg, updatedAt: now_() });
+    log_(me.id, 'tt_daily', date + ' ' + JSON.stringify(daily[date] || null)); return cfg; });
 }
 function ttSaveSlot_(ctx, d) {
   d = d || {}; const me = ctx.user, c = find_('Courses', d.courseId);
@@ -3391,8 +3430,8 @@ function myAttend_(ctx) {
   const t = todayInfo_(), cs = {}, users = {}; rows_('Courses').forEach(c => cs[c.id] = c); rows_('Users').forEach(x => users[x.id] = x);
   const mine = rows_('TtSlots').filter(x => slotStudentIds_(x).indexOf(u.id) >= 0), att = rows_('Attendance').filter(a => json_(a.records, {})[u.id] !== undefined || mine.some(x => x.id === a.slotId));
   const st = (sid, date) => { const a = att.find(r => r.slotId === sid && r.date === date); return a ? (json_(a.records, {})[u.id] || null) : null; };
-  const week = mine.map(x => { const o = slotOut_(x, u, cs, users), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, o.period, o.span); delete o.students;
-    o.today = o.day === t.dow; o.open = o.today && t.min >= pt.start - 10 && t.min <= pt.end; o.past = o.today && t.min > pt.end; o.rec = o.today ? st(x.id, t.date) : null; return o; })
+  const week = mine.map(x => { const o = slotOut_(x, u, cs, users), so = slotOn_(x, t.date), pt = so.pt; delete o.students;
+    o.today = so.on; if (so.on) { o.start = fmtHm_(pt.start); o.end = fmtHm_(pt.end); } o.open = o.today && t.min >= pt.start - 10 && t.min <= pt.end; o.past = o.today && t.min > pt.end; o.rec = o.today ? st(x.id, t.date) : null; return o; })
     .sort((a, b) => a.day - b.day || a.period - b.period);
   const history = att.map(a => { const rec = json_(a.records, {})[u.id]; if (!rec) return null; const x = mine.find(y => y.id === a.slotId); const c = cs[(x || a).courseId] || {};
     return { date: a.date, period: x ? Number(x.period) : '', courseName: c.name || '-', st: rec.st, note: rec.note || '' }; }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
@@ -3404,8 +3443,8 @@ function attCheckIn_(ctx, slotId) {
   if (props_().getProperty('ATT_SELF') !== '1') throw err_('การเช็คชื่อทำโดยครูผู้สอนเท่านั้น (แสดง QR ประจำตัวให้ครูสแกน)', 'FORBIDDEN');
   const x = find_('TtSlots', slotId), t = todayInfo_();
   if (!x || slotStudentIds_(x).indexOf(u.id) < 0) throw err_('คุณไม่ได้อยู่ในคาบเรียนนี้', 'FORBIDDEN');
-  const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
-  if (Number(x.day) !== t.dow || t.min < pt.start - 10 || t.min > pt.end) throw err_('เช็คชื่อได้เฉพาะช่วงเวลาเรียนของคาบนี้ (' + fmtHm_(pt.start) + '–' + fmtHm_(pt.end) + ' น.) — เช็คชื่อย้อนหลังไม่ได้');
+  const so = slotOn_(x, t.date), cfg = so.cfg, pt = so.pt;
+  if (!so.on || t.min < pt.start - 10 || t.min > pt.end) throw err_('เช็คชื่อได้เฉพาะช่วงเวลาเรียนของคาบนี้ (' + fmtHm_(pt.start) + '–' + fmtHm_(pt.end) + ' น.) — เช็คชื่อย้อนหลังไม่ได้');
   throttle_('ci_' + u.id, 10, 5)();
   return lock_(() => {
     delete MEM_.Attendance;
@@ -3437,7 +3476,7 @@ function aqSlot_(ctx, slotId, date) { const x = find_('TtSlots', slotId); if (!s
 /** เปิด/ต่ออายุ QR ของคาบ (วันนี้เท่านั้น) */
 function attQrOpen_(ctx, slotId, date) {
   const t = todayInfo_(); date = date ? dateOk_(date) : t.date; if (date !== t.date) throw err_('เปิด QR เช็คชื่อได้เฉพาะคาบของวันนี้');
-  const x = aqSlot_(ctx, slotId, date), cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span);
+  const x = aqSlot_(ctx, slotId, date), so = slotOn_(x, date), cfg = so.cfg, pt = so.pt;
   const key = 'aqx_' + tenant_().id + '_' + x.id + '_' + date, wk = aqWeek_(); let code = aqWeekCode_(x.id); // v7.14 รหัสเดียวทั้งสัปดาห์
   for (let n = 1; n < 8; n++) { const o = aqSess_(code); if (!o || (o.slotId === x.id && o.tenant === tenant_().id)) break; code = aqWeekCode_(x.id, n); }
   const exp = wk.exp, ttl = Math.min(21600, Math.max(60, Math.ceil((exp - Date.now()) / 1000)));
@@ -3476,10 +3515,10 @@ function attQrCheckIn_(ctx, token) {
   let s = aqSess_(code); if (!s || (s.exp && s.exp < Date.now())) { miss(); throw err_(m ? 'ครูปิดการเช็คชื่อด้วย QR ของคาบนี้แล้ว' : 'ไม่พบรหัสเช็คชื่อนี้ หรือหมดเวลาแล้ว — ตรวจสอบรหัสบนหน้าจอครู', 'EXPIRED'); }
   throttle_('aq_' + u.id, 12, 5)();
   if (s.tenant !== tenant_().id) useTenant_(s.tenant); if (s.term && s.term !== termDb_().key) useTerm_(s.term);
-  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้'); if (s.weekly) { if (Number(x.day) !== t.dow) throw err_('รหัสนี้ใช้เช็คชื่อได้เฉพาะวันที่มีคาบเรียนนี้'); s = Object.assign({}, s, { date: t.date }); }
+  const x = find_('TtSlots', s.slotId), t = todayInfo_(); if (!x) throw err_('ไม่พบคาบเรียนนี้'); if (s.weekly) { if (!slotOn_(x, t.date).on) throw err_('รหัสนี้ใช้เช็คชื่อได้เฉพาะวันที่มีคาบเรียนนี้'); s = Object.assign({}, s, { date: t.date }); }
   const me = find_('Users', u.id) || rows_('Users').find(y => y.role === 'student' && y.studentCode === u.studentCode); // ฐานข้อมูลภาคเรียนของคาบ (รหัสเดียวกัน)
   if (!me || slotStudentIds_(x).indexOf(me.id) < 0) throw err_('คุณไม่ได้อยู่ในรายชื่อของคาบนี้ — แจ้งครูผู้สอน', 'FORBIDDEN');
-  const cfg = ttCfgOf_(x.ownerId), pt = periodTime_(cfg, Number(x.period), x.span), c = find_('Courses', x.courseId) || {};
+  const so = slotOn_(x, s.date || t.date), cfg = so.cfg, pt = so.pt, c = find_('Courses', x.courseId) || {};
   return lock_(() => {
     delete MEM_.Attendance;
     const r = rows_('Attendance').find(a => a.slotId === x.id && a.date === s.date), recs = r ? json_(r.records, {}) : {}, info = { courseName: c.name || '', period: Number(x.period), date: s.date, name: userName_(me) };
@@ -3567,16 +3606,50 @@ function scoreBook_(ctx, id, refresh) {
 /** v7.7 เสียงทักทายหน้าเข้าสู่ระบบ (ไฟล์ที่ผู้ดูแลระบบอัปโหลด) → data URL (≤ 1.5 MB · แคช 6 ชม.) */
 /** v7.7/v7.10 เสียงทักทาย (Config หลัก ไม่แยกภาคเรียน) → { id, data } · ส่ง have = id ที่เครื่องมีแล้ว → ไม่ส่งไฟล์ซ้ำ (เครื่องเก็บไว้ใน IndexedDB) */
 /* ============================== v7.21 ผู้ช่วย AI (Google Gemini API — คีย์เก็บในการตั้งค่าระบบ ไม่ส่งถึงหน้าเว็บ) ============================== */
+/* v7.24 หลายผู้ให้บริการ: Gemini · OpenAI (ChatGPT) · Anthropic (Claude) — เลือกหลัก + สำรองอัตโนมัติเมื่อผู้ให้บริการหลักขัดข้อง/หมดโควตา */
+function aiProviders_(c) { c = c || cfg_(); const have = { gemini: !!String(c.geminiKey || '').trim(), openai: !!String(c.openaiKey || '').trim(), claude: !!String(c.claudeKey || '').trim() };
+  const first = have[c.aiProvider] ? c.aiProvider : ''; return [first].concat(['gemini', 'openai', 'claude']).filter((p, i, a) => p && have[p] && a.indexOf(p) === i); }
 function aiCall_(contents, sys, gen) {
-  const c = cfg_(), key = String(c.geminiKey || '').trim(); if (!key || c.aiEnabled === 'false') throw err_('ผู้ดูแลระบบยังไม่ได้เปิดใช้ผู้ช่วย AI (ตั้งค่าระบบ → Gemini API key)');
-  const model = String(c.geminiModel || 'gemini-2.5-flash').replace(/[^\w.-]/g, '') || 'gemini-2.5-flash', url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+  const c = cfg_(), list = aiProviders_(c); if (!list.length || c.aiEnabled === 'false') throw err_('ผู้ดูแลระบบยังไม่ได้เปิดใช้ผู้ช่วย AI (ตั้งค่าระบบ → ระบบ → API key)');
+  let last = null;
+  for (let i = 0; i < list.length; i++) { try { return aiCallOne_(list[i], c, contents, sys, gen || {}); } catch (e) { last = e; if (e.code === 'AI_SAFETY') break; } }
+  throw last;
+}
+const aiB64Parts_ = parts => (parts || []).map(p => p.inline_data ? { mime: p.inline_data.mime_type, data: p.inline_data.data } : { text: p.text || '' });
+function aiCallOne_(prov, c, contents, sys, gen) {
+  const json = gen.responseMimeType === 'application/json', temp = gen.temperature === undefined ? 0.6 : gen.temperature, maxT = gen.maxOutputTokens || 4096;
+  const fail = (r, name) => { const j = json_(r.getContentText(), {}); const m = (j.error && (j.error.message || j.error.type)) || ('HTTP ' + r.getResponseCode()); throw err_('AI (' + name + ') ตอบกลับไม่สำเร็จ: ' + str_(m, 300)); };
+  if (prov === 'openai') {
+    const model = String(c.openaiModel || 'gpt-4.1-mini').replace(/[^\w.:-]/g, '') || 'gpt-4.1-mini', reason = /^(o\d|gpt-5)/.test(model);
+    const msgs = [{ role: 'system', content: sys + (json ? '\nตอบเป็น JSON ที่ถูกต้องเท่านั้น (ถ้าเป็นรายการให้อยู่ในคีย์ "items")' : '') }].concat(contents.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user',
+      content: m.role === 'model' ? (m.parts || []).map(p => p.text || '').join('') : aiB64Parts_(m.parts).map(p => p.text !== undefined ? { type: 'text', text: p.text } : /^image\//.test(p.mime) ? { type: 'image_url', image_url: { url: 'data:' + p.mime + ';base64,' + p.data } } : { type: 'file', file: { filename: 'lesson.pdf', file_data: 'data:' + p.mime + ';base64,' + p.data } }) })));
+    const body = { model: model, messages: msgs, max_completion_tokens: maxT }; if (!reason) body.temperature = temp; if (json) body.response_format = { type: 'json_object' };
+    const r = UrlFetchApp.fetch('https://api.openai.com/v1/chat/completions', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + String(c.openaiKey).trim() }, payload: JSON.stringify(body), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) fail(r, 'ChatGPT'); const j = json_(r.getContentText(), {}), t = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!t) throw err_('AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); return t;
+  }
+  if (prov === 'claude') {
+    const model = String(c.claudeModel || 'claude-sonnet-4-5').replace(/[^\w.:-]/g, '') || 'claude-sonnet-4-5', msgs = [];
+    contents.forEach(m => { const role = m.role === 'model' ? 'assistant' : 'user', blocks = aiB64Parts_(m.parts).map(p => p.text !== undefined ? { type: 'text', text: p.text || ' ' } : { type: /^image\//.test(p.mime) ? 'image' : 'document', source: { type: 'base64', media_type: p.mime, data: p.data } });
+      const lst = msgs[msgs.length - 1]; if (lst && lst.role === role) lst.content = lst.content.concat(blocks); else msgs.push({ role: role, content: blocks }); });
+    if (msgs.length && msgs[0].role !== 'user') msgs.unshift({ role: 'user', content: [{ type: 'text', text: '(เริ่มบทสนทนา)' }] });
+    const r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', headers: { 'x-api-key': String(c.claudeKey).trim(), 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: model, max_tokens: maxT, temperature: temp, system: sys + (json ? '\nตอบเป็น JSON ที่ถูกต้องเท่านั้น ไม่มีข้อความอื่น' : ''), messages: msgs }), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) fail(r, 'Claude'); const j = json_(r.getContentText(), {}), t = (j.content || []).map(b => b.text || '').join('');
+    if (!t) throw err_('AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); return t;
+  }
+  const key = String(c.geminiKey || '').trim(), model = String(c.geminiModel || 'gemini-2.5-flash').replace(/[^\w.-]/g, '') || 'gemini-2.5-flash', url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents, generationConfig: Object.assign({ temperature: 0.6, maxOutputTokens: 4096 }, gen || {}) });
   const go = h => UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: h, payload: body, muteHttpExceptions: true });
   let r = go({ 'x-goog-api-key': key }); if ((r.getResponseCode() === 401 || r.getResponseCode() === 403) && !/^AIza/.test(key)) r = go({ Authorization: 'Bearer ' + key }); // คีย์รูปแบบใหม่/โทเคน
-  const j = json_(r.getContentText(), {}); if (r.getResponseCode() !== 200) { const m = (j.error && j.error.message) || ('HTTP ' + r.getResponseCode()); throw err_('AI ตอบกลับไม่สำเร็จ: ' + str_(m, 300)); }
-  const cand = (j.candidates || [])[0]; const txt = cand && cand.content && (cand.content.parts || []).map(p => p.text || '').join('');
-  if (!txt) throw err_(cand && cand.finishReason === 'SAFETY' ? 'AI ไม่ตอบคำถามนี้ (ข้อจำกัดความปลอดภัย)' : 'AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); return txt;
+  if (r.getResponseCode() !== 200) fail(r, 'Gemini');
+  const j = json_(r.getContentText(), {}), cand = (j.candidates || [])[0]; const txt = cand && cand.content && (cand.content.parts || []).map(p => p.text || '').join('');
+  if (!txt) { if (cand && cand.finishReason === 'SAFETY') throw err_('AI ไม่ตอบคำถามนี้ (ข้อจำกัดความปลอดภัย)', 'AI_SAFETY'); throw err_('AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); } return txt;
 }
+/** แยก JSON จากคำตอบ AI (รองรับ ```json, ข้อความนำหน้า, object ที่ห่อ array) */
+function aiJson_(raw) { let t = String(raw || '').replace(/```(?:json)?/g, '').trim(), v = json_(t, null);
+  if (v === null) { const a = t.indexOf('['), o = t.indexOf('{'), st = a >= 0 && (o < 0 || a < o) ? a : o; if (st >= 0) { const en = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')); v = json_(t.slice(st, en + 1), null); } }
+  return v; }
 /** บริบทบทเรียน: ชื่อ คำอธิบาย ลิงก์ + ไฟล์ PDF/รูป ไฟล์แรก (≤ 12 MB) ส่งให้ AI อ่าน */
 function aiLessonCtx_(u, lessonId, withFile) {
   const l = find_('Lessons', lessonId); if (!l || !lessonOk_(u, l)) return null; const c = find_('Courses', l.courseId) || {};
@@ -3585,18 +3658,58 @@ function aiLessonCtx_(u, lessonId, withFile) {
     if (f) try { const id = f.id || driveIdOf_(f.url); const file = DriveApp.getFileById(id); if (file.getSize() <= 12 * 1048576) { const b = file.getBlob(); parts.push({ inline_data: { mime_type: b.getContentType() || f.mime || 'application/pdf', data: Utilities.base64Encode(b.getBytes()) } }); parts.push({ text: '(ไฟล์แนบของบทเรียน: ' + (f.name || '') + ')' }); } } catch (e) {} }
   return parts;
 }
+/* v7.24 ผู้ช่วย AI ค้นข้อมูลในระบบ: AI ขอใช้ "เครื่องมือ" เป็น JSON → เซิร์ฟเวอร์ค้นข้อมูลตามสิทธิ์ของผู้ใช้ (ครูเห็นเฉพาะนักเรียนของตน · นักเรียนเห็นเฉพาะของตนเอง) → AI สรุปคำตอบ */
+function aiStuReport_(viewer, st) {
+  const cs = {}; rows_('Courses').forEach(c => cs[c.id] = c); const now = now_();
+  const cids = myCourseIds_(st).filter(id => cs[id] && (viewer.id === st.id || isAdmin_(viewer) || teaches_(viewer, cs[id])));
+  const asg = rows_('Assignments').filter(a => cids.indexOf(a.courseId) >= 0 && (!a.publishAt || dt_(a.publishAt) <= now) && (!a.grade || inList_(a.grade, st.grade)) && (!a.room || inList_(a.room, st.room)));
+  const subs = rows_('Submissions'), courses = cids.map(id => { const c = cs[id], L = asg.filter(a => a.courseId === id); let got = 0, max = 0, sent = 0, graded = 0; const miss = [];
+    L.forEach(a => { const sb = subs.find(x => x.assignmentId === a.id && inSub_(x, st.id)); if (sb) { sent++; if (sb.score !== '') { graded++; got += Number(sb.score) || 0; max += Number(a.maxScore) || 0; } } else if (dt_(a.dueAt) < now) miss.push(a.title); });
+    return { course: (c.code ? c.code + ' ' : '') + c.name, assignments: L.length, sent: sent, graded: graded, score: got, maxOfGraded: max, missing: miss.slice(0, 15) }; });
+  const att = {}; ATT_ST.forEach(k => att[ATT_TH[k]] = 0); let sess = 0; rows_('Attendance').forEach(a => { const r = json_(a.records, {})[st.id]; if (r && ATT_TH[r.st]) { att[ATT_TH[r.st]]++; sess++; } });
+  let book = null; try { const t = totalScore_(st); if (t) book = (t.items || [t]).slice(0, 8).map(x => ({ source: x.menu || '', total: x.total, max: x.max, grade: x.grade })); } catch (e) {}
+  return { student: { name: (st.prefix || '') + st.fullName, code: st.studentCode, grade: st.grade, room: st.room, classNo: st.classNo }, courses: courses, attendance: { sessions: sess, counts: att }, scoreBook: book };
+}
+function aiToolsOf_(u) {
+  const stu = u.role === 'student', mine = () => stu ? [u] : myStudents_(u);
+  const pick = q => { q = String(q || '').trim().toLowerCase(); if (!q) return null; const L = mine(); return L.find(x => x.studentCode === q) || L.find(x => (x.fullName || '').toLowerCase() === q) || L.find(x => ((x.prefix || '') + x.fullName + ' ' + (x.nickname || '')).toLowerCase().indexOf(q) >= 0) || null; };
+  const T = {};
+  if (stu) { T.my_report = { d: 'ผลการเรียนของฉัน: คะแนนงานแต่ละวิชา งานที่ค้างส่ง สรุปการเข้าเรียน คะแนนเก็บ', a: {}, f: () => aiStuReport_(u, u) }; return T; }
+  T.find_students = { d: 'ค้นหานักเรียนจากชื่อ/รหัส/ชื่อเล่น', a: { q: 'ข้อความค้นหา' }, f: a => { const q = String(a.q || '').toLowerCase(); return mine().filter(x => !q || ((x.prefix || '') + x.fullName + ' ' + x.studentCode + ' ' + (x.nickname || '')).toLowerCase().indexOf(q) >= 0).slice(0, 15).map(x => ({ code: x.studentCode, name: (x.prefix || '') + x.fullName, grade: x.grade, room: x.room, no: x.classNo })); } };
+  T.student_report = { d: 'ผลการเรียนรายบุคคล (คะแนนงานรายวิชา งานค้างส่ง การเข้าเรียน คะแนนเก็บ)', a: { student: 'รหัสหรือชื่อนักเรียน' }, f: a => { const st = pick(a.student); return st ? aiStuReport_(u, st) : { error: 'ไม่พบนักเรียน (หรือไม่ใช่นักเรียนในความดูแล)' }; } };
+  T.class_summary = { d: 'สรุปรายห้อง: จำนวนนักเรียน การเข้าเรียน การส่งงาน และรายชื่อที่ค้างส่งมาก', a: { grade: 'เช่น ม.1', room: 'เช่น 1' }, f: a => { const L = mine().filter(x => x.grade === String(a.grade || '') && (!a.room || x.room === String(a.room)));
+      if (!L.length) return { error: 'ไม่พบนักเรียนในชั้น/ห้องนี้' }; const rep = L.slice(0, 60).map(x => aiStuReport_(u, x)); const att = {}; rep.forEach(r => Object.keys(r.attendance.counts).forEach(k => att[k] = (att[k] || 0) + r.attendance.counts[k]));
+      return { grade: a.grade, room: a.room || 'ทุกห้อง', students: L.length, attendance: att, mostMissing: rep.map(r => ({ name: r.student.name, no: r.student.classNo, missing: r.courses.reduce((t, c) => t + c.missing.length, 0) })).filter(x => x.missing).sort((x, y) => y.missing - x.missing).slice(0, 15) }; } };
+  T.assignment_status = { d: 'สถานะงานที่มอบหมาย: ส่งแล้ว/ยังไม่ส่ง/ตรวจแล้ว และรายชื่อที่ยังไม่ส่ง', a: { title: 'ชื่องาน (บางส่วน)' }, f: a => { const q = String(a.title || '').toLowerCase(), cs = {}; rows_('Courses').forEach(c => cs[c.id] = c);
+      const L = rows_('Assignments').filter(x => (isAdmin_(u) || teaches_(u, cs[x.courseId])) && (!q || x.title.toLowerCase().indexOf(q) >= 0)).slice(-3), subs = rows_('Submissions'), studs = mine();
+      return L.map(x => { const c = cs[x.courseId] || {}, who = studs.filter(st => inList_(x.grade || c.grade, st.grade) && inList_(x.room || c.room, st.room)), sent = who.filter(st => subs.some(sb => sb.assignmentId === x.id && inSub_(sb, st.id)));
+        const graded = subs.filter(sb => sb.assignmentId === x.id && sb.score !== '').length; return { title: x.title, course: c.name, due: x.dueAt, students: who.length, sent: sent.length, graded: graded, notSent: who.filter(st => sent.indexOf(st) < 0).slice(0, 40).map(st => (st.grade + '/' + st.room + ' ' + (st.classNo || '') + ' ' + st.fullName).trim()) }; }); } };
+  T.list_courses = { d: 'รายวิชาที่ฉันสอน/ดูแล', a: {}, f: () => rows_('Courses').filter(c => isAdmin_(u) || teaches_(u, c)).slice(0, 40).map(c => ({ code: c.code, name: c.name, grade: c.grade, room: c.room })) };
+  return T;
+}
 /** แชทกับผู้ช่วย AI — messages = [{ role: 'user'|'model', text }] · opt = { lessonId, file } */
 function aiChat_(ctx, messages, opt) {
   const u = ctx.user; opt = opt || {}; throttle_('ai_' + u.id, staff_(u) ? 60 : 25, 10)();
   const msgs = (Array.isArray(messages) ? messages : []).slice(-14).map(m => ({ role: m && m.role === 'model' ? 'model' : 'user', parts: [{ text: str_(m && m.text, 6000) }] })).filter(m => m.parts[0].text);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') throw err_('กรุณาพิมพ์คำถาม');
   if (opt.lessonId) { const lc = aiLessonCtx_(u, opt.lessonId, !!opt.file); if (lc) msgs[0] = { role: 'user', parts: lc.concat(msgs[0].parts) }; }
-  const sch = cfg_().schoolName || 'Classroom +', stu = u.role === 'student';
-  const sys = 'คุณคือ "ผู้ช่วย AI" ของระบบห้องเรียนออนไลน์ ' + sch + ' ตอบเป็นภาษาไทยที่สุภาพ กระชับ เข้าใจง่าย ใช้หัวข้อย่อย/ตัวหนาแบบ Markdown เมื่อเหมาะสม'
-    + (stu ? ' ผู้ใช้เป็นนักเรียน ' + (u.grade ? 'ชั้น ' + u.grade : '') + ' ช่วยอธิบาย สรุป และชี้แนะวิธีคิดเพื่อให้เข้าใจเอง ห้ามเฉลยคำตอบของแบบทดสอบ/งานที่ต้องส่งโดยตรง แต่ให้คำใบ้และอธิบายหลักการแทน หลีกเลี่ยงเนื้อหาไม่เหมาะสมกับวัย'
-      : ' ผู้ใช้เป็นครู/ผู้ดูแลระบบ ช่วยวางแผนการสอน สรุปเนื้อหา สร้างโจทย์ ตรวจทานภาษา และตอบคำถามการใช้งานระบบ')
-    + ' หากไม่แน่ใจข้อเท็จจริงให้บอกตรง ๆ ว่าไม่แน่ใจ';
-  const txt = aiCall_(msgs, sys); log_(u.id, 'ai_chat', opt.lessonId || ''); return { text: txt };
+  const c = cfg_(), sch = c.schoolName || 'Classroom +', stu = u.role === 'student', t = term_(), useData = c.aiData !== 'false' && !opt.lessonId, TL = useData ? aiToolsOf_(u) : {};
+  const sys = 'คุณคือ "ผู้ช่วย AI" ของระบบห้องเรียนออนไลน์ ' + sch + ' (ภาคเรียนที่ ' + t.term + '/' + t.year + ' · วันนี้ ' + now_().slice(0, 10) + ') ผู้ใช้ชื่อ ' + (u.prefix || '') + u.fullName
+    + '\nหลักการตอบ: ตอบภาษาไทยสุภาพ ถูกต้อง ตรงคำถาม เริ่มด้วยคำตอบสำคัญก่อน แล้วค่อยอธิบาย ใช้หัวข้อ/รายการ/ตาราง Markdown เมื่อช่วยให้อ่านง่าย คิดเป็นขั้นตอนก่อนตอบโจทย์คำนวณ ยกตัวอย่างประกอบ ถ้าคำถามกำกวมให้ถามกลับสั้น ๆ ถ้าไม่แน่ใจข้อเท็จจริงให้บอกตรง ๆ'
+    + (stu ? '\nผู้ใช้เป็นนักเรียน ' + (u.grade ? 'ชั้น ' + u.grade + (u.room ? '/' + u.room : '') : '') + ' ช่วยอธิบาย สรุป และชี้แนะวิธีคิดให้เข้าใจเอง ห้ามเฉลยคำตอบของแบบทดสอบ/งานที่ต้องส่งโดยตรง แต่ให้แนวคิดและตัวอย่างที่คล้ายกันได้'
+      : '\nผู้ใช้เป็นครู/ผู้ดูแลระบบ ช่วยวางแผนการสอน สรุปเนื้อหา สร้างโจทย์ วิเคราะห์ผลการเรียน ตรวจทานภาษา และตอบคำถามการใช้งานระบบ')
+    + (Object.keys(TL).length ? '\n\nเครื่องมือค้นข้อมูลจริงในระบบ (ใช้เมื่อคำถามเกี่ยวกับคะแนน งาน การเข้าเรียน รายชื่อ):\n' + Object.keys(TL).map(k => '- ' + k + ' ' + JSON.stringify(TL[k].a) + ': ' + TL[k].d).join('\n')
+      + '\nวิธีใช้: ตอบกลับเป็น JSON บรรทัดเดียวเท่านั้น เช่น {"tool":"' + Object.keys(TL)[0] + '","args":{}} (ห้ามมีข้อความอื่น) ระบบจะส่งผลลัพธ์กลับมา แล้วจึงตอบผู้ใช้โดยอ้างอิงตัวเลขจากผลลัพธ์เท่านั้น ห้ามเดาข้อมูลนักเรียน' : '');
+  let txt = '', used = [];
+  for (let step = 0; step < 4; step++) {
+    txt = aiCall_(msgs, sys, { maxOutputTokens: 6144 });
+    const m = String(txt).trim().replace(/^```(?:json)?\s*|\s*```$/g, ''), call = /^\{\s*"tool"\s*:/.test(m) ? json_(m, null) : null;
+    if (!call || !TL[call.tool] || step === 3) break;
+    let res; try { res = TL[call.tool].f(call.args || {}); } catch (e) { res = { error: e.message }; } used.push(call.tool);
+    msgs.push({ role: 'model', parts: [{ text: m }] }, { role: 'user', parts: [{ text: 'ผลลัพธ์จากเครื่องมือ ' + call.tool + ' (ข้อมูลจริงในระบบ):\n' + JSON.stringify(res).slice(0, 14000) + '\nสรุปคำตอบให้ผู้ใช้เป็นภาษาไทย (หากต้องการข้อมูลเพิ่มใช้เครื่องมือได้อีก)' }] });
+  }
+  if (/^\s*\{\s*"tool"/.test(txt)) txt = 'ขออภัย ยังค้นข้อมูลไม่สำเร็จ ลองถามใหม่ให้เจาะจงขึ้น (เช่น ระบุรหัสนักเรียน)';
+  log_(u.id, 'ai_chat', (opt.lessonId || '') + (used.length ? ' tools:' + used.join(',') : '')); return { text: txt, tools: used };
 }
 /** ครู: สร้างโจทย์แบบฝึกหัด/แบบทดสอบจากเนื้อหา → รูปแบบเดียวกับตัวสร้างแบบทดสอบ */
 function aiQuiz_(ctx, d) {
@@ -3617,7 +3730,7 @@ function aiQuiz_(ctx, d) {
     + '\n{"type":"essay","q":"คำถามให้อธิบาย","guide":"แนวคำตอบ/เกณฑ์สำหรับครู"}'
     + '\nตัวเลือกห้ามมีตัวอักษรนำหน้า (ก. ข. 1.) และใช้เฉพาะชนิดที่ขอเท่านั้น' });
   const raw = aiCall_([{ role: 'user', parts: parts }], 'คุณเป็นครูผู้เชี่ยวชาญการออกข้อสอบ ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.5, responseMimeType: 'application/json', maxOutputTokens: 8192 });
-  let arr = json_(String(raw).replace(/^```(?:json)?|```$/g, '').trim(), null); if (arr && !Array.isArray(arr)) arr = arr.questions || arr.items || null; if (!Array.isArray(arr)) throw err_('AI ส่งรูปแบบโจทย์ไม่ถูกต้อง ลองใหม่อีกครั้ง');
+  let arr = aiJson_(raw); if (arr && !Array.isArray(arr)) arr = arr.questions || arr.items || Object.keys(arr).map(k => arr[k]).find(Array.isArray) || null; if (!Array.isArray(arr)) throw err_('AI ส่งรูปแบบโจทย์ไม่ถูกต้อง ลองใหม่อีกครั้ง');
   const clean = s0 => str_(s0, 300).replace(/^\s*(?:[ก-ฮ]|[a-dA-D]|\d)[.)]\s+/, '');
   const out = arr.slice(0, n).map(x => { x = x || {}; let t = ALL.indexOf(x.type) >= 0 ? x.type : 'mc'; const q = str_(x.q || x.question, 1000); if (!q) return null;
     if (t === 'mc' && Array.isArray(x.answer)) t = x.answer.length > 1 ? 'mcm' : 'mc';

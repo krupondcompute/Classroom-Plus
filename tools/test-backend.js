@@ -788,5 +788,18 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   ok(!R('list', AD, 'Courses').data.some(c => c.name === 'busy'), 'v7.23 BUSY writes nothing');
   const rp = R('report', AD, 'attendance', { grade: 'ม.1', rooms: '1' }); ok(rp.ok && rp.data.rows.every(r => r[2] === 'ม.1/1'), 'v7.23 report room filter');
   const ra = R('chatReadAll', AD); ok(ra.ok && R('chatUnread', AD).data === 0, 'v7.23 chat read all ' + (ra.error || '')); }
+// ---- v7.24 ----
+{ R('saveSettings', AD, { config: { geminiKey: 'AQ.test-key', aiEnabled: true, aiData: true } });
+  const stu = R('listUsers', AD).data.find(u => u.role === 'student'); const r = R('aiChat', AD, [{ role: 'user', text: 'ขอดูคะแนนของ ' + stu.studentCode }]);
+  ok(r.ok && /สรุปจากระบบ/.test(r.data.text) && r.data.text.includes(stu.fullName) && (r.data.tools || []).join() === 'student_report', 'v7.24 AI uses student_report tool ' + JSON.stringify(r).slice(0, 200));
+  const rs = R('aiChat', S717, [{ role: 'user', text: 'ขอดูคะแนนของ ฉัน' }]); ok(rs.ok && (rs.data.tools || []).join() === 'my_report', 'v7.24 student AI only my_report ' + JSON.stringify(rs).slice(0, 160));
+  R('saveSettings', AD, { config: { geminiKey: 'bad', openaiKey: 'sk-test', aiProvider: 'gemini' } }); const ro = R('aiChat', AD, [{ role: 'user', text: 'สวัสดี' }]); ok(ro.ok && /OpenAI ตอบ/.test(ro.data.text), 'v7.24 fallback gemini → openai ' + (ro.error || ''));
+  R('saveSettings', AD, { config: { claudeKey: 'sk-ant-x', aiProvider: 'claude' } }); const rc = R('aiChat', AD, [{ role: 'user', text: 'a' }, { role: 'model', text: 'b' }, { role: 'user', text: 'c' }]); ok(rc.ok && /Claude ตอบ/.test(rc.data.text) && /roles:uau/.test(rc.data.text), 'v7.24 claude provider ' + (rc.error || rc.data.text));
+  ok(!('openaiKey' in R('me', S717).data.config) && !('claudeKey' in R('me', S717).data.config) && R('me', S717).data.config.aiOn === true, 'v7.24 keys private, aiOn');
+  R('saveSettings', AD, { config: { aiEnabled: false, openaiKey: '', claudeKey: '', aiProvider: 'gemini' } });
+  const tt = R('ttSaveDaily', AD, { date: '2099-01-05', useDay: 3, swaps: [[1, 2]], minutes: 40 }); ok(tt.ok && tt.data.daily['2099-01-05'].useDay === 3 && tt.data.daily['2099-01-05'].minutes === 40, 'v7.24 daily override saved ' + (tt.error || ''));
+  ok(R('ttSaveCfg', AD, { periods: 8, minutes: 50, start: '08:30' }).data.daily['2099-01-05'], 'v7.24 cfg save keeps daily');
+  ok(R('ttSaveDaily', AD, { date: '2000-01-01', minutes: 40 }).ok === false, 'v7.24 past date rejected'); ok(!R('ttSaveDaily', AD, { date: '2099-01-05', clear: true }).data.daily['2099-01-05'], 'v7.24 daily clear');
+  R('save', AD, 'Classes', { grade: 'ม.9', room: '1' }); const gr = R('gradeRemove', AD, 'ม.9', '', ''); ok(gr.ok && !R('list', AD, 'Classes').data.some(c => c.grade === 'ม.9'), 'v7.24 grade remove ' + (gr.error || '')); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

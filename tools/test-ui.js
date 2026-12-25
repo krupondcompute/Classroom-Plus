@@ -35,7 +35,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   // course -> lesson
   await page.click('.dock [data-go=courses]'); await idle();
   await page.click('.card-x.hover'); await idle();
-  await page.click('.lesson-item[data-go=lesson]'); await idle();
+  await page.click('.slcard[data-go=lesson]'); await idle();
   ok(await page.isVisible('#lDone'), 'lesson page');
   await page.click('#lDone'); await idle();
   ok((await page.textContent('#lDone')).includes('เรียนจบแล้ว'), 'mark complete');

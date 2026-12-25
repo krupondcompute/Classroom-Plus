@@ -104,7 +104,13 @@
     if (/generativelanguage\.googleapis\.com/.test(url)) { const body = JSON.parse(o.payload || '{}'), last = (body.contents || []).slice(-1)[0] || {}, txt = (last.parts || []).map(p => p.text || '').join(' ');
       if (!/^(AIza|AQ\.)/.test((o.headers || {})['x-goog-api-key'] || '')) return resp(400, JSON.stringify({ error: { message: 'API key not valid' } }));
       const out = body.generationConfig && body.generationConfig.responseMimeType === 'application/json' ? JSON.stringify([{ type: 'mc', q: 'ข้อใดเป็นดาวเคราะห์', options: ['ดวงจันทร์', 'โลก', 'ดวงอาทิตย์', 'ดาวหาง'], answer: 1 }, { type: 'tf', q: 'โลกโคจรรอบดวงอาทิตย์', answer: 'true' }, { type: 'mc', q: 'ผิด', options: ['a'], answer: 3 }].concat(/ชนิด:[^\n]*จับคู่/.test(txt) ? [{ type: 'match', q: 'จับคู่', pairs: [{ l: 'โลก', r: 'ดาวเคราะห์' }, { l: 'ดวงอาทิตย์', r: 'ดาวฤกษ์' }] }, { type: 'mcm', q: 'ข้อใดเป็นดาวเคราะห์ (หลายข้อ)', options: ['ก. โลก', 'ข. ดาวอังคาร', 'ค. ดวงจันทร์'], answer: [0, 1] }, { type: 'essay', q: 'อธิบายระบบสุริยะ', guide: 'x' }] : [])) : 'ตอบ: ' + txt.slice(-40);
-      return resp(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] }, finishReason: 'STOP' }] })); } /* v7.21 จำลอง Gemini */
+      const sysT = ((body.systemInstruction || {}).parts || []).map(p => p.text).join(' '), mq = txt.match(/คะแนนของ\s*(\S+)/);
+      const out2 = /ผลลัพธ์จากเครื่องมือ/.test(txt) ? 'สรุปจากระบบ: ' + (txt.match(/"name":"([^"]+)"/) || [, '?'])[1] + ((txt.match(/"sessions":(\d+)/) || [])[1] !== undefined ? ' เข้าเรียน ' + txt.match(/"sessions":(\d+)/)[1] + ' คาบ' : '') : mq && /student_report/.test(sysT) ? JSON.stringify({ tool: 'student_report', args: { student: mq[1] } }) : mq && /my_report/.test(sysT) ? '{"tool":"my_report","args":{}}' : out;
+      return resp(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: out2 }] }, finishReason: 'STOP' }] })); } /* v7.21 จำลอง Gemini · v7.24 จำลองการใช้เครื่องมือ */
+    if (/api\.openai\.com/.test(url)) { const body = JSON.parse(o.payload || '{}'); if (!/^sk-/.test(((o.headers || {}).Authorization || '').slice(7))) return resp(401, JSON.stringify({ error: { message: 'Incorrect API key' } }));
+      return resp(200, JSON.stringify({ choices: [{ message: { content: 'OpenAI ตอบ (' + body.model + ')' } }] })); }
+    if (/api\.anthropic\.com/.test(url)) { const body = JSON.parse(o.payload || '{}'); if (!/^sk-ant/.test((o.headers || {})['x-api-key'] || '')) return resp(401, JSON.stringify({ error: { type: 'authentication_error', message: 'invalid x-api-key' } }));
+      return resp(200, JSON.stringify({ content: [{ type: 'text', text: 'Claude ตอบ (' + body.model + ') roles:' + body.messages.map(m => m.role[0]).join('') }] })); }
     const m = url.match(/drive\/v3\/files\/([\w-]+)/); if (m && o.method === 'delete') { delete DB.files[m[1]]; persist(); return resp(204); }
     return resp(200, '{}');
   } };

@@ -1787,7 +1787,7 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 .pv-zoom>.pv-zl{border-radius:999px!important}
 
 /* v7.23 ตารางที่เลื่อนแนวนอนบนมือถือ: คอลัมน์ปุ่มแก้ไข/ลบติดขอบขวาเสมอ · ชื่อยาวตัดบรรทัด */
-@media (max-width:767.98px){.tbl-keep .table-responsive-md,.tbl-keep .table-responsive{overflow:visible!important}.tbl-keep .table-x{width:max-content!important;min-width:100%!important;overflow:visible!important}.tbl-keep .table-x td,.tbl-keep .table-x th,.tbl-keep .table-x tr,.tbl-keep .table-x tbody{width:auto!important}.tbl-keep .table-x tbody td:last-child:has(.btn){position:sticky;right:0;z-index:1;background:var(--surface)!important;box-shadow:-10px 0 12px -10px rgba(15,23,42,.35)}.tbl-keep .table-x tbody tr:nth-child(even) td:last-child:has(.btn){background:var(--surface-2)!important}.tbl-keep .table-x thead th:last-child{position:sticky;right:0;z-index:2}
+@media (max-width:767.98px){.tbl-keep .table-responsive-md,.tbl-keep .table-responsive{overflow:visible!important}.tbl-keep .table-x{width:max-content!important;min-width:100%!important;overflow:visible!important}.tbl-keep .table-x td,.tbl-keep .table-x th,.tbl-keep .table-x tr,.tbl-keep .table-x tbody{width:auto!important}.tbl-keep:not(.no-stick) .table-x tbody td:last-child:has(.btn){position:sticky;right:0;z-index:1;background:var(--surface)!important;box-shadow:-10px 0 12px -10px rgba(15,23,42,.35)}.tbl-keep:not(.no-stick) .table-x tbody tr:nth-child(even) td:last-child:has(.btn){background:var(--surface-2)!important}.tbl-keep:not(.no-stick) .table-x thead th:last-child{position:sticky;right:0;z-index:2}
   .tbl-keep .ann-t{display:inline-block;max-width:52vw;white-space:normal;text-align:left;overflow-wrap:anywhere;vertical-align:middle}.tbl-keep .table-x td:has(.ann-t){text-align:left}}
 /* v7.23 รายการที่มีปุ่มลาก (ประเภทงาน หมวดหมู่ ฯลฯ) บนมือถือชิดซ้ายเท่ากัน */
 @media (max-width:767.98px){.table-x td:has(>.tdv>.ldrag:first-child),.table-x td:has(>.ldrag:first-child){text-align:left!important;justify-content:flex-start!important}.table-x td>.tdv:has(>.ldrag:first-child){display:flex!important;align-items:center;gap:8px;justify-content:flex-start;text-align:left!important;width:100%}}
@@ -1813,7 +1813,7 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 
 /* v7.23 ตัวเลือกชั้น → ห้อง (ติ๊กได้หลายห้อง) */
 .cpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;min-width:0}.cpick-wrap{min-width:260px;flex:1 1 300px}.cpick-btn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cpick-btn:disabled{opacity:.65}
-.cpick-menu{max-height:320px;overflow:auto;min-width:220px;z-index:3300}.cpick-menu .dropdown-item{border-radius:10px;cursor:pointer;white-space:nowrap}.cpick-dd{min-width:0}.cpick-dd .dropdown-toggle::after{display:none}
+.cpick{align-items:start}.cpick-menu{margin-top:6px;max-height:min(46vh,340px);overflow:auto;width:100%;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 10px 26px rgba(15,23,42,.18);padding:6px;text-align:left}.cpick-menu[hidden]{display:none}.cpick-menu .dropdown-item{border-radius:10px;cursor:pointer;white-space:normal;padding:8px 10px;color:var(--text)}.cpick-menu .dropdown-item:hover{background:var(--surface-2)}.cpick-dd{min-width:0}.cpick-btn[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
 @media (max-width:575.98px){.cpick-wrap{min-width:0;flex-basis:100%}}
 
 /* v7.23 แถบเครื่องมือ AI */
@@ -1827,6 +1827,33 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 /* v7.23 ตารางกว้างกว่าพื้นที่ (แท็บเล็ต/จอแคบ+เมนูข้าง): เลื่อนในกรอบตาราง ไม่ล้นทั้งหน้า */
 @media (min-width:768px){.table-responsive-md{overflow-x:auto;max-width:100%}.table-responsive-md>.table-x{min-width:100%}}
 #page .card-x{min-width:0}
+
+/* v7.24 เส้นแบ่งแถวในตารางให้ชัด (ทุกตาราง) · มือถือแบบการ์ด: เส้นแบ่งแต่ละบรรทัดรายละเอียด */
+.table-x tbody tr>td{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important}.table-x tbody tr:last-child>td{border-bottom:0!important}
+@media (max-width:767.98px){.table-x:not(.tbl-keep .table-x) tbody tr>td{border-bottom:0!important}.table-x:not(.tbl-keep .table-x) tbody tr>td+td{border-top:1px dashed color-mix(in srgb,var(--text) 18%,transparent)!important;padding-top:8px!important;margin-top:4px}
+  .tbl-keep .table-x tbody tr>td{border-bottom:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important}}
+
+/* v7.24 แอนิเมชันแชท: ขยายออกจาก/ย่อกลับเข้าปุ่มลอย */
+.chat-panel{transform-origin:calc(100% - 26px) calc(100% + 40px);animation:none}.chat-panel.opening{animation:chatIn .26s cubic-bezier(.2,.9,.3,1.15) both}.chat-panel.closing{animation:chatOut .23s cubic-bezier(.4,0,.8,.4) both;pointer-events:none}
+@keyframes chatIn{from{opacity:0;transform:translateY(18px) scale(.82)}to{opacity:1;transform:none}}@keyframes chatOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(22px) scale(.78)}}
+@media (prefers-reduced-motion:reduce){.chat-panel.opening,.chat-panel.closing{animation:none}}
+
+/* v7.24 ตรวจงาน: คนที่ตรวจแล้ว = แถบเขียวด้านซ้าย · คนที่เพิ่งตรวจ = ไฮไลท์ */
+.stu-row.is-graded,.gcard2.is-graded{box-shadow:inset 4px 0 0 #22c55e}.stu-row.graded-now,.gcard2.graded-now{background:color-mix(in srgb,#22c55e 16%,transparent)!important;box-shadow:inset 4px 0 0 #22c55e,0 0 0 2px color-mix(in srgb,#22c55e 55%,transparent);animation:gradedPulse 1.2s ease 1}
+@keyframes gradedPulse{0%{background:color-mix(in srgb,#22c55e 40%,transparent)}100%{background:color-mix(in srgb,#22c55e 16%,transparent)}}
+
+/* v7.24 ตารางสอน: คอลัมน์พักมีเวลาและสีต่างจากคาบเรียน · แถวที่ตั้งค่าเฉพาะวัน */
+.tt .tt-break{width:auto!important;min-width:96px;text-align:center}.tt td.tt-break{background:repeating-linear-gradient(135deg,color-mix(in srgb,#f59e0b 18%,transparent) 0 8px,color-mix(in srgb,#f59e0b 7%,transparent) 8px 16px)!important;border-radius:10px}.tt th.tt-break{background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#fff!important}.tt th.tt-break b{display:block;font-size:.82rem}.tt th.tt-break small{display:block;font-weight:700}
+.tt-ovrow th.tt-day{box-shadow:inset 4px 0 0 #8b5cf6}.tt-ovb{display:block;font-size:.68rem;color:#7c3aed;font-weight:700;white-space:normal;line-height:1.25;margin-top:2px}.tt-ovt{display:block;color:#7c3aed;font-weight:700}
+.tt-dl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}.tt-dl:last-child{border-bottom:0}.tt-swr .form-select{max-width:160px}
+#ttf .row>[class*=col-]{display:flex;flex-direction:column;justify-content:flex-start}@media (min-width:768px){#ttf .row>[class*=col-] .form-label{min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* v7.24 บทเรียนของนักเรียนแบบการ์ด */
+.slcard{text-align:left;border:0;width:100%;cursor:pointer;transition:transform .15s,box-shadow .15s}.slcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(37,99,235,.18)}.slcard.done{box-shadow:inset 0 0 0 2px color-mix(in srgb,#22c55e 55%,transparent)}.slcard .ord.ok{background:#dcfce7!important;color:#15803d!important}
+
+.cam-help{margin-top:10px;text-align:center}.cam-help .small{color:var(--muted)}
+
+.ai-tool-used{font-size:.72rem;font-weight:700;color:#7c3aed;margin-bottom:4px}.cmsg.ai .cb table{border-collapse:collapse;margin:6px 0;font-size:.85rem}.cmsg.ai .cb td,.cmsg.ai .cb th{border:1px solid var(--border);padding:3px 6px}
 </style>
 </head>
 <body class="auth">
@@ -2150,7 +2177,7 @@ function call(fn, args, o = {}) {
 const api = (fn, ...a) => call(fn, a);
 /* แคชข้อมูลฝั่งเว็บ: แสดงข้อมูลเดิมทันที แล้วอัปเดตเบื้องหลัง (เปิดหน้าเดิมซ้ำแทบไม่ต้องรอ) */
 const CACHE = new Map();
-const MUTATING = new Set(['lessonOrder', 'chatReadAll', 'gradeMany', 'setCurTerm', 'repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
+const MUTATING = new Set(['lessonOrder', 'gradeRemove', 'chatReadAll', 'gradeMany', 'setCurTerm', 'repairFiles', 'cfgListAdd', 'learnAreaEdit', 'scoreBookEdit', 'qrSave', 'qrStatus', 'qrRemove', 'paperSave', 'paperRemove', 'examFolderSave', 'examFolderRemove', 'examSave', 'examRemove', 'examKey', 'examResultSave', 'examResultUpdate', 'examResultRemove', 'examPrefs', 'classBulkAdd', 'classRemove2', 'toolLogClear', 'chatPurge', 'ttSaveSlot', 'ttDeleteSlot', 'ttSaveCfg', 'attSave', 'attCheckIn', 'save', 'remove', 'submitWork', 'deleteSubmission', 'saveUser', 'deleteUser', 'deleteUsers', 'chatTeamMembers', 'setCoAdmin', 'importStudents', 'setRole', 'gradeSubmission', 'saveSettings', 'updateProfile', 'saveProgress', 'restoreBackup', 'changeCredentials', 'markRead', 'login', 'logout', 'registerStudent', 'registerAdmin', 'addAssignmentType', 'saveStudentMenus', 'chatSend', 'chatCreateTeam', 'editSubmission', 'removeSubmission', 'renameClass', 'saveTermDb', 'createTermDb', 'removeTermDb', 'importTerm', 'liveSave', 'liveRemove', 'liveControl']);
 let rerenderT = 0;
 function rerender() { clearTimeout(rerenderT); rerenderT = setTimeout(() => { if (S.user && !document.querySelector('.modal.show') && !document.querySelector('.swal2-container') && !document.querySelector('[data-hold-render], #page .pdfv, #page .pxy[data-on], #page video, #page iframe')) go(S.page, S.params, { quiet: true }); }, 250); }
 /* แคชถาวรในเครื่อง (เปิดหน้าเว็บใหม่ก็แสดงข้อมูลล่าสุดทันที แล้วอัปเดตเบื้องหลัง) */
@@ -3505,9 +3532,13 @@ PAGES.course = { parent: 'courses', async render(el, p) {
   let n = 0;
   el.innerHTML = `<button class="btn btn-soft mb-3" data-go="courses"><i class="fa-solid fa-arrow-left"></i> รายวิชาทั้งหมด</button>
   <div class="card-x mb-3"><div class="row g-3 align-items-center"><div class="col-md-4">${coverHtml(c)}</div><div class="col-md-8"><span class="chip info mb-2">${esc(c.code)}</span><h3 class="fw-bold">${esc(c.name)}</h3><p class="text-muted mb-1">${linkify(c.description)}</p><small class="text-muted"><i class="fa-solid fa-chalkboard-user"></i> ${esc(c.teacher || '-')}</small></div></div></div>
-  <div class="grid g2"><div class="card-x"><h5 class="fw-bold mb-2">บทเรียน</h5>${d.lessons.length ? Object.keys(units).map(u => `<div class="nav-label px-1">${esc(u)}</div>` + units[u].map(l => { n++; const done = l.progress && l.progress.completed === 'true';
-    return `<div class="lesson-item ${done ? 'done' : ''}" data-go="lesson" data-id="${esc(l.id)}" role="button" tabindex="0"><div class="num">${done ? '<i class="fa-solid fa-check"></i>' : n}</div><div class="flex-fill"><b>${esc(l.title)}</b><div class="small text-muted">${l.videoUrl ? '<i class="fa-solid fa-circle-play"></i> วิดีโอ · ' : ''}${l.duration ? esc(l.duration) + ' นาที' : ''}</div></div><i class="fa-solid fa-chevron-right text-muted"></i></div>`; }).join('')).join('') : empty('fa-book', 'ยังไม่มีบทเรียนที่เผยแพร่')}</div>
-  <div class="card-x"><div class="d-flex align-items-center mb-2"><h5 class="fw-bold m-0 flex-fill">งานในรายวิชา</h5><a href="#" class="sec-link" data-go="assignments" data-course="${esc(c.id)}">งานของฉันในวิชานี้ <i class="fa-solid fa-chevron-right"></i></a></div>${d.assignments.length ? d.assignments.map(a => `<div class="lesson-item" data-go="assignments" data-course="${esc(c.id)}"><div class="num"><i class="fa-solid fa-file-pen"></i></div><div class="flex-fill"><b>${esc(a.title)}</b><div class="small text-muted">ส่ง ${thDate(a.dueAt, true)}</div></div>${statusChip(a.status)}</div>`).join('') : empty('fa-clipboard', 'ยังไม่มีงาน')}</div></div>`;
+  <div class="card-x mb-3"><div class="d-flex align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold m-0 flex-fill"><i class="fa-solid fa-book-open-reader text-primary me-2"></i>บทเรียน</h5>${d.lessons.length ? `<span class="chip ok"><i class="fa-solid fa-circle-check"></i> เรียนจบ ${d.lessons.filter(l => l.progress && l.progress.completed === 'true').length}/${d.lessons.length}</span>` : ''}</div>
+    ${d.lessons.length ? `<div class="grid g3 lgrid slgrid">${d.lessons.map(l => { n++; const done = l.progress && l.progress.completed === 'true', at = J(l.attachments).length, lk = J(l.links).length; /* v7.24 บทเรียนแบบการ์ด (เหมือนหน้าครู) */
+      return `<button type="button" class="card-x lcard slcard ${done ? 'done' : ''}" data-go="lesson" data-id="${esc(l.id)}" aria-label="เข้าเรียน ${esc(l.title)}">${coverHtml(l, 'fa-book-open-reader')}
+        <div class="d-flex align-items-center gap-2 text-start"><span class="ord ${done ? 'ok' : ''}">${done ? '<i class="fa-solid fa-check"></i>' : n}</span><div style="min-width:0" class="flex-fill"><div class="small text-muted text-truncate">${esc(l.unit || 'บทเรียน')}</div><b class="d-block text-truncate" title="${esc(l.title)}">${esc(l.title)}</b></div></div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">${done ? '<span class="chip ok"><i class="fa-solid fa-circle-check"></i> เรียนจบแล้ว</span>' : '<span class="chip warn"><i class="fa-regular fa-circle"></i> ยังไม่เรียน</span>'}${l.videoUrl ? '<span class="chip"><i class="fa-solid fa-circle-play text-danger"></i> วิดีโอ</span>' : ''}${at ? `<span class="chip"><i class="fa-solid fa-paperclip"></i> ${at}</span>` : ''}${lk ? `<span class="chip"><i class="fa-solid fa-link"></i> ${lk}</span>` : ''}${l.duration ? `<span class="chip"><i class="fa-solid fa-clock"></i> ${esc(l.duration)} นาที</span>` : ''}</div>
+        <span class="btn btn-sm ${done ? 'btn-soft' : 'btn-primary'} mt-auto"><i class="fa-solid ${done ? 'fa-rotate-right' : 'fa-play'}"></i> ${done ? 'ทบทวนบทเรียน' : 'เข้าเรียน'}</span></button>`; }).join('')}</div>` : empty('fa-book', 'ยังไม่มีบทเรียนที่เผยแพร่')}</div>
+  <div class="card-x"><div class="d-flex align-items-center mb-2"><h5 class="fw-bold m-0 flex-fill">งานในรายวิชา</h5><a href="#" class="sec-link" data-go="assignments" data-course="${esc(c.id)}">งานของฉันในวิชานี้ <i class="fa-solid fa-chevron-right"></i></a></div>${d.assignments.length ? d.assignments.map(a => `<div class="lesson-item" data-go="assignments" data-course="${esc(c.id)}"><div class="num"><i class="fa-solid fa-file-pen"></i></div><div class="flex-fill"><b>${esc(a.title)}</b><div class="small text-muted">ส่ง ${thDate(a.dueAt, true)}</div></div>${statusChip(a.status)}</div>`).join('') : empty('fa-clipboard', 'ยังไม่มีงาน')}</div>`;
 } };
 
 /* ---------------- วิดีโอ ---------------- */
@@ -3589,10 +3620,12 @@ PAGES.assignments = { async render(el, p = {}) {
     <div class="flt-row ms-md-auto"><input class="form-control" style="max-width:240px" type="search" id="aq" placeholder="ค้นหางาน..." aria-label="ค้นหางาน"><select class="form-select" id="aT" aria-label="ครูผู้สอน"><option value="">ครูผู้สอนทั้งหมด</option>${opt(tchs)}</select><select class="form-select" id="aA" aria-label="กลุ่มสาระการเรียนรู้"><option value="">ทุกกลุ่มสาระ</option>${opt(ars.length ? ars : learnAreas())}</select></div></div>
     <ul class="nav nav-pills gap-2 mb-3 flex-nowrap overflow-auto">${[['all', 'ทั้งหมด'], ['todo', 'ค้างส่ง'], ['sent', 'ส่งแล้ว'], ['graded', 'ตรวจแล้ว']].map(t => `<li class="nav-item"><button class="nav-link ${t[0] === tab ? 'active' : ''}" data-t="${t[0]}">${t[1]} <span class="badge bg-light text-dark">${list.filter(a => flt(t[0], a)).length}</span></button></li>`).join('')}</ul><div id="al"></div>`;
   function flt(t, a) { return t === 'all' || (t === 'todo' && !a.sub) || (t === 'sent' && a.sub && a.status !== 'graded') || (t === 'graded' && a.status === 'graded'); }
+  let apg = 1;
   const draw = () => {
     const q = ($('#aq').value || '').trim().toLowerCase(), tv = $('#aT').value, av = $('#aA').value;
     const f = list.filter(a => flt(tab, a) && (!q || (a.title + a.type + a.courseName).toLowerCase().includes(q)) && (!tv || coOf(a.courseId).teacher === tv) && (!av || courseArea(coOf(a.courseId)) === av));
-    $('#al').innerHTML = f.length ? `<div class="grid g2">${f.map(a => { const lead = !a.sub || a.sub.isLeader, canEdit = lead && (!a.sub || a.status !== 'graded') && a.dueAt.replace(' ', 'T') > nowStr();
+    const pgs = Math.max(1, Math.ceil(f.length / 30)); apg = Math.min(Math.max(1, apg), pgs); const fp = f.slice((apg - 1) * 30, apg * 30); /* v7.24 หน้าละ 30 งาน */
+    $('#al').innerHTML = f.length ? `<div class="grid g2">${fp.map(a => { const lead = !a.sub || a.sub.isLeader, canEdit = lead && (!a.sub || a.status !== 'graded') && a.dueAt.replace(' ', 'T') > nowStr();
       return `<div class="card-x"><div class="d-flex gap-2 mb-2 flex-wrap"><span class="chip info">${esc(a.type)}</span>${a.quiz ? '<span class="chip"><i class="fa-solid fa-list-check"></i> แบบทดสอบ</span>' : ''}${a.isGroup ? '<span class="chip"><i class="fa-solid fa-people-group"></i> งานกลุ่ม</span>' : ''}${statusChip(a.status)}</div>
       <h5 class="fw-bold mb-1">${esc(a.title)}</h5><div class="small text-muted mb-2">${esc(a.courseName)} · คะแนนเต็ม ${esc(a.maxScore)}</div>
       <div class="small mb-2"><i class="fa-solid fa-calendar-day text-danger"></i> กำหนดส่ง ${thDate(a.dueAt, true)}</div>
@@ -3602,12 +3635,13 @@ PAGES.assignments = { async render(el, p = {}) {
       <div class="d-flex gap-2 flex-wrap"><button class="btn btn-soft" data-view="${esc(a.id)}"><i class="fa-solid fa-eye"></i> รายละเอียด</button>${a.sub ? (lead ? `<button class="btn ${canEdit ? 'btn-primary' : 'btn-soft'}" ${canEdit ? `data-sub="${esc(a.id)}"` : `data-nosub="${a.status === 'graded' ? 'งานนี้ครูตรวจแล้ว แก้ไขไม่ได้' : 'หมดเวลาแก้ไขงานแล้ว'}"`} title="${canEdit ? 'แก้ไขงานที่ส่ง' : 'แก้ไขไม่ได้แล้ว'}"><i class="fa-solid fa-pen"></i> แก้ไข</button>` : '<span class="small text-muted align-self-center"><i class="fa-solid fa-circle-info"></i> ตัวแทนกลุ่มเป็นผู้แก้ไข</span>')
         : lead && !canEdit && a.status === 'overdue' ? `<button class="btn btn-warning" data-sub="${esc(a.id)}"><i class="fa-solid fa-upload"></i> ส่งช้า</button>` : canEdit ? `<button class="btn btn-primary" data-sub="${esc(a.id)}"><i class="fa-solid fa-upload"></i> ส่งงาน</button>` : ''}</div></div>`; }).join('')}</div>`
       : empty('fa-clipboard-check', 'ไม่มีงานในหมวดนี้');
+    if (f.length > 30) { $('#al').insertAdjacentHTML('beforeend', `<nav class="mt-3" aria-label="หน้า">${pagerHtml(apg, pgs)}</nav><div class="pg-info">งาน ${(apg - 1) * 30 + 1}–${Math.min(f.length, apg * 30)} จาก ${f.length}</div>`); $$('#al [data-pg]').forEach(b => b.onclick = () => { apg = +b.dataset.pg; draw(); $('#al').scrollIntoView({ behavior: 'smooth' }); }); }
     $$('[data-sub]').forEach(b => b.onclick = () => submitModal(list.find(a => a.id === b.dataset.sub), () => go('assignments', p)));
     $$('[data-view]').forEach(b => b.onclick = () => assignmentDetail(list.find(x => x.id === b.dataset.view)));
     $$('[data-nosub]').forEach(b => b.onclick = () => toast(b.dataset.nosub, 'info'));
   };
-  $$('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; $$('[data-t]').forEach(x => x.classList.toggle('active', x === b)); draw(); });
-  $('#aq').addEventListener('input', debounce(draw, 250)); $('#aT').onchange = $('#aA').onchange = draw;
+  $$('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; apg = 1; $$('[data-t]').forEach(x => x.classList.toggle('active', x === b)); draw(); });
+  $('#aq').addEventListener('input', debounce(() => { apg = 1; draw(); }, 250)); $('#aT').onchange = $('#aA').onchange = () => { apg = 1; draw(); };
   draw();
   if (p.open) { const oa = all.find(x => x.id === p.open); if (oa) assignmentDetail(oa); else toast('ไม่พบงานนี้ (อาจถูกลบแล้ว)', 'warning'); }
 } };
@@ -3868,7 +3902,10 @@ const laGuess = g => { const m = J(S.config.learnAreaMap, {}) || {}; return m[g]
 const catArea = c => c ? (c.area || (AREA_PFX[String(c.code || '').trim().charAt(0)] !== undefined && String(c.code || '').trim().charAt(0) !== 'ก' ? laGuess(LEARN_AREAS[AREA_PFX[String(c.code || '').trim().charAt(0)]]) : '')) : '';
 /** กลุ่มสาระของรายวิชา (จาก area ที่ระบบส่งมา หรือค้นจากหมวดหมู่) */
 const courseArea = c => { if (!c) return ''; if (c.area) return c.area; const cat = String(c.category || ''), p = cat.split('|'), code = p.length > 1 ? p[0] : '', nm = p.length > 1 ? p.slice(1).join('|') : cat;
-  const k = (S.cache.categories || []).find(k => (code && k.code === code) || k.name === nm); return k ? catArea(k) : (code ? catArea({ code }) : ''); };
+  /* v7.24 ตรวจละเอียดขึ้น: หมวดหมู่ (รหัส/ชื่อ) → รหัส/ชื่อของรายวิชาเอง → อักษรนำของรหัสวิชา (ท ค ว ส พ ศ ง อ) */
+  const ks = S.cache.categories || [], cc = String(c.code || '').trim(), cn0 = String(c.name || '').trim(), base = x => String(x || '').replace(/\s*\d+\s*$/, '').trim();
+  const k = ks.find(k => (code && k.code === code) || (nm && k.name === nm)) || ks.find(k => cc && k.code === cc) || ks.find(k => cn0 && (k.name === cn0 || (base(k.name) && base(k.name) === base(cn0))));
+  const a1 = k ? catArea(k) : ''; return a1 || catArea({ code: code || cc }) || (k ? '' : ''); };
 const areaSel = (id, cur = '', cls = '') => `<select class="form-select ${cls}" id="${id}" aria-label="กลุ่มสาระการเรียนรู้" title="กลุ่มสาระการเรียนรู้"><option value="">ทุกกลุ่มสาระ</option>${learnAreas().map(a => `<option ${a === cur ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
 function aTypes() { return String(S.config.assignmentTypes || 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา').split(',').filter(Boolean); }
 async function saveTypes(list) { const v = list.join(','); await api('saveSettings', { config: { assignmentTypes: v } }); S.config.assignmentTypes = v; }
@@ -4166,7 +4203,7 @@ PAGES.users = { admin: true, async render(el, p = {}) {
   const roomArr = (g, r) => (byGrade[g] || {})[r] || allStuds.filter(u => u.grade === g && u.room === r);
   const openRoom = (g, r) => { const arr = roomArr(g, r);
     const tools = (arr.length ? `<button class="btn btn-sm btn-soft" data-rprint="${esc(g)}|${esc(r)}"><i class="fa-solid fa-print"></i> พิมพ์รายชื่อ</button>` : '') + (adm && arr.length ? `<button class="btn btn-sm btn-danger" data-delpick disabled><i class="fa-solid fa-trash"></i> ลบที่เลือก (<span>0</span>)</button><button class="btn btn-sm btn-outline-danger" data-rdel="${esc(g)}|${esc(r)}"><i class="fa-solid fa-trash-can"></i> ลบทั้งห้อง</button>` : '');
-    const m = modal(`นักเรียนห้อง ${g}/${r} (${arr.length} คน)`, arr.length ? `<div class="tbl-keep">${stuTable(arr, false, adm)}</div>` : empty('fa-users-slash', 'ไม่มีนักเรียนในห้องนี้'), '', 'modal-xl', tools);
+    const m = modal(`นักเรียนห้อง ${g}/${r} (${arr.length} คน)`, arr.length ? `<div class="tbl-keep no-stick">${stuTable(arr, false, adm)}</div>` : empty('fa-users-slash', 'ไม่มีนักเรียนในห้องนี้'), '', 'modal-xl', tools);
     const mc = $('#modal .modal-content'); mc.onclick = handle; mc.onchange = pickChange; S.uRoom = [g, r]; };
   S.uOpenRoom = openRoom;
   const pickChange = e => { const root = e.target.closest('.modal-content') || $('#uTbl'); if (!root) return;
@@ -4337,7 +4374,7 @@ PAGES.classes = { admin: true, async render(el) {
     filters: `<select class="form-select w-auto" data-f="lvl" aria-label="ช่วงชั้น"><option value="">ทุกช่วงชั้น</option><option value="pri">ประถมศึกษา</option><option value="low">ม.ต้น (ม.1–3)</option><option value="high">ม.ปลาย (ม.4–6)</option><option value="other">อื่น ๆ</option></select><select class="form-select w-auto" data-f="has" aria-label="นักเรียน"><option value="">ทั้งหมด</option><option value="1">มีนักเรียน</option><option value="0">ยังไม่มีนักเรียน</option></select>`,
     onFilter: (g, r) => (!$('[data-f=lvl]', r).value || lvl(g.grade) === $('[data-f=lvl]', r).value) && (!$('[data-f=has]', r).value || (g.students > 0) === ($('[data-f=has]', r).value === '1')),
     row: g => [`<b>${esc(g.grade)}</b>`, `${g.rooms.length} ห้อง`, `<button class="btn btn-sm btn-soft" data-gusers="${esc(g.grade)}" title="ดูรายชื่อนักเรียนชั้นนี้"><i class="fa-solid fa-users"></i> ${g.students} คน <i class="fa-solid fa-arrow-right small"></i></button>`,
-      `<div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-soft" data-grade-detail="${esc(g.grade)}"><i class="fa-solid fa-eye"></i> รายละเอียด</button>${isAdm() ? `<button class="btn btn-sm btn-icon btn-soft" data-grename="${esc(g.grade)}" title="แก้ไขชื่อระดับชั้น" aria-label="แก้ไขชื่อระดับชั้น ${esc(g.grade)}"><i class="fa-solid fa-pen"></i></button>` : ''}</div>`] });
+      `<div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-soft" data-grade-detail="${esc(g.grade)}"><i class="fa-solid fa-eye"></i> รายละเอียด</button>${isAdm() ? `<button class="btn btn-sm btn-icon btn-soft" data-grename="${esc(g.grade)}" title="แก้ไขชื่อระดับชั้น" aria-label="แก้ไขชื่อระดับชั้น ${esc(g.grade)}"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-gdel="${esc(g.grade)}" data-n="${g.students}" title="ลบระดับชั้น" aria-label="ลบระดับชั้น ${esc(g.grade)}"><i class="fa-solid fa-trash"></i></button>` : ''}</div>`] });
   const SG = { 'ท': 'ภาษาไทย', 'ค': 'คณิตศาสตร์', 'ว': 'วิทยาศาสตร์และเทคโนโลยี', 'ส': 'สังคมศึกษาฯ', 'พ': 'สุขศึกษาและพลศึกษา', 'ศ': 'ศิลปะ', 'ง': 'การงานอาชีพ', 'อ': 'ภาษาต่างประเทศ', 'จ': 'ภาษาจีน', 'ญ': 'ภาษาญี่ปุ่น', 'ก': 'กิจกรรม' };
   const sg = c => String(c.code || '').trim().charAt(0), sgs = [...new Set(cats.map(sg).filter(Boolean))].sort();
   const kItems = cats.slice().sort((a, b) => natural(a.code, b.code)); if (kItems.some(c => +c.order)) kItems.sort(byOrd); /* v7.20 ลากจัดลำดับหมวดหมู่รายวิชา */
@@ -4383,8 +4420,16 @@ PAGES.classes = { admin: true, async render(el) {
     $('#rnOk').onclick = async () => { const v = validate(mm.body, F); if (!v) return;
       if (!await confirmBox({ title: 'ยืนยันการแก้ไข', html: `<b>${esc(grade)}${isRoom && room ? '/' + esc(room) : ''}</b> → <b>${esc(v.newGrade)}${isRoom && v.newRoom ? '/' + esc(v.newRoom) : ''}</b>` })) return;
       const r = await api('renameClass', Object.assign({ grade, newGrade: v.newGrade }, isRoom ? { room, newRoom: v.newRoom } : {})); mm.hide(); toast(`แก้ไขแล้ว — ย้ายนักเรียน ${r.students} คน`); go('classes'); }; };
-  $('#tc').onclick = e => { const gu = e.target.closest('[data-gusers]'); if (gu) return go('users', { grade: gu.dataset.gusers });
+  $('#tc').onclick = async e => { const gu = e.target.closest('[data-gusers]'); if (gu) return go('users', { grade: gu.dataset.gusers });
     const gr = e.target.closest('[data-grename]'); if (gr) return renameCls(gr.dataset.grename);
+    const gd = e.target.closest('[data-gdel]'); if (gd) { /* v7.24 ลบระดับชั้น (ทุกห้องของชั้นนั้น) */
+      const g = gd.dataset.gdel, n = +gd.dataset.n || 0; let mode = '', to = '';
+      if (n) { const others = gradeRows.map(x => x.grade).concat(Object.keys(byGrade)).filter((x, i, a) => x !== g && a.indexOf(x) === i);
+        const res = await Sw.fire({ title: `ระดับชั้น ${esc(g)} มีนักเรียน ${n} คน`, html: `<div class="text-start small mb-2 text-danger"><i class="fa-solid fa-triangle-exclamation"></i> เลือกว่าจะทำอย่างไรกับนักเรียนในชั้นนี้</div><select class="form-select mb-2" id="gdMode"><option value="move">ย้ายนักเรียนไประดับชั้นอื่น (ห้องเดิม)</option><option value="delete">ลบนักเรียนทั้งหมดในชั้นนี้</option></select><select class="form-select" id="gdTo">${others.map(x => `<option>${esc(x)}</option>`).join('')}</select>`,
+          showCancelButton: true, confirmButtonText: 'ดำเนินการ', customClass: Object.assign({}, SW_CLASS(true), { container: 'swal-top' }), didOpen: () => $('#gdMode').onchange = ev => $('#gdTo').hidden = ev.target.value !== 'move', preConfirm: () => [$('#gdMode').value, $('#gdTo').value] });
+        if (!res.isConfirmed) return; [mode, to] = res.value; if (mode === 'move' && !to) return toast('ไม่มีระดับชั้นปลายทาง', 'warning'); }
+      if (!await confirmBox({ title: `ยืนยันลบระดับชั้น ${esc(g)}?`, html: n ? (mode === 'move' ? `ย้ายนักเรียน ${n} คนไป ${esc(to)} แล้วลบทุกห้องของชั้น ${esc(g)}` : `<b class="text-danger">ลบนักเรียน ${n} คน</b> และทุกห้องของชั้น ${esc(g)}`) : 'ลบทุกห้องของระดับชั้นนี้ (ไม่มีนักเรียน)', danger: true, confirmText: 'ลบ' })) return;
+      const r = await apiMsg('กำลังลบระดับชั้น...', 'gradeRemove', g, mode, to); toast(`ลบระดับชั้น ${g} แล้ว` + (r.students ? ` · ${mode === 'move' ? 'ย้าย' : 'ลบ'}นักเรียน ${r.students} คน` : '')); return go('classes', {}, { force: true }); }
     const b = e.target.closest('[data-grade-detail]'); if (!b) return;
     const g = gradeRows.find(x => x.grade === b.dataset.gradeDetail), list = g.all.filter(c => S.clsAll || c.students > 0 || !c.room).sort((a, b2) => natural(a.room, b2.room));
     const m = modal('ระดับชั้น ' + g.grade, `<div class="grid g3 mb-3">${statCard('fa-door-open', g.rooms.length, 'ห้องเรียน')}${statCard('fa-user-graduate', g.students, 'นักเรียน', 'background:#dcfce7;color:#15803d')}${statCard('fa-calculator', g.rooms.length ? Math.round(g.students / g.rooms.length) : '-', 'เฉลี่ยต่อห้อง', 'background:#e0f2fe;color:#0369a1')}</div>
@@ -4502,7 +4547,7 @@ PAGES.grade = { admin: true, parent: 'aassign', async render(el, p) {
     <select class="form-select" id="gR" aria-label="ห้อง"><option value="">ทุกห้อง</option>${opt(rList.map(x => [x, 'ห้อง ' + x]))}</select>
     <select class="form-select" id="gst" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="sent">ส่งแล้ว (รอตรวจ)</option><option value="graded">ตรวจแล้ว</option><option value="none">ยังไม่ส่ง</option></select><select class="form-select" id="gso" aria-label="เรียงลำดับ"><option value="">เรียงตามเลขที่</option><option value="tnew">วันที่/เวลาส่ง ล่าสุด → เก่า</option><option value="told">วันที่/เวลาส่ง เก่า → ล่าสุด</option><option value="desc">คะแนน มาก → น้อย</option><option value="asc">คะแนน น้อย → มาก</option></select></div></div>
   <div id="gl"></div>`;
-  const stuRow = r => `<div class="stu-row"><div class="d-flex align-items-center" style="min-width:0"><span class="no">${esc(r.user.classNo || '-')}</span><div style="min-width:0"><b class="d-block text-truncate">${esc(r.user.fullName)}</b><small class="text-muted">รหัส ${esc(r.user.studentCode)}</small>${r.group ? `<div><span class="chip info" style="font-size:.72rem"><i class="fa-solid fa-people-group"></i> ${r.group === 'leader' ? 'ตัวแทนกลุ่ม' : 'กลุ่มของ ' + esc(r.leaderName)} · ${r.groupSize} คน</span></div>` : ''}</div></div>
+  const stuRow = r => `<div class="stu-row ${r.status === 'graded' ? 'is-graded' : ''}"><div class="d-flex align-items-center" style="min-width:0"><span class="no">${esc(r.user.classNo || '-')}</span><div style="min-width:0"><b class="d-block text-truncate">${esc(r.user.fullName)}</b><small class="text-muted">รหัส ${esc(r.user.studentCode)}</small>${r.group ? `<div><span class="chip info" style="font-size:.72rem"><i class="fa-solid fa-people-group"></i> ${r.group === 'leader' ? 'ตัวแทนกลุ่ม' : 'กลุ่มของ ' + esc(r.leaderName)} · ${r.groupSize} คน</span></div>` : ''}</div></div>
     <div>${statusChip(r.status)}${QZ && r.sub && r.sub.answers && r.sub.score === '' ? ' <span class="chip warn">ข้อเขียนรอตรวจ</span>' : ''}${r.sub ? `<div class="small text-muted">${thDate(r.sub.submittedAt, true)}</div>` : ''}</div>
     <div class="d-flex gap-1 flex-wrap">${r.sub ? `<button class="btn btn-sm btn-soft" data-view="${esc(r.user.id)}" title="ดูงาน" aria-label="ดูงาน"><i class="fa-solid fa-eye"></i><span class="bl"> ดูงาน</span></button>${subFiles(r.sub).length ? `<button class="btn btn-sm btn-success dl" data-dlsub="${esc(r.user.id)}" title="ดาวน์โหลด" aria-label="ดาวน์โหลด"><i class="fa-solid fa-download"></i><span class="bl"> ดาวน์โหลด${subFiles(r.sub).length > 1 ? ` (${subFiles(r.sub).length})` : ''}</span></button>` : ''}` : '<span class="text-muted small">ยังไม่มีงาน</span>'}</div>
     <div>${r.sub ? `<div class="score-box"><div class="input-group"><input class="form-control text-center" type="number" min="0" max="${esc(a.maxScore)}" step="0.5" value="${esc(r.sub.score)}" data-score="${esc(r.sub.id)}" aria-label="คะแนนที่ได้" placeholder="0"><span class="input-group-text">/ ${esc(a.maxScore)} คะแนน</span></div><input type="hidden" value="${esc(r.sub.feedback)}" data-fb="${esc(r.sub.id)}"></div>` : ''}</div>
@@ -4564,7 +4609,8 @@ PAGES.grade = { admin: true, parent: 'aassign', async render(el, p) {
   if (p.view && FOCUS) { delete p.view; setTimeout(() => $('.focus-card [data-view]', el)?.click(), 60); } // จากการแจ้งเตือน → เปิด "ดูงาน" ทันที
   /** บันทึกคะแนนแล้ว: อัปเดตข้อมูลในหน้า (ไม่โหลดใหม่ คะแนนที่พิมพ์ค้างในแถวอื่นไม่หาย) */
   const markGraded = (sid, score, fb) => { d.rows.forEach(r => { if (r.sub && r.sub.id === sid) { r.sub.score = String(score); r.sub.feedback = fb; r.status = 'graded'; } });
-    const gd = d.rows.filter(r => r.status === 'graded').length, b = $('[data-gstat=graded] b', el); if (b) b.textContent = gd; const ub = $('[data-gstat=ungraded] b', el); if (ub) ub.textContent = d.rows.filter(r => r.sub && r.status !== 'graded').length; };
+    const gd = d.rows.filter(r => r.status === 'graded').length, b = $('[data-gstat=graded] b', el); if (b) b.textContent = gd;
+    { const row = ($(`[data-score="${CSS.escape(sid)}"]`, el) || $(`[data-view="${CSS.escape(sid)}"]`, el) || { closest: () => null }).closest('.stu-row,.gcard2'); if (row) { $$('.graded-now', el).forEach(x => x.classList.remove('graded-now')); row.classList.add('is-graded', 'graded-now'); } } /* v7.24 ไฮไลท์คนที่เพิ่งตรวจ */ const ub = $('[data-gstat=ungraded] b', el); if (ub) ub.textContent = d.rows.filter(r => r.sub && r.status !== 'graded').length; };
   /** การ์ดสรุปด้านบน → รายชื่อนักเรียนตามหมวด */
   const statList = k => {
     if (k === 'rooms') { const m = modal('ห้องที่ส่งแล้ว', tableHtml(['ห้อง', 'ส่งแล้ว', 'ตรวจแล้ว', 'ยังไม่ได้ตรวจ', 'ยังไม่ส่ง', ''], roomKeys.map(rkey => { const all = d.rows.filter(r => rk(r) === rkey), sn = all.filter(r => r.sub).length, gd = all.filter(r => r.status === 'graded').length;
@@ -4680,14 +4726,14 @@ function classPick(id, pairs, pre = {}) {
   const gi = g => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; }, gs = [...new Set(pairs.map(p => p[0]).filter(Boolean))].sort((a, b) => gi(a) - gi(b) || natural(a, b));
   const js = esc(JSON.stringify(pairs.map(p => [String(p[0] || ''), String(p[1] || '')])));
   return `<div class="cpick" id="${id}" data-pairs="${js}"><select class="form-select" data-cpg aria-label="ระดับชั้น"><option value="">ทุกระดับชั้น</option>${gs.map(g => `<option ${pre.grade === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
-    <div class="dropdown cpick-dd"><button type="button" class="form-select text-start cpick-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-strategy="fixed" aria-expanded="false" disabled><span>ทุกห้อง</span></button><div class="dropdown-menu cpick-menu p-2" data-cpm></div></div></div>`;
+    <div class="cpick-dd"><button type="button" class="form-select text-start cpick-btn" data-cptg aria-expanded="false" disabled><span>ทุกห้อง</span></button><div class="cpick-menu" data-cpm hidden></div></div></div>`;
 }
 /** ชั้น/ห้องทั้งหมดในระบบ (จากตั้งค่าชั้นเรียน) */
 const classPairs = (extra = []) => { const m = {}; S.classes.concat(extra.map(x => ({ grade: x[0], room: x[1] }))).forEach(c => { if (c.grade) m[c.grade + '|' + (c.room || '')] = [c.grade, c.room || '']; }); return Object.values(m); };
 function classPickDraw(root, keep) {
   const pairs = JSON.parse(root.dataset.pairs || '[]'), g = $('[data-cpg]', root).value, btn = $('.cpick-btn', root), menu = $('[data-cpm]', root);
   const rs = [...new Set(pairs.filter(p => p[0] === g).map(p => p[1]))].sort(natural), was = keep ? new Set($$('[data-cpr]:checked', menu).map(x => x.value)) : null;
-  btn.disabled = !g; menu.innerHTML = g ? `<label class="dropdown-item d-flex gap-2 align-items-center fw-bold"><input type="checkbox" class="form-check-input m-0" data-cpall ${!was || was.size === rs.length ? 'checked' : ''}> ทุกห้อง (${rs.length})</label><div class="dropdown-divider my-1"></div>`
+  btn.disabled = !g; if (!g) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } menu.innerHTML = g ? `<label class="dropdown-item d-flex gap-2 align-items-center fw-bold"><input type="checkbox" class="form-check-input m-0" data-cpall ${!was || was.size === rs.length ? 'checked' : ''}> ทุกห้อง (${rs.length})</label><div class="dropdown-divider my-1"></div>`
     + rs.map(r => `<label class="dropdown-item d-flex gap-2 align-items-center"><input type="checkbox" class="form-check-input m-0" data-cpr value="${esc(r)}" ${!was || was.has(r) ? 'checked' : ''}> ห้อง ${esc(g)}/${esc(r || '-')}</label>`).join('') : '';
   classPickLabel(root);
 }
@@ -4697,6 +4743,9 @@ function classPickVal(root) { if (!root) return { grade: '', rooms: [], keys: nu
   const g = $('[data-cpg]', root).value, all = $$('[data-cpr]', root), on = all.filter(x => x.checked).map(x => x.value);
   if (!g) return { grade: '', rooms: [], keys: null, ok: () => true };
   const set = new Set(on.map(r => g + '|' + r)); return { grade: g, rooms: on.length === all.length ? [] : on, keys: set, none: !on.length, ok: (gg, rr) => set.has(String(gg || '') + '|' + String(rr || '')) }; }
+/* v7.24 รายการห้องแสดงต่อจากปุ่ม (กว้างเท่าปุ่ม ไม่ถูกตัดในหน้าต่าง) · แตะนอกกรอบ = ปิด */
+document.addEventListener('click', e => { const tg = e.target.closest('[data-cptg]'); if (tg) { const m = tg.parentElement.querySelector('[data-cpm]'); m.hidden = !m.hidden; tg.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); return; }
+  $$('.cpick [data-cpm]:not([hidden])').forEach(m => { if (!m.closest('.cpick').contains(e.target)) { m.hidden = true; m.parentElement.querySelector('[data-cptg]').setAttribute('aria-expanded', 'false'); } }); });
 document.addEventListener('change', e => { const root = e.target.closest('.cpick'); if (!root) return;
   if (e.target.matches('[data-cpg]')) classPickDraw(root); else if (e.target.matches('[data-cpall]')) { $$('[data-cpr]', root).forEach(x => x.checked = e.target.checked); classPickLabel(root); } else if (e.target.matches('[data-cpr]')) classPickLabel(root);
   root.dispatchEvent(new CustomEvent('cpick', { bubbles: true })); });
@@ -5385,7 +5434,11 @@ PAGES.settings = { admin: true, async render(el, p) {
     general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 4 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'เสียงทักทาย', help: 'เก็บในโฟลเดอร์ของปีการศึกษา/ภาคเรียนที่เลือกอยู่ (โฟลเดอร์ "เสียงทักทาย") · บันทึกแล้วทุกอุปกรณ์เปลี่ยนเป็นไฟล์ใหม่ทันที · ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
     system: [{ k: 'allowAdminSignup', label: 'เปิดให้สมัครบัญชีครูผู้สอนเองได้', type: 'check' }, { k: 'demoEnabled', label: 'เปิดบัญชีทดลองใช้งาน (test / 12345 · นักเรียน 12345 — ดูข้อมูลได้อย่างเดียว)', type: 'check' }, { k: 'requireApproval', label: 'ต้องให้ Admin อนุมัติก่อนใช้งาน (บัญชีครูที่สมัครเอง)', type: 'check', help: 'แนะนำให้เปิด หากเปิดให้สมัครบัญชีครูเอง เพราะ Admin เข้าถึงข้อมูลทั้งหมดได้' },
       { k: 'sessionHours', label: 'อายุเซสชันปกติ (ชั่วโมง)', type: 'number', col: 'col-md-6' }, { k: 'rememberDays', label: 'อายุเซสชัน "จดจำฉัน" (วัน)', type: 'number', col: 'col-md-6' },
-      { k: 'aiEnabled', label: 'เปิดใช้ผู้ช่วย AI (แชท AI · สรุปบทเรียน · สร้างโจทย์)', type: 'check', col: 'col-md-12' }, { k: 'geminiKey', label: 'Gemini API key (Google AI Studio — ฟรี)', type: 'password', col: 'col-md-8', help: 'ขอคีย์ที่ aistudio.google.com → Get API key · คีย์เก็บในเซิร์ฟเวอร์ ไม่ส่งถึงหน้าเว็บของผู้ใช้' }, { k: 'geminiModel', label: 'รุ่นโมเดล', col: 'col-md-4', attrs: 'placeholder="gemini-2.5-flash"' }],
+      { k: 'aiEnabled', label: 'เปิดใช้ผู้ช่วย AI (แชท AI · สรุปบทเรียน · สร้างโจทย์)', type: 'check', col: 'col-md-12' }, { k: 'geminiKey', label: 'Gemini API key (Google AI Studio — ฟรี)', type: 'password', col: 'col-md-8', help: 'ขอคีย์ที่ aistudio.google.com → Get API key · คีย์เก็บในเซิร์ฟเวอร์ ไม่ส่งถึงหน้าเว็บของผู้ใช้' }, { k: 'geminiModel', label: 'รุ่นโมเดล Gemini', col: 'col-md-4', attrs: 'placeholder="gemini-2.5-flash"' },
+      { k: 'aiProvider', label: 'ผู้ให้บริการ AI หลัก (ถ้าขัดข้อง/หมดโควตา จะใช้รายอื่นที่ใส่คีย์ไว้อัตโนมัติ)', type: 'select', opts: [['gemini', 'Google Gemini'], ['openai', 'OpenAI (ChatGPT)'], ['claude', 'Anthropic (Claude)']], col: 'col-md-12' },
+      { k: 'openaiKey', label: 'OpenAI API key (ไม่บังคับ · มีค่าใช้จ่าย)', type: 'password', col: 'col-md-8', help: 'platform.openai.com → API keys' }, { k: 'openaiModel', label: 'รุ่นโมเดล OpenAI', col: 'col-md-4', attrs: 'placeholder="gpt-4.1-mini"' },
+      { k: 'claudeKey', label: 'Claude API key (ไม่บังคับ · มีค่าใช้จ่าย)', type: 'password', col: 'col-md-8', help: 'console.anthropic.com → API keys' }, { k: 'claudeModel', label: 'รุ่นโมเดล Claude', col: 'col-md-4', attrs: 'placeholder="claude-sonnet-4-5"' },
+      { k: 'aiData', label: 'ให้ผู้ช่วย AI ค้นข้อมูลในระบบได้ (ครู: ผลการเรียน/การเข้าเรียนของนักเรียนในความดูแล · นักเรียน: ของตนเอง)', type: 'check', col: 'col-md-12' }],
     notify: [{ k: 'webNotify', label: 'แจ้งเตือนบนเว็บ (Web Notification + กระดิ่ง)', type: 'check' }, { k: 'emailNotify', label: 'ส่งอีเมลแจ้งเตือน (ถึงผู้ใช้ที่กรอกอีเมลไว้, โควตา Gmail ~100 ฉบับ/วัน)', type: 'check' },
       { k: 'lineToken', label: 'LINE Messaging API — Channel access token (เว้นว่าง = ไม่ใช้)', type: 'password', help: 'LINE Notify ปิดบริการแล้วตั้งแต่ 31 มี.ค. 2568 จึงใช้ LINE Official Account + Messaging API แทน (ส่งแบบ broadcast ถึงผู้ติดตาม OA)' }]
   };
@@ -5414,7 +5467,7 @@ PAGES.settings = { admin: true, async render(el, p) {
       $('#sf').onsubmit = async e => {
         e.preventDefault(); const d = validate($('#sf'), F); if (!d) return;
         if (!await confirmBox({ title: 'ยืนยันการแก้ไขการตั้งค่า', html: 'บันทึกการตั้งค่า <b>' + esc(tabs.find(t => t[0] === tab)[1]) + '</b>' })) return;
-        await api('saveSettings', { config: d }); if (d.greetAudio !== undefined && d.greetAudio !== c.greetAudio) greetSrc(true); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); S.config.aiOn = String(c.aiEnabled) !== 'false' && !!String(c.geminiKey || '').trim(); delete S.config.lineToken; delete S.config.geminiKey; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
+        await api('saveSettings', { config: d }); if (d.greetAudio !== undefined && d.greetAudio !== c.greetAudio) greetSrc(true); finalizeUploads(B, d); Object.assign(c, d); Object.assign(S.config, d); S.config.aiOn = String(c.aiEnabled) !== 'false' && ['geminiKey', 'openaiKey', 'claudeKey'].some(k => !!String(c[k] || '').trim()); delete S.config.lineToken; delete S.config.geminiKey; delete S.config.openaiKey; delete S.config.claudeKey; applyBrand(); toast('บันทึกการตั้งค่าแล้ว');
       };
     } else if (tab === 'db' && s.tenant) { // ผู้ดูแลระบบคนใหม่ (ฐานข้อมูลแยก)
       B.innerHTML = `<div class="gb-alert ${s.needsDb ? 'warn' : 'info'} mb-3"><i class="fa-solid fa-database"></i><div><b>ฐานข้อมูลของคุณ (แยกจากผู้ดูแลระบบเดิม)</b><br>
@@ -6115,8 +6168,11 @@ async function chatPrefetch() { if (!S.token || isDemo()) return; try { const l 
     const L = ms.filter(m => !m.upd && m.key).sort((a, b) => String(a.key).localeCompare(String(b.key))); CHAT.mc[r.id] = { list: L.slice(-150), after: L.length ? L[L.length - 1].key : '', since: L.reduce((t, m) => m.ed && m.ed > t ? m.ed : m.at > t ? m.at : t, '') }; } } catch (e) {} }
 function chatStop() { clearInterval(CHAT.timer); clearInterval(CHAT.listTimer); CHAT.timer = CHAT.listTimer = 0; CHAT.v = (CHAT.v || 0) + 1; }
 function chatToggle(open) {
-  const p = $('#chatPanel'); open = open === undefined ? p.classList.contains('hidden') : open;
-  p.classList.toggle('hidden', !open); $('#chatBtn').classList.toggle('on', open);
+  const p = $('#chatPanel'); open = open === undefined ? p.classList.contains('hidden') || p.classList.contains('closing') : open;
+  /* v7.24 เปิด/ยุบแชทแบบนุ่มนวล (ย่อเข้าหาปุ่มลอยมุมขวาล่าง) */
+  clearTimeout(p._ct); $('#chatBtn').classList.toggle('on', open);
+  if (open) { p.classList.remove('closing', 'hidden'); p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening'); }
+  else if (!p.classList.contains('hidden')) { p.classList.remove('opening'); p.classList.add('closing'); p._ct = setTimeout(() => { p.classList.add('hidden'); p.classList.remove('closing'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230); }
   if (open) { sdOpen(false); if (CHAT.room && CHAT.room.id === '__ai') aiChatView(); else if (CHAT.room) chatRoomView(CHAT.room); else chatHome(); } else { chatStop(); setTimeout(chatRefreshDot, 400); }
 }
 function chatSetDot(n) { ['#chatDot', '#sdDot'].forEach(q => { const d = $(q); if (!d) return; d.textContent = n > 9 ? '9+' : n; d.classList.toggle('hidden', !n); }); }
@@ -6155,7 +6211,10 @@ async function chatRefreshDot() { if (!S.token) return; try { chatSetDot(await a
 /* ============== v7.21 ผู้ช่วย AI (Gemini ผ่านเซิร์ฟเวอร์ — คีย์ไม่ถึงหน้าเว็บ) ============== */
 const aiAvatar = () => `<span class="ai-av">${ROBOT_SVG.replace(/id="([\w-]+)"/g, 'id="$1_ai' + (aiAvatar.n = (aiAvatar.n || 0) + 1) + '"').replace(/url\(#([\w-]+)\)/g, 'url(#$1_ai' + aiAvatar.n + ')').replace(/href="#([\w-]+)"/g, 'href="#$1_ai' + aiAvatar.n + '"')}</span>`;
 /** Markdown อย่างง่าย (ปลอดภัย): **หนา** *เอียง* `โค้ด` หัวข้อ รายการ */
-const aiMd = t => esc(t).replace(/```([\s\S]*?)```/g, (m, c) => `<pre class="ai-pre">${c.replace(/^\w*\n/, '')}</pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+/** v7.24 ตาราง Markdown ในคำตอบ AI */
+const aiTbl = h => h.replace(/(?:^\|.*\|[ \t]*(?:\n|$))+/gm, blk => { const rows = blk.trim().split('\n').map(r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())); const body = rows.filter(r => !r.every(c => /^:?-{2,}:?$/.test(c)));
+  if (body.length < 2) return blk; return `<div class="table-responsive"><table>${body.map((r, i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>\n`; });
+const aiMd = t => aiTbl(esc(t)).replace(/```([\s\S]*?)```/g, (m, c) => `<pre class="ai-pre">${c.replace(/^\w*\n/, '')}</pre>`).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
   .replace(/^#{1,4}\s*(.+)$/gm, '<div class="ai-h">$1</div>').replace(/^\s*[-*•]\s+(.+)$/gm, '<div class="ai-li">• $1</div>').replace(/^\s*(\d+)[.)]\s+(.+)$/gm, '<div class="ai-li"><b>$1.</b> $2</div>').replace(/\n/g, '<br>').replace(/(<\/div>)<br>/g, '$1');
 const AI = { msgs: (() => { try { return JSON.parse(sessionStorage.getItem('cp_ai') || '[]'); } catch (e) { return []; } })(), ctx: null, busy: false };
 const aiSave = () => { try { sessionStorage.setItem('cp_ai', JSON.stringify(AI.msgs.slice(-30))); } catch (e) {} };
@@ -6184,11 +6243,11 @@ function aiChatView(opt = {}) {
   $('#chatBody').innerHTML = `<div class="cmsgs" id="aiMsgs"></div><div class="ai-chips" id="aiChips"><button type="button" class="chip ai-tbtn" data-aitools aria-expanded="false" aria-controls="aiTools"><i class="fa-solid fa-toolbox"></i> เครื่องมือ AI <i class="fa-solid fa-chevron-up ai-tcar"></i></button>${aiTools(aiKind()).slice(0, 4).map(t => `<button type="button" class="chip" data-aiq="${esc(t[2])}"><i class="fa-solid ${t[1]}"></i> ${esc(t[0])}</button>`).join('')}</div><div class="ai-tools hidden" id="aiTools" role="menu">${aiTools(aiKind()).map(t => `<button type="button" class="ai-tool" data-aiq="${esc(t[2])}" role="menuitem"><i class="fa-solid ${t[1]}"></i><span>${esc(t[0])}</span></button>`).join('')}</div>
     <form class="cinput" id="aiForm"><textarea id="aiText" rows="1" maxlength="4000" placeholder="พิมพ์คำถามถึงผู้ช่วย AI..." aria-label="คำถาม"></textarea><button class="btn btn-primary btn-icon flex-none" aria-label="ส่ง"><i class="fa-solid fa-paper-plane"></i></button></form>`;
   const box = $('#aiMsgs'), ta = $('#aiText');
-  const bub = m => `<div class="cmsg ${m.role === 'user' ? 'me' : 'ai'}"><div class="cb">${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : aiMd(m.text)}</div>${m.role === 'model' ? '<small class="ct"><button class="cmact" data-aicp title="คัดลอก" aria-label="คัดลอกคำตอบ"><i class="fa-solid fa-copy"></i></button></small>' : ''}</div>`;
+  const bub = m => `<div class="cmsg ${m.role === 'user' ? 'me' : 'ai'}"><div class="cb">${m.tools ? '<div class="ai-tool-used"><i class="fa-solid fa-database"></i> ค้นข้อมูลจากระบบ</div>' : ''}${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : aiMd(m.text)}</div>${m.role === 'model' ? '<small class="ct"><button class="cmact" data-aicp title="คัดลอก" aria-label="คัดลอกคำตอบ"><i class="fa-solid fa-copy"></i></button></small>' : ''}</div>`;
   const draw = () => { box.innerHTML = AI.msgs.length ? AI.msgs.map(bub).join('') : `<div class="text-center text-muted small py-3 ai-hello">${aiAvatar()}<div class="mt-2">สวัสดีค่ะ มีอะไรให้ผู้ช่วย AI ช่วยไหมคะ?</div><div class="mt-1 opacity-75">คำตอบของ AI อาจคลาดเคลื่อนได้ โปรดตรวจสอบก่อนนำไปใช้</div></div>`; box.scrollTop = box.scrollHeight; };
   const send = async t => { t = String(t || '').trim(); if (!t || AI.busy) return; AI.busy = true; AI.msgs.push({ role: 'user', text: t }); aiSave(); draw(); ta.value = '';
     box.insertAdjacentHTML('beforeend', '<div class="cmsg ai pending" id="aiWait"><div class="cb"><span class="ai-dots"><i></i><i></i><i></i></span> กำลังคิด...</div></div>'); box.scrollTop = box.scrollHeight;
-    try { const r = await call('aiChat', [AI.msgs.slice(-14), AI.ctx || {}], { loader: false, retry: 0 }); AI.msgs.push({ role: 'model', text: r.text }); aiSave(); if (AI.ctx) AI.ctx.file = false; }
+    try { const r = await call('aiChat', [AI.msgs.slice(-14), AI.ctx || {}], { loader: false, retry: 0 }); AI.msgs.push({ role: 'model', text: r.text, tools: r.tools && r.tools.length ? r.tools : undefined }); aiSave(); if (AI.ctx) AI.ctx.file = false; }
     catch (e) { AI.msgs.pop(); aiSave(); toast(e.message, 'error'); ta.value = t; } finally { AI.busy = false; if (CHAT.room && CHAT.room.id === '__ai') draw(); } };
   $('#aiForm').onsubmit = e => { e.preventDefault(); send(ta.value); };
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(ta.value); } });
@@ -7460,7 +7519,7 @@ async function exScan(ctx, mode = 'result') {
     try { const cap = track.getCapabilities ? track.getCapabilities() : {}; $('#exsTorch', ov).hidden = !cap.torch; } catch (e) {}
     st.textContent = 'วางกระดาษคำตอบให้เห็นครบ 4 มุมในกรอบ'; timer = setInterval(() => { if (!document.hidden) analyze(); }, 300); /* v7.14 ลดภาระเครื่อง (ปุ่มตอบสนองไวขึ้น) */
   };
-  const camFail = msg => { const st = $('#exsSt', ov); if (st) st.innerHTML = `<div class="exs-fail"><b><i class="fa-solid fa-triangle-exclamation"></i> ${esc(msg)}</b><div class="small mt-1">วิธีเปิดสิทธิ์กล้อง: แตะไอคอนแม่กุญแจ/การตั้งค่าเว็บไซต์บนแถบที่อยู่ → อนุญาต "กล้อง" แล้วโหลดหน้าใหม่ · หากเปิดผ่าน Apps Script ให้ใช้ลิงก์ GitHub Pages แทน หรือ<br><b>ถ่ายรูป/อัปโหลดรูปแทน</b> (เลือกได้หลายไฟล์)</div><button class="btn btn-light btn-lg mt-2" data-x="file"><i class="fa-solid fa-camera"></i> ถ่ายรูป / เลือกรูป</button></div>`; };
+  const camFail = msg => { const st = $('#exsSt', ov); if (st) st.innerHTML = `<div class="exs-fail"><b><i class="fa-solid fa-triangle-exclamation"></i> ${esc(msg)}</b><div class="small mt-1">วิธีเปิดสิทธิ์กล้อง: แตะไอคอนแม่กุญแจ/การตั้งค่าเว็บไซต์บนแถบที่อยู่ → อนุญาต "กล้อง" แล้วโหลดหน้าใหม่ · หากเปิดผ่าน Apps Script ให้ใช้ลิงก์ GitHub Pages แทน หรือ<br><b>ถ่ายรูป/อัปโหลดรูปแทน</b> (เลือกได้หลายไฟล์)</div><button class="btn btn-light btn-lg mt-2" data-x="file"><i class="fa-solid fa-camera"></i> ถ่ายรูป / เลือกรูป</button>${IN_APP ? `<a class="btn btn-outline-light mt-2 ms-1" href="${esc(extUrl())}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> เปิดในเบราว์เซอร์ภายนอก</a>` : ''}</div>`; };
   const analyze = () => { const v = $('#exsV', ov); if (!v || !v.videoWidth || busy) return; const G = grayOf(v, 600), m = findMarks(G, RAT), st = $('#exsSt', ov);
     let s = 0, n = 0; for (let i = 0; i < G.g.length; i += 37) { s += G.g[i]; n++; } const br = s / n, msgs = [];
     if (P.light && br < 70) msgs.push('<i class="fa-solid fa-moon"></i> แสงน้อย'); if (P.light && br > 235) msgs.push('<i class="fa-solid fa-sun"></i> แสงจ้าเกินไป');
@@ -7524,7 +7583,9 @@ async function exScan(ctx, mode = 'result') {
     ov.__save = async how => {
       if (mode === 'key') { ctx.onKey && ctx.onKey(ans, set); return close(); }
       if (!sid) { toast('กรุณาเลือกนักเรียน', 'warning'); $('#exsStu', ov).focus(); return; }
-      const keep = () => { stopCd(); const it = Object.assign({ studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: r.img, single: P.single }, P2 ? { score2: s2sum(), s2: PT2 ? s2v.slice() : undefined } : {}), j0 = pending.findIndex(x => x.studentId === sid);
+      /* v7.24 รูปที่บันทึก = ภาพที่มีกราฟิกตรวจ (วงข้อถูก/ผิด) จากหน้าจอตรวจ · ไฟล์เล็กกว่า → อัปโหลดเร็วขึ้น */
+      const annot = () => { try { drawOv(); const c = $('#exsCv', ov); return c && c.width ? c.toDataURL('image/jpeg', .7) : r.img; } catch (e) { return r.img; } };
+      const keep = () => { stopCd(); const it = Object.assign({ studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: annot(), single: P.single }, P2 ? { score2: s2sum(), s2: PT2 ? s2v.slice() : undefined } : {}), j0 = pending.findIndex(x => x.studentId === sid);
         if (j0 >= 0) pending[j0] = it; else { pending.push(it); if (!(ctx.results || []).some(x => x.studentId === sid)) scanned++; } };
       if (how === 'next' || how === 'all') { keep(); busy = false; if (how === 'all') { await flush(); return pending.length ? null : (total && scanned >= total ? close() : camView()); } toast(`เก็บผลแล้ว ${exScore(ex, set, ans).score}/${exScore(ex, set, ans).max} — รอบันทึก ${pending.length} คน`, 'info'); if (queue.length) return nextFile(); return camView(); }
       if (P.cont) { keep();
@@ -7533,7 +7594,7 @@ async function exScan(ctx, mode = 'result') {
       const exists = (ctx.results || []).find(x => x.studentId === sid); let overwrite = false;
       if (exists && P.single) { if (P.warnOver && !await confirmBox({ title: 'นักเรียนคนนี้สอบแล้ว', html: `มีผลสอบเดิม <b>${esc(exists.score)}</b> คะแนน — บันทึกทับหรือไม่? (ผลเดิมจะเก็บไว้ในประวัติ)`, danger: true, confirmText: 'บันทึกทับ' })) return; overwrite = true; }
       /* v7.18 บันทึกเบื้องหลัง: แสดงคะแนนและไปสแกนคนถัดไปทันที · บันทึกไม่สำเร็จ = พักไว้ในรายการรอบันทึก (กดบันทึกทั้งหมดภายหลัง) */
-      const sc = exScore(ex, set, ans), it = Object.assign({ studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: '', overwrite, single: P.single }, P2 ? { score2: s2sum(), s2: PT2 ? s2v.slice() : undefined } : {}), img = r.img;
+      const sc = exScore(ex, set, ans), it = Object.assign({ studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: '', overwrite, single: P.single }, P2 ? { score2: s2sum(), s2: PT2 ? s2v.slice() : undefined } : {}), img = annot();
       toast(`บันทึกแล้ว ${P.hideScore ? '' : sc.score + '/' + sc.max + ' คะแนน'}`);
       if (!exists) scanned++; { const i0 = (ctx.results || []).findIndex(x => x.studentId === sid), row = Object.assign({ id: exists ? exists.id : '', studentId: sid, score: String(sc.score), max: String(sc.max), answers: ans, set }, P2 ? { score2: s2sum() } : {});
         if (i0 >= 0) ctx.results[i0] = Object.assign(ctx.results[i0], row); else (ctx.results = ctx.results || []).push(row); }
@@ -8597,7 +8658,7 @@ async function askApiUrl(msg) {
 /** v7.4 ถ่ายภาพจากกล้องมือถือ/คอมพิวเตอร์ → File (ไม่มีกล้อง/ไม่อนุญาต → เปิดกล้องของระบบหรือเลือกไฟล์) */
 async function camPick(cb, face = 'environment', o = {}) { const PT = !!o.portrait; // v7.5 รูปโปรไฟล์: กล้องแนวตั้ง 3:4 + กรอบนำทางใบหน้า
   const fallback = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', face); i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); };
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || IN_APP) return fallback(); /* v7.24 LINE ฯลฯ ใช้กล้องของเครื่องโดยตรง */
   $('#camOv')?.remove(); const ov = document.createElement('div'); ov.id = 'camOv'; ov.className = 'qr-ov cam-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   if (PT) ov.classList.add('cam-pt');
   ov.innerHTML = `<div class="qr-ov-card cam-card"><div class="d-flex align-items-center mb-2"><b class="flex-fill"><i class="fa-solid fa-camera text-primary"></i> ${PT ? 'ถ่ายรูปโปรไฟล์' : 'ถ่ายภาพ'}</b><button type="button" class="btn-close" data-cx="close" aria-label="ปิด"></button></div>
@@ -8898,6 +8959,15 @@ PAGES.attendance = { admin: true, async render(el, p = {}) {
   let tab = p.tab || 'grid', date = p.date || ymd(new Date());
   const cfg = S.ttCfg = T.cfg, times = periodTimes(cfg), days = Array.from({ length: cfg.days }, (_, i) => i + 1);
   const doneOn = (sid, dt) => hist.find(h => h.slotId === sid && h.date === dt);
+  /* v7.24 ตั้งค่าเฉพาะวัน: ใช้ตารางของวันอื่น · สลับคาบ · เวลาใหม่ (ของเจ้าของคาบ) */
+  const wdOf = dw => { const d0 = new Date(date + 'T00:00:00'); d0.setDate(d0.getDate() + dw - dowJs(date)); return ymd(d0); };
+  const ovOf = (x, wd) => ((x.mine || x.ownerId === S.user.id ? cfg.daily : (T.odaily || {})[x.ownerId]) || {})[wd] || null;
+  const swapP = (ov, p) => { (ov && ov.swaps || []).forEach(([a, b]) => { if (p === +a) p = +b; else if (p === +b) p = +a; }); return p; };
+  const cfgOn = ov => ov ? Object.assign({}, cfg, ...['minutes', 'start', 'breakAfter', 'breakMin'].filter(k => ov[k] !== undefined && ov[k] !== '').map(k => ({ [k]: ov[k] }))) : cfg;
+  const rowSlots = dw => { const wd = wdOf(dw); return T.slots.map(x => { const ov = ovOf(x, wd), day = ov && +ov.useDay ? +ov.useDay : dw; if (x.day !== day) return null; const p = swapP(ov, x.period);
+      const tm = ov && (ov.minutes !== undefined || ov.start !== undefined || ov.breakAfter !== undefined || ov.breakMin !== undefined || p !== x.period) ? (() => { const c2 = cfgOn(ov), ts = periodTimes(c2), a = ts[p - 1], b = ts[Math.min(ts.length, p + x.span - 1) - 1]; return a && b ? a.start + '–' + b.end : ''; })() : '';
+      return Object.assign({}, x, { period: p, ovTime: tm, ov: !!ov }); }).filter(Boolean); };
+  const dayOv = dw => cfg.daily && cfg.daily[wdOf(dw)];
   el.innerHTML = `<div class="page-head"><h3>เช็คชื่อนักเรียน<small class="d-block fs-6 text-muted fw-semibold mt-1">ตารางสอน · เช็คชื่อรายคาบ · สรุปการมาเรียน</small></h3><div class="ph-pair">${termSelect()}<input class="form-control" type="date" id="atDate" value="${esc(date)}" max="${ymd(new Date())}" aria-label="วันที่เช็คชื่อ"></div></div>
     <div class="att-sum mb-3">${ATT_KEYS.map(k => `<div class="att-stat" style="--c:${ATT[k][1]}"><i class="fa-solid ${ATT[k][2]}"></i><div><b>${sum.day[k]}</b><small>${ATT[k][0]}</small></div></div>`).join('')}</div>
     <div class="small text-muted mb-3"><i class="fa-solid fa-calendar-day"></i> สรุปวันที่ ${thDate(sum.date)} · เช็คชื่อแล้ว ${sum.sessions} คาบ — ทั้งภาคเรียน: ${ATT_KEYS.map(k => `${ATT[k][0]} ${sum.term[k]}`).join(' · ')} (${sum.totalSessions} คาบ)</div>
@@ -8905,13 +8975,13 @@ PAGES.attendance = { admin: true, async render(el, p = {}) {
     <div id="atBody"></div>`;
   const reload = (extra = {}) => go('attendance', Object.assign({ tab, date }, extra), { quiet: true, force: true });
   $('#atDate').onchange = e => { date = e.target.value || ymd(new Date()); reload(); };
-  const gridHtml = () => `<div class="tt-wrap"><table class="tt"><thead><tr><th class="tt-day">วัน / เวลา</th>${times.map(t => `<th><b>คาบ ${t.p}</b><small>${t.start}–${t.end}</small></th>${cfg.breakAfter && t.p === cfg.breakAfter && cfg.breakMin ? `<th class="tt-break"><small>พัก</small></th>` : ''}`).join('')}</tr></thead>
-    <tbody>${days.map(dw => { let html = `<tr><th class="tt-day d${dw}">${DAY_TH[dw]}</th>`; for (let pp = 1; pp <= cfg.periods; pp++) {
-      const x = T.slots.find(z => z.day === dw && z.period === pp), cover = T.slots.find(z => z.day === dw && z.period < pp && z.period + z.span > pp);
+  const gridHtml = () => `<div class="tt-wrap"><table class="tt"><thead><tr><th class="tt-day">วัน / เวลา</th>${times.map(t => `<th><b>คาบ ${t.p}</b><small>${t.start}–${t.end}</small></th>${cfg.breakAfter && t.p === cfg.breakAfter && cfg.breakMin ? `<th class="tt-break"><b><i class="fa-solid fa-mug-hot"></i> พัก</b><small>${t.end}–${hmAdd(t.end, +cfg.breakMin)}</small></th>` : ''}`).join('')}</tr></thead>
+    <tbody>${days.map(dw => { const RS = rowSlots(dw), dov = dayOv(dw); let html = `<tr class="${dov ? 'tt-ovrow' : ''}"><th class="tt-day d${dw}">${DAY_TH[dw]}${dov ? `<small class="tt-ovb" title="${esc(dov.note || 'ตั้งค่าเฉพาะวันนี้')}"><i class="fa-solid fa-wand-magic-sparkles"></i> เฉพาะ ${thDate(wdOf(dw)).replace(/ \d{4}$/, '')}${dov.useDay ? ' · ใช้ตาราง' + DAY_TH[dov.useDay] : ''}</small>` : ''}</th>`; for (let pp = 1; pp <= cfg.periods; pp++) {
+      const x = RS.find(z => z.period === pp), cover = RS.find(z => z.period < pp && z.period + z.span > pp);
       if (cover) { if (cfg.breakAfter && pp === cfg.breakAfter && cfg.breakMin) html += '<td class="tt-break"></td>'; continue; }
       if (x) { const span = Math.min(x.span, cfg.periods - pp + 1), brk = cfg.breakAfter && pp <= cfg.breakAfter && pp + span - 1 > cfg.breakAfter && cfg.breakMin ? 1 : 0, dn = dowJs(date) === dw ? doneOn(x.id, date) : null;
         const wd = (() => { const d0 = new Date(date + 'T00:00:00'); d0.setDate(d0.getDate() + dw - dowJs(date)); return ymd(d0); })(), past = wd <= ymd(new Date()), ac = past ? (doneOn(x.id, wd) ? 'att-ok' : 'att-no') : '';
-        html += `<td colspan="${span + brk}"><button type="button" class="tt-slot ${x.mine ? '' : 'co'} ${dn ? 'done' : ''} ${ac}" data-wdate="${wd}" data-slot="${esc(x.id)}" ${x.mine || isAdm() ? 'draggable="true"' : ''} title="แตะเพื่อเช็คชื่อ · ลากไปวางช่องอื่นเพื่อย้ายคาบ"><b>${esc(x.courseCode ? x.courseCode + ' ' : '')}${esc(x.courseName)}</b><small>${esc(x.grade || '')}${x.room ? '/' + esc(x.room) : ''} · ${x.students.length} คน</small>${x.mine ? '' : `<small class="tt-co"><i class="fa-solid fa-user-group"></i> ${esc(x.ownerName)}</small>`}${dn ? '<span class="tt-ok"><i class="fa-solid fa-circle-check"></i> เช็คแล้ว</span>' : ''}</button></td>`;
+        html += `<td colspan="${span + brk}"><button type="button" class="tt-slot ${x.mine ? '' : 'co'} ${dn ? 'done' : ''} ${ac}" data-wdate="${wd}" data-slot="${esc(x.id)}" ${x.mine || isAdm() ? 'draggable="true"' : ''} title="แตะเพื่อเช็คชื่อ · ลากไปวางช่องอื่นเพื่อย้ายคาบ"><b>${esc(x.courseCode ? x.courseCode + ' ' : '')}${esc(x.courseName)}</b><small>${esc(x.grade || '')}${x.room ? '/' + esc(x.room) : ''} · ${x.students.length} คน</small>${x.ovTime ? `<small class="tt-ovt"><i class="fa-regular fa-clock"></i> ${x.ovTime}</small>` : ''}${x.mine ? '' : `<small class="tt-co"><i class="fa-solid fa-user-group"></i> ${esc(x.ownerName)}</small>`}${dn ? '<span class="tt-ok"><i class="fa-solid fa-circle-check"></i> เช็คแล้ว</span>' : ''}</button></td>`;
         if (brk) pp += 0; pp += span - 1; if (cfg.breakAfter && pp === cfg.breakAfter && cfg.breakMin && !brk) html += '<td class="tt-break"></td>'; continue; }
       html += `<td><button type="button" class="tt-empty" data-add="${dw}|${pp}" aria-label="เพิ่มคาบ ${DAY_TH[dw]} คาบ ${pp}"><i class="fa-solid fa-plus"></i></button></td>`;
       if (cfg.breakAfter && pp === cfg.breakAfter && cfg.breakMin) html += '<td class="tt-break"></td>'; }
@@ -8938,12 +9008,32 @@ PAGES.attendance = { admin: true, async render(el, p = {}) {
         { k: 'days', label: 'วันที่สอน', type: 'select', opts: [['5', 'จันทร์–ศุกร์'], ['6', 'จันทร์–เสาร์'], ['7', 'ทุกวัน']], col: 'col-6 col-md-3' }, { k: 'breakAfter', label: 'พักหลังคาบที่ (0=ไม่พัก)', type: 'number', col: 'col-6 col-md-4' },
         { k: 'breakMin', label: 'เวลาพัก (นาที)', type: 'number', col: 'col-6 col-md-4' }, { k: 'lateMin', label: 'นักเรียนเช็คชื่อหลังเริ่มคาบเกิน (นาที) = สาย', help: 'สแกน QR เช็คชื่อ: สายเมื่อเกิน 30 นาที (หรือตามค่านี้ถ้ามากกว่า)', type: 'number', col: 'col-12 col-md-4' }];
       const mine = T.slots.filter(x => x.mine).sort((a, b) => a.day - b.day || a.period - b.period);
-      B.innerHTML = `<div class="card-x mb-3"><h5 class="fw-bold"><i class="fa-solid fa-clock text-primary me-2"></i>ตั้งค่าคาบเรียน</h5><form id="ttf"><div class="row g-2">${formHtml(F, Object.assign({}, cfg, { days: String(cfg.days) }))}</div>
+      const dl = Object.keys(cfg.daily || {}).sort(), pOpts = Array.from({ length: cfg.periods }, (_, i) => [String(i + 1), 'คาบ ' + (i + 1)]);
+      const dailyCard = `<div class="card-x mb-3 tt-daily"><h5 class="fw-bold mb-1"><i class="fa-solid fa-calendar-day text-primary me-2"></i>ตั้งค่าเฉพาะวัน</h5><div class="small text-muted mb-3">สลับคาบ · ใช้ตารางของวันอื่น · เปลี่ยนนาทีต่อคาบ/เวลาเริ่ม/เวลาพัก — มีผลเฉพาะวันที่เลือก และกลับเป็นค่าปกติอัตโนมัติเมื่อสิ้นวัน</div>
+        <form id="ttdf"><div class="row g-2 align-items-start"><div class="col-6 col-md-3"><label class="form-label small fw-bold" for="tdDate">วันที่</label><input class="form-control" type="date" id="tdDate" min="${ymd(new Date())}" value="${esc(date >= ymd(new Date()) ? date : ymd(new Date()))}"></div>
+          <div class="col-6 col-md-3"><label class="form-label small fw-bold" for="tdUse">ใช้ตารางสอนของ</label><select class="form-select" id="tdUse"><option value="">วันเดิม (ปกติ)</option>${[1, 2, 3, 4, 5, 6, 7].map(d => `<option value="${d}">วัน${DAY_TH[d]}</option>`).join('')}</select></div>
+          <div class="col-6 col-md-2"><label class="form-label small fw-bold" for="tdMin">นาทีต่อคาบ</label><input class="form-control" type="number" id="tdMin" min="10" max="240" placeholder="${cfg.minutes}"></div>
+          <div class="col-6 col-md-2"><label class="form-label small fw-bold" for="tdStart">เวลาเริ่มคาบที่ 1</label><input class="form-control" type="time" id="tdStart" placeholder="${esc(cfg.start)}"></div>
+          <div class="col-6 col-md-1"><label class="form-label small fw-bold" for="tdBa">พักหลังคาบ</label><input class="form-control" type="number" id="tdBa" min="0" max="13" placeholder="${cfg.breakAfter}"></div>
+          <div class="col-6 col-md-1"><label class="form-label small fw-bold" for="tdBm">พัก (นาที)</label><input class="form-control" type="number" id="tdBm" min="0" max="180" placeholder="${cfg.breakMin}"></div>
+          <div class="col-12"><label class="form-label small fw-bold mb-1">สลับคาบ</label><div id="tdSw" class="d-flex flex-column gap-2"></div><button type="button" class="btn btn-sm btn-soft mt-2" id="tdSwAdd"><i class="fa-solid fa-right-left"></i> เพิ่มการสลับคาบ</button></div>
+          <div class="col-12 col-md-8"><input class="form-control" id="tdNote" maxlength="120" placeholder="หมายเหตุ (เช่น กิจกรรมโรงเรียน) — ไม่บังคับ"></div><div class="col-12 col-md-4 d-flex gap-2"><button class="btn btn-primary flex-fill"><i class="fa-solid fa-floppy-disk"></i> บันทึกเฉพาะวันนี้</button></div></div></form>
+        ${dl.length ? `<div class="mt-3"><b class="small">รายการที่ตั้งไว้</b>${dl.map(k => { const o = cfg.daily[k]; return `<div class="tt-dl"><span class="chip info">${thDate(k)}</span><span class="small flex-fill">${[o.useDay ? 'ใช้ตารางวัน' + DAY_TH[o.useDay] : '', (o.swaps || []).map(w => 'สลับคาบ ' + w[0] + '↔' + w[1]).join(', '), o.minutes ? o.minutes + ' นาที/คาบ' : '', o.start ? 'เริ่ม ' + o.start : '', o.breakAfter !== undefined ? 'พักหลังคาบ ' + o.breakAfter : '', o.breakMin !== undefined ? 'พัก ' + o.breakMin + ' นาที' : '', o.note ? '“' + esc(o.note) + '”' : ''].filter(Boolean).join(' · ')}</span><button type="button" class="btn btn-sm btn-soft" data-tdedit="${k}"><i class="fa-solid fa-pen"></i></button><button type="button" class="btn btn-sm btn-icon btn-soft text-danger" data-tddel="${k}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div>`; }).join('')}</div>` : ''}</div>`;
+      B.innerHTML = `<div class="card-x mb-3"><h5 class="fw-bold"><i class="fa-solid fa-clock text-primary me-2"></i>ตั้งค่าคาบเรียน</h5><form id="ttf"><div class="row g-2 align-items-start">${formHtml(F, Object.assign({}, cfg, { days: String(cfg.days) }))}</div>
         <div class="small text-muted mb-2">คาบสุดท้ายจบเวลา <b id="ttEnd">${times.length ? times[times.length - 1].end : '-'}</b> น.</div><button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่าคาบ</button></form></div>
         <div class="card-x"><div class="d-flex align-items-center mb-2 flex-wrap gap-2"><h5 class="fw-bold m-0 flex-fill"><i class="fa-solid fa-chalkboard-user text-primary me-2"></i>คาบสอนของฉัน (${mine.length})</h5><button class="btn btn-primary" data-add=""><i class="fa-solid fa-plus"></i> เพิ่มคาบสอน</button></div>
         ${pagedTable('ttMine', ['วัน', 'คาบ / เวลา', 'รายวิชา', 'ชั้น/ห้อง', 'นักเรียน', ''], mine.map(x => [`<b>${DAY_TH[x.day]}</b>`, `คาบ ${x.period}${x.span > 1 ? '–' + (x.period + x.span - 1) : ''}<div class="small text-muted">${x.start}–${x.end}</div>`, esc(x.courseName), esc((x.grade || '-') + '/' + (x.room || '-')), x.students.length + ' คน',
           `<div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-soft" data-edit="${esc(x.id)}"><i class="fa-solid fa-pen"></i> แก้ไข</button><button class="btn btn-sm btn-icon btn-soft text-danger" data-del="${esc(x.id)}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div>`]))}</div>`;
       $('#ttf').onsubmit = async e => { e.preventDefault(); const d = readForm($('#ttf'), F); await api('ttSaveCfg', d); toast('บันทึกการตั้งค่าคาบแล้ว'); reload(); };
+      B.querySelector('.card-x').insertAdjacentHTML('afterend', dailyCard);
+      const swRow = (a = '', b = '') => `<div class="d-flex gap-2 align-items-center tt-swr"><select class="form-select" data-swa>${opt(pOpts, String(a))}</select><i class="fa-solid fa-right-left text-muted"></i><select class="form-select" data-swb>${opt(pOpts, String(b || 2))}</select><button type="button" class="btn btn-sm btn-icon btn-soft text-danger flex-none" data-swdel aria-label="ลบการสลับ"><i class="fa-solid fa-xmark"></i></button></div>`;
+      const fillD = k => { const o = (cfg.daily || {})[k] || {}; $('#tdDate').value = k; $('#tdUse').value = o.useDay || ''; $('#tdMin').value = o.minutes || ''; $('#tdStart').value = o.start || ''; $('#tdBa').value = o.breakAfter ?? ''; $('#tdBm').value = o.breakMin ?? ''; $('#tdNote').value = o.note || ''; $('#tdSw').innerHTML = (o.swaps || []).map(w => swRow(w[0], w[1])).join(''); };
+      fillD($('#tdDate').value); $('#tdDate').onchange = e => fillD(e.target.value);
+      $('#tdSwAdd').onclick = () => $('#tdSw').insertAdjacentHTML('beforeend', swRow(1, 2)); $('#tdSw').onclick = e => { const x = e.target.closest('[data-swdel]'); if (x) x.closest('.tt-swr').remove(); };
+      $('#ttdf').onsubmit = async e => { e.preventDefault(); const d = { date: $('#tdDate').value, useDay: $('#tdUse').value, minutes: $('#tdMin').value, start: $('#tdStart').value, breakAfter: $('#tdBa').value, breakMin: $('#tdBm').value, note: $('#tdNote').value.trim(), swaps: $$('.tt-swr', B).map(r => [+$('[data-swa]', r).value, +$('[data-swb]', r).value]) };
+        if (!d.date) return toast('กรุณาเลือกวันที่', 'warning'); const c2 = await api('ttSaveDaily', d); cfg.daily = c2.daily || {}; toast(cfg.daily[d.date] ? `บันทึกการตั้งค่าเฉพาะวันที่ ${thDate(d.date)} แล้ว` : 'ไม่มีค่าที่ต่างจากปกติ — ใช้ตารางปกติ'); reload(); };
+      B.onclick = async e => { const ed = e.target.closest('[data-tdedit]'); if (ed) { fillD(ed.dataset.tdedit); $('#ttdf').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        const dl2 = e.target.closest('[data-tddel]'); if (dl2) { if (!await confirmBox({ title: 'ลบการตั้งค่าเฉพาะวัน?', html: thDate(dl2.dataset.tddel) + ' จะกลับไปใช้ตารางปกติ', danger: true, confirmText: 'ลบ' })) return; await api('ttSaveDaily', { date: dl2.dataset.tddel, clear: true }); toast('ลบแล้ว'); reload(); } };
       return;
     }
     B.innerHTML = `<div class="card-x"><div class="d-flex flex-wrap gap-2 align-items-end mb-3"><div><label class="form-label small mb-1" for="exF">ตั้งแต่วันที่</label><input class="form-control" type="date" id="exF" value="${esc(hist.reduce((m, h) => !m || (h.date && h.date < m) ? h.date || m : m, ''))}" title="ค่าเริ่มต้น = วันแรกที่มีการเช็คชื่อ"></div><div><label class="form-label small mb-1" for="exT">ถึงวันที่</label><input class="form-control" type="date" id="exT" value="${ymd(new Date())}"></div><div class="cpick-wrap"><label class="form-label small mb-1">ระดับชั้น / ห้อง</label>${classPick('acp', classPairs(hist.map(h => [h.grade, h.room])))}</div>
@@ -9342,6 +9432,18 @@ async function attCheck(slotId, date, done, opt = {}) {
   };
 }
 
+/* v7.24 เบราว์เซอร์ในแอป LINE/Facebook มักเปิดกล้องสดไม่ได้ → ถ่ายภาพด้วยกล้องของเครื่องแทน หรือเปิดในเบราว์เซอร์ภายนอก */
+const IN_APP = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent), IN_LINE = /\bLine\//i.test(navigator.userAgent);
+const extUrl = () => { try { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); return u.toString(); } catch (e) { return location.href; } };
+const camHelp = (photoAttr, label = 'ถ่ายภาพด้วยกล้องของเครื่อง') => `<div class="cam-help"><div class="small mb-2">${IN_APP ? '<b>เบราว์เซอร์ในแอป' + (IN_LINE ? ' LINE' : '') + ' เปิดกล้องสดไม่ได้</b> — ' : ''}ถ่ายภาพแทน หรือเปิดในเบราว์เซอร์ (Chrome/Safari)</div><button type="button" class="btn btn-primary w-100 mb-2" ${photoAttr}><i class="fa-solid fa-camera"></i> ${label}</button><a class="btn btn-soft w-100" href="${esc(extUrl())}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> เปิดในเบราว์เซอร์ภายนอก</a></div>`;
+/** อ่าน QR จากรูปภาพ (ถ่ายด้วยกล้องของเครื่อง) */
+async function qrFromFile(f) { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+  if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(img); if (r[0] && r[0].rawValue) return r[0].rawValue; } catch (e) {} }
+  if (!window.jsQR) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
+  if (!window.jsQR) return '';
+  for (const mx of [1200, 800, 1600]) { const k = Math.min(1, mx / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+    const r = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); if (r && r.data) return r.data; } return ''; }
+const photoInput = (cb, face = 'environment') => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', face); i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); };
 /** สแกน QR ด้วยกล้อง (BarcodeDetector หรือ jsQR) — หน้าต่างซ้อนแยก (ไม่ปิดหน้าเช็คชื่อ) · onCode คืนข้อความผลลัพธ์ */
 async function qrScanner(onCode, title = 'สแกน QR ประจำตัวนักเรียน', hint = 'หันกล้องไปที่ QR ประจำตัวของนักเรียน (สแกนต่อเนื่องได้หลายคน)', manual = null) {
   $('#qrOv')?.remove();
@@ -9354,7 +9456,10 @@ async function qrScanner(onCode, title = 'สแกน QR ประจำตั�
   const end = () => { stop = true; if (stream) stream.getTracks().forEach(t => t.stop()); ov.remove(); };
   ov.addEventListener('click', e => { if (e.target.closest('[data-qman]')) { end(); manual && manual(); return; } if (e.target.closest('[data-qclose]') || e.target === ov) end(); });
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }).catch(() => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }));
-    try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {} } catch (e) { $('#qsMsg').innerHTML = '<span class="text-danger">เปิดกล้องไม่ได้ — กรุณาอนุญาตการใช้กล้อง</span>'; return; }
+    try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.focusMode && cap.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {} } catch (e) { $('#qsMsg').innerHTML = `<span class="text-danger">เปิดกล้องไม่ได้${IN_APP ? '' : ' — กรุณาอนุญาตการใช้กล้อง'}</span>${camHelp('data-qphoto', 'ถ่ายภาพ QR ด้วยกล้องของเครื่อง')}`; $('.qr-scan', ov).classList.add('hidden');
+    ov.addEventListener('click', ev => { if (!ev.target.closest('[data-qphoto]')) return; photoInput(async f => { $('#qsMsg .text-danger') && ($('#qsMsg .text-danger').textContent = 'กำลังอ่าน QR จากภาพ...'); const txt = await qrFromFile(f).catch(() => '');
+      if (!txt) { toast('อ่าน QR จากภาพไม่ได้ — ถ่ายให้ QR ชัดและเต็มกรอบ แล้วลองใหม่', 'warning'); $('#qsMsg .text-danger') && ($('#qsMsg .text-danger').textContent = 'อ่านไม่ได้ ลองถ่ายใหม่'); return; }
+      beep(1046, .09); try { const r = await onCode(txt); if (r) $('#qsLog').insertAdjacentHTML('afterbegin', `<div class="qs-item">${r}</div>`); } catch (er) { toast(er.message, 'error'); } }); }); return; }
   if (stop) { stream.getTracks().forEach(t => t.stop()); return; }
   const v = $('#qsV'); v.srcObject = stream; await v.play().catch(() => {}); $('#qsMsg').textContent = hint;
   let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
