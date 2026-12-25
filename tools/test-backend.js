@@ -815,5 +815,19 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   ok(R('saveSettings', AD, { config: { fontFamily: 'Noto Sans Thai' } }).ok && R('me', S717).data.config.fontFamily === 'Noto Sans Thai', 'v7.25 font saved/public');
   ok(R('saveSettings', AD, { config: { fontFamily: "x');}" } }).ok === false, 'v7.25 font name validated');
   R('saveSettings', AD, { config: { aiEnabled: false, fontFamily: '' } }); }
+// ---- v7.26 ----
+{ ok(R('spaceList', AD).ok && R('spaceList', AD).data.length === 0, 'v7.26 space empty');
+  ok(R('spaceSave', AD, { url: 'javascript:alert(1)' }).ok === false && R('spaceSave', S717, { url: 'https://a.com' }).ok === false, 'v7.26 space url validated + staff only');
+  const a = R('spaceSave', AD, { url: 'example.com/a', title: '', tags: 'คณิต, ใบงาน, คณิต' }); ok(a.ok && a.data.url === 'https://example.com/a' && a.data.title === 'example.com' && a.data.tags.join() === 'คณิต,ใบงาน', 'v7.26 space save ' + JSON.stringify(a).slice(0, 200));
+  const e = R('spaceSave', AD, { id: a.data.id, url: 'https://example.com/a', title: 'ใหม่', desc: 'd', img: 'https://x.com/i.png' }); ok(e.ok && R('spaceList', AD).data[0].title === 'ใหม่' && R('spaceList', AD).data.length === 1, 'v7.26 space edit');
+  ok(R('spaceSave', AD, { url: 'https://b.com', img: 'http://x' }).ok === false, 'v7.26 space img https only');
+  const m0 = R('spaceMeta', AD, 'https://example.com/p'); ok(m0.ok && m0.data.title === 'ตัวอย่าง & ทดสอบ' && m0.data.img === 'https://example.com/img/cover.png' && !m0.data.ai, 'v7.26 space meta (no AI) ' + JSON.stringify(m0).slice(0, 200));
+  const yt = R('spaceMeta', AD, 'https://youtu.be/abcdefghijk'); ok(yt.ok && yt.data.img === 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg', 'v7.26 youtube thumb');
+  R('saveSettings', AD, { config: { geminiKey: 'AQ.test-key', aiEnabled: true } });
+  const m1 = R('spaceMeta', AD, 'https://example.com/p'); ok(m1.ok && m1.data.ai && m1.data.title === 'เว็บสอนเศษส่วน' && m1.data.tags.length === 2, 'v7.26 space meta AI ' + JSON.stringify(m1).slice(0, 200));
+  const q = R('spaceAsk', AD, 'เศษส่วน'); ok(q.ok && q.data.ids.length === 1 && q.data.ids[0] === a.data.id, 'v7.26 space ask ' + JSON.stringify(q).slice(0, 160));
+  const om = R('aiOmr', AD, 'data:image/jpeg;base64,AAAA', { n: 5, labels: ['ก', 'ข', 'ค', 'ง'], focus: [2] }); ok(om.ok && JSON.stringify(om.data.answers) === '[[1],[],[0,2],[1],[]]', 'v7.26 aiOmr compact ' + JSON.stringify(om).slice(0, 160));
+  ok(R('spaceRemove', S717, a.data.id).ok === false && R('spaceRemove', AD, a.data.id).ok && R('spaceList', AD).data.length === 0, 'v7.26 space remove');
+  R('saveSettings', AD, { config: { aiEnabled: false } }); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

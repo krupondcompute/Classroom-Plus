@@ -232,9 +232,11 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[data-agk=flash]'); await page.click('#agCard'); ok(await page.$eval('#agCard', e => e.classList.contains('on')), 'v7.25 flashcard flips');
   await page.click('[data-agk=scramble]'); ok(await page.$$eval('.ag-pool button', x => x.length) >= 2, 'v7.25 word scramble');
   await page.screenshot({ path: SHOT + '/17b-aigame.png' }); await page.click('[data-tvclose] >> nth=0');
-  await page.click('[data-tool=myai]'); await page.waitForSelector('.myai-card'); ok(await page.$$eval('.myai-card', x => x.length) === 5 && await page.$$eval('.myai-chip', x => x.length) > 5, 'v7.25 My AI hub');
+  await page.click('[data-tool=myai]'); await page.waitForSelector('.myai-card'); ok(await page.$$eval('.myai-card', x => x.length) === 6 && await page.$$eval('.myai-chip', x => x.length) > 5, 'v7.25 My AI hub');
   await page.click('[data-myai=aiquiz]'); await page.waitForSelector('#aqGo'); await page.click('[data-aiback]'); await page.waitForSelector('[data-myai=aiplan]'); await page.click('[data-myai=aiplan]'); await page.waitForSelector('#apGo'); ok(await page.isVisible('#apDoc'), 'v7.25 lesson plan tool');
   await page.screenshot({ path: SHOT + '/17c-aiplan.png' }); await page.click('[data-tvclose] >> nth=0');
+  await page.click('[data-tool=myspace]'); await page.waitForSelector('.sp-empty'); await page.click('#spAdd'); await page.fill('#spU', 'https://example.org/x'); await page.fill('#spT', 'ลิงก์ทดสอบ'); await page.click('.swal2-confirm'); await page.waitForSelector('.sp-card');
+  ok(await page.$$eval('.sp-card .sp-acts .btn', x => x.length) === 3, 'v7.26 My Space card with 3 actions'); await page.click('[data-tvclose] >> nth=0');
   // v5: สุ่มตัวอักษรแบบช่วง
   ok(await page.evaluate(() => parsePool('1-5, A-C, ก-ค, แมว', { th: 'กขฃคฅ'.split('') }).join(',')) === '1,2,3,4,5,A,B,C,ก,ข,ฃ,ค,แมว', 'letter custom ranges');
   // v5: กิจกรรมตอบปัญหา (สร้าง → เปิดห้อง → QR/PIN)

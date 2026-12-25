@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.25.0';
+const APP_VERSION = '7.26.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -58,6 +58,7 @@ const SCHEMA = {
   LiveSessions: ['id','kind','title','pin','ownerId','data','settings','status','startedAt','endsAt','createdAt','updatedAt'],
   ToolLogs: ['id','ownerId','tool','term','data','createdAt'],
   QrCodes: ['id','ownerId','text','note','status','useDate','style','imgId','fileJson','createdAt','updatedAt'],
+  Links: ['id','ownerId','url','title','desc','tags','img','order','createdAt','updatedAt'], // v7.26 My Space (ไม่แยกภาคเรียน)
   PvEdits: ['id','ownerId','key','data','updatedAt'], // v7.7 การแก้ไขบนหน้าตัวอย่างก่อนพิมพ์ (บันทึกการแก้ไข)
   Events: ['id','ownerId','title','detail','date','endDate','start','end','allDay','color','remind','notified','createdAt','updatedAt','icon','img','scope','annId'],
   ExamPapers: ['id','ownerId','title','data','createdAt','updatedAt','folderId'],
@@ -201,7 +202,7 @@ const ROUTES = {
   scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], aiChat: ['user', aiChat_], aiQuiz: ['staff', aiQuiz_], aiOmr: ['staff', aiOmr_], aiGen: ['staff', aiGen_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
   ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveDaily: ['staff', ttSaveDaily_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
-  qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
+  qrList: ['staff', qrList_], spaceList: ['staff', spaceList_], spaceSave: ['staff', spaceSave_], spaceRemove: ['staff', spaceRemove_], spaceMeta: ['staff', spaceMeta_], spaceAsk: ['staff', spaceAsk_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
   paperList: ['staff', paperList_], paperSave: ['staff', paperSave_], paperRemove: ['staff', paperRemove_],
   examAll: ['staff', examAll_], examFolderSave: ['staff', examFolderSave_], examFolderRemove: ['staff', examFolderRemove_], evList: ['user', evList_], evSave: ['user', evSave_], evMove: ['user', evMove_], evRemove: ['user', evRemove_], evDue: ['user', evDue_], examMove: ['staff', examMove_], examSave: ['staff', examSave_], examRemove: ['staff', examRemove_], examGet: ['staff', examGet_],
   examKey: ['staff', examKey_], examResultSave: ['staff', examResultSave_], examResultSaveMany: ['staff', examResultSaveMany_], examResultImg: ['staff', examResultImg_], examResultUpdate: ['staff', examResultUpdate_], examResultRemove: ['staff', examResultRemove_], examResults: ['staff', examResults_], examPrefs: ['staff', examPrefs_], pvGet: ['staff', pvGet_], pvSave: ['staff', pvSave_],
@@ -298,7 +299,7 @@ function withTerm_(vt, fn) { const was = termDb_(); useTerm_(vt); try { return f
 function partOf_(name, row) {
   if (name === 'Sessions') return 'g';
   if (name === 'Users') return row && row.role === 'student' ? (split_() ? 't' : 'c') : 'g';
-  if (name === 'Config') return 'c';
+  if (name === 'Config' || name === 'Links') return 'c';
   return split_() ? 't' : 'c';
 }
 function ssPart_(part) { return part === 't' ? (TSS_ || (TSS_ = SpreadsheetApp.openById(termDb_().sheetId))) : part === 'g' ? gss_() : ss_(); }
@@ -1189,6 +1190,48 @@ function qrStatus_(ctx, id, status) { const r = find_('QrCodes', id); if (!qrOwn
 function qrRemove_(ctx, id) {
   const r = find_('QrCodes', id); if (!qrOwn_(ctx.user, r)) throw err_('ไม่พบ QR Code นี้', 'NOTFOUND');
   return lock_(() => { trash_(r.imgId); const f = json_(r.fileJson, null); if (f && f.id) trash_(f.id); const so = json_(r.style, {}); ['logo', 'frameImg'].forEach(k => { if (/^drive:/.test(String(so[k] || ''))) trash_(String(so[k]).slice(6)); }); deleteWhere_('QrCodes', x => x.id === r.id); log_(ctx.user.id, 'qr_del', r.id); return true; });
+}
+/* ============================== v7.26 My Space: คลังลิงก์ส่วนตัว + AI สรุปเว็บ ============================== */
+const linkOut_ = r => ({ id: r.id, url: r.url, title: r.title, desc: r.desc, tags: String(r.tags || '').split(',').filter(Boolean), img: r.img, order: Number(r.order) || 0, createdAt: r.createdAt, updatedAt: r.updatedAt });
+function spaceList_(ctx) { return rows_('Links').filter(r => r.ownerId === ctx.user.id).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(b.createdAt).localeCompare(String(a.createdAt))).map(linkOut_); }
+const urlOk_ = u => { u = str_(u, 2000).trim(); if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(u) && !/^https?:\/\//i.test(u)) throw err_('ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://'); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; if (!/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u)) throw err_('ลิงก์ไม่ถูกต้อง'); return u; };
+function spaceSave_(ctx, d) {
+  d = d || {}; const url = urlOk_(d.url), tags = (Array.isArray(d.tags) ? d.tags : String(d.tags || '').split(',')).map(t => cleanSeg_(str_(t, 30)).replace(/,/g, '')).filter((t, i, a) => t && a.indexOf(t) === i).slice(0, 8).join(',');
+  const img = str_(d.img, 1000); if (img && !/^https:\/\//.test(img)) throw err_('รูปไม่ถูกต้อง');
+  return lock_(() => { const r = d.id ? find_('Links', d.id) : null; if (d.id && (!r || r.ownerId !== ctx.user.id)) throw err_('ไม่พบลิงก์นี้', 'NOTFOUND');
+    const patch = { url: url, title: str_(d.title, 200) || url.replace(/^https?:\/\//, '').split('/')[0], desc: str_(d.desc, 1000), tags: tags, img: img, updatedAt: now_() };
+    if (d.order !== undefined) patch.order = String(Number(d.order) || 0);
+    if (r) { updateRow_('Links', r, patch); return linkOut_(Object.assign({}, r, patch)); }
+    if (rows_('Links').filter(x => x.ownerId === ctx.user.id).length >= 500) throw err_('เก็บลิงก์ได้สูงสุด 500 รายการ');
+    return linkOut_(insert_('Links', Object.assign({ id: id_(), ownerId: ctx.user.id, order: '0', createdAt: now_() }, patch))); });
+}
+function spaceRemove_(ctx, id) { const r = find_('Links', id); if (!r || r.ownerId !== ctx.user.id) throw err_('ไม่พบลิงก์นี้', 'NOTFOUND'); return lock_(() => { deleteWhere_('Links', x => x.id === r.id); return true; }); }
+/** อ่านชื่อ/คำอธิบาย/รูปของหน้าเว็บ แล้วให้ AI สรุปเป็นภาษาไทย (ถ้าเปิด AI) */
+function spaceMeta_(ctx, url) {
+  url = urlOk_(url); throttle_('sp_' + ctx.user.id, 60, 20)(); const ck = 'spm_' + sha_(url + '|' + (cfg_().aiEnabled !== 'false' && aiProviders_().length ? 1 : 0)).slice(0, 40); try { const hit = cache_().get(ck); if (hit) return JSON.parse(hit); } catch (e) {} /* v7.26 จำผลไว้ 6 ชม. */
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  let html = ''; try { const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ClassroomPlus/1.0)', 'Accept-Language': 'th,en;q=0.8' } }); if (r.getResponseCode() < 400) html = r.getContentText().slice(0, 300000); } catch (e) {}
+  const ent = t => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+  const meta = k => { const m = html.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*>', 'i')); const c = m && m[0].match(/content=["']([^"']*)["']/i); return c ? ent(c[1]) : ''; };
+  const t0 = meta('og:title') || ent((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]), d0 = meta('og:description') || meta('description');
+  let img = meta('og:image') || meta('twitter:image'); if (img && /^\/\//.test(img)) img = 'https:' + img; if (img && /^\//.test(img)) img = url.match(/^https?:\/\/[^/]+/)[0] + img; if (img && !/^https:\/\//.test(img)) img = '';
+  if (yt) img = 'https://img.youtube.com/vi/' + yt[1] + '/hqdefault.jpg';
+  const out = { url: url, title: str_(t0, 200), desc: str_(d0, 600), img: str_(img, 1000), tags: [], ai: false };
+  const c = cfg_(); if (aiProviders_(c).length && c.aiEnabled !== 'false') {
+    const body = ent(html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).slice(0, 6000);
+    try { const j = aiJson_(aiCall_([{ role: 'user', parts: [{ text: 'ลิงก์: ' + url + '\nชื่อหน้า: ' + out.title + '\nคำอธิบาย: ' + out.desc + '\nเนื้อหาบางส่วน: ' + body + '\n\nสรุปหน้าเว็บนี้สำหรับครูที่จะเก็บไว้ใช้ภายหลัง ตอบเป็น JSON: {"title":"ชื่อสั้น กระชับ (ภาษาเดิมของเว็บ ไม่เกิน 80 ตัวอักษร)","desc":"สรุปภาษาไทย 1–2 ประโยคว่าเว็บนี้คืออะไร ใช้ทำอะไรในการสอน","tags":["แท็กภาษาไทย 2–4 คำ"]}' }] }],
+      'คุณเป็นผู้ช่วยจัดระเบียบบุ๊กมาร์กของครู ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.3, responseMimeType: 'application/json', maxOutputTokens: 600 })) || {};
+      if (j.title) out.title = str_(j.title, 200); if (j.desc) out.desc = str_(j.desc, 600); out.tags = (Array.isArray(j.tags) ? j.tags : []).map(t => str_(t, 30)).filter(Boolean).slice(0, 4); out.ai = true; } catch (e) {} }
+  if (!out.title) out.title = url.replace(/^https?:\/\//, '').split('/')[0]; try { cache_().put(ck, JSON.stringify(out), 21600); } catch (e) {} return out;
+}
+/** ถาม AI จากลิงก์ที่เก็บไว้ เช่น "ลิงก์เกี่ยวกับเศษส่วน" → รายการ id ที่ตรง + คำตอบสั้น */
+function spaceAsk_(ctx, q) {
+  q = str_(q, 300); if (!q) throw err_('กรุณาพิมพ์คำถาม'); throttle_('ai_' + ctx.user.id, 60, 10)(); const L = spaceList_(ctx); if (!L.length) return { ids: [], text: 'ยังไม่มีลิงก์ที่บันทึกไว้' };
+  const list = L.slice(0, 300).map((x, i) => i + '|' + x.title + '|' + x.desc.slice(0, 160) + '|' + x.tags.join(',') + '|' + x.url.slice(0, 120)).join('\n');
+  const j = aiJson_(aiCall_([{ role: 'user', parts: [{ text: 'ลิงก์ที่ครูเก็บไว้ (ลำดับ|ชื่อ|คำอธิบาย|แท็ก|ลิงก์):\n' + list + '\n\nคำขอของครู: ' + q + '\nเลือกลิงก์ที่เกี่ยวข้องมากที่สุด (ไม่เกิน 12) ตอบเป็น JSON: {"pick":[ลำดับ...],"text":"คำตอบสั้น ๆ ภาษาไทย 1–2 ประโยค"}' }] }],
+    'คุณเป็นผู้ช่วยค้นหาบุ๊กมาร์ก ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 500 })) || {};
+  const ids = (Array.isArray(j.pick) ? j.pick : []).map(Number).filter(i => i >= 0 && i < L.length).map(i => L[i].id).filter((v, i, a) => a.indexOf(v) === i);
+  return { ids: ids, text: str_(j.text, 400) };
 }
 /* ============================== v5.9 สอบเก็บคะแนน: กระดาษคำถาม · กระดาษคำตอบ (OMR) ============================== */
 const exOwn_ = (u, r) => r && (r.ownerId === u.id || isAdmin_(u));
@@ -3769,12 +3812,15 @@ function aiGen_(ctx, d) {
 function aiOmr_(ctx, img, d) {
   const u = ctx.user; d = d || {}; throttle_('ai_' + u.id, 60, 10)(); const m = String(img || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/); if (!m) throw err_('ไม่พบรูปกระดาษคำตอบ');
   if (m[2].length > 6000000) throw err_('รูปใหญ่เกินไป'); const n = Math.min(200, Math.max(1, Number(d.n) || 20)), labels = (Array.isArray(d.labels) ? d.labels : ['ก', 'ข', 'ค', 'ง']).map(x => str_(x, 4)).slice(0, 8);
-  const prompt = 'รูปนี้คือกระดาษคำตอบแบบฝน (OMR) ที่ถ่ายด้วยมือถือ มีข้อ 1 ถึง ' + n + ' แต่ละข้อมีวงตัวเลือกเรียงจากซ้ายไปขวา: ' + labels.join(' ') + (d.digits ? ' และมีช่องฝนเลขที่ ' + d.digits + ' หลัก (คอลัมน์ละหลัก 0-9)' : '')
-    + '\nงาน: ดูทีละข้ออย่างละเอียด ระบุตัวเลือกที่ถูกฝน/ระบาย/ขีดวนด้วยดินสอหรือปากกา (วงที่มีหมึกหรือรอยดำชัดเจนกว่าวงอื่น) ถ้าไม่มีวงที่ถูกฝนให้เป็น [] ถ้าฝนมากกว่า 1 วงให้ใส่ทุกวง อย่าเดา'
-    + '\nตอบเป็น JSON เท่านั้น: {"answers":[["ข"],["ค"],[],...] (เรียงข้อ 1..' + n + ' ครบ ' + n + ' ข้อ), "id":"เลขที่ที่ฝน หรือ ? ถ้าไม่ชัด"}';
-  const raw = aiCall_([{ role: 'user', parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: prompt }] }], 'You are a meticulous OMR answer-sheet reader. Output valid JSON only.', { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4096 });
-  const j = aiJson_(raw) || {}, arr = Array.isArray(j) ? j : (j.answers || []);
-  const answers = Array.from({ length: n }, (_, i) => { const a = arr[i]; return (Array.isArray(a) ? a : a === undefined || a === null || a === '' ? [] : [a]).map(x => { const s0 = String(x).trim().replace(/[.)]/g, ''); const k = labels.indexOf(s0); return k >= 0 ? k : /^\d+$/.test(s0) && Number(s0) >= 1 && Number(s0) <= labels.length ? Number(s0) - 1 : -1; }).filter((v, k2, l) => v >= 0 && l.indexOf(v) === k2).sort(); });
+  const focus = (Array.isArray(d.focus) ? d.focus : []).map(Number).filter(x => x >= 1 && x <= n).slice(0, 60);
+  /* v7.26 ตอบแบบย่อ (ตัวเลขลำดับตัวเลือก) → ใช้โทเคนน้อย ตอบเร็วขึ้นมาก */
+  const prompt = 'รูปนี้คือกระดาษคำตอบแบบฝน (OMR) มีข้อ 1 ถึง ' + n + ' แต่ละข้อมีวงตัวเลือก ' + labels.length + ' วง เรียงซ้ายไปขวา (วงที่ 1=' + labels[0] + ', 2=' + labels[1] + (labels[2] ? ', 3=' + labels[2] : '') + (labels[3] ? ', 4=' + labels[3] : '') + (labels.length > 4 ? ' …' : '') + ')'
+    + '\nระบุวงที่ถูกฝน/ระบายดำชัดเจนกว่าวงอื่นในแต่ละข้อ' + (focus.length ? ' (ตรวจละเอียดเป็นพิเศษ: ข้อ ' + focus.join(',') + ')' : '') + ' — ไม่ฝน = 0 · ฝนหลายวง = เขียนติดกัน เช่น 13'
+    + '\nตอบ JSON เท่านั้น: {"a":"ลำดับวงของข้อ 1..' + n + ' คั่นด้วย , ครบ ' + n + ' ค่า เช่น 2,0,13,4","id":"เลขที่ที่ฝน หรือ ?"}';
+  const raw = aiCall_([{ role: 'user', parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: prompt }] }], 'You are a fast, meticulous OMR answer-sheet reader. Output compact valid JSON only.', { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: Math.min(2048, 200 + n * 6) });
+  const j = aiJson_(raw) || {}, conv = x => { const s0 = String(x).trim().replace(/[.)]/g, ''); const k = labels.indexOf(s0); return k >= 0 ? k : /^\d+$/.test(s0) && Number(s0) >= 1 && Number(s0) <= labels.length ? Number(s0) - 1 : -1; };
+  let arr; if (typeof j.a === 'string') arr = j.a.split(/\s*,\s*/).map(t => /^\d+$/.test(t) ? (t === '0' ? [] : t.split('').filter((c, k, l) => l.indexOf(c) === k)) : t === '-' || t === '' ? [] : [t]); else arr = Array.isArray(j) ? j : (j.answers || []);
+  const answers = Array.from({ length: n }, (_, i) => { const a = arr[i]; return (Array.isArray(a) ? a : a === undefined || a === null || a === '' ? [] : [a]).map(conv).filter((v, k2, l) => v >= 0 && l.indexOf(v) === k2).sort(); });
   log_(u.id, 'ai_omr', String(n)); return { answers: answers, id: str_(j.id, 10) };
 }
 /** ครู: สร้างโจทย์แบบฝึกหัด/แบบทดสอบจากเนื้อหา → รูปแบบเดียวกับตัวสร้างแบบทดสอบ */
