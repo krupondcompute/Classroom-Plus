@@ -36,7 +36,7 @@ h1,h2,h3,h4,h5,h6{line-height:1.45}
 .text-truncate,.title,.side-brand b,.side-user .meta b,.file-row a{line-height:1.65!important;padding-block:.05em}
 .btn{line-height:1.45}.form-control,.form-select{line-height:1.6}
 .chip{line-height:1.6}
-body{line-height:1.6;font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;display:flex;flex-direction:column;min-height:100dvh;font-size:16px;-webkit-tap-highlight-color:transparent}
+body{line-height:1.6;font-family:var(--app-font,'Sarabun'),'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;display:flex;flex-direction:column;min-height:100dvh;font-size:16px;-webkit-tap-highlight-color:transparent}
 body.auth{background:#fff}
 [data-theme=dark] body.auth{background:var(--bg)}
 main{flex:1}
@@ -304,7 +304,7 @@ a.navlink{text-decoration:none}
 .icon-grid button.on,.icon-grid button:hover{background:var(--blue-light);color:var(--blue);border-color:var(--blue)}
 /* ---------- SweetAlert2 ให้เข้ากับระบบ ---------- */
 .swal2-container.swal2-backdrop-show{background:rgba(15,23,42,.45)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.cp-swal{border-radius:26px!important;padding:26px 22px 22px!important;background:var(--surface)!important;color:var(--text)!important;box-shadow:var(--shadow-lg)!important;font-family:'Sarabun',sans-serif!important;width:min(460px,92vw)!important}
+.cp-swal{border-radius:26px!important;padding:26px 22px 22px!important;background:var(--surface)!important;color:var(--text)!important;box-shadow:var(--shadow-lg)!important;font-family:var(--app-font,'Sarabun'),'Sarabun',sans-serif!important;width:min(460px,92vw)!important}
 .cp-swal .swal2-title{font-weight:800;font-size:1.45rem;color:var(--text);padding:.3em 1em 0;line-height:1.45}
 .cp-swal .swal2-html-container{color:var(--muted);font-size:1rem;line-height:1.65;margin:.8em 1.2em 0}
 .cp-swal .swal2-actions{gap:12px;margin-top:1.5em;flex-wrap:wrap;padding:0 .4em}
@@ -419,8 +419,8 @@ input[type=color].form-control-color{padding:3px!important;border-radius:12px;cu
 
 .dropdown-menu{border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-lg);padding:8px;background:var(--surface)}
 .dropdown-item{border-radius:12px;min-height:42px;display:flex;align-items:center;gap:10px;color:var(--text)}
-.swal2-popup{border-radius:24px!important;font-family:'Sarabun',sans-serif!important}
-.flatpickr-calendar{font-family:'Sarabun',sans-serif}
+.swal2-popup{border-radius:24px!important;font-family:var(--app-font,'Sarabun'),'Sarabun',sans-serif!important}
+.flatpickr-calendar{font-family:var(--app-font,'Sarabun'),'Sarabun',sans-serif}
 .nav-pills .nav-link{border-radius:14px;min-height:44px;font-weight:600}
 .nav-pills .nav-link.active{background:linear-gradient(135deg,var(--blue),var(--blue-dark))}
 #appView{flex:1}
@@ -1816,7 +1816,8 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 
 /* v7.23 ตัวเลือกชั้น → ห้อง (ติ๊กได้หลายห้อง) */
 .cpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;min-width:0}.cpick-wrap{min-width:260px;flex:1 1 300px}.cpick-btn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cpick-btn:disabled{opacity:.65}
-.cpick{align-items:start}.cpick-menu{margin-top:6px;max-height:min(46vh,340px);overflow:auto;width:100%;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 10px 26px rgba(15,23,42,.18);padding:6px;text-align:left}.cpick-menu[hidden]{display:none}.cpick-menu .dropdown-item{border-radius:10px;cursor:pointer;white-space:normal;padding:8px 10px;color:var(--text)}.cpick-menu .dropdown-item:hover{background:var(--surface-2)}.cpick-dd{min-width:0}.cpick-btn[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.cpick{align-items:start}.cpick-menu{position:fixed;z-index:4000;overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 18px 44px rgba(15,23,42,.35);padding:8px;text-align:left;animation:cpIn .14s ease}.cpick-menu[hidden]{display:none}@keyframes cpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cpick-menu .dropdown-item{border-radius:10px;cursor:pointer;white-space:nowrap;padding:9px 10px;color:var(--text);font-size:.95rem}.cpick-menu .dropdown-item:hover{background:var(--surface-2)}.cpick-mh{font-size:.75rem;font-weight:700;color:var(--muted);padding:2px 10px 4px}.cpick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px}.cpick-dd{min-width:0}.cpick-btn[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
 @media (max-width:575.98px){.cpick-wrap{min-width:0;flex-basis:100%}}
 
 /* v7.23 แถบเครื่องมือ AI */
@@ -1857,6 +1858,51 @@ th[data-sort],.sb-tbl thead th,.att-tbl thead th,.qr-tbl thead th{cursor:pointer
 .cam-help{margin-top:10px;text-align:center}.cam-help .small{color:var(--muted)}
 
 .ai-tool-used{font-size:.72rem;font-weight:700;color:#7c3aed;margin-bottom:4px}.cmsg.ai .cb table{border-collapse:collapse;margin:6px 0;font-size:.85rem}.cmsg.ai .cb td,.cmsg.ai .cb th{border:1px solid var(--border);padding:3px 6px}
+
+/* v7.25 ตัวกรองข้อมูลนักเรียน (ผลสอบ) */
+.ex-fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ex-fbar .form-control{flex:1 1 220px;min-width:0}.ex-fbar .form-select{flex:0 1 150px;width:auto}.ex-fn{flex:1 0 100%}@media (min-width:992px){.ex-fn{flex:0 0 auto;margin-left:auto}}
+
+/* v7.25 สรุปผลสแกน: วงแหวนคะแนน + 4 สถิติ */
+.exs-sum2{display:flex;align-items:center;gap:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:10px 14px;margin:2px 0 10px}
+.exs-ring{--pc:0;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(#3b82f6 calc(var(--pc)*1%),color-mix(in srgb,#3b82f6 16%,transparent) 0);display:grid;place-content:center;text-align:center;position:relative}.exs-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--surface)}.exs-ring>*{position:relative}
+.exs-ring b{font-size:1.75rem;font-weight:900;line-height:1;color:#3b82f6}.exs-ring small{font-size:.7rem;color:var(--muted);font-weight:700}
+.exs-stats{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.exs-stats>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 8px;text-align:center;min-width:0}.exs-stats b{display:block;font-size:1.05rem;line-height:1.2}.exs-stats small{font-size:.72rem;color:var(--muted);font-weight:700}
+.exs-stats .ok b{color:#16a34a}.exs-stats .warn{background:color-mix(in srgb,#f59e0b 16%,var(--surface));border-color:#f59e0b}.exs-stats .warn b{color:#d97706}.exs-stats .good b{color:#16a34a}
+
+.exs-ai{border:1px solid color-mix(in srgb,#7c3aed 45%,transparent);background:color-mix(in srgb,#7c3aed 10%,var(--surface));border-radius:14px;padding:10px 12px;margin-bottom:10px}.exs-ai b{color:#7c3aed}
+
+/* v7.25 My AI / เกม / แผนการสอน */
+.aitk{width:100%;max-width:1240px;margin:0 auto}.aitk .card-x,.ai-game .tool-side{color:var(--text)}
+.myai-hero{display:flex;align-items:center;gap:16px;margin:4px 0 18px}.myai-bot{display:inline-grid;width:72px;height:72px;flex:none}.myai-bot .ai-av,.tool-ic .ai-av,.ti .ai-av{width:100%;height:100%;display:block}.myai-bot.lg{width:120px;height:120px}
+.tool-ic .ai-av{width:70%;height:70%;margin:auto}.ti .ai-av{width:22px;height:22px}
+.myai-sec{font-weight:800;margin:14px 0 8px;opacity:.9}.myai-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.myai-grid.sm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.myai-card{border:0;border-radius:22px;background:var(--bg);color:#fff;padding:18px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 26px rgba(0,0,0,.18);transition:transform .2s}.myai-card:hover{transform:translateY(-3px)}
+.myai-card b{font-size:1.15rem}.myai-card small{opacity:.9;line-height:1.35}.myai-ic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.4rem;margin-bottom:6px}
+.myai-chip{border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;padding:10px 12px;text-align:left;font-weight:600;backdrop-filter:blur(6px)}.myai-chip:hover{background:rgba(255,255,255,.28)}.myai-chip i{width:20px}
+.aq-q{padding:10px 0;border-bottom:1px dashed var(--border)}.aq-o{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}.aq-o span{min-width:40%}.aq-ans{color:#15803d;font-weight:600;margin-top:4px}.aq-line{border-bottom:1px dotted var(--muted);height:34px}
+.plan-doc{min-height:420px;max-height:calc(100vh - 230px);overflow:auto;border:1px solid var(--border);border-radius:14px;padding:18px 22px;background:var(--surface);line-height:1.65;outline:none}.plan-doc:focus{border-color:var(--blue)}
+.plan-doc .ai-h{font-weight:800;font-size:1.08rem;margin:14px 0 4px;color:var(--blue)}.plan-doc table{width:100%;border-collapse:collapse;margin:6px 0}.plan-doc td,.plan-doc th{border:1px solid var(--border);padding:6px 8px;vertical-align:top}.plan-doc th{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.plan-h{text-align:center;margin-bottom:12px}.plan-h b{font-size:1.25rem}
+.ag-kinds{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ag-kinds .btn.active{background:var(--blue);color:#fff}
+.ag-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}.ag-head b{font-size:1.3rem}.ag-pill{background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-weight:700}
+.ag-empty{padding:40px 10px}.ag-flash{position:relative;width:min(560px,92vw);height:min(320px,52vh);margin:0 auto;perspective:1200px;cursor:pointer;outline:none}
+.ag-flash .f{position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;padding:24px;backface-visibility:hidden;transition:transform .5s;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.ag-flash .front{background:#fff;color:#111827;font-size:clamp(1.8rem,6vw,3.4rem);font-weight:800}.ag-flash .back{background:#111827;color:#fff;font-size:clamp(1.1rem,3vw,1.6rem);transform:rotateY(180deg)}.ag-flash .back small{opacity:.75;font-size:.95rem}
+.ag-flash.on .front{transform:rotateY(-180deg)}.ag-flash.on .back{transform:rotateY(0)}
+.ag-time{height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;max-width:820px;margin:0 auto 14px}.ag-time span{display:block;height:100%;width:100%;background:#fff;transition:width .1s linear}
+.ag-q{background:#fff;color:#111827;border-radius:20px;padding:18px;font-size:clamp(1.2rem,3.4vw,2rem);font-weight:800;max-width:900px;margin:0 auto 14px}.ag-q.sm{font-size:clamp(1.05rem,2.6vw,1.5rem)}
+.ag-ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;margin:0 auto}.ag-ans button{border:0;border-radius:16px;color:#fff;padding:16px;font-size:clamp(1rem,2.6vw,1.35rem);font-weight:700;display:flex;align-items:center;gap:10px;text-align:left;min-height:72px;transition:opacity .2s,transform .2s}
+.ag-ans button.dim{opacity:.35}.ag-ans button.ok{outline:4px solid #fff;transform:scale(1.02)}.ag-ans button.bad{opacity:.6;text-decoration:line-through}
+@media (max-width:575.98px){.ag-ans{grid-template-columns:1fr}}
+.ag-fb{min-height:20px;margin-top:12px}.ag-fbx{display:inline-block;border-radius:14px;padding:10px 16px;font-size:1.1rem;max-width:900px}.ag-fbx.ok{background:#16a34a}.ag-fbx.bad{background:#dc2626}
+.ag-final{background:rgba(0,0,0,.2);border-radius:24px;padding:24px;max-width:520px;margin:14px auto}.ag-big{font-size:clamp(2.6rem,10vw,4.6rem);font-weight:900}
+.ag-match{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:1000px;margin:0 auto}.ag-match button{border:0;border-radius:16px;min-height:86px;padding:10px;font-weight:700;font-size:1rem;transition:all .2s}
+.ag-match .tm{background:#fff;color:#111827;font-size:1.15rem}.ag-match .td{background:#1f2937;color:#fff}.ag-match .sel{outline:4px solid #facc15;transform:scale(1.03)}.ag-match .done{opacity:.25;pointer-events:none;background:#16a34a;color:#fff}.ag-match .bad{animation:shake .4s;background:#dc2626;color:#fff}
+.ag-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}.ag-slots span{min-width:48px;height:58px;border-radius:12px;background:rgba(255,255,255,.95);color:#111827;font-size:1.8rem;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.ag-pool{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.ag-pool button{min-width:52px;height:56px;border:0;border-radius:12px;background:#1f2937;color:#fff;font-size:1.6rem;font-weight:800;padding:0 8px}.ag-pool button:disabled{opacity:.25}
+
+.font-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.font-opt{border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}.font-opt b{font-size:1.15rem;font-weight:600}.font-opt small{color:var(--muted);font-family:var(--app-font,'Sarabun'),Sarabun}.font-opt.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+body.modal-open .btt.doc,body:has(.swal2-container.swal2-backdrop-show) .btt.doc{display:none!important}
 </style>
 </head>
 <body class="auth">
@@ -2167,7 +2213,7 @@ function call(fn, args, o = {}) {
       .rpc(fn, S.token, args, curVt());
   });
   // v6.9 กันค้าง: หมดเวลา → แจ้งเตือน (คำสั่งอ่านข้อมูลลองใหม่อัตโนมัติ 1 ครั้ง)
-  const LONG = /^(aiChat|aiQuiz|scoreBookEdit|importTerm|peekTerm|repairFiles|docExport|backup|restoreBackup|scoreBook|scoreBooks|attExport|report|createTermDb|examResultSaveMany)$/.test(fn), TMO = LONG ? 300000 : 75000;
+  const LONG = /^(aiChat|aiQuiz|aiOmr|aiGen|scoreBookEdit|importTerm|peekTerm|repairFiles|docExport|backup|restoreBackup|scoreBook|scoreBooks|attExport|report|createTermDb|examResultSaveMany)$/.test(fn), TMO = LONG ? 300000 : 75000;
   const timed = () => new Promise((res, rej) => { const t = setTimeout(() => rej(Object.assign(new Error('เซิร์ฟเวอร์ตอบช้า กรุณาลองใหม่อีกครั้ง'), { code: 'TIMEOUT' })), TMO); run().then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
   /* v7.23 ผู้ใช้พร้อมกันจำนวนมาก (BUSY = ยังไม่ได้บันทึก) → ลองใหม่อัตโนมัติสูงสุด 5 ครั้ง เว้นระยะเพิ่มขึ้นแบบสุ่ม (ไม่ยิงพร้อมกัน) */
   let busyN = 0; const BUSY_MAX = 5;
@@ -2219,8 +2265,11 @@ const apiB = calls => apiC('batch', calls).then(rs => rs.map(r => { if (!r.ok) t
 const apiQ = (fn, ...a) => call(fn, a, { loader: false });
 /* v7.11 อ่านล่าสุดแบบเร็ว: ใช้ผลในหน่วยความจำที่ยังใหม่ (≤90 วิ · ล้างทันทีเมื่อมีการบันทึก) ไม่ยิงซ้ำ → ปุ่มเปิดหน้าต่างไวขึ้น */
 const MEMO = new Map(), MEMO_READ = new Set(['examAll', 'paperList', 'examResults', 'fileData', 'pvGet', 'batch', 'list']);
-const apiM = (fn, ...a) => { const k = fn + JSON.stringify(a) + '@' + curVt(), c = MEMO.get(k); if (c && Date.now() - c.t < 90000) return c.p;
-  const p = apiQ(fn, ...a); MEMO.set(k, { t: Date.now(), p }); p.catch(() => MEMO.delete(k)); return p; };
+/* v7.25 อ่านด่วน: ใหม่กว่า 20 วิ = ใช้เลย · เก่ากว่า (≤ 15 นาที) = แสดงข้อมูลเดิมทันทีแล้วรีเฟรชเบื้องหลัง (การบันทึกใด ๆ ล้างทั้งหมด) */
+const apiM = (fn, ...a) => { const k = fn + JSON.stringify(a) + '@' + curVt(), c = MEMO.get(k), age = c ? Date.now() - c.t : 1e9;
+  if (c && age < 20000) return c.p;
+  if (c && c.ok && age < 900000) { if (!c.busy) { c.busy = true; const np = apiQ(fn, ...a); np.then(v => { if (MEMO.get(k) === c) MEMO.set(k, { t: Date.now(), p: Promise.resolve(v), ok: true }); }).catch(() => { c.busy = false; }); } return c.p; }
+  const p = apiQ(fn, ...a), e = { t: Date.now(), p }; MEMO.set(k, e); p.then(() => { e.ok = true; }).catch(() => MEMO.delete(k)); return p; };
 const apiMsg = (msg, fn, ...a) => call(fn, a, { msg });
 
 /* ---------------- Utils ---------------- */
@@ -2801,7 +2850,7 @@ function applyBrand() {
   $('#brand').classList.toggle('custom', !!c.logo || (c.schoolName && !/^Classroom\s*(\+|PLus)$/i.test(c.schoolName)));
   document.title = String(c.schoolName || 'Classroom +');
   fitWelcome();
-  applyColor(c.themeColor);
+  applyColor(c.themeColor); applyFont(c.fontFamily);
 }
 /** ให้บรรทัดข้อความต้อนรับพอดีกรอบ (ใหญ่ที่สุดเท่าที่ไม่ล้น) */
 function fitWelcome() {
@@ -2832,6 +2881,27 @@ function hslToHex(h, s2, l) {
   const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
   return '#' + f(0) + f(8) + f(4);
 }
+/* v7.25 แบบตัวหนังสือของระบบ (Google Fonts) */
+const APP_FONTS = [['Sarabun', 'สารบรรณ (Sarabun) — ค่าเริ่มต้น'], ['Noto Sans Thai', 'Noto Sans Thai'], ['IBM Plex Sans Thai', 'IBM Plex Sans Thai'], ['Prompt', 'พร้อมท์ (Prompt)'], ['Kanit', 'คณิต (Kanit)'], ['Anuphan', 'อนุพันธ์ (Anuphan)'], ['Bai Jamjuree', 'ใบจามจุรี (Bai Jamjuree)'], ['Mitr', 'มิตร (Mitr)'], ['K2D', 'K2D'], ['Niramit', 'นิรมิต (Niramit)'], ['Krub', 'ครับ (Krub)'], ['Chakra Petch', 'จักรเพชร (Chakra Petch)'], ['Mali', 'มะลิ (Mali)'], ['Itim', 'ไอติม (Itim)'], ['Pridi', 'ปรีดี (Pridi)'], ['Taviraj', 'ทวิราช (Taviraj)'], ['Noto Serif Thai', 'Noto Serif Thai (มีเชิง)']];
+function applyFont(f) { f = String(f || '').trim(); if (!/^[A-Za-z0-9 ]{1,60}$/.test(f)) f = 'Sarabun';
+  if (f !== 'Sarabun' && !document.querySelector(`link[data-appfont="${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.appfont = f; l.href = `https://fonts.googleapis.com/css2?family=${f.replace(/ /g, '+')}:wght@300;400;500;600;700;800&display=swap`; document.head.appendChild(l); }
+  document.documentElement.style.setProperty('--app-font', `'${f}'`); }
+function drawFont(B, c0) { const c = Object.assign({}, c0, myPrefs()), cur = c.fontFamily || 'Sarabun', known = APP_FONTS.some(x => x[0] === cur);
+  APP_FONTS.forEach(x => applyFontPreload(x[0]));
+  B.innerHTML = `<h5 class="fw-bold mb-1"><i class="fa-solid fa-font text-primary"></i> แบบตัวหนังสือ</h5><p class="text-muted small">เลือกแบบตัวหนังสือของทั้งระบบ หรือพิมพ์ชื่อฟอนต์จาก Google Fonts (fonts.google.com) เอง</p>
+    <div class="font-grid">${APP_FONTS.map(x => `<button type="button" class="font-opt ${x[0] === cur ? 'on' : ''}" data-font="${esc(x[0])}" style="font-family:'${x[0]}',Sarabun"><b>กขค ABC 123</b><small>${esc(x[1])}</small></button>`).join('')}</div>
+    <div class="row g-2 align-items-end mt-2"><div class="col-md-6"><label class="form-label small mb-1" for="fCustom">ฟอนต์กำหนดเอง (ชื่อภาษาอังกฤษตาม Google Fonts)</label><input class="form-control" id="fCustom" placeholder="เช่น Sriracha, Chonburi, Athiti" value="${known ? '' : esc(cur)}"></div>
+      <div class="col-md-6 d-flex gap-2"><button type="button" class="btn btn-soft" id="fTry"><i class="fa-solid fa-eye"></i> ลองดู</button><button type="button" class="btn btn-primary" id="fSave"><i class="fa-solid fa-floppy-disk"></i> บันทึกแบบตัวหนังสือ</button></div></div>
+    <div class="small text-muted mt-2"><i class="fa-solid fa-circle-info"></i> ${isAdm() ? 'ใช้กับทุกคนในระบบ (ครูแต่ละคนเลือกของตัวเองได้)' : 'มีผลเฉพาะบัญชีของคุณ'} · เอกสาร/รายงานที่พิมพ์ยังใช้แบบอักษรตามที่ตั้งในเอกสาร</div>`;
+  let sel = cur; const mark = () => $$('[data-font]', B).forEach(b => b.classList.toggle('on', b.dataset.font === sel));
+  B.onclick = e => { const b = e.target.closest('[data-font]'); if (!b) return; sel = b.dataset.font; $('#fCustom').value = ''; mark(); applyFont(sel); };
+  $('#fTry').onclick = () => { const v = $('#fCustom').value.trim(); if (!v) return; if (!/^[A-Za-z0-9 ]{1,60}$/.test(v)) return toast('ชื่อฟอนต์ใช้ได้เฉพาะตัวอักษรอังกฤษ ตัวเลข และเว้นวรรค', 'warning'); sel = v; mark(); applyFont(v); };
+  $('#fSave').onclick = async () => { const v = $('#fCustom').value.trim(); if (v) { if (!/^[A-Za-z0-9 ]{1,60}$/.test(v)) return toast('ชื่อฟอนต์ไม่ถูกต้อง', 'warning'); sel = v; } const val = sel === 'Sarabun' ? '' : sel;
+    if (isAdm()) { await api('saveSettings', { config: { fontFamily: val } }); S.config.fontFamily = val; c0.fontFamily = val; }
+    else { const pr = Object.assign(myPrefs(), { fontFamily: val }); if (!val) delete pr.fontFamily; S.user = await api('updateProfile', { prefs: pr }); }
+    applyFont(effCfg().fontFamily); toast('บันทึกแบบตัวหนังสือแล้ว'); };
+  S.onLeave.push(() => applyFont(effCfg().fontFamily)); }
+const applyFontPreload = f => { if (f === 'Sarabun' || document.querySelector(`link[data-appfont="${f}"],link[data-appfontp="${f}"]`)) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.appfontp = f; l.href = `https://fonts.googleapis.com/css2?family=${f.replace(/ /g, '+')}:wght@400;700&display=swap&text=${encodeURIComponent('กขค ABC 123')}`; document.head.appendChild(l); };
 function applyColor(hex) {
   if (!/^#[0-9a-f]{6}$/i.test(hex || '')) hex = '#2563eb';
   const [h, sat, l] = hexToHsl(hex), cl = v => Math.max(6, Math.min(94, v));
@@ -4737,24 +4807,37 @@ function classPick(id, pairs, pre = {}) {
 }
 /** ชั้น/ห้องทั้งหมดในระบบ (จากตั้งค่าชั้นเรียน) */
 const classPairs = (extra = []) => { const m = {}; S.classes.concat(extra.map(x => ({ grade: x[0], room: x[1] }))).forEach(c => { if (c.grade) m[c.grade + '|' + (c.room || '')] = [c.grade, c.room || '']; }); return Object.values(m); };
+const cpm = root => { if (!root._m) { root._m = $('[data-cpm]', root); if (root._m) root._m._root = root; } return root._m; };
+const cpr = root => cpm(root) ? $$('[data-cpr]', cpm(root)) : [];
 function classPickDraw(root, keep) {
-  const pairs = JSON.parse(root.dataset.pairs || '[]'), g = $('[data-cpg]', root).value, btn = $('.cpick-btn', root), menu = $('[data-cpm]', root);
-  const rs = [...new Set(pairs.filter(p => p[0] === g).map(p => p[1]))].sort(natural), was = keep ? new Set($$('[data-cpr]:checked', menu).map(x => x.value)) : null;
-  btn.disabled = !g; if (!g) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } menu.innerHTML = g ? `<label class="dropdown-item d-flex gap-2 align-items-center fw-bold"><input type="checkbox" class="form-check-input m-0" data-cpall ${!was || was.size === rs.length ? 'checked' : ''}> ทุกห้อง (${rs.length})</label><div class="dropdown-divider my-1"></div>`
-    + rs.map(r => `<label class="dropdown-item d-flex gap-2 align-items-center"><input type="checkbox" class="form-check-input m-0" data-cpr value="${esc(r)}" ${!was || was.has(r) ? 'checked' : ''}> ห้อง ${esc(g)}/${esc(r || '-')}</label>`).join('') : '';
+  const pairs = JSON.parse(root.dataset.pairs || '[]'), g = $('[data-cpg]', root).value, btn = $('.cpick-btn', root), menu = cpm(root);
+  const rs = [...new Set(pairs.filter(p => p[0] === g).map(p => p[1]))].sort(natural), was = keep ? new Set(cpr(root).filter(x => x.checked).map(x => x.value)) : null;
+  btn.disabled = !g; if (!g) cpClose(root); menu.innerHTML = g ? `<div class="cpick-mh">${esc(g)} · เลือกห้อง</div><label class="dropdown-item d-flex gap-2 align-items-center fw-bold"><input type="checkbox" class="form-check-input m-0" data-cpall ${!was || was.size === rs.length ? 'checked' : ''}> ทุกห้อง (${rs.length})</label><div class="dropdown-divider my-1"></div><div class="cpick-grid">`
+    + rs.map(r => `<label class="dropdown-item d-flex gap-2 align-items-center"><input type="checkbox" class="form-check-input m-0" data-cpr value="${esc(r)}" ${!was || was.has(r) ? 'checked' : ''}> ห้อง ${esc(g)}/${esc(r || '-')}</label>`).join('') + `</div><button type="button" class="btn btn-primary btn-sm w-100 mt-2" data-cpdone>ตกลง</button>` : '';
   classPickLabel(root);
 }
-function classPickLabel(root) { const g = $('[data-cpg]', root).value, all = $$('[data-cpr]', root), on = all.filter(x => x.checked); const ca = $('[data-cpall]', root); if (ca) { ca.checked = on.length === all.length; ca.indeterminate = on.length > 0 && on.length < all.length; }
+function classPickLabel(root) { const g = $('[data-cpg]', root).value, all = cpr(root), on = all.filter(x => x.checked), m = cpm(root), ca = m && $('[data-cpall]', m); if (ca) { ca.checked = on.length === all.length; ca.indeterminate = on.length > 0 && on.length < all.length; }
   $('.cpick-btn span', root).textContent = !g ? 'ทุกห้อง' : on.length === all.length ? `ทุกห้อง (${all.length})` : !on.length ? 'ยังไม่ได้เลือกห้อง' : on.length <= 3 ? 'ห้อง ' + on.map(x => x.value).join(', ') : `เลือก ${on.length} ห้อง`; }
 function classPickVal(root) { if (!root) return { grade: '', rooms: [], keys: null, ok: () => true };
-  const g = $('[data-cpg]', root).value, all = $$('[data-cpr]', root), on = all.filter(x => x.checked).map(x => x.value);
+  const g = $('[data-cpg]', root).value, all = cpr(root), on = all.filter(x => x.checked).map(x => x.value);
   if (!g) return { grade: '', rooms: [], keys: null, ok: () => true };
   const set = new Set(on.map(r => g + '|' + r)); return { grade: g, rooms: on.length === all.length ? [] : on, keys: set, none: !on.length, ok: (gg, rr) => set.has(String(gg || '') + '|' + String(rr || '')) }; }
-/* v7.24 รายการห้องแสดงต่อจากปุ่ม (กว้างเท่าปุ่ม ไม่ถูกตัดในหน้าต่าง) · แตะนอกกรอบ = ปิด */
-document.addEventListener('click', e => { const tg = e.target.closest('[data-cptg]'); if (tg) { const m = tg.parentElement.querySelector('[data-cpm]'); m.hidden = !m.hidden; tg.setAttribute('aria-expanded', m.hidden ? 'false' : 'true'); return; }
-  $$('.cpick [data-cpm]:not([hidden])').forEach(m => { if (!m.closest('.cpick').contains(e.target)) { m.hidden = true; m.parentElement.querySelector('[data-cptg]').setAttribute('aria-expanded', 'false'); } }); });
-document.addEventListener('change', e => { const root = e.target.closest('.cpick'); if (!root) return;
-  if (e.target.matches('[data-cpg]')) classPickDraw(root); else if (e.target.matches('[data-cpall]')) { $$('[data-cpr]', root).forEach(x => x.checked = e.target.checked); classPickLabel(root); } else if (e.target.matches('[data-cpr]')) classPickLabel(root);
+/* v7.25 รายการห้องแบบลอยทับหน้าจอ (ไม่ดันเนื้อหา ไม่ถูกตัด) · กว้างอย่างน้อยเท่าปุ่ม · พื้นที่ด้านล่างไม่พอ → แสดงด้านบน */
+function cpOpen(root) { const m = cpm(root), btn = $('.cpick-btn', root); if (!m || btn.disabled) return; document.querySelectorAll('[data-cpm]:not([hidden])').forEach(x => x !== m && x._root && cpClose(x._root));
+  const host = root.closest('.swal2-container, .modal') || document.body; if (m.parentElement !== host) host.appendChild(m); m.hidden = false; m.classList.add('cpick-float'); btn.setAttribute('aria-expanded', 'true'); cpPos(root); }
+function cpPos(root) { const m = cpm(root), btn = $('.cpick-btn', root); if (!m || m.hidden) return; if (!root.isConnected) { m.remove(); return; } const r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, w = Math.min(Math.max(r.width, 300), vw - 16);
+  const below = vh - r.bottom - 12, above = r.top - 12, up = below < 240 && above > below, mh = Math.max(160, Math.min(420, up ? above : below));
+  Object.assign(m.style, { left: Math.max(8, Math.min(r.left, vw - w - 8)) + 'px', width: w + 'px', maxHeight: mh + 'px', top: up ? 'auto' : (r.bottom + 6) + 'px', bottom: up ? (vh - r.top + 6) + 'px' : 'auto' }); }
+function cpClose(root) { const m = cpm(root); if (!m) return; m.hidden = true; m.classList.remove('cpick-float'); const dd = $('.cpick-dd', root); if (dd && m.parentElement !== dd) dd.appendChild(m); const b = $('.cpick-btn', root); b && b.setAttribute('aria-expanded', 'false'); }
+document.addEventListener('click', e => { const tg = e.target.closest('[data-cptg]'); if (tg) { const root = tg.closest('.cpick'), m = cpm(root); m.hidden ? cpOpen(root) : cpClose(root); return; }
+  const dn = e.target.closest('[data-cpdone]'); if (dn) { const m = dn.closest('[data-cpm]'); if (m && m._root) cpClose(m._root); return; }
+  document.querySelectorAll('[data-cpm]:not([hidden])').forEach(m => { if (m._root && !m._root.isConnected) return m.remove(); if (m._root && !m.contains(e.target) && !m._root.contains(e.target)) cpClose(m._root); }); });
+document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('.cpick-float')) e.stopPropagation(); }, true);
+addEventListener('resize', () => document.querySelectorAll('[data-cpm]:not([hidden])').forEach(m => m._root && cpPos(m._root)));
+document.addEventListener('scroll', e => { if (e.target.closest && e.target.closest('.cpick-float')) return; document.querySelectorAll('[data-cpm]:not([hidden])').forEach(m => m._root && cpPos(m._root)); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('[data-cpm]:not([hidden])').forEach(m => { if (m._root) { cpClose(m._root); e.stopPropagation(); } }); }, true);
+document.addEventListener('change', e => { const root = e.target.closest('.cpick') || (e.target.closest('[data-cpm]') || {})._root; if (!root) return;
+  if (e.target.matches('[data-cpg]')) classPickDraw(root); else if (e.target.matches('[data-cpall]')) { cpr(root).forEach(x => x.checked = e.target.checked); classPickLabel(root); } else if (e.target.matches('[data-cpr]')) classPickLabel(root);
   root.dispatchEvent(new CustomEvent('cpick', { bubbles: true })); });
 /** ถามเลือกชั้น/ห้องก่อนส่งออก/พิมพ์ (คืนค่า classPickVal หรือ null = ยกเลิก) */
 async function askClassPick(title, pairs, confirmText = '<i class="fa-solid fa-print"></i> ดูตัวอย่าง / พิมพ์') {
@@ -5432,10 +5515,10 @@ PAGES.settings = { admin: true, async render(el, p) {
   if (p.tab === 'account' && !p.only) return go('account', {}, { force: true });
   if (!isAdm() && !['general', 'look', 'menus', 'scores', 'account'].includes(p.tab)) p = Object.assign({}, p, { tab: 'general' });
   const s = isAdm() ? await apiQ('getSettings') : { config: Object.assign({}, S.config) }, c = s.config;
-  const tabs = !isAdm() ? [['general', 'ทั่วไป', 'fa-school'], ['look', 'สีระบบ', 'fa-palette'], ['menus', 'เมนูนักเรียน', 'fa-bars'], ['scores', 'คะแนนเก็บ', 'fa-star-half-stroke'], ['account', 'บัญชีของฉัน', 'fa-key']] : [['general', 'ทั่วไป', 'fa-school'], ['look', 'สีระบบ', 'fa-palette'], ['smenus', 'เมนูแอดมิน/ครู', 'fa-list-ol'], ['menus', 'เมนูนักเรียน', 'fa-bars'], ['scores', 'คะแนนเก็บ', 'fa-star-half-stroke'], ['system', 'ระบบ/ความปลอดภัย', 'fa-shield-halved'], ['notify', 'การแจ้งเตือน', 'fa-bell'], ['db', 'ฐานข้อมูล', 'fa-database'], ['backup', 'สำรอง/กู้คืน', 'fa-cloud-arrow-up'], ['account', 'บัญชีของฉัน', 'fa-key'], ['audit', 'Audit Log', 'fa-clipboard-list']];
+  const tabs = !isAdm() ? [['general', 'ทั่วไป', 'fa-school'], ['menus', 'เมนูนักเรียน', 'fa-bars'], ['scores', 'คะแนนเก็บ', 'fa-star-half-stroke'], ['account', 'บัญชีของฉัน', 'fa-key']] : [['general', 'ทั่วไป', 'fa-school'], ['smenus', 'เมนูแอดมิน/ครู', 'fa-list-ol'], ['menus', 'เมนูนักเรียน', 'fa-bars'], ['scores', 'คะแนนเก็บ', 'fa-star-half-stroke'], ['system', 'ระบบ/ความปลอดภัย', 'fa-shield-halved'], ['notify', 'การแจ้งเตือน', 'fa-bell'], ['db', 'ฐานข้อมูล', 'fa-database'], ['backup', 'สำรอง/กู้คืน', 'fa-cloud-arrow-up'], ['account', 'บัญชีของฉัน', 'fa-key'], ['audit', 'Audit Log', 'fa-clipboard-list']];
   if (s.needsDb) tabs.splice(0, tabs.length, ['db', 'ฐานข้อมูล', 'fa-database'], ['account', 'บัญชีของฉัน', 'fa-key']);
   if (!p.only) { const ai = tabs.findIndex(t => t[0] === 'account'); if (ai >= 0 && !s.needsDb) tabs.splice(ai, 1); } else tabs.splice(0, tabs.length, ['account', 'บัญชีของฉัน', 'fa-key']);
-  let tab = s.needsDb && p.tab !== 'account' ? 'db' : p.tab || 'general';
+  let tab = s.needsDb && p.tab !== 'account' ? 'db' : p.tab === 'look' ? 'general' : p.tab || 'general';
   el.innerHTML = `<div class="page-head"><h3>${p.only ? 'บัญชีของฉัน' : 'ตั้งค่าระบบ'}</h3></div><ul ${p.only ? 'hidden' : ''} class="nav nav-pills gap-2 mb-3 flex-nowrap overflow-auto pb-1">${tabs.map(t => `<li class="nav-item"><button class="nav-link text-nowrap" data-st="${t[0]}"><i class="fa-solid ${t[2]}"></i> ${t[1]}</button></li>`).join('')}</ul><div class="card-x" id="sBody"></div>`;
   const GF = {
     general: [{ k: 'schoolName', label: 'ชื่อโรงเรียน / ชื่อระบบ', req: true }, { k: 'welcome', label: 'ข้อความต้อนรับหน้าเข้าสู่ระบบ' }, { k: 'siteUrl', label: 'ลิงก์หน้าเว็บที่แจกนักเรียน (เช่น GitHub Pages) — ใช้แนบในอีเมลแจ้งเตือน', type: 'url', valid: v => v && !/^https:\/\//.test(v) ? 'ต้องขึ้นต้นด้วย https://' : '' }, { k: 'logo', label: 'โลโก้ (แนะนำรูปสี่เหลี่ยมจัตุรัส พื้นโปร่งใส)', type: 'image', w: 512, h: 512, png: true, contain: true, folder: 'รูปภาพ/โลโก้' }, { k: 'greetAudio', label: 'ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (ไม่บังคับ — เสียงเดียวกันทุกอุปกรณ์)', type: 'video', accept: 'audio/*', ph: 'ลิงก์ Google Drive ของไฟล์เสียง .mp3 (ไม่เกิน 4 MB) — เว้นว่าง = ใช้เสียงภาษาไทยของ Google', folder: 'เสียงทักทาย', help: 'เก็บในโฟลเดอร์ของปีการศึกษา/ภาคเรียนที่เลือกอยู่ (โฟลเดอร์ "เสียงทักทาย") · บันทึกแล้วทุกอุปกรณ์เปลี่ยนเป็นไฟล์ใหม่ทันที · ถ้าไม่ใส่ ระบบจะใช้เสียงภาษาไทยของ Google (เสียงเดียวกับมือถือ) และใช้เสียงของเครื่องเป็นสำรอง' }],
@@ -5453,14 +5536,14 @@ PAGES.settings = { admin: true, async render(el, p) {
     $$('[data-st]').forEach(b => b.classList.toggle('active', b.dataset.st === tab));
     const B = $('#sBody');
     if (!B) return;
-    if (tab === 'look') return drawLook(B, c);
     if (tab === 'smenus') return drawStaffMenus(B, c);
     if (tab === 'menus') return drawMenus(B, c);
     if (tab === 'scores') return drawScores(B, c);
     applyColor(effCfg().themeColor); // ยกเลิกสีที่ลองดูแต่ยังไม่บันทึก
     if (tab === 'general' && !isAdm()) { // ครู: ชื่อระบบ/โลโก้ที่แสดงเฉพาะบัญชีตนเอง
       const F = [{ k: 'schoolName', label: 'ชื่อระบบ / ชื่อห้องเรียนที่แสดงในบัญชีของฉัน', help: 'เว้นว่าง = ใช้ชื่อของระบบ' }, GF.general.find(f => f.k === 'logo')];
-      B.innerHTML = `<div class="gb-alert info mb-3"><i class="fa-solid fa-user-gear"></i><div>การตั้งค่านี้มีผลเฉพาะบัญชีของคุณ ไม่กระทบผู้ดูแลระบบหรือครูคนอื่น</div></div><form id="sf">${formHtml(F, myPrefs())}<button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button></form>`;
+      B.innerHTML = `<div class="gb-alert info mb-3"><i class="fa-solid fa-user-gear"></i><div>การตั้งค่านี้มีผลเฉพาะบัญชีของคุณ ไม่กระทบผู้ดูแลระบบหรือครูคนอื่น</div></div><form id="sf">${formHtml(F, myPrefs())}<button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button></form><hr class="my-4"><div id="lookBox"></div><hr class="my-4"><div id="fontBox"></div>`;
+      drawLook($('#lookBox'), c); drawFont($('#fontBox'), c);
       bindForm(B, F); S.onLeave.push(() => finalizeUploads(B, null));
       $('#sf').onsubmit = async e => { e.preventDefault(); const d = validate($('#sf'), F); if (!d) return;
         const pr = Object.assign(myPrefs(), d); Object.keys(pr).forEach(k => { if (!pr[k]) delete pr[k]; });
@@ -5469,7 +5552,8 @@ PAGES.settings = { admin: true, async render(el, p) {
     }
     if (GF[tab]) {
       const F = GF[tab];
-      B.innerHTML = `<form id="sf">${formHtml(F, c)}<button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า</button></form>`;
+      B.innerHTML = `<form id="sf">${formHtml(F, c)}<button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า</button></form>${tab === 'general' ? '<hr class="my-4"><div id="lookBox"></div><hr class="my-4"><div id="fontBox"></div>' : ''}`;
+      if (tab === 'general') { drawLook($('#lookBox'), c); drawFont($('#fontBox'), c); }
       bindForm(B, F); S.onLeave.push(() => finalizeUploads(B, null));
       $('#sf').onsubmit = async e => {
         e.preventDefault(); const d = validate($('#sf'), F); if (!d) return;
@@ -5588,7 +5672,7 @@ function drawLook(B, c0) {
   const c = Object.assign({}, c0, myPrefs());
   const PRESET = ['#2563eb', '#1e40af', '#0891b2', '#0d9488', '#16a34a', '#65a30d', '#ca8a04', '#ea580c', '#dc2626', '#db2777', '#9333ea', '#475569'];
   let hex = c.themeColor || '#2563eb', [h, sa, l] = hexToHsl(hex);
-  B.innerHTML = `<h5 class="fw-bold mb-1">สีหลักของระบบ</h5><p class="text-muted small">หมุนเลือกสีบนวงล้อ ปรับความสว่าง แล้วกดบันทึก — สีจะใช้ทั้งหน้าเข้าสู่ระบบ เมนู ปุ่ม ตาราง และกราฟ</p>
+  B.innerHTML = `<h5 class="fw-bold mb-1"><i class="fa-solid fa-palette text-primary"></i> สีของระบบ</h5><p class="text-muted small">หมุนเลือกสีบนวงล้อ ปรับความสว่าง แล้วกดบันทึก — สีจะใช้ทั้งหน้าเข้าสู่ระบบ เมนู ปุ่ม ตาราง และกราฟ</p>
     <div class="wheel-wrap"><div class="wheel" id="wheel" role="slider" aria-label="วงล้อเลือกสี" tabindex="0"><div class="knob" id="wKnob"></div></div>
     <div class="flex-fill" style="min-width:240px">
       <label class="form-label" for="wLight">ความสว่าง</label><input type="range" class="form-range mb-3" id="wLight" min="25" max="60" value="${Math.round(Math.min(60, Math.max(25, l)))}">
@@ -6151,6 +6235,16 @@ const chkChip = v => v ? `<span class="chip ${CHECK_TH[v]?.[1] || ''}">${CHECK_T
 const fmtN = (x, d = 2) => x === null || x === undefined || x === '' || isNaN(Number(x)) ? '–' : Number((Math.round(Number(x) * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d)).toLocaleString('th-TH', { maximumFractionDigits: d });
 /** กัน formula injection ในไฟล์ CSV/Excel ที่ส่งออก */
 const csvSafe = v => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? "'" + s : s; };
+/* v7.25 ส่งออกได้หลายรูปแบบ: Excel · CSV · Word · PDF/พิมพ์ · คัดลอกไปวางใน Google Sheets */
+const EXP_FMTS = [['xlsx', 'fa-file-excel text-success', 'Excel (.xlsx)'], ['csv', 'fa-file-csv text-primary', 'CSV (.csv)'], ['doc', 'fa-file-word text-primary', 'Word (.doc)'], ['pdf', 'fa-file-pdf text-danger', 'PDF / พิมพ์'], ['copy', 'fa-copy', 'คัดลอกตาราง (วางใน Google Sheets)']];
+const expMenuHtml = (attr, label = 'ส่งออก', cls = 'btn-success') => `<div class="dropdown d-inline-block"><button type="button" class="btn ${cls} dropdown-toggle fw-bold" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-file-export"></i> ${label}</button><ul class="dropdown-menu">${EXP_FMTS.map(f => `<li><button type="button" class="dropdown-item" ${attr}="${f[0]}"><i class="fa-solid ${f[1]} me-2"></i>${f[2]}</button></li>`).join('')}</ul></div>`;
+function exportAs(fmt, name, headers, rows) { const plain = v => String(v == null ? '' : v).replace(/<[^>]+>/g, '');
+  if (fmt === 'xlsx') return exportXlsx(name, headers, rows.map(r => r.map(plain)));
+  if (fmt === 'csv') return exportCsv(name, headers, rows.map(r => r.map(plain)));
+  if (fmt === 'pdf') return printTable(name, headers, rows.map(r => r.map(plain)));
+  if (fmt === 'copy') { const t = [headers].concat(rows).map(r => r.map(v => plain(v).replace(/\t|\n/g, ' ')).join('\t')).join('\n'); return navigator.clipboard.writeText(t).then(() => toast('คัดลอกตารางแล้ว — วางใน Google Sheets/Excel ได้เลย')).catch(() => toast('คัดลอกไม่สำเร็จ', 'error')); }
+  if (fmt === 'doc') { const h = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'TH Sarabun New',Sarabun,sans-serif;font-size:16pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px 6px}th{background:#dbeafe}</style></head><body><h2 style="text-align:center">${esc(name)}</h2><table><tr>${headers.map(x => `<th>${esc(plain(x))}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(v => `<td>${esc(plain(v))}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + h], { type: 'application/msword' })); a.download = name.replace(/[\\/:*?"<>|]/g, '_') + '.doc'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('ส่งออก Word แล้ว'); } }
 function exportCsv(name, headers, rows) {
   const q = v => { const s = csvSafe(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   download(new Blob(['﻿' + [headers].concat(rows).map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), name + '.csv');
@@ -6188,9 +6282,10 @@ function chatSetDot(n) { ['#chatDot', '#sdDot'].forEach(q => { const d = $(q); i
 const BTT = { el: null, tgt: null };
 function bttUpd(t) { if (!BTT.el) { const b = document.createElement('button'); b.type = 'button'; b.id = 'bttBtn'; b.className = 'btt'; b.title = 'กลับขึ้นบนสุด'; b.setAttribute('aria-label', 'กลับขึ้นบนสุด'); b.innerHTML = '<i class="fa-solid fa-arrow-up"></i><span>ขึ้นบนสุด</span>';
     b.onclick = () => { try { (BTT.tgt || document.scrollingElement).scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} b.classList.remove('show'); }; document.body.appendChild(b); BTT.el = b; }
-  BTT.tgt = t; BTT.el.classList.toggle('show', !!t && t.scrollTop > 500); }
+  BTT.tgt = t; BTT.el.classList.toggle('show', !!t && t.scrollTop > 500); BTT.el.classList.toggle('doc', t === document.scrollingElement); }
 document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && t.matches('.modal-body,.vpdf,.pdfv,.exs-review')) bttUpd(t); else if ((t === document || t === document.scrollingElement) && !document.querySelector('.modal.show,#viewer:not(.hidden)')) { bttUpd(document.scrollingElement); if (BTT.el && document.scrollingElement.scrollTop < 900) BTT.el.classList.remove('show'); } }, true);
 setInterval(() => { if (BTT.el && BTT.el.classList.contains('show') && BTT.tgt !== document.scrollingElement && (!BTT.tgt || !BTT.tgt.isConnected || (BTT.tgt.ownerDocument === document && !BTT.tgt.offsetParent && !BTT.tgt.closest('#viewer')) || (BTT.tgt.ownerDocument !== document && !(BTT.tgt.ownerDocument.defaultView && BTT.tgt.ownerDocument.defaultView.frameElement && BTT.tgt.ownerDocument.defaultView.frameElement.isConnected && BTT.tgt.ownerDocument.defaultView.frameElement.offsetParent)))) BTT.el.classList.remove('show'); }, 800);
+document.addEventListener('show.bs.modal', () => { if (BTT.el && (!BTT.tgt || BTT.tgt === document.scrollingElement)) BTT.el.classList.remove('show'); }); /* v7.25 เปิดหน้าต่าง → ซ่อนปุ่มขึ้นบนสุดของหน้าหลัก */
 const sdOpen = o => { const d = $('#sdial'); if (!d) return; d.classList.toggle('open', o); $('#sdMain').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 document.addEventListener('click', e => { const d = $('#sdial'); if (!d) return; if (e.target.closest('#sdMain')) { const cp = $('#chatPanel'); if (cp && !cp.classList.contains('hidden')) { chatToggle(false); sdOpen(false); return; } sdOpen(!d.classList.contains('open')); return; }
   if (e.target.closest('#sdSet')) { sdOpen(false); return go(isStaff() && S.mode === 'admin' ? (isAdm() ? 'settings' : 'account') : 'profile'); }
@@ -6473,6 +6568,9 @@ function confetti(host = document.body, n = 120) {
   setTimeout(() => box.remove(), 4600);
 }
 const TOOLS = [
+  { id: 'myai', name: 'My AI', svg: 1, bg: 'linear-gradient(145deg,#c084fc,#6d28d9)', desc: 'รวมเครื่องมือ AI สำหรับครู<br>แผนการสอน · เกม · แบบทดสอบ' },
+  { id: 'aiplan', name: 'แผนการสอน (AI)', icon: 'fa-book-open-reader', bg: 'linear-gradient(145deg,#60a5fa,#1d4ed8)', desc: 'ตามหลักสูตรแกนกลางฯ<br>ส่งออก Word / PDF / Google Doc' },
+  { id: 'aigame', name: 'เกมการเรียนรู้ (AI)', icon: 'fa-gamepad', bg: 'linear-gradient(145deg,#f472b6,#be185d)', desc: 'แฟลชการ์ด · ตอบคำถาม · จับคู่ · เรียงคำ' },
   { id: 'wheel', name: 'วงล้อมหัศจรรย์', icon: 'fa-dharmachakra', bg: 'linear-gradient(145deg,#fb7185,#e11d48)', desc: 'สุ่มรายชื่อด้วยวงล้อ' },
   { id: 'topic', name: 'สุ่มหัวข้อ', icon: 'fa-layer-group', bg: 'linear-gradient(145deg,#a78bfa,#6d28d9)', desc: 'พลิกการ์ดสุ่มคำถาม/หัวข้อ' },
   { id: 'color', name: 'การ์ดสี', icon: 'fa-palette', bg: 'linear-gradient(145deg,#f9a8d4,#db2777)', desc: 'สุ่มสี / แบ่งกลุ่มตามสี' },
@@ -6486,22 +6584,198 @@ const TOOLS = [
 PAGES.tools = { admin: true, async render(el) {
   el.innerHTML = `<div class="page-head"><h3><i class="fa-solid fa-wand-magic-sparkles text-primary"></i> เครื่องมือครู</h3>${termSelect()}</div>${pastBanner()}
     <div class="card-x mb-3"><h5 class="fw-bold mb-1"><i class="fa-solid fa-star text-warning"></i> กิจกรรมในชั้นเรียน</h5><small class="text-muted">เครื่องมือสำหรับหน้าชั้นเรียน ใช้งานได้ทันที เปิดเต็มจอแล้วฉายบนโปรเจกเตอร์ได้</small>
-    <div class="tool-grid mt-3">${TOOLS.map(t => `<button class="tool-card" data-tool="${t.id}" style="--bg:${t.bg}"><span class="tool-ic"><i class="fa-solid ${t.icon}"></i></span><b>${t.name}</b><small>${t.desc}</small><span class="tool-orb o1"></span><span class="tool-orb o2"></span></button>`).join('')}</div></div>`;
+    <div class="tool-grid mt-3">${TOOLS.map(t => `<button class="tool-card" data-tool="${t.id}" style="--bg:${t.bg}"><span class="tool-ic">${t.svg ? aiAvatar() : `<i class="fa-solid ${t.icon}"></i>`}</span><b>${t.name}</b><small>${t.desc}</small><span class="tool-orb o1"></span><span class="tool-orb o2"></span></button>`).join('')}</div></div>`;
   el.onclick = e => { const b = e.target.closest('[data-tool]'); if (b) openTool(b.dataset.tool); };
   toolStateLoad(); toolLogFlush(); apiWarm('qrList', []); // v7.12 โหลดข้อมูลเครื่องมือล่วงหน้า
 } };
+/* ================= v7.25 เครื่องมือ AI สำหรับครู: My AI · เกมการเรียนรู้ · แผนการสอน ================= */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/** อ่านไฟล์ข้างใน .zip/.docx (ใช้ DecompressionStream ของเบราว์เซอร์) */
+async function zipEntryText(file, name) { const b = new Uint8Array(await file.arrayBuffer()), dv = new DataView(b.buffer); let e = b.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), td = new TextDecoder();
+  for (let i = 0; i < n; i++) { const m = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), fl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true), nm = td.decode(b.subarray(p + 46, p + 46 + fl));
+    if (nm === name) { const st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = b.subarray(st, st + cs); if (!m) return td.decode(raw);
+      return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); } p += 46 + fl + xl + cl; }
+  throw new Error('not found'); }
+const aiLocal = (k, v) => { const key = 'cp_ai_' + ((S.user && S.user.id) || '') + '_' + k; try { if (v === undefined) return JSON.parse(localStorage.getItem(key) || 'null'); localStorage.setItem(key, JSON.stringify(v)); } catch (e) { return null; } }; /* เก็บงาน AI ล่าสุดในเครื่อง (ไม่ส่งขึ้นเซิร์ฟเวอร์) */
+const aiNeed = () => { if (S.config.aiOn) return true; toast('ผู้ดูแลระบบยังไม่ได้เปิดใช้ AI (ตั้งค่าระบบ → ระบบ → API key)', 'warning'); return false; };
+const GRADES_TH = ['อนุบาล', 'ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+const AREAS_TH = ['ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์และเทคโนโลยี', 'สังคมศึกษา ศาสนา และวัฒนธรรม', 'สุขศึกษาและพลศึกษา', 'ศิลปะ', 'การงานอาชีพ', 'ภาษาต่างประเทศ', 'กิจกรรมพัฒนาผู้เรียน'];
+function toolMyAi(B) {
+  const card = (id, ic, name, desc, bg) => `<button type="button" class="myai-card" data-myai="${id}" style="--bg:${bg}"><span class="myai-ic"><i class="fa-solid ${ic}"></i></span><b>${name}</b><small>${desc}</small></button>`;
+  B.innerHTML = `<div class="aitk"><div class="myai-hero"><span class="myai-bot">${aiAvatar()}</span><div><h3 class="fw-bold m-0">My AI</h3><div class="opacity-75">ผู้ช่วย AI สำหรับครู — เลือกงานที่ต้องการ</div></div></div>
+    ${S.config.aiOn ? '' : '<div class="alert alert-warning">ผู้ดูแลระบบยังไม่ได้เปิดใช้ AI — ตั้งค่าระบบ → ระบบ → ใส่ API key (Gemini / ChatGPT / Claude)</div>'}
+    <div class="myai-sec">สร้างสื่อและแผน</div><div class="myai-grid">
+      ${card('aiplan', 'fa-book-open-reader', 'แผนการสอน', 'ตามหลักสูตรแกนกลางฯ อัปโหลดแม่แบบ ส่งออก Word/PDF/Google Doc', 'linear-gradient(145deg,#60a5fa,#1d4ed8)')}
+      ${card('aigame', 'fa-gamepad', 'เกมการเรียนรู้', 'แฟลชการ์ด · เกมตอบคำถาม · จับคู่ · เรียงคำ', 'linear-gradient(145deg,#f472b6,#be185d)')}
+      ${card('aiquiz', 'fa-list-check', 'สร้างแบบทดสอบ', 'ข้อสอบหลายชนิดพร้อมเฉลย ส่งออกได้หลายแบบ', 'linear-gradient(145deg,#818cf8,#4338ca)')}
+      ${card('aisurvey', 'fa-square-poll-vertical', 'สร้างแบบสอบถาม', 'AI ออกแบบคำถาม แล้วเปิดให้ตอบผ่าน QR', 'linear-gradient(145deg,#5eead4,#0f766e)')}
+      ${card('quizlive', 'fa-trophy', 'ตอบปัญหาสด', 'กด “ให้ AI สร้างโจทย์” ในตัวสร้างคำถาม', 'linear-gradient(145deg,#fcd34d,#ea580c)')}
+    </div><div class="myai-sec">ถามผู้ช่วย AI</div><div class="myai-grid sm">
+      ${aiTools('staff').map((t, i) => `<button type="button" class="myai-chip" data-myask="${i}"><i class="fa-solid ${t[1]}"></i> ${esc(t[0])}</button>`).join('')}
+      <button type="button" class="myai-chip" data-myask="-1"><i class="fa-solid fa-comments"></i> เปิดแชท AI</button></div></div>`;
+  B.onclick = e => { const c = e.target.closest('[data-myai]'); if (c) { const id = c.dataset.myai; if (id === 'aiquiz') return aiQuizTool(B); if (id === 'aisurvey') return aiSurveyTool(B); return openTool(id); }
+    const a = e.target.closest('[data-myask]'); if (a) { if (!aiNeed()) return; const t = aiTools('staff')[+a.dataset.myask]; closeTool(); chatToggle(true); setTimeout(() => { aiChatView(); if (t) { const x = $('#aiText'); if (x) { x.value = t[2]; x.focus(); x.setSelectionRange(x.value.length, x.value.length); } } }, 80); } };
+}
+const aiBack = B => `<button type="button" class="btn btn-light btn-sm fw-bold mb-2" data-aiback><i class="fa-solid fa-arrow-left"></i> My AI</button>`;
+const aiBackBind = B => { $('[data-aiback]', B)?.addEventListener('click', e => { e.stopPropagation(); toolMyAi(B); }); };
+/* ---- สร้างแบบทดสอบ (AI) ---- */
+function aiQuizTool(B) {
+  let QS = aiLocal('aiQuizLast') || [];
+  B.innerHTML = `<div class="aitk">${aiBack()}<div class="row g-3"><div class="col-lg-4"><div class="card-x"><h5 class="fw-bold"><i class="fa-solid fa-list-check text-primary"></i> สร้างแบบทดสอบด้วย AI</h5>
+    <label class="form-label small mb-1">หัวข้อ / เนื้อหา</label><textarea class="form-control mb-2" id="aqT" rows="6" placeholder="พิมพ์หัวข้อ หรือวางเนื้อหาที่ต้องการออกข้อสอบ"></textarea>
+    <div class="row g-2 mb-2"><div class="col-6"><label class="form-label small mb-1">จำนวนข้อ</label><input type="number" class="form-control" id="aqN" min="1" max="30" value="10"></div><div class="col-6"><label class="form-label small mb-1">ระดับชั้น/ความยาก</label><input class="form-control" id="aqL" placeholder="เช่น ม.2 ปานกลาง"></div></div>
+    <div class="small fw-semibold mb-1">ชนิดข้อสอบ</div><div class="d-flex flex-wrap gap-2 mb-3">${[['mc', 'ปรนัย'], ['mcm', 'หลายคำตอบ'], ['tf', 'ถูก/ผิด'], ['match', 'จับคู่'], ['text', 'เติมคำ'], ['essay', 'อัตนัย']].map((t, i) => `<label class="form-check m-0"><input class="form-check-input" type="checkbox" value="${t[0]}" data-aqt ${i < 1 ? 'checked' : ''}> ${t[1]}</label>`).join('')}</div>
+    <button class="btn btn-ai w-100 fw-bold" id="aqGo"><i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI สร้างข้อสอบ</button></div></div>
+    <div class="col-lg-8"><div class="card-x"><div class="d-flex flex-wrap gap-2 align-items-center mb-2"><h5 class="fw-bold m-0 flex-fill">ข้อสอบ <span class="badge text-bg-primary" id="aqC"></span></h5><label class="form-check form-switch m-0 small"><input class="form-check-input" type="checkbox" id="aqA" checked> แสดงเฉลย</label>${expMenuHtml('data-aqx')}<button class="btn btn-soft" id="aqDoc"><i class="fa-solid fa-file-word"></i> Word / Google Doc</button></div><div id="aqOut"></div></div></div></div></div>`;
+  aiBackBind(B);
+  const L = 'กขคงจฉ'; const ansTxt = q => q.type === 'tf' ? (q.answer === 'true' ? 'ถูก' : 'ผิด') : q.type === 'match' ? q.pairs.map(p => p.l + ' → ' + p.r).join(', ') : q.type === 'mc' ? (q.multi ? q.answer.map(a => L[a]).join(', ') : L[q.answer]) : q.answer || '(ครูตรวจ)';
+  const qHtml = (q, i, show) => `<div class="aq-q"><b>${i + 1}. ${esc(q.q)}</b>${q.type === 'mc' ? `<div class="aq-o">${q.options.map((o, j) => `<span>${L[j]}. ${esc(o)}</span>`).join('')}</div>` : q.type === 'tf' ? '<div class="aq-o"><span>ถูก</span><span>ผิด</span></div>' : q.type === 'match' ? `<div class="aq-o">${q.pairs.map((p, j) => `<span>${j + 1}) ${esc(p.l)}</span>`).join('')}</div><div class="aq-o">${shuffle(q.pairs.map(p => p.r)).map((r, j) => `<span>${L[j]}) ${esc(r)}</span>`).join('')}</div>` : '<div class="aq-line"></div>'}${show ? `<div class="aq-ans">เฉลย: ${esc(ansTxt(q))}</div>` : ''}</div>`;
+  const draw = () => { $('#aqC').textContent = QS.length ? QS.length + ' ข้อ' : ''; $('#aqOut').innerHTML = QS.length ? QS.map((q, i) => qHtml(q, i, $('#aqA').checked)).join('') : empty('fa-robot', 'ยังไม่มีข้อสอบ — ใส่หัวข้อแล้วกด “ให้ AI สร้างข้อสอบ”'); };
+  const docHtml = () => `<html><head><meta charset="utf-8"><style>body{font-family:'TH Sarabun New',Sarabun,sans-serif;font-size:16pt;line-height:1.35}.aq-q{margin:0 0 10pt}.aq-o span{display:inline-block;min-width:45%;margin:2pt 12pt 0 0}.aq-ans{color:#15803d}.aq-line{border-bottom:1px dotted #555;height:40pt}</style></head><body><h2 style="text-align:center">แบบทดสอบ ${esc($('#aqT').value.split('\n')[0].slice(0, 80))}</h2>${QS.map((q, i) => qHtml(q, i, $('#aqA').checked)).join('')}</body></html>`;
+  $('#aqA').onchange = draw; draw();
+  $('#aqGo').onclick = async () => { if (!aiNeed()) return; const text = $('#aqT').value.trim(); if (!text) return toast('กรุณาใส่หัวข้อหรือเนื้อหา', 'warning');
+    try { QS = await apiMsg('AI กำลังออกข้อสอบ...', 'aiQuiz', { text, n: +$('#aqN').value || 10, level: $('#aqL').value, types: $$('[data-aqt]:checked', B).map(x => x.value) }); aiLocal('aiQuizLast', QS); draw(); } catch (e) { toast(e.message, 'error'); } };
+  B.onclick = e => { const x = e.target.closest('[data-aqx]'); if (!x) return; if (!QS.length) return toast('ยังไม่มีข้อสอบ', 'warning');
+    exportAs(x.dataset.aqx, 'แบบทดสอบ', ['ข้อ', 'คำถาม', 'ตัวเลือก', 'เฉลย'], QS.map((q, i) => [i + 1, q.q, q.type === 'mc' ? q.options.map((o, j) => L[j] + '. ' + o).join('  ') : q.type === 'match' ? q.pairs.map(p => p.l).join(' / ') : q.type === 'tf' ? 'ถูก / ผิด' : '', ansTxt(q)])); };
+  $('#aqDoc').onclick = () => { if (!QS.length) return toast('ยังไม่มีข้อสอบ', 'warning'); aiDocMenu('แบบทดสอบ', docHtml); };
+}
+/** เมนูส่งออกเอกสาร (HTML) → Word (.docx) · Google Doc · PDF/พิมพ์ */
+async function aiDocMenu(name, htmlFn, md) {
+  const r = await Sw.fire({ title: 'ส่งออกเอกสาร', input: 'radio', inputOptions: Object.assign({ docx: 'Word (.docx)', gdoc: 'Google Doc (บันทึกใน Drive)', pdf: 'PDF / พิมพ์', doc: 'Word แบบเร็ว (.doc)' }, md ? { md: 'ข้อความ (.md)' } : {}), inputValue: 'docx', showCancelButton: true, confirmButtonText: 'ส่งออก', cancelButtonText: 'ยกเลิก', customClass: SW_CLASS(false) });
+  if (!r.isConfirmed) return; const k = r.value, html = htmlFn(), nm = name.replace(/[\\/:*?"<>|]/g, '_');
+  if (k === 'pdf') return printHtml(nm, html.replace('</body>', '<script>setTimeout(()=>print(),300)<\/script></body>'));
+  if (k === 'md') return download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), nm + '.md');
+  if (k === 'doc') { download(new Blob(['\ufeff' + html.replace('<html>', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">')], { type: 'application/msword' }), nm + '.doc'); return toast('บันทึกไฟล์ Word แล้ว'); }
+  try { const x = await apiMsg(k === 'gdoc' ? 'กำลังสร้าง Google Doc...' : 'กำลังสร้างไฟล์ Word...', 'docExport', { html, name: nm, fmt: k, page: { w: 595.3, h: 841.9, mt: 54, mb: 54, ml: 72, mr: 54 } });
+    if (k === 'gdoc') { window.open(x.url, '_blank', 'noopener'); return toast('สร้าง Google Doc ใน Drive แล้ว (โฟลเดอร์ "เอกสารส่งออก")'); }
+    const bin = atob(x.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); download(new Blob([u8], { type: DOCX_MIME }), x.name || nm + '.docx'); toast('บันทึกไฟล์ Word แล้ว'); }
+  catch (e) { if (k === 'gdoc') return toast('สร้าง Google Doc ไม่สำเร็จ: ' + e.message, 'error'); download(new Blob(['\ufeff' + html], { type: 'application/msword' }), nm + '.doc'); toast('บันทึกเป็นไฟล์ Word (.doc) แทน', 'warning'); }
+}
+/* ---- สร้างแบบสอบถาม (AI) → เปิดตัวสร้างแบบสอบถามพร้อมคำถาม ---- */
+async function aiSurveyTool(B) {
+  if (!aiNeed()) return; const r = await Sw.fire({ title: 'ให้ AI สร้างแบบสอบถาม', html: `<input class="form-control mb-2" id="asT" placeholder="หัวข้อ เช่น ความพึงพอใจต่อกิจกรรมวันวิทยาศาสตร์"><div class="d-flex gap-2 align-items-center"><label class="small text-nowrap">จำนวนข้อ</label><input type="number" class="form-control" id="asN" min="1" max="20" value="6"></div>`,
+    showCancelButton: true, confirmButtonText: 'สร้าง', cancelButtonText: 'ยกเลิก', customClass: SW_CLASS(false), preConfirm: () => { const t = $('#asT').value.trim(); if (!t) { Sw.showValidationMessage('กรุณาใส่หัวข้อ'); return false; } return { topic: t, n: +$('#asN').value || 6 }; } });
+  if (!r.isConfirmed) return;
+  try { const x = await apiMsg('AI กำลังออกแบบแบบสอบถาม...', 'aiGen', Object.assign({ kind: 'survey' }, r.value)); AI_SV_SEED = { title: r.value.topic, data: { questions: x.questions } }; openTool('survey');
+    let n = 0; const w = setInterval(() => { const b = $('#tvBody [data-lnew]'); if (b || ++n > 60) { clearInterval(w); b && b.click(); } }, 100); toast('AI สร้างคำถามแล้ว — ตรวจทานแล้วกดเริ่มกิจกรรม'); } catch (e) { toast(e.message, 'error'); }
+}
+let AI_SV_SEED = null;
+/* ---- เกมการเรียนรู้ (AI) ---- */
+const GAME_KINDS = [['flash', 'แฟลชการ์ด', 'fa-clone'], ['quiz', 'เกมตอบคำถาม', 'fa-bolt'], ['match', 'จับคู่', 'fa-puzzle-piece'], ['scramble', 'เรียงคำ', 'fa-shuffle']];
+function toolAiGame(B) {
+  let G = aiLocal('aiGame') || null, kind = toolStore('aiGameKind') || 'quiz', stop = null;
+  B.innerHTML = `<div class="tool-2col ai-game"><div class="text-center w-100" id="agStage"></div>
+    <div class="tool-side card-x"><h6 class="fw-bold"><i class="fa-solid fa-robot"></i> ให้ AI สร้างเกม</h6>
+      <input class="form-control mb-2" id="agT" placeholder="หัวข้อ เช่น ระบบสุริยะ, คำศัพท์ผลไม้ภาษาอังกฤษ" value="${esc((G && G.topic) || '')}">
+      <textarea class="form-control mb-2" id="agX" rows="3" placeholder="(ไม่บังคับ) วางเนื้อหาที่ต้องการใช้"></textarea>
+      <div class="d-flex gap-2 mb-2"><select class="form-select" id="agL" aria-label="ระดับชั้น">${opt([['', 'ระดับชั้น (ไม่ระบุ)']].concat(GRADES_TH.map(g => [g, g])), (G && G.level) || '')}</select><select class="form-select" id="agN" aria-label="จำนวน">${opt([6, 8, 10, 12, 15, 20].map(n => [n, n + ' ข้อ']), 10)}</select></div>
+      <button class="btn btn-ai w-100 fw-bold mb-3" id="agGo"><i class="fa-solid fa-wand-magic-sparkles"></i> สร้างเกมด้วย AI</button>
+      <h6 class="fw-bold">รูปแบบเกม</h6><div class="ag-kinds">${GAME_KINDS.map(k => `<button type="button" class="btn btn-soft" data-agk="${k[0]}"><i class="fa-solid ${k[2]}"></i> ${k[1]}</button>`).join('')}</div>
+      <div class="d-flex flex-wrap gap-2 mt-3">${expMenuHtml('data-agx', 'ส่งออกชุดคำถาม', 'btn-soft')}<button class="btn btn-soft" id="agEd"><i class="fa-solid fa-pen"></i> แก้ไขชุด</button></div></div></div>`;
+  const items = () => (G && G.items) || [];
+  const set = k => { kind = k; toolStore('aiGameKind', k); $$('[data-agk]', B).forEach(b => b.classList.toggle('active', b.dataset.agk === k)); play(); };
+  const stage = () => $('#agStage', B);
+  const head = (t, extra = '') => `<div class="ag-head"><b>${esc((G && G.title) || 'เกมการเรียนรู้')}</b><span class="ag-pill">${t}</span>${extra}</div>`;
+  function play() { stop && stop(); stop = null; const L = items(); if (!L.length) { stage().innerHTML = `<div class="ag-empty"><span class="myai-bot lg">${aiAvatar()}</span><h3 class="fw-bold mt-3">เกมการเรียนรู้ด้วย AI</h3><p class="opacity-75">ใส่หัวข้อทางขวา แล้วกด “สร้างเกมด้วย AI”</p></div>`; return; }
+    ({ flash: gFlash, quiz: gQuiz, match: gMatch, scramble: gScramble }[kind] || gQuiz)(L); }
+  function gFlash(L) { let i = 0, flip = false, ord = L.map((_, k) => k);
+    const draw = () => { const it = L[ord[i]]; stage().innerHTML = head(`${i + 1} / ${L.length}`) + `<div class="ag-flash ${flip ? 'on' : ''}" id="agCard" tabindex="0" role="button" aria-label="พลิกการ์ด"><div class="f front">${esc(it.term)}</div><div class="f back"><div>${esc(it.def)}</div>${it.fact ? `<small>${esc(it.fact)}</small>` : ''}</div></div>
+      <div class="d-flex gap-2 justify-content-center mt-3"><button class="btn btn-light btn-lg" data-f="prev" aria-label="ก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button><button class="btn btn-light btn-lg fw-bold" data-f="flip"><i class="fa-solid fa-rotate"></i> พลิก</button><button class="btn btn-light btn-lg" data-f="next" aria-label="ถัดไป"><i class="fa-solid fa-chevron-right"></i></button><button class="btn btn-light btn-lg" data-f="mix" aria-label="สลับลำดับ"><i class="fa-solid fa-shuffle"></i></button></div>`; };
+    stage().onclick = e => { const f = e.target.closest('[data-f]')?.dataset.f || (e.target.closest('#agCard') ? 'flip' : ''); if (!f) return;
+      if (f === 'flip') { flip = !flip; $('#agCard').classList.toggle('on', flip); return; } if (f === 'mix') { ord = shuffle(ord); i = 0; } if (f === 'next') i = (i + 1) % L.length; if (f === 'prev') i = (i - 1 + L.length) % L.length; flip = false; draw(); };
+    const kd = e => { if ($('.swal2-container')) return; if (e.key === 'ArrowRight') stage().querySelector('[data-f=next]')?.click(); if (e.key === 'ArrowLeft') stage().querySelector('[data-f=prev]')?.click(); if (e.key === ' ' && e.target === document.body) { e.preventDefault(); stage().querySelector('[data-f=flip]')?.click(); } };
+    document.addEventListener('keydown', kd); stop = () => document.removeEventListener('keydown', kd); draw(); }
+  function gQuiz(L0) { const L = shuffle(L0.filter(x => x.options && x.options.length >= 2)); if (!L.length) return gFlash(L0); let i = 0, sc = 0, right = 0, t0 = 0, tm = null, lock = false; const T = 20;
+    const fin = () => { clearInterval(tm); stage().innerHTML = head('จบเกม') + `<div class="ag-final"><div class="ag-big">${sc.toLocaleString()}</div><div>คะแนน · ตอบถูก ${right}/${L.length} ข้อ</div><div class="mt-2 fs-1">${right === L.length ? '🏆' : right >= L.length * .7 ? '🎉' : '💪'}</div><button class="btn btn-light btn-lg fw-bold mt-3" data-q="again"><i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง</button></div>`; };
+    const draw = () => { if (i >= L.length) return fin(); lock = false; const it = L[i]; t0 = Date.now();
+      stage().innerHTML = head(`ข้อ ${i + 1}/${L.length}`, `<span class="ag-pill"><i class="fa-solid fa-star"></i> ${sc.toLocaleString()}</span>`) + `<div class="ag-time"><span id="agBar"></span></div><div class="ag-q">${esc(it.q)}</div>
+        <div class="ag-ans">${it.options.map((o, j) => `<button type="button" data-qa="${j}" style="background:${ANS_COL[j % 10]}"><i class="fa-solid ${ANS_ICON[j % 10]}"></i><span>${esc(o)}</span></button>`).join('')}</div><div id="agFb" class="ag-fb"></div>`;
+      clearInterval(tm); tm = setInterval(() => { const left = T - (Date.now() - t0) / 1000; const b = $('#agBar'); if (b) b.style.width = Math.max(0, left / T * 100) + '%'; if (left <= 0) answer(-1); }, 100); };
+    const answer = j => { if (lock) return; lock = true; clearInterval(tm); const it = L[i], ok = j === it.answer; if (ok) { right++; sc += Math.round(500 + 500 * Math.max(0, 1 - (Date.now() - t0) / 1000 / T)); }
+      $$('[data-qa]', stage()).forEach(b => { const k = +b.dataset.qa; b.classList.add(k === it.answer ? 'ok' : 'dim'); if (k === j && !ok) b.classList.add('bad'); });
+      $('#agFb').innerHTML = `<div class="ag-fbx ${ok ? 'ok' : 'bad'}"><b>${ok ? 'ถูกต้อง!' : j < 0 ? 'หมดเวลา' : 'ยังไม่ถูก'}</b> ${esc(it.fact || it.def)}</div><button class="btn btn-light btn-lg fw-bold mt-2" data-q="next">${i + 1 < L.length ? 'ข้อต่อไป' : 'ดูคะแนน'} <i class="fa-solid fa-arrow-right"></i></button>`; };
+    stage().onclick = e => { const a = e.target.closest('[data-qa]'); if (a) return answer(+a.dataset.qa); const q = e.target.closest('[data-q]')?.dataset.q; if (q === 'next') { i++; draw(); } if (q === 'again') gQuiz(L0); };
+    stop = () => clearInterval(tm); draw(); }
+  function gMatch(L0) { const L = shuffle(L0).slice(0, 8), tiles = shuffle(L.flatMap((x, k) => [{ k, s: x.term, t: 1 }, { k, s: x.def, t: 0 }])); let pick = null, done = 0, moves = 0; const t0 = Date.now(), tm = setInterval(() => { const e = $('#agClock'); if (e) e.textContent = fmtSec(Math.round((Date.now() - t0) / 1000)); }, 500);
+    const fmtSec = s0 => Math.floor(s0 / 60) + ':' + String(s0 % 60).padStart(2, '0');
+    stage().innerHTML = head('จับคู่คำกับความหมาย', `<span class="ag-pill"><i class="fa-solid fa-stopwatch"></i> <span id="agClock">0:00</span></span><span class="ag-pill" id="agMv">0 ครั้ง</span>`) + `<div class="ag-match">${tiles.map((x, i) => `<button type="button" class="${x.t ? 'tm' : 'td'}" data-mt="${i}">${esc(x.s)}</button>`).join('')}</div>`;
+    stage().onclick = e => { const b = e.target.closest('[data-mt]'); if (!b || b.classList.contains('done')) { if (e.target.closest('[data-q=again]')) gMatch(L0); return; } const x = tiles[+b.dataset.mt];
+      if (!pick) { pick = b; b.classList.add('sel'); return; } if (pick === b) { b.classList.remove('sel'); pick = null; return; }
+      const y = tiles[+pick.dataset.mt]; moves++; $('#agMv').textContent = moves + ' ครั้ง';
+      if (x.k === y.k && x.t !== y.t) { [b, pick].forEach(z => { z.classList.remove('sel'); z.classList.add('done'); }); done++; pick = null;
+        if (done === L.length) { clearInterval(tm); setTimeout(() => stage().insertAdjacentHTML('beforeend', `<div class="ag-final"><div class="fs-1">🎉</div><b>สำเร็จ! ${moves} ครั้ง · ${$('#agClock').textContent}</b><br><button class="btn btn-light btn-lg fw-bold mt-2" data-q="again"><i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง</button></div>`), 300); } }
+      else { const p0 = pick; [b, p0].forEach(z => z.classList.add('bad')); pick = null; setTimeout(() => [b, p0].forEach(z => z.classList.remove('bad', 'sel')), 600); } };
+    stop = () => clearInterval(tm); }
+  function gScramble(L0) { const seg = s0 => { try { return [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(s0)].map(x => x.segment).filter(c => c.trim()); } catch (e) { return Array.from(s0).filter(c => c.trim()); } };
+    const L = shuffle(L0.filter(x => seg(x.term).length >= 2 && seg(x.term).length <= 16)); if (!L.length) return gFlash(L0); let i = 0, right = 0;
+    const draw = () => { if (i >= L.length) { stage().innerHTML = head('จบเกม') + `<div class="ag-final"><div class="ag-big">${right}/${L.length}</div><div>ข้อที่เรียงถูก</div><button class="btn btn-light btn-lg fw-bold mt-3" data-s="again"><i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง</button></div>`; return; }
+      const it = L[i], ch = seg(it.term); let pool = shuffle(ch.map((c, k) => ({ c, k }))); if (pool.length > 1 && pool.every((p, k) => p.k === k)) pool.reverse(); const got = [];
+      const paint = () => { stage().innerHTML = head(`ข้อ ${i + 1}/${L.length}`, `<span class="ag-pill"><i class="fa-solid fa-check"></i> ${right}</span>`) + `<div class="ag-q sm">${esc(it.def)}</div><div class="ag-slots">${ch.map((_, k) => `<span>${got[k] ? esc(got[k].c) : ''}</span>`).join('')}</div>
+          <div class="ag-pool">${pool.map((p, k) => `<button type="button" data-sp="${k}" ${p.used ? 'disabled' : ''}>${esc(p.c)}</button>`).join('')}</div><div class="d-flex gap-2 justify-content-center mt-3"><button class="btn btn-light" data-s="undo"><i class="fa-solid fa-delete-left"></i> ลบ</button><button class="btn btn-light" data-s="hint"><i class="fa-solid fa-lightbulb"></i> ใบ้</button><button class="btn btn-light" data-s="skip">ข้าม</button></div><div id="agFb" class="ag-fb"></div>`; };
+      const check = () => { if (got.length < ch.length) return paint(); const ok = got.map(x => x.c).join('') === ch.join(''); if (ok) right++; paint(); $('#agFb').innerHTML = `<div class="ag-fbx ${ok ? 'ok' : 'bad'}"><b>${ok ? 'ถูกต้อง!' : 'คำตอบคือ'}</b> ${esc(it.term)}</div><button class="btn btn-light btn-lg fw-bold mt-2" data-s="next">ข้อต่อไป <i class="fa-solid fa-arrow-right"></i></button>`; $$('[data-sp]', stage()).forEach(b => b.disabled = true); };
+      stage().onclick = e => { const p = e.target.closest('[data-sp]'); if (p) { const x = pool[+p.dataset.sp]; x.used = true; got.push(x); return check(); } const s0 = e.target.closest('[data-s]')?.dataset.s;
+        if (s0 === 'undo' && got.length) { got.pop().used = false; paint(); } if (s0 === 'hint') { while (got.length && got.some((g, k) => g.c !== ch[k])) got.pop().used = false; pool.forEach(x => x.used = got.includes(x)); const nx = pool.find(x => !x.used && x.c === ch[got.length]); if (nx) { nx.used = true; got.push(nx); } check(); }
+        if (s0 === 'skip' || s0 === 'next') { i++; draw(); } if (s0 === 'again') gScramble(L0); };
+      paint(); };
+    draw(); }
+  $('#agGo', B).onclick = async () => { if (!aiNeed()) return; const topic = $('#agT', B).value.trim(), text = $('#agX', B).value.trim(); if (!topic && !text) return toast('กรุณาใส่หัวข้อ', 'warning');
+    try { const r = await apiMsg('AI กำลังสร้างเกม...', 'aiGen', { kind: 'game', topic, text, level: $('#agL', B).value, n: +$('#agN', B).value }); G = Object.assign(r, { topic, level: $('#agL', B).value }); aiLocal('aiGame', G); toolLog('aigame', { title: G.title, n: G.items.length }); if (innerWidth < 992) $('#toolView')?.classList.remove('side-open'); play(); } catch (e) { toast(e.message, 'error'); } };
+  B.addEventListener('click', e => { const k = e.target.closest('[data-agk]'); if (k) return set(k.dataset.agk); const x = e.target.closest('[data-agx]'); if (x) { if (!items().length) return toast('ยังไม่มีชุดเกม', 'warning'); return exportAs(x.dataset.agx, (G.title || 'เกมการเรียนรู้'), ['ที่', 'คำ', 'ความหมาย', 'คำถาม', 'ตัวเลือก', 'เฉลย', 'เกร็ดความรู้'], items().map((it, i) => [i + 1, it.term, it.def, it.q, (it.options || []).join(' | '), (it.options || [])[it.answer] || '', it.fact || ''])); } });
+  $('#agEd', B).onclick = async () => { const r = await Sw.fire({ title: 'แก้ไขชุดคำ', html: '<div class="small text-muted text-start mb-1">หนึ่งบรรทัดต่อหนึ่งรายการ: คำ | ความหมาย</div><textarea id="agEdT" class="form-control" rows="12"></textarea>', width: 640, showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', customClass: SW_CLASS(false),
+      didOpen: () => { $('#agEdT').value = items().map(x => x.term + ' | ' + x.def).join('\n'); }, preConfirm: () => $('#agEdT').value });
+    if (!r.isConfirmed) return; const old = {}; items().forEach(x => old[x.term] = x);
+    const L = r.value.split('\n').map(l => l.split('|').map(s0 => s0.trim())).filter(a => a[0] && a[1]).map(([t, d]) => old[t] && old[t].def === d ? old[t] : { term: t, def: d, q: '', options: [], answer: 0, fact: '' });
+    const pool = L.map(x => x.term); L.forEach(x => { if (!x.options.length && pool.length >= 2) { const o = shuffle([x.term].concat(shuffle(pool.filter(p => p !== x.term)).slice(0, 3))); x.q = x.def; x.options = o; x.answer = o.indexOf(x.term); } });
+    G = Object.assign({ title: 'เกมการเรียนรู้' }, G || {}, { items: L }); aiLocal('aiGame', G); play(); };
+  set(kind); return () => { stop && stop(); };
+}
+/* ---- แผนการสอน (AI) ---- */
+function toolAiPlan(B) {
+  const P = aiLocal('aiPlanForm') || {}; let MD = aiLocal('aiPlanMd') || '', TPL = null;
+  const fld = (k, label, ph = '', col = 'col-6') => `<div class="${col}"><label class="form-label small mb-1">${label}</label><input class="form-control" data-ap="${k}" value="${esc(P[k] || '')}" placeholder="${ph}"></div>`;
+  B.innerHTML = `<div class="aitk">${aiBack()}<div class="row g-3"><div class="col-lg-4"><div class="card-x"><h5 class="fw-bold"><i class="fa-solid fa-book-open-reader text-primary"></i> แผนการจัดการเรียนรู้ (AI)</h5>
+      <div class="small text-muted mb-2">อ้างอิงหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2551 (ฉบับปรับปรุง 2560)</div>
+      <div class="row g-2"><div class="col-12"><label class="form-label small mb-1">กลุ่มสาระการเรียนรู้</label><select class="form-select" data-ap="area">${opt(AREAS_TH.map(a => [a, a]), P.area || AREAS_TH[2])}</select></div>
+        ${fld('subject', 'รายวิชา', 'เช่น วิทยาศาสตร์ 2')}${fld('code', 'รหัสวิชา', 'เช่น ว22102')}
+        <div class="col-6"><label class="form-label small mb-1">ชั้น</label><select class="form-select" data-ap="grade">${opt(GRADES_TH.map(g => [g, g]), P.grade || 'ม.1')}</select></div>${fld('hours', 'เวลา (ชั่วโมง)', '1')}
+        ${fld('unit', 'หน่วยการเรียนรู้', 'เช่น หน่วยที่ 2 ระบบในร่างกาย', 'col-12')}${fld('topic', 'เรื่อง *', 'เช่น ระบบย่อยอาหาร', 'col-12')}
+        <div class="col-12"><label class="form-label small mb-1">รูปแบบการสอน</label><select class="form-select" data-ap="method">${opt(['Active Learning', 'สืบเสาะหาความรู้ 5E', 'สืบเสาะ 7E', 'โครงงาน (PBL)', 'ใช้ปัญหาเป็นฐาน (Problem-based)', 'CIPPA Model', 'แบบร่วมมือ (Cooperative)', 'STEM / STEAM', 'Flipped Classroom', 'บรรยายและฝึกปฏิบัติ'].map(x => [x, x]), P.method || 'Active Learning')}</select></div>
+        <div class="col-12"><label class="form-label small mb-1">มาตรฐาน/ตัวชี้วัด (เว้นว่าง = ให้ AI เลือกให้)</label><textarea class="form-control" data-ap="std" rows="2" placeholder="เช่น ว 1.2 ม.1/14">${esc(P.std || '')}</textarea></div>
+        <div class="col-12"><label class="form-label small mb-1">ความต้องการเพิ่มเติม</label><textarea class="form-control" data-ap="extra" rows="2" placeholder="เช่น มีนักเรียนพิเศษ 2 คน, ใช้ใบงานกลุ่ม, บูรณาการเศรษฐกิจพอเพียง">${esc(P.extra || '')}</textarea></div>
+        ${fld('teacher', 'ผู้สอน', S.user?.name || '')}${fld('school', 'โรงเรียน', S.config.schoolName || '')}
+        <div class="col-12"><label class="form-label small mb-1">แม่แบบ/ตัวอย่างแผนของโรงเรียน (ไม่บังคับ)</label><input type="file" class="form-control" id="apF" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.html,.htm,.docx"><div class="small text-muted mt-1" id="apFn">PDF / รูปภาพ / ข้อความ / Word (.docx) — AI จะใช้หัวข้อและรูปแบบตามแม่แบบ</div></div></div>
+      <button class="btn btn-ai w-100 fw-bold mt-3" id="apGo"><i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI เขียนแผนการสอน</button></div></div>
+    <div class="col-lg-8"><div class="card-x"><div class="d-flex flex-wrap gap-2 align-items-center mb-2"><h5 class="fw-bold m-0 flex-fill">แผนการสอน</h5><span class="small text-muted"><i class="fa-solid fa-pen"></i> แก้ไขในกรอบได้โดยตรง</span><button class="btn btn-success fw-bold" id="apEx"><i class="fa-solid fa-file-export"></i> ส่งออก</button><button class="btn btn-soft" id="apCp"><i class="fa-solid fa-copy"></i> คัดลอก</button></div>
+      <div class="plan-doc" id="apDoc" contenteditable="true" spellcheck="false"></div></div></div></div></div>`;
+  aiBackBind(B);
+  const doc = $('#apDoc', B), save = () => { $$('[data-ap]', B).forEach(x => P[x.dataset.ap] = x.value); aiLocal('aiPlanForm', P); };
+  const head = () => `<div class="plan-h"><b>แผนการจัดการเรียนรู้</b><div>กลุ่มสาระการเรียนรู้${esc(P.area || '')} · รายวิชา ${esc(P.subject || '-')}${P.code ? ' (' + esc(P.code) + ')' : ''} · ชั้น ${esc(P.grade || '')}</div><div>${P.unit ? esc(P.unit) + ' · ' : ''}เรื่อง ${esc(P.topic || '')} · เวลา ${esc(P.hours || '1')} ชั่วโมง</div>${P.teacher || P.school ? `<div>ผู้สอน ${esc(P.teacher || '-')}${P.school ? ' · โรงเรียน' + esc(P.school) : ''}</div>` : ''}</div>`;
+  const paint = () => { doc.innerHTML = MD ? head() + aiMd(MD) : empty('fa-book-open-reader', 'กรอกข้อมูลทางซ้าย แล้วกด “ให้ AI เขียนแผนการสอน”'); doc.contentEditable = MD ? 'true' : 'false'; };
+  paint(); B.addEventListener('change', e => { if (e.target.matches('[data-ap]')) save(); }); B.addEventListener('input', e => { if (e.target.matches('[data-ap]')) save(); });
+  $('#apF', B).onchange = async e => { const f = e.target.files[0]; TPL = null; if (!f) return; if (f.size > 8 * 1048576) { e.target.value = ''; return toast('ไฟล์ใหญ่เกิน 8 MB', 'warning'); }
+    try { if (/\.docx$/i.test(f.name)) { const x = await zipEntryText(f, 'word/document.xml'); TPL = { tplText: x.replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').slice(0, 15000) }; }
+      else if (/^text\/|\.(txt|md|html?)$/i.test(f.type + ' ' + f.name)) TPL = { tplText: (await f.text()).replace(/<[^>]+>/g, ' ').slice(0, 15000) };
+      else { const u = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }); TPL = { tpl: u }; }
+      $('#apFn', B).innerHTML = `<i class="fa-solid fa-circle-check text-success"></i> ใช้แม่แบบ: ${esc(f.name)}`; } catch (er) { toast('อ่านไฟล์แม่แบบไม่ได้', 'error'); } };
+  $('#apGo', B).onclick = async () => { if (!aiNeed()) return; save(); if (!P.topic) return toast('กรุณาใส่เรื่องที่จะสอน', 'warning');
+    try { const r = await apiMsg('AI กำลังเขียนแผนการสอน (อาจใช้เวลา 20–60 วินาที)...', 'aiGen', Object.assign({ kind: 'plan' }, P, TPL || {})); MD = r.md; aiLocal('aiPlanMd', MD); paint(); toolLog('aiplan', { title: P.topic, grade: P.grade }); } catch (e) { toast(e.message, 'error'); } };
+  const html = () => `<html><head><meta charset="utf-8"><style>body{font-family:'TH Sarabun New',Sarabun,sans-serif;font-size:16pt;line-height:1.4}.plan-h{text-align:center;margin-bottom:12pt}.plan-h b{font-size:20pt}.ai-h{font-weight:bold;font-size:17pt;margin:10pt 0 4pt}table{border-collapse:collapse;width:100%;margin:4pt 0}td,th{border:1px solid #333;padding:3pt 6pt;vertical-align:top}th{background:#e0e7ff}.ai-li{margin-left:14pt}</style></head><body>${doc.innerHTML.replace(/<div class="table-responsive">|<\/div>(?=\s*<\/table>)/g, '')}</body></html>`;
+  $('#apEx', B).onclick = () => { if (!MD) return toast('ยังไม่มีแผนการสอน', 'warning'); aiDocMenu('แผนการสอน ' + (P.topic || ''), html, doc.innerText); };
+  $('#apCp', B).onclick = () => { if (!MD) return; navigator.clipboard.writeText(doc.innerText).then(() => toast('คัดลอกแล้ว')).catch(() => toast('คัดลอกไม่สำเร็จ', 'error')); };
+}
 let TOOL_CLEAN = null;
 function openTool(id) {
   const t = TOOLS.find(x => x.id === id); closeTool();
   const v = document.createElement('div'); v.id = 'toolView'; v.style.setProperty('--bg', t.bg);
-  v.innerHTML = `<div class="tv-bar"><button class="tv-btn" data-tvclose aria-label="กลับ"><i class="fa-solid fa-arrow-left"></i></button><span class="tv-title flex-fill"><span class="ti"><i class="fa-solid ${t.icon}"></i></span><b>${t.name}</b></span>
+  v.innerHTML = `<div class="tv-bar"><button class="tv-btn" data-tvclose aria-label="กลับ"><i class="fa-solid fa-arrow-left"></i></button><span class="tv-title flex-fill"><span class="ti">${t.svg ? aiAvatar() : `<i class="fa-solid ${t.icon}"></i>`}</span><b>${t.name}</b></span>
     <button class="tv-btn wide" data-tvside aria-label="ตั้งค่า" aria-expanded="false"><i class="fa-solid fa-sliders"></i><span class="d-none d-sm-inline">ตั้งค่า</span></button><button class="tv-btn" data-tvfull aria-label="เต็มจอ"><i class="fa-solid fa-expand"></i></button><button class="tv-btn" data-tvclose aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button></div><div class="tv-body" id="tvBody"></div>`;
   document.body.appendChild(v); document.body.style.overflow = 'hidden';
   v.addEventListener('click', e => { if (e.target.closest('[data-tvclose]')) closeTool(); if (e.target.closest('[data-tvfull]')) { document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.().catch(() => {}); }
     const sd = e.target.closest('[data-tvside]'); if (sd) { const o = v.classList.toggle('side-open'); sd.setAttribute('aria-expanded', o); }
     else if (innerWidth < 992 && v.classList.contains('side-open') && !e.target.closest('.tool-side') && !e.target.closest('.swal2-container') && e.target.closest('.tv-body')) v.classList.remove('side-open'); });
   v.classList.add('side-open'); $('[data-tvside]', v).setAttribute('aria-expanded', 'true'); // เปิดแผงตั้งค่ารอไว้เสมอ
-  TOOL_CLEAN = ({ wheel: toolWheel, topic: toolTopic, color: toolColor, noise: toolNoise, letter: toolLetter, bomb: toolBomb, qrcode: toolQr, quizlive: B => toolLive(B, 'quiz'), survey: B => toolLive(B, 'survey') }[id])($('#tvBody')) || null;
+  TOOL_CLEAN = ({ wheel: toolWheel, topic: toolTopic, color: toolColor, noise: toolNoise, letter: toolLetter, bomb: toolBomb, qrcode: toolQr, quizlive: B => toolLive(B, 'quiz'), survey: B => toolLive(B, 'survey'), myai: toolMyAi, aigame: toolAiGame, aiplan: toolAiPlan }[id])($('#tvBody')) || null;
   if (!$('.tool-side', v)) { v.classList.remove('side-open'); $('[data-tvside]', v).classList.add('d-none'); }
 }
 function closeTool() { try { TOOL_CLEAN && TOOL_CLEAN(); } catch (e) {} TOOL_CLEAN = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#toolView')?.remove(); document.body.style.overflow = ''; }
@@ -6523,6 +6797,8 @@ const TOOL_DESC = {
   bomb: d => `ระเบิดเวลา ${d.hidden ? 'โหมดลุ้น ' : ''}<b>${Math.floor(d.sec / 60)}:${String(d.sec % 60).padStart(2, '0')}</b> นาที`,
   quizlive: d => `<b>${esc(d.title)}</b> · ผู้เข้าร่วม ${d.players} คน${(d.top || []).length ? `<div class="small text-muted">อันดับ 1–3: ${esc(d.top.join(' · '))}</div>` : ''}`,
   survey: d => `<b>${esc(d.title)}</b> · ผู้ตอบ ${d.players} คน`,
+  aigame: d => `สร้างเกม <b>${esc(d.title)}</b> · ${d.n} รายการ`,
+  aiplan: d => `แผนการสอนเรื่อง <b>${esc(d.title)}</b> · ${esc(d.grade || '')}`,
   qrcode: d => `${({ add: 'สร้างและบันทึก', edit: 'แก้ไข', delete: 'ลบ', download: 'ดาวน์โหลด' })[d.action] || d.action} QR Code${d.text ? ` <span class="text-muted">${esc(d.text)}</span>` : ''}${d.size ? ` (${d.size}px)` : ''}`
 };
 async function toolHistory(tool) {
@@ -7441,17 +7717,25 @@ function omrRead(src, ex, opts = {}) {
   const fillAt = (x, y, d, span) => { const r = d / 2 * .55, m = meanAt(map, x, y, r), wRef = whiteAt(x, y, span || d * 2.2);
     return Math.max(0, Math.min(1, (wRef - m) / Math.max(30, wRef - black))); };
   /* v7.19 เกณฑ์ปรับตามกระดาษแต่ละแผ่น (Otsu): แยกกลุ่ม "ฝน" กับ "ไม่ฝน" จากค่าความเข้มของทุกฟอง → ทนต่อดินสออ่อน/แสงต่างกัน · ลดการแจ้ง "ไม่ชัดเจน" เมื่อห่างจากตัวเลือกอื่นชัดเจน */
-  const FS = L.items.map(it => it.o.map(b => fillAt(b.x, b.y, L.d, Math.max(L.p, L.rh) * 1.6)));
+  /* v7.25 ฝนด้วยปากกา/วงขีดไม่เต็มวง: วัด "สัดส่วนจุดหมึก" ในวงกลมด้านใน (ไม่รวมเส้นขอบวงที่พิมพ์) ร่วมกับความเข้มเฉลี่ย → อ่านวงที่ฝนไม่เต็ม/กลวงกลางได้ */
+  const inkAt = (x, y, d, wRef) => { const R = d / 2 * .74, thr = wRef - Math.max(24, (wRef - black) * .3); let n = 0, k = 0;
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { if (i * i + j * j > 17) continue; const [u, v] = map(x + i * R / 4, y + j * R / 4); n++; if (at(u, v) < thr) k++; } return n ? k / n : 0; };
+  const fillAns = (x, y, d, span) => { const r = d / 2 * .55, m = meanAt(map, x, y, r), wRef = whiteAt(x, y, span), mf = Math.max(0, Math.min(1, (wRef - m) / Math.max(30, wRef - black))); return Math.max(mf, Math.min(1, inkAt(x, y, d, wRef) * .95)); };
+  const FS = L.items.map(it => it.o.map(b => fillAns(b.x, b.y, L.d, Math.max(L.p, L.rh) * 1.6)));
   const TH = opts.th || (() => { const v = [].concat(...FS); if (v.length < 8) return .42; const H = new Array(50).fill(0); v.forEach(x => H[Math.min(49, Math.floor(x * 50))]++); let sum = 0; H.forEach((h, i) => sum += i * h);
     let sB = 0, wB = 0, best = 0, t = 21; for (let i = 0; i < 50; i++) { wB += H[i]; if (!wB) continue; const wF = v.length - wB; if (!wF) break; sB += i * H[i]; const mB = sB / wB, mF = (sum - sB) / wF, bv = wB * wF * (mB - mF) ** 2; if (bv > best) { best = bv; t = i; } }
     const th = (t + .5) / 50, lo = v.filter(x => x < th), hi = v.filter(x => x >= th), avg = a => a.reduce((p, q) => p + q, 0) / (a.length || 1);
     return hi.length && lo.length && avg(hi) - avg(lo) >= .15 ? Math.max(.26, Math.min(.55, th)) : .42; })();
+  /* v7.25 ตัดสินแบบเทียบกับตัวเลือกอื่นในข้อเดียวกัน: ตัวเลือกที่เข้มเด่นกว่าชัดเจน (≥ 1.8 เท่า และห่าง ≥ 0.12) = คำตอบ ไม่ต้องแจ้งตรวจ · แจ้งเฉพาะกรณีกำกวมจริง */
   const decide = fs => { const srt = fs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), [m1, i1] = srt[0], m2 = srt[1] ? srt[1][0] : 0, on = fs.map((v, i) => v >= TH ? i : -1).filter(i => i >= 0);
-    let flag = ''; if (!on.length) flag = m1 >= TH - .12 && m1 - m2 >= .12 ? 'low' : 'none'; else if (on.length > 1) flag = (m1 - m2 < .18 ? 'multi' : ''); else if (m1 - m2 < .12 || (m1 < TH + .04 && m1 - m2 < .2)) flag = 'low';
-    const pickd = on.length > 1 && m1 - m2 >= .18 ? [i1] : on; return { a: pickd, flag, fs }; };
+    const dom = m1 >= .16 && m1 - m2 >= .12 && m1 >= m2 * 1.8 + .02;
+    if (!on.length) return dom ? { a: [i1], flag: m1 - m2 < .16 ? 'low' : '', fs } : { a: [], flag: m1 >= TH - .12 && m1 - m2 >= .1 ? 'low' : 'none', fs };
+    if (on.length > 1) return m1 - m2 >= .15 && m1 >= m2 * 1.35 ? { a: [i1], flag: '', fs } : { a: on, flag: 'multi', fs };
+    return { a: on, flag: m1 - m2 < .1 && !dom ? 'low' : '', fs }; };
   const items = FS.map(decide);
   /* v7.19 รหัส/เลขที่: ฝนได้ช่องเดียวต่อหลัก → เลือกช่องที่เข้มที่สุดเมื่อเด่นกว่าช่องอื่นชัดเจน (ทนดินสออ่อน) */
-  const decide1 = fs => { const srt = fs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), [m1, i1] = srt[0], m2 = srt[1] ? srt[1][0] : 0; if (m1 >= .22 && m1 - m2 >= .1) return { a: [i1], flag: m1 - m2 < .15 ? 'low' : '', fs }; return decide(fs); };
+  const decide1 = fs => { const srt = fs.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]), [m1, i1] = srt[0], m2 = srt[1] ? srt[1][0] : 0; if (m1 >= .22 && m1 - m2 >= .1) return { a: [i1], flag: m1 - m2 < .15 ? 'low' : '', fs };
+    /* v7.25 ดินสออ่อน: เทียบกับค่ากลางของหลักนั้น (ตัวเลขที่พิมพ์ในวงมีค่าพื้นฐานเท่ากันทุกวง) */ const med = srt.map(x => x[0])[Math.floor(srt.length / 2)]; if (m1 - med >= .09 && m1 - m2 >= .07 && (m1 - med) >= (m2 - med) * 2.2) return { a: [i1], flag: m1 - m2 < .1 ? 'low' : '', fs }; return decide(fs); };
   const idd = L.id.map(col => decide1(col.b.map(b => fillAt(b.x, b.y, L.d0, 7.5)))), code = idd.map(d => d.a.length === 1 ? String(d.a[0]) : '?').join('');
   const setd = L.set.length ? decide(L.set.map(b => fillAt(b.x, b.y, L.d0, 7.5))) : { a: [0], flag: '' };
   // รูปสำหรับบันทึก (บีบอัด ด้านยาว ≤ 1600 · JPEG 0.8)
@@ -7562,19 +7846,20 @@ async function exScan(ctx, mode = 'result') {
     const p2Upd = () => { const t = $('#exsP2t', ov); if (!t) return; const s1 = exScore(ex, set, ans), v = s2sum(); t.innerHTML = `รวมตอนที่ 2 <b>${v === '' ? '-' : fmtN(v)}</b>/${fmtN(P2)} · ทั้งหมด <b>${fmtN(s1.score + (+v || 0))}</b>/${fmtN(s1.max + P2)}`; };
     const flagged = new Set(r.flags.map(f => f.n - 1));
     const keyOf = () => exKeyOf(ex, set);
-    const drawOv = () => { const cv = $('#exsCv', ov); if (!cv) return; const g = cv.getContext('2d'), k = cv.width / r.W; g.drawImage(r.canvas, 0, 0, cv.width, cv.height); const L = r.layout, key = keyOf();
+    const drawOv = sv => { const cv = $('#exsCv', ov); if (!cv) return; const g = cv.getContext('2d'), k = cv.width / r.W; g.drawImage(r.canvas, 0, 0, cv.width, cv.height); const L = r.layout, key = keyOf();
       L.items.forEach((it, i) => it.o.forEach((b, j) => { const [u, v] = r.map(b.x, b.y), [u2] = r.map(b.x + L.d / 2, b.y), rad = Math.abs(u2 - u) * k + 2, on = ans[i].includes(j), right = (key[i] || { a: [] }).a.includes(j);
-        if (!on && !(P.showKey && right && mode === 'result')) return; g.lineWidth = Math.max(2, rad * .28); g.strokeStyle = mode === 'key' ? '#2563eb' : on ? (key[i] && key[i].a.length ? (right ? '#16a34a' : '#dc2626') : '#2563eb') : 'rgba(22,163,74,.55)';
+        if (!on && !((P.showKey || sv) && right && mode === 'result')) return; g.lineWidth = Math.max(2, rad * .28); g.strokeStyle = mode === 'key' ? '#2563eb' : on ? (key[i] && key[i].a.length ? (right ? '#16a34a' : '#dc2626') : '#2563eb') : 'rgba(22,163,74,.55)';
         g.beginPath(); g.arc(u * k, v * k, rad, 0, 7); g.stroke(); }));
-      L.items.forEach((it, i) => { if (!ans[i].length || flagged.has(i)) { const [u, v] = r.map(it.nx - 3, it.y); g.fillStyle = flagged.has(i) ? 'rgba(245,158,11,.85)' : 'rgba(100,116,139,.8)'; g.beginPath(); g.arc(u * k, v * k, 5, 0, 7); g.fill(); } }); };
-    const scoreTxt = () => { const s = exScore(ex, set, ans), an = ans.filter(a => a.length).length, pc = s.max ? Math.round(s.score / s.max * 1000) / 10 : 0; return P.hideScore ? `<div class="exs-sum"><span class="chip">ตอบ ${an}/${ans.length} ข้อ</span>${flagged.size ? `<span class="chip warn">ตรวจ ${flagged.size} ข้อ</span>` : ''}</div>` : `<div class="exs-sum"><div class="exs-score">${s.score}<small>/ ${s.max}</small></div><div class="exs-sum-r"><b>${pc}%</b><span class="chip">ตอบ ${an}/${ans.length} ข้อ</span>${flagged.size ? `<span class="chip warn">ตรวจ ${flagged.size} ข้อ</span>` : ''}</div></div>`; }; /* v7.12 สรุปคะแนนเป็นสัดส่วน อ่านง่าย */
+      L.items.forEach((it, i) => { if (!ans[i].length || flagged.has(i)) { const [u, v] = r.map(it.nx - 3, it.y); g.fillStyle = flagged.has(i) ? 'rgba(245,158,11,.85)' : 'rgba(100,116,139,.8)'; g.beginPath(); g.arc(u * k, v * k, 5, 0, 7); g.fill(); } });
+      if (sv && mode === 'result') { const s0 = exScore(ex, set, ans), t = `คะแนน ${fmtN(s0.score)}/${fmtN(s0.max)} · ถูก ${s0.right} ข้อ`, fs = Math.max(14, Math.round(cv.width / 34)); g.font = `700 ${fs}px Sarabun, sans-serif`; const w = g.measureText(t).width + fs; g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(cv.width - w - 8, 8, w, fs * 1.6); g.fillStyle = '#16a34a'; g.fillText(t, cv.width - w - 8 + fs / 2, 8 + fs * 1.15); } }; /* v7.25 รูปที่บันทึก: วงเฉลยข้อที่ผิด + คะแนนมุมขวาบน */
+    const scoreTxt = () => { const s = exScore(ex, set, ans), an = ans.filter(a => a.length).length, pc = s.max ? Math.round(s.score / s.max * 1000) / 10 : 0; return P.hideScore ? `<div class="exs-sum"><span class="chip">ตอบ ${an}/${ans.length} ข้อ</span>${flagged.size ? `<span class="chip warn">ตรวจ ${flagged.size} ข้อ</span>` : ''}</div>` : `<div class="exs-sum2"><div class="exs-ring" style="--pc:${Math.max(0, Math.min(100, pc))}"><b>${fmtN(s.score)}</b><small>เต็ม ${fmtN(s.max)}</small></div><div class="exs-stats"><div><b>${pc}%</b><small>ร้อยละ</small></div><div class="ok"><b>${s.right}</b><small>ข้อที่ถูก</small></div><div><b>${an}/${ans.length}</b><small>ข้อที่ตอบ</small></div><div class="${flagged.size ? 'warn' : 'good'}"><b>${flagged.size || '✓'}</b><small>${flagged.size ? 'ต้องตรวจ' : 'ชัดเจน'}</small></div></div></div>`; }; /* v7.25 สรุปคะแนนแบบวงแหวน + สถิติเป็นสัดส่วน */ /* v7.12 สรุปคะแนนเป็นสัดส่วน อ่านง่าย */
     const grid = () => `<div class="exs-ans">${ans.map((a, i) => `<div class="exs-q ${flagged.has(i) ? 'flag' : ''} ${!a.length ? 'blank' : ''}"><span class="n">${i + 1}</span>${lb.map((l, j) => `<button type="button" class="${a.includes(j) ? 'on' : ''} ${P.showKey && mode === 'result' && (keyOf()[i] || { a: [] }).a.includes(j) ? 'key' : ''}" data-qa="${i}|${j}">${esc(l)}</button>`).join('')}</div>`).join('')}</div>`;
     ov.innerHTML = `${head()}<div class="exs-review"><div class="exs-img"><canvas id="exsCv"></canvas></div><div class="exs-side">
       ${mode === 'result' ? `<label class="form-label small mb-1" for="exsStu">นักเรียน ${r.idOk ? `<span class="chip ${match ? 'ok' : 'warn'}">อ่านได้ ${esc(r.code)}${match ? '' : ' · ไม่พบในรายชื่อ'}</span>` : `<span class="chip warn">อ่านเลขที่ไม่ชัด (${esc(r.code)})</span>`}</label>
         <select class="form-select mb-2 ${sid ? '' : 'is-invalid'}" id="exsStu"><option value="">— เลือกนักเรียน —</option>${studs.map(s => `<option value="${esc(s.id)}" ${s.id === sid ? 'selected' : ''}>${esc(s.code)} · ${esc(s.grade)}/${esc(s.room)} เลขที่ ${esc(s.no || '-')} · ${esc(s.name)}${(ctx.results || []).some(x => x.studentId === s.id) ? ' (สอบแล้ว)' : ''}</option>`).join('')}</select>` : ''}
       ${ex.cfg.sets > 1 ? `<label class="form-label small mb-1" for="exsSet">ชุดข้อสอบ</label><select class="form-select mb-2" id="exsSet">${EX_SETS.slice(0, ex.cfg.sets).split('').map(x => `<option ${x === set ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
       ${r.qr && !r.qrOk ? '<div class="alert alert-danger py-2 small"><i class="fa-solid fa-triangle-exclamation"></i> QR Code บนกระดาษไม่ตรงกับข้อสอบนี้</div>' : ''}
-      ${flagged.size ? `<div class="alert alert-warning py-2 small"><i class="fa-solid fa-circle-exclamation"></i> ตรวจสอบ ${flagged.size} ข้อที่ไม่ชัดเจน/ตอบซ้ำ/ไม่ตอบ (ไฮไลต์สีส้ม) — แตะตัวเลือกเพื่อแก้ไข</div>` : ''}
+      ${flagged.size ? `<div class="alert alert-warning py-2 small"><i class="fa-solid fa-circle-exclamation"></i> ตรวจสอบ ${flagged.size} ข้อที่ไม่ชัดเจน/ตอบซ้ำ/ไม่ตอบ (ไฮไลต์สีส้ม) — แตะตัวเลือกเพื่อแก้ไข</div>` : ''}${S.config.aiOn ? `<button type="button" class="btn btn-sm btn-ai w-100 mb-2" data-x="aiomr"><i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI ช่วยตรวจซ้ำ${flagged.size ? ' (ข้อที่ไม่ชัดเจน)' : ''}</button><div id="exsAi"></div>` : ''}
       <div id="exsScore">${mode === 'result' ? scoreTxt() : ''}</div>${grid()}
       <div class="exs-acts-w"><div class="d-flex gap-2 exs-acts">${mode === 'key' ? `<button class="btn btn-soft flex-fill" data-x="retake"><i class="fa-solid fa-rotate-left"></i> ถ่ายใหม่</button><button class="btn btn-primary flex-fill" data-x="save"><i class="fa-solid fa-floppy-disk"></i> ใช้เป็นเฉลย</button>`
         : `<button class="btn btn-soft btn-icon" data-x="retake" title="ถ่ายใหม่ (ไม่เก็บผลนี้)" aria-label="ถ่ายใหม่"><i class="fa-solid fa-rotate-left"></i></button>${left ? '<button class="btn btn-soft" data-x="skip">ข้าม</button>' : ''}<button class="btn btn-soft flex-fill" data-x="next"><i class="fa-solid fa-camera"></i> สแกนใหม่</button><button class="btn btn-primary flex-fill" data-x="saveall"><i class="fa-solid fa-cloud-arrow-up"></i> บันทึกผลคะแนน</button>`}</div>
@@ -7586,12 +7871,21 @@ async function exScan(ctx, mode = 'result') {
       cdT = setInterval(() => { n--; const c = $('#exsCd', ov); if (c) c.textContent = Math.max(0, n); if (n <= 0) { stopCd(); ov.__save && ov.__save(); } }, 1000); }
     ov.onchange = e => { stopCd(); if (e.target.id === 'exsStu') { sid = e.target.value; e.target.classList.toggle('is-invalid', !sid); } if (e.target.id === 'exsSet') { set = e.target.value; refresh(); } };
     const refresh = () => { $('.exs-ans', ov).outerHTML = grid(); if (mode === 'result') $('#exsScore', ov).innerHTML = scoreTxt(); drawOv(); p2Upd(); };
+    /* v7.25 AI ช่วยตรวจซ้ำ: อ่านรูปกระดาษด้วย AI → ข้อที่ไม่ชัดเจนใช้คำตอบ AI อัตโนมัติ · ข้ออื่นที่ AI อ่านต่าง แสดงให้ครูเลือก */
+    ov.__ai = async () => { const box = $('#exsAi', ov), btn = $('[data-x=aiomr]', ov); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI กำลังอ่านกระดาษคำตอบ...'; }
+      try { const R = await call('aiOmr', [(() => { try { return r.canvas ? r.canvas.toDataURL('image/jpeg', .85) : r.img; } catch (e) { return r.img; } })(), { n: ans.length, nopt: ex.cfg.nopt, labels: exLabels(ex.cfg).slice(0, ex.cfg.nopt), digits: ex.cfg.digits }], { loader: false, retry: 0 }), A = R.answers || [], Lb = exLabels(ex.cfg), lb = a => a.length ? a.map(j => Lb[j]).join('/') : 'ไม่ตอบ';
+        let fixed = 0; const diff = []; A.forEach((a, i) => { if (!Array.isArray(a) || i >= ans.length) return; const same = a.length === ans[i].length && a.every(v => ans[i].includes(v)); if (same) { if (flagged.has(i)) { flagged.delete(i); fixed++; } return; }
+          if (flagged.has(i) && a.length === 1) { ans[i] = a.slice(); flagged.delete(i); fixed++; } else diff.push([i, a]); });
+        refresh(); const box2 = $('#exsAi', ov); if (box2) box2.innerHTML = `<div class="exs-ai"><b><i class="fa-solid fa-robot"></i> ผลตรวจซ้ำด้วย AI</b><div class="small">${fixed ? `แก้ข้อที่ไม่ชัดเจน ${fixed} ข้อตามที่ AI อ่าน` : 'ไม่มีข้อที่ต้องแก้อัตโนมัติ'}${diff.length ? ` · AI อ่านต่างจากระบบ ${diff.length} ข้อ (แตะเพื่อใช้คำตอบของ AI)` : ' · ผลตรงกับระบบ'}</div>
+          ${diff.length ? `<div class="d-flex flex-wrap gap-1 mt-1">${diff.map(([i, a]) => `<button type="button" class="btn btn-sm btn-soft" data-aiuse="${i}|${a.join(',')}">ข้อ ${i + 1}: ระบบ ${lb(ans[i])} → AI ${lb(a)}</button>`).join('')}</div>` : ''}<div class="small text-muted mt-1">AI อาจผิดพลาดได้ โปรดตรวจทานก่อนบันทึก</div></div>`; }
+      catch (e) { toast(e.message, 'error'); const b2 = $('[data-x=aiomr]', ov); if (b2) { b2.disabled = false; b2.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI ช่วยตรวจซ้ำ'; } } };
+    ov.__aiuse = (i, a) => { ans[i] = a.slice(); flagged.delete(i); refresh(); };
     ov.__qa = (i, j) => { const a = ans[i]; a.includes(j) ? a.splice(a.indexOf(j), 1) : a.push(j); a.sort(); flagged.delete(i); refresh(); };
     ov.__save = async how => {
       if (mode === 'key') { ctx.onKey && ctx.onKey(ans, set); return close(); }
       if (!sid) { toast('กรุณาเลือกนักเรียน', 'warning'); $('#exsStu', ov).focus(); return; }
       /* v7.24 รูปที่บันทึก = ภาพที่มีกราฟิกตรวจ (วงข้อถูก/ผิด) จากหน้าจอตรวจ · ไฟล์เล็กกว่า → อัปโหลดเร็วขึ้น */
-      const annot = () => { try { drawOv(); const c = $('#exsCv', ov); return c && c.width ? c.toDataURL('image/jpeg', .7) : r.img; } catch (e) { return r.img; } };
+      const annot = () => { try { drawOv(true); const c = $('#exsCv', ov), u = c && c.width ? c.toDataURL('image/jpeg', .72) : r.img; drawOv(); return u; } catch (e) { return r.img; } };
       const keep = () => { stopCd(); const it = Object.assign({ studentId: sid, set, answers: ans, code: r.code, flags: r.flags, img: annot(), single: P.single }, P2 ? { score2: s2sum(), s2: PT2 ? s2v.slice() : undefined } : {}), j0 = pending.findIndex(x => x.studentId === sid);
         if (j0 >= 0) pending[j0] = it; else { pending.push(it); if (!(ctx.results || []).some(x => x.studentId === sid)) scanned++; } };
       if (how === 'next' || how === 'all') { keep(); busy = false; if (how === 'all') { await flush(); return pending.length ? null : (total && scanned >= total ? close() : camView()); } toast(`เก็บผลแล้ว ${exScore(ex, set, ans).score}/${exScore(ex, set, ans).max} — รอบันทึก ${pending.length} คน`, 'info'); if (queue.length) return nextFile(); return camView(); }
@@ -7616,7 +7910,8 @@ async function exScan(ctx, mode = 'result') {
     if ((x === 'next' || x === 'saveall') && ov.__save) return ov.__save(x === 'next' ? 'next' : 'all'); if (x === 'close') return close(); if (x === 'room') return roomView(); if (x === 'flush') return flush(); if (x === 'stopauto') return stopCd(); if (x === 'shot') return shot(); if (x === 'file') return $('#exsFile', ov) ? $('#exsFile', ov).click() : (camView(), setTimeout(() => $('#exsFile', ov) && $('#exsFile', ov).click(), 50));
     if (x === 'flip') { if (devs.length > 1) { devI = (Math.max(0, devI) + 1) % devs.length; camId = devs[devI].deviceId; try { localStorage.setItem('cp_scan_cam', camId); } catch (e) {} } return startCam(); }
     if (x === 'torch' && track) { const on = !b.classList.contains('on'); track.applyConstraints({ advanced: [{ torch: on }] }).then(() => b.classList.toggle('on', on)).catch(() => toast('เปิดไฟฉายไม่ได้', 'warning')); return; }
-    if (x === 'retake') { busy = false; return camView(); } if (x === 'skip') return nextFile(); if (x === 'save' && ov.__save) return ov.__save(); });
+    if (x === 'retake') { busy = false; return camView(); } if (x === 'skip') return nextFile(); if (x === 'save' && ov.__save) return ov.__save(); if (x === 'aiomr' && ov.__ai) { stopCd(); return ov.__ai(); } });
+  ov.addEventListener('click', e => { const u = e.target.closest('[data-aiuse]'); if (!u || !ov.__aiuse) return; const [i, a] = u.dataset.aiuse.split('|'); ov.__aiuse(+i, a ? a.split(',').map(Number) : []); u.remove(); });
   if (mode === 'result' && rooms.length > 1) roomView(); else { if (rooms.length === 1) setRoom(rooms[0]); camView(); }
   return { close };
 }
@@ -7644,6 +7939,7 @@ PAGES.exam = { admin: true, async render(el, p = {}) {
   el.innerHTML = `<div class="page-head"><h3><i class="fa-solid fa-file-signature text-primary"></i> สอบเก็บคะแนน<small class="d-block fs-6 text-muted fw-semibold mt-1">กระดาษคำถาม · กระดาษคำตอบ · สแกนตรวจอัตโนมัติ (OMR) · วิเคราะห์ข้อสอบ</small></h3>${termSelect()}</div>${pastBanner()}
     <ul class="nav nav-pills gap-2 mb-3 flex-nowrap overflow-auto pb-1">${EX_TABS.map(t => `<li class="nav-item"><button class="nav-link text-nowrap ${t[0] === tab ? 'active' : ''}" data-ext="${t[0]}"><i class="fa-solid ${t[2]}"></i> ${t[1]}</button></li>`).join('')}</ul><div id="exBody"></div>`;
   $$('[data-ext]', el).forEach(b => b.onclick = () => go('exam', { tab: b.dataset.ext }));
+  setTimeout(() => { ['paperList', 'examAll', 'examResults'].forEach(f => apiM(f).catch(() => {})); }, 600); /* v7.25 โหลดข้อมูลแท็บอื่นล่วงหน้า → สลับแท็บเร็ว */
   const B = $('#exBody');
   if (tab === 'sheets') return p.id ? exDetail(B, p) : exList(B, p);
   if (tab === 'papers') return exPapers(B, p);
@@ -7946,11 +8242,19 @@ function exStuList(ex, D, done) {
   const P2 = +((ex.cfg.sheet || {}).p2max) || 0; // v6.5 ตอนที่ 2 อัตนัย: กรอกคะแนนเอง → รวมกับตอนที่ 1 อัตโนมัติ
   const s2Cell = x => !P2 ? null : x ? `<span class="nowrap d-inline-flex align-items-center gap-1"><input class="form-control form-control-sm s2in" type="number" min="0" max="${P2}" step="0.5" data-s2="${esc(x.id)}" value="${esc(x.score2 === undefined ? '' : x.score2)}" aria-label="คะแนนตอนที่ 2" style="width:72px"> / ${P2}</span>` : '-';
   const totCell = x => x ? `<span class="nowrap"><b>${fmtN(+x.score + (P2 ? +x.score2 || 0 : 0))}</b> / ${fmtN(+x.max + P2)}</span>` : '-';
-  const rows = D.students.map(s => [esc(s.grade + '/' + s.room), esc(s.no || '-'), esc(s.code), esc(s.name), byStu[s.id] ? '<span class="chip ok">สอบแล้ว</span>' : '<span class="chip warn">ยังไม่สอบ</span>', byStu[s.id] ? `<span class="nowrap"><b>${esc(byStu[s.id].score)}</b> / ${esc(byStu[s.id].max)}</span>` : '-'].concat(P2 ? [s2Cell(byStu[s.id]), `<span data-s2tot="${byStu[s.id] ? esc(byStu[s.id].id) : ''}">${totCell(byStu[s.id])}</span>`] : []).concat([
-    byStu[s.id] ? `<div class="d-flex gap-1 justify-content-end">${byStu[s.id].img ? `<a class="btn btn-sm btn-icon btn-soft" href="${safeUrl(byStu[s.id].img.url)}" target="_blank" rel="noopener" aria-label="ดูรูปกระดาษ"><i class="fa-solid fa-image"></i></a>` : ''}<button class="btn btn-sm btn-icon btn-soft" data-redit="${esc(byStu[s.id].id)}" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-rdel="${esc(byStu[s.id].id)}" aria-label="ลบผล"><i class="fa-solid fa-trash"></i></button></div>` : '']));
-  const m = modal('ข้อมูลนักเรียน — ' + ex.name, `<div class="small text-muted mb-2">สอบแล้ว ${Object.keys(byStu).length} / ${D.students.length} คน</div>${P2 ? `<div class="gb-alert info mb-2"><i class="fa-solid fa-pen-to-square"></i><div>ตอนที่ 2 (อัตนัย ${P2} คะแนน): พิมพ์คะแนนที่ตรวจเองในช่อง แล้วระบบบันทึกและรวมกับตอนที่ 1 ให้อัตโนมัติ · นักเรียนเห็นคะแนนรวมใน "คะแนนล่าสุด"</div></div>` : ''}<div class="tbl-keep">${pagedTable('exStu', ['ชั้น/ห้อง', 'เลขที่', 'รหัส', 'ชื่อ-สกุล', 'สถานะ', P2 ? 'ตอนที่ 1' : 'คะแนน'].concat(P2 ? ['ตอนที่ 2', 'รวม'] : []).concat(['']), rows)}</div>
+  const rowOf = s => [esc(s.grade + '/' + s.room), esc(s.no || '-'), esc(s.code), esc(s.name), byStu[s.id] ? '<span class="chip ok">สอบแล้ว</span>' : '<span class="chip warn">ยังไม่สอบ</span>', byStu[s.id] ? `<span class="nowrap"><b>${esc(byStu[s.id].score)}</b> / ${esc(byStu[s.id].max)}</span>` : '-'].concat(P2 ? [s2Cell(byStu[s.id]), `<span data-s2tot="${byStu[s.id] ? esc(byStu[s.id].id) : ''}">${totCell(byStu[s.id])}</span>`] : []).concat([
+    byStu[s.id] ? `<div class="d-flex gap-1 justify-content-end">${byStu[s.id].img ? `<a class="btn btn-sm btn-icon btn-soft" href="${safeUrl(byStu[s.id].img.url)}" target="_blank" rel="noopener" aria-label="ดูรูปกระดาษ"><i class="fa-solid fa-image"></i></a>` : ''}<button class="btn btn-sm btn-icon btn-soft" data-redit="${esc(byStu[s.id].id)}" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-icon btn-soft text-danger" data-rdel="${esc(byStu[s.id].id)}" aria-label="ลบผล"><i class="fa-solid fa-trash"></i></button></div>` : '']);
+  const HD = ['ชั้น/ห้อง', 'เลขที่', 'รหัส', 'ชื่อ-สกุล', 'สถานะ', P2 ? 'ตอนที่ 1' : 'คะแนน'].concat(P2 ? ['ตอนที่ 2', 'รวม'] : []).concat(['']);
+  /* v7.25 ตัวกรอง: ชั้น · ห้อง · สถานะ · ค้นหา */
+  const gs0 = [...new Set(D.students.map(s => s.grade).filter(Boolean))].sort(natural), rs0 = g => [...new Set(D.students.filter(s => !g || s.grade === g).map(s => s.room).filter(Boolean))].sort(natural);
+  const fbar = `<div class="ex-fbar mb-2"><input class="form-control" type="search" id="esQ" placeholder="ค้นหาชื่อ / รหัส / เลขที่..." aria-label="ค้นหา"><select class="form-select" id="esG" aria-label="ชั้น"><option value="">ทุกชั้น</option>${opt(gs0)}</select><select class="form-select" id="esR" aria-label="ห้อง"><option value="">ทุกห้อง</option>${opt(rs0('').map(r => [r, 'ห้อง ' + r]))}</select><select class="form-select" id="esS" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="done">สอบแล้ว</option><option value="none">ยังไม่สอบ</option></select><span class="small text-muted ex-fn" id="esN"></span></div>`;
+  const m = modal('ข้อมูลนักเรียน — ' + ex.name, `<div class="small text-muted mb-2">สอบแล้ว ${Object.keys(byStu).length} / ${D.students.length} คน</div>${P2 ? `<div class="gb-alert info mb-2"><i class="fa-solid fa-pen-to-square"></i><div>ตอนที่ 2 (อัตนัย ${P2} คะแนน): พิมพ์คะแนนที่ตรวจเองในช่อง แล้วระบบบันทึกและรวมกับตอนที่ 1 ให้อัตโนมัติ · นักเรียนเห็นคะแนนรวมใน "คะแนนล่าสุด"</div></div>` : ''}${fbar}<div class="tbl-keep" id="esT">${pagedTable('exStu', HD, D.students.map(rowOf))}</div>
     ${orphan.length ? `<h6 class="fw-bold mt-3 text-warning"><i class="fa-solid fa-circle-exclamation"></i> ผลที่ยังไม่ได้จับคู่นักเรียน (${orphan.length})</h6>${keepTbl(['รหัสที่อ่านได้', 'คะแนน', ''], orphan.map(r => [esc(r.code || '-'), `${esc(r.score)} / ${esc(r.max)}`, `<div class="d-flex gap-1 justify-content-end"><button class="btn btn-sm btn-soft" data-redit="${esc(r.id)}"><i class="fa-solid fa-user-check"></i> จับคู่/แก้ไข</button><button class="btn btn-sm btn-icon btn-soft text-danger" data-rdel="${esc(r.id)}" aria-label="ลบ"><i class="fa-solid fa-trash"></i></button></div>`]))}` : ''}`,
     `<button class="btn btn-primary" id="stuP"><i class="fa-solid fa-print"></i> พิมพ์รายงาน</button><button class="btn btn-success" id="stuX"><i class="fa-solid fa-file-excel"></i> ส่งออก</button><button class="btn btn-soft" data-bs-dismiss="modal">ปิด</button>`, 'modal-xl');
+  const esDraw = () => { const q = $('#esQ').value.trim().toLowerCase(), g = $('#esG').value, r = $('#esR').value, st = $('#esS').value;
+    const L = D.students.filter(s => (!g || s.grade === g) && (!r || s.room === r) && (!st || (st === 'done') === !!byStu[s.id]) && (!q || (s.name + ' ' + s.code + ' ' + (s.no || '')).toLowerCase().includes(q)));
+    $('#esT').innerHTML = L.length ? pagedTable('exStu', HD, L.map(rowOf)) : empty('fa-magnifying-glass', 'ไม่พบนักเรียนตามเงื่อนไข'); $('#esN').textContent = `แสดง ${L.length} / ${D.students.length} คน · สอบแล้ว ${L.filter(s => byStu[s.id]).length}`; };
+  $('#esQ').addEventListener('input', debounce(esDraw, 200)); $('#esG').onchange = () => { const g = $('#esG').value; $('#esR').innerHTML = '<option value="">ทุกห้อง</option>' + opt(rs0(g).map(r => [r, 'ห้อง ' + r])); esDraw(); }; $('#esR').onchange = esDraw; $('#esS').onchange = esDraw; esDraw();
   const exPairs = () => Object.values(D.students.reduce((m, s) => (m[s.grade + '|' + s.room] = [s.grade, s.room], m), {}));
   $('#stuP').onclick = async () => { const cv = await askClassPick('พิมพ์รายงานผลสอบ', exPairs()); if (!cv) return; const by = {}; D.students.filter(s => cv.ok(s.grade, s.room)).forEach(s => (by[s.grade + '/' + s.room] = by[s.grade + '/' + s.room] || []).push(s)); const P = exPrefs();
     const secs = Object.keys(by).sort(natural).map(k => { const [g, r] = k.split('/'), list = by[k], done = list.filter(s => byStu[s.id]), t = `ผลการสอบ ${ex.name} ชั้น ${g} ห้อง ${r || '-'}`;
@@ -8748,7 +9052,10 @@ function surveyBuilder(box, hid) {
         <div class="col-12"><label class="form-label small mb-1">ป้ายแต่ละระดับ (คั่นด้วย , เรียงจากน้อยไปมาก — เว้นว่างได้)</label><input class="form-control" data-sk="levels" value="${esc(Array.isArray(q.levels) ? q.levels.join(',') : q.levels || '')}" placeholder="เช่น น้อยที่สุด,น้อย,ปานกลาง,มาก,มากที่สุด"></div>
         <div class="col-6"><input class="form-control" data-sk="minLabel" value="${esc(q.minLabel || '')}" placeholder="ป้ายฝั่งต่ำสุด (ถ้าไม่ใส่ป้ายรายระดับ)"></div><div class="col-6"><input class="form-control" data-sk="maxLabel" value="${esc(q.maxLabel || '')}" placeholder="ป้ายฝั่งสูงสุด"></div></div>`
     : '<div class="small text-muted"><i class="fa-solid fa-keyboard"></i> ผู้ตอบพิมพ์คำตอบได้อิสระ</div>'}</div>`;
-  const draw = () => { box.innerHTML = `<div id="svList">${Q.questions.map(qHtml).join('')}</div><div class="d-flex flex-wrap gap-2">${SV_TYPES.map(t => `<button type="button" class="btn btn-sm btn-primary" data-sadd="${t[0]}"><i class="fa-solid fa-plus"></i> ${t[1]}</button>`).join('')}</div>`; save(); };
+  const draw = () => { box.innerHTML = `<div id="svList">${Q.questions.map(qHtml).join('')}</div><div class="d-flex flex-wrap gap-2">${SV_TYPES.map(t => `<button type="button" class="btn btn-sm btn-primary" data-sadd="${t[0]}"><i class="fa-solid fa-plus"></i> ${t[1]}</button>`).join('')}${S.config.aiOn ? '<button type="button" class="btn btn-sm btn-ai" data-svai><i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI สร้างคำถาม</button>' : ''}</div>`; save(); };
+  box.addEventListener('click', async e => { if (!e.target.closest('[data-svai]')) return; const r = await Sw.fire({ title: 'ให้ AI สร้างคำถาม', html: '<input class="form-control mb-2" id="svaT" placeholder="หัวข้อแบบสอบถาม"><input type="number" class="form-control" id="svaN" min="1" max="20" value="5" aria-label="จำนวนข้อ">', showCancelButton: true, confirmButtonText: 'สร้าง', cancelButtonText: 'ยกเลิก', customClass: Object.assign({}, SW_CLASS(false), { container: 'swal-top' }),
+      didOpen: () => { const t = document.querySelector('#modal [name=title]'); if (t && t.value) $('#svaT').value = t.value; }, preConfirm: () => { const t = $('#svaT').value.trim(); if (!t) { Sw.showValidationMessage('กรุณาใส่หัวข้อ'); return false; } return { topic: t, n: +$('#svaN').value || 5 }; } });
+    if (!r.isConfirmed) return; try { const x = await apiMsg('AI กำลังสร้างคำถาม...', 'aiGen', Object.assign({ kind: 'survey' }, r.value)); Q.questions = Q.questions.filter(q => String(q.q || '').trim()).concat(x.questions); draw(); toast('เพิ่ม ' + x.questions.length + ' คำถามจาก AI'); } catch (er) { toast(er.message, 'error'); } });
   box.addEventListener('input', e => { const t = e.target, c = t.closest('[data-si]'); if (!c) return; const q = Q.questions[+c.dataset.si];
     if (t.dataset.so !== undefined) q.options[+t.dataset.so] = t.value; else if (['q', 'minLabel', 'maxLabel', 'levels'].includes(t.dataset.sk)) q[t.dataset.sk] = t.value; save(); });
   box.addEventListener('change', e => { const t = e.target, c = t.closest('[data-si]'); if (!c) return; const q = Q.questions[+c.dataset.si], k = t.dataset.sk;
@@ -8774,7 +9081,8 @@ function toolLive(B, kind) {
         : `<div class="live-empty"><i class="fa-solid ${kind === 'quiz' ? 'fa-trophy' : 'fa-square-poll-vertical'}"></i><h4 class="fw-bold mt-2">ยังไม่มี${LIVE_TH[kind]}</h4><p>กด "สร้าง${LIVE_TH[kind]}" เพื่อเริ่ม — นักเรียนสแกน QR เข้าร่วมด้วยมือถือได้ทันที</p></div>`}</div>`;
   };
   const edit = async id => {
-    const x = id ? await api('liveGet', id) : { title: '', data: kind === 'quiz' ? { style: 'th', questions: [] } : { questions: [] }, settings: { timeMode: kind === 'quiz' ? 'question' : 'none', defaultTime: 20, totalSec: 600, speedBonus: true } }, st = x.settings || {};
+    const seed = !id && kind === 'survey' && AI_SV_SEED; AI_SV_SEED = null;
+    const x = id ? await api('liveGet', id) : seed ? { title: seed.title, data: seed.data, settings: { timeMode: 'none' } } : { title: '', data: kind === 'quiz' ? { style: 'th', questions: [] } : { questions: [] }, settings: { timeMode: kind === 'quiz' ? 'question' : 'none', defaultTime: 20, totalSec: 600, speedBonus: true } }, st = x.settings || {};
     const F = [{ k: 'title', label: 'ชื่อกิจกรรม', req: true, attrs: `placeholder="${kind === 'quiz' ? 'เช่น ทบทวนบทที่ 1' : 'เช่น ความพึงพอใจต่อการเรียน'}"` }]
       .concat(kind === 'quiz' ? [{ k: 'timeMode', label: 'การจับเวลา', type: 'select', col: 'col-md-4', opts: [['question', 'จับเวลารายข้อ'], ['total', 'จับเวลาทั้งชุด'], ['none', 'ไม่จับเวลา']] },
         { k: 'defaultTime', label: 'เวลาต่อข้อ (วินาที)', type: 'number', col: 'col-md-4', attrs: 'min="5" max="600"', help: 'ข้อที่ไม่ได้กำหนดเวลาเอง' }, { k: 'totalSec', label: 'เวลาทั้งชุด (วินาที)', type: 'number', col: 'col-md-4', attrs: 'min="30" max="7200"' },
@@ -8805,7 +9113,7 @@ function toolLive(B, kind) {
     const resultHtml = () => {
       const pl = st.players || [];
       const head = `<div class="lh-bar"><b class="fs-4 flex-fill">${esc(st.title)} — ${kind === 'quiz' ? 'ผลการแข่งขัน' : 'สรุปผลแบบสอบถาม'}</b><span class="lh-count"><i class="fa-solid fa-users"></i> ${pl.length} คน</span>
-        ${kind === 'quiz' ? '<button class="btn btn-light fw-bold" data-lall><i class="fa-solid fa-ranking-star"></i> ดูอันดับทั้งหมด</button>' : '<button class="btn btn-light fw-bold" data-lxls><i class="fa-solid fa-file-excel"></i> ส่งออก Excel</button>'}
+        ${kind === 'quiz' ? '<button class="btn btn-light fw-bold" data-lall><i class="fa-solid fa-ranking-star"></i> ดูอันดับทั้งหมด</button>' + expMenuHtml('data-lexp', 'ส่งออกคะแนน', 'btn-light') : expMenuHtml('data-lexp', 'ส่งออกผล', 'btn-light')}
         <button class="btn btn-soft" data-lctl="open"><i class="fa-solid fa-rotate"></i> เปิดเล่นใหม่</button><button class="btn btn-soft" data-lback><i class="fa-solid fa-list"></i> รายการ</button></div>`;
       if (kind === 'quiz') return `<div class="live-host">${head}${podiumHtml(pl.slice(0, 3).map((p, i) => ({ rank: i + 1, name: p.name, score: p.score })))}</div>`;
       return `<div class="live-host">${head}<div class="sv-sum">${(st.summary || []).map((q, i) => `<div class="sv-card"><div class="d-flex gap-2 mb-2"><span class="qno">${i + 1}</span><div class="flex-fill"><b>${esc(q.q)}</b><div class="small text-muted">ตอบ ${q.n} คน${q.type === 'rating' ? ` · เฉลี่ย <b class="text-primary fs-5">${q.avg}</b> / ${q.scale}` : ''}</div></div></div>
@@ -8830,6 +9138,8 @@ function toolLive(B, kind) {
         if (a === 'close') toolLog(kind === 'quiz' ? 'quizlive' : 'survey', { title: st.title, players: (st.players || []).length, top: (st.players || []).slice(0, 3).map(p => p.name + ' (' + p.score + ')') }); if (st.status === 'closed' && kind === 'quiz') { confetti($('#toolView'), 160); fanfare(); } return; }
       if (e.target.closest('[data-lback]')) return list();
       if (e.target.closest('[data-lall]')) return Sw.fire({ title: 'อันดับทั้งหมด', width: 640, customClass: Object.assign({}, SW_CLASS(false), { container: 'swal-top' }), html: tableHtml(['อันดับ', 'ชื่อ', 'ถูก', 'คะแนน'], (st.players || []).map((p, i) => [i + 1, esc(p.name), `${p.correct}/${st.count}`, `<b>${p.score.toLocaleString()}</b>`])) });
+      const lx = e.target.closest('[data-lexp]'); if (lx) { if (kind === 'quiz') return exportAs(lx.dataset.lexp, 'คะแนน ' + st.title, ['อันดับ', 'ชื่อ', 'ตอบถูก', 'จำนวนข้อ', 'คะแนน'], (st.players || []).map((p, i) => [i + 1, p.name, p.correct, st.count, p.score]));
+        const qs = st.data.questions, rows = await api('liveStatus', id); return exportAs(lx.dataset.lexp, 'สรุป ' + st.title, ['คำถาม', 'ประเภท', 'ผู้ตอบ', 'ผล'], (rows.summary || []).map((q, i) => [qs[i].q, SV_TYPES.find(t => t[0] === q.type)[1], q.n, q.type === 'text' ? q.texts.join(' | ') : q.type === 'rating' ? 'เฉลี่ย ' + q.avg + ' · ' + q.counts.map((c, j) => (j + 1) + '=' + c).join(', ') : q.options.map((o, j) => o + '=' + q.counts[j]).join(', ')])); }
       if (e.target.closest('[data-lxls]')) { const qs = st.data.questions; const rows = await api('liveStatus', id); return exportXlsx('สรุป ' + st.title, ['คำถาม', 'ประเภท', 'ผู้ตอบ', 'ผล'], (rows.summary || []).map((q, i) => [qs[i].q, SV_TYPES.find(t => t[0] === q.type)[1], q.n, q.type === 'text' ? q.texts.join(' | ') : q.type === 'rating' ? 'เฉลี่ย ' + q.avg + ' · ' + q.counts.map((c, j) => (j + 1) + '=' + c).join(', ') : q.options.map((o, j) => o + '=' + q.counts[j]).join(', ')])); }
     };
   };

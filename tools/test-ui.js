@@ -104,7 +104,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.selectOption('#tdCur', '2568/2'); await idle(); await page.waitForTimeout(400);
   ok(await page.evaluate(() => termOf().year === '2568' && termOf().term === '2' && S.config.curTermOverride === '2568/2'), 'v7.3 current term override applied in the web app');
   await page.selectOption('#tdCur', ''); await idle(); await page.waitForTimeout(400); ok(await page.evaluate(() => !S.config.curTermOverride), 'v7.3 current term back to automatic');
-  await page.click('[data-st=look]'); await idle(); await page.$eval('#wheel', w => w.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); const wb = await page.$('#wheel'); const bb = await wb.boundingBox();
+  await page.click('[data-st=general]'); await idle(); ok(!(await page.$('[data-st=look]')) && await page.$$eval('#fontBox .font-opt', x => x.length) > 10, 'v7.25 colors + fonts inside general tab'); await page.$eval('#wheel', w => w.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); const wb = await page.$('#wheel'); const bb = await wb.boundingBox();
   await page.mouse.click(bb.x + bb.width * .85, bb.y + bb.height * .5); await page.waitForTimeout(200);
   const col = await page.inputValue('#wHex'); ok(/^#[0-9a-f]{6}$/.test(col) && col !== '#2563eb', 'color wheel picks ' + col);
   await page.click('#wSave'); await confirm(); await idle();
@@ -205,7 +205,7 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await closeM();
   ok(await page.evaluate(() => { const t = document.querySelector('#sideToggle').getBoundingClientRect(), h = document.querySelector('.topbar').getBoundingClientRect(); return Math.abs((t.top + t.height / 2) - innerHeight / 2) < 4; }), 'round toggle vertically centered');
   ok(await page.isVisible('#sideNav > .ind.on'), 'sliding indicator');
-  await page.click('#sideNav [data-go=tools]'); await idle(); ok(await page.$$eval('.tool-card', x => x.length) === 9, '9 teacher tools (with QR Code)');
+  await page.click('#sideNav [data-go=tools]'); await idle(); ok(await page.$$eval('.tool-card', x => x.length) === 12, '12 teacher tools (QR Code + My AI)');
   await page.screenshot({ path: SHOT + '/15-tools.png' });
   await page.click('[data-tool=wheel]'); await page.waitForSelector('#wCv');
   ok(await page.evaluate(() => { const r = document.querySelector('.wheel-stage').getBoundingClientRect(), b = document.querySelector('#tvBody'), cs = getComputedStyle(b), bl = b.getBoundingClientRect(), mid = bl.left + parseFloat(cs.paddingLeft) + (b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2; return Math.abs(r.left + r.width / 2 - mid) < 8; }), 'wheel centered');
@@ -224,6 +224,17 @@ let pass = 0, fail = 0, exPrefsOk; const ok = (c, m) => { if (c) pass++; else { 
   await page.click('[data-tool=bomb]'); await page.waitForTimeout(450); await page.fill('#bMin', '0'); await page.fill('#bSec', '2'); await page.dispatchEvent('#bSec', 'change'); await page.uncheck('#bTick'); await page.click('#bGo'); await page.waitForTimeout(3300);
   ok((await page.textContent('#bTime')) === 'บึ้ม!', 'time bomb explodes'); await page.screenshot({ path: SHOT + '/17-bomb.png' }); await page.click('[data-tvclose] >> nth=0');
   await page.click('[data-tool=noise]'); ok(await page.isVisible('#nGo'), 'noise meter opens'); await page.click('[data-tvclose] >> nth=0'); ok(!(await page.$('#toolView')), 'tool closed');
+  /* v7.25 My AI · เกมการเรียนรู้ · แผนการสอน */
+  await page.evaluate(() => aiLocal('aiGame', { title: 'ระบบสุริยะ', items: [['โลก', 'ดาวที่มีสิ่งมีชีวิต'], ['ดวงอาทิตย์', 'ดาวฤกษ์'], ['ดวงจันทร์', 'บริวารของโลก'], ['ดาวอังคาร', 'ดาวเคราะห์สีแดง']].map(([t, d], i, a) => ({ term: t, def: d, q: d + ' คืออะไร', options: a.map(x => x[0]), answer: i, fact: 'ความรู้' })) }));
+  await page.click('[data-tool=aigame]'); await page.waitForSelector('.ag-ans button'); ok(await page.$$eval('.ag-ans button', x => x.length) === 4, 'v7.25 game quiz show');
+  await page.click('.ag-ans button >> nth=0'); await page.waitForSelector('.ag-fbx'); ok(true, 'v7.25 game answer feedback');
+  await page.click('[data-agk=match]'); ok(await page.$$eval('.ag-match button', x => x.length) === 8, 'v7.25 game matching tiles');
+  await page.click('[data-agk=flash]'); await page.click('#agCard'); ok(await page.$eval('#agCard', e => e.classList.contains('on')), 'v7.25 flashcard flips');
+  await page.click('[data-agk=scramble]'); ok(await page.$$eval('.ag-pool button', x => x.length) >= 2, 'v7.25 word scramble');
+  await page.screenshot({ path: SHOT + '/17b-aigame.png' }); await page.click('[data-tvclose] >> nth=0');
+  await page.click('[data-tool=myai]'); await page.waitForSelector('.myai-card'); ok(await page.$$eval('.myai-card', x => x.length) === 5 && await page.$$eval('.myai-chip', x => x.length) > 5, 'v7.25 My AI hub');
+  await page.click('[data-myai=aiquiz]'); await page.waitForSelector('#aqGo'); await page.click('[data-aiback]'); await page.waitForSelector('[data-myai=aiplan]'); await page.click('[data-myai=aiplan]'); await page.waitForSelector('#apGo'); ok(await page.isVisible('#apDoc'), 'v7.25 lesson plan tool');
+  await page.screenshot({ path: SHOT + '/17c-aiplan.png' }); await page.click('[data-tvclose] >> nth=0');
   // v5: สุ่มตัวอักษรแบบช่วง
   ok(await page.evaluate(() => parsePool('1-5, A-C, ก-ค, แมว', { th: 'กขฃคฅ'.split('') }).join(',')) === '1,2,3,4,5,A,B,C,ก,ข,ฃ,ค,แมว', 'letter custom ranges');
   // v5: กิจกรรมตอบปัญหา (สร้าง → เปิดห้อง → QR/PIN)

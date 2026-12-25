@@ -801,5 +801,19 @@ const S717 = R('login', null, { mode: 'student', studentCode: '71701' }).data.to
   ok(R('ttSaveCfg', AD, { periods: 8, minutes: 50, start: '08:30' }).data.daily['2099-01-05'], 'v7.24 cfg save keeps daily');
   ok(R('ttSaveDaily', AD, { date: '2000-01-01', minutes: 40 }).ok === false, 'v7.24 past date rejected'); ok(!R('ttSaveDaily', AD, { date: '2099-01-05', clear: true }).data.daily['2099-01-05'], 'v7.24 daily clear');
   R('save', AD, 'Classes', { grade: 'ม.9', room: '1' }); const gr = R('gradeRemove', AD, 'ม.9', '', ''); ok(gr.ok && !R('list', AD, 'Classes').data.some(c => c.grade === 'ม.9'), 'v7.24 grade remove ' + (gr.error || '')); }
+// ---- v7.25 ----
+{ R('saveSettings', AD, { config: { geminiKey: 'AQ.test-key', aiEnabled: true, geminiModel: 'gemini-2.5-flash' } });
+  const g = R('aiGen', AD, { kind: 'game', topic: 'ระบบสุริยะ', n: 10 }); ok(g.ok && g.data.items.length === 4 && g.data.items[0].options[0] === 'โลก' && g.data.items[2].options.length === 0 && g.data.title === 'ระบบสุริยะ', 'v7.25 aiGen game cleaned ' + JSON.stringify(g).slice(0, 200));
+  ok(ctx.__lastGemini && ctx.__lastGemini.generationConfig.thinkingConfig && ctx.__lastGemini.generationConfig.thinkingConfig.thinkingBudget === 0, 'v7.25 flash thinking off');
+  const sv = R('aiGen', AD, { kind: 'survey', topic: 'ความพึงพอใจ', n: 5 }); ok(sv.ok && sv.data.questions.length === 3 && sv.data.questions[1].type === 'rating' && sv.data.questions[1].levels.length === 5 && sv.data.questions.every(q => q.id), 'v7.25 aiGen survey ' + JSON.stringify(sv).slice(0, 200));
+  const pl = R('aiGen', AD, { kind: 'plan', topic: 'ระบบย่อยอาหาร', grade: 'ม.2', tplText: 'หัวข้อ 1 2 3' }); ok(pl.ok && /^## มาตรฐาน/.test(pl.data.md) && /ตามแม่แบบ/.test(pl.data.md) && !/```/.test(pl.data.md), 'v7.25 aiGen plan md ' + JSON.stringify(pl).slice(0, 200));
+  ok(ctx.__lastGemini.generationConfig.thinkingConfig.thinkingBudget === 1024, 'v7.25 plan uses small thinking');
+  ok(R('aiGen', AD, { kind: 'plan' }).ok === false && R('aiGen', AD, { kind: 'zzz' }).ok === false && R('aiGen', S717, { kind: 'game', topic: 'x' }).ok === false, 'v7.25 aiGen validation + staff only');
+  const om = R('aiOmr', AD, 'data:image/jpeg;base64,AAAA', { n: 5, labels: ['ก', 'ข', 'ค', 'ง'] }); ok(om.ok && JSON.stringify(om.data.answers) === '[[1],[],[0,2],[1],[]]' && om.data.id === '12', 'v7.25 aiOmr parse ' + JSON.stringify(om).slice(0, 200));
+  ok(R('aiOmr', AD, 'nope', { n: 5 }).ok === false, 'v7.25 aiOmr needs image');
+  ok(R('toolLogAdd', AD, 'aigame', { title: 'x', n: 3 }).ok, 'v7.25 tool log aigame');
+  ok(R('saveSettings', AD, { config: { fontFamily: 'Noto Sans Thai' } }).ok && R('me', S717).data.config.fontFamily === 'Noto Sans Thai', 'v7.25 font saved/public');
+  ok(R('saveSettings', AD, { config: { fontFamily: "x');}" } }).ok === false, 'v7.25 font name validated');
+  R('saveSettings', AD, { config: { aiEnabled: false, fontFamily: '' } }); }
 console.log(`backend tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

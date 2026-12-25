@@ -3,7 +3,7 @@
  * ฐานข้อมูล: Google Sheets | ไฟล์: Google Drive | หน้าเว็บ: Index.html (HTML Service)
  * Admin เปลี่ยน Sheet ID / Drive ID ได้จากหน้า "ตั้งค่าระบบ" (เก็บใน Script Properties)
  */
-const APP_VERSION = '7.24.0';
+const APP_VERSION = '7.25.0';
 const TZ = 'Asia/Bangkok';
 const DEFAULTS = {
   SHEET_ID: '14mpQC_8KSKd-V8Wn_sj2gdreJfB_q9haOnarBbqQ4r8',
@@ -20,6 +20,7 @@ const CONFIG_DEFAULTS = {
   emailNotify: 'false', lineToken: '', geminiKey: '', geminiModel: 'gemini-2.5-flash', aiEnabled: 'true', aiProvider: 'gemini', openaiKey: '', openaiModel: 'gpt-4.1-mini', claudeKey: '', claudeModel: 'claude-sonnet-4-5', aiData: 'true', demoEnabled: 'true', autoBackup: 'true', webNotify: 'true', siteUrl: '',
   assignmentTypes: 'การบ้าน,ใบงาน,แบบฝึกหัด,สรุปเนื้อหา,งานเดี่ยว,งานกลุ่ม',
   themeColor: '#2563eb',   // สีหลักของระบบ
+  fontFamily: '',          // v7.25 แบบตัวหนังสือของระบบ (ชื่อฟอนต์ Google Fonts · ว่าง = Sarabun)
   learnAreas: '',          // v6.6 กลุ่มสาระการเรียนรู้เพิ่มเติม (คั่นด้วย ,)
   greetAudio: '',          // v7.7 ไฟล์เสียงทักทายหน้าเข้าสู่ระบบ (Google Drive) — เสียงเดียวกันทุกอุปกรณ์
   learnAreaMap: '',        // v7.1 JSON {ชื่อกลุ่มหลักเดิม: ชื่อใหม่ หรือ ''=ลบ} ใช้เดากลุ่มสาระจากรหัสวิชา
@@ -197,7 +198,7 @@ const ROUTES = {
   listBackups: ['admin', listBackups_], liveList: ['staff', liveList_], liveGet: ['staff', liveGet_], liveSave: ['staff', liveSave_], liveRemove: ['staff', liveRemove_],
   liveControl: ['staff', liveControl_], liveStatus: ['staff', liveStatus_], liveInfo: ['public', liveInfo_], liveJoin: ['public', liveJoin_], liveSubmit: ['public', liveSubmit_], termSources: ['staff', termSources_], repairFiles: ['staff', repairFiles_], peekTerm: ['staff', peekTerm_], importTerm: ['staff', importTerm_], saveTermDb: ['admin', saveTermDb_], setCurTerm: ['admin', setCurTerm_], createTermDb: ['admin', createTermDb_], removeTermDb: ['admin', removeTermDb_],
   fileData: ['user', fileData_], fileChunk: ['user', fileChunk_],
-  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], aiChat: ['user', aiChat_], aiQuiz: ['staff', aiQuiz_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
+  scoreTest: ['staff', scoreTest_], scoreBooks: ['staff', scoreBooks_], scoreBookEdit: ['staff', scoreBookEdit_], greetAudio: ['public', greetAudio_], visits: ['public', visits_], aiChat: ['user', aiChat_], aiQuiz: ['staff', aiQuiz_], aiOmr: ['staff', aiOmr_], aiGen: ['staff', aiGen_], syncStamp: ['user', syncStamp_], myTotal: ['user', ctx => totalScore_(ctx.user)], scoreBook: ['staff', scoreBook_], attCopyFrom: ['staff', attCopyFrom_], attExport: ['staff', attExport_],
   ttGet: ['staff', ttGet_], ttSaveCfg: ['staff', ttSaveCfg_], ttSaveDaily: ['staff', ttSaveDaily_], ttSaveSlot: ['staff', ttSaveSlot_], ttDeleteSlot: ['staff', ttDeleteSlot_],
   attOpen: ['staff', attOpen_], attSave: ['staff', attSave_], attHistory: ['staff', attHistory_], attSummary: ['staff', attSummary_], attDecode: ['staff', attDecode_],
   qrList: ['staff', qrList_], qrSave: ['staff', qrSave_], qrStatus: ['staff', qrStatus_], qrRemove: ['staff', qrRemove_],
@@ -848,6 +849,7 @@ function prefs_(v) {
   const o = typeof v === 'string' ? json_(v, {}) : (v || {}), out = {};
   if (o.themeColor) { if (!/^#[0-9a-f]{6}$/i.test(o.themeColor)) throw err_('รหัสสีไม่ถูกต้อง'); out.themeColor = o.themeColor; }
   if (o.schoolName) out.schoolName = str_(o.schoolName, 100);
+  if (o.fontFamily) { const f = str_(o.fontFamily, 60); if (!/^[A-Za-z0-9 ]+$/.test(f)) throw err_('ชื่อแบบตัวหนังสือไม่ถูกต้อง'); out.fontFamily = f; }
   if (o.logo) { const l = str_(o.logo, 48000); if (!(imgOk_(l) || /^data:image\/svg\+xml;base64,/.test(l))) throw err_('โลโก้ไม่ถูกต้อง'); out.logo = l; }
   if (o.menus) out.menus = json_(menus_(Array.isArray(o.menus) ? { custom: o.menus } : o.menus), {}).custom || [];
   if (o.scoreSources) out.scoreSources = json_(scoreSources_(o.scoreSources), []);
@@ -1469,7 +1471,7 @@ function examPrefs_(ctx, o) {
 }
 
 /* ---------- v5.8 ประวัติเครื่องมือครู (แยกภาคเรียน/ปีการศึกษา) ---------- */
-const TOOL_IDS = ['qrcode', 'exam', 'wheel', 'topic', 'color', 'noise', 'letter', 'bomb', 'quizlive', 'survey'];
+const TOOL_IDS = ['qrcode', 'exam', 'wheel', 'topic', 'color', 'noise', 'letter', 'bomb', 'quizlive', 'survey', 'aigame', 'aiplan'];
 const tkey_ = () => { let k = ''; try { k = termDb_().key; } catch (e) {} return /^25\d\d\/[12]$/.test(k || '') ? k : curTermKey_(); };
 function toolLogAdd_(ctx, tool, data) {
   tool = String(tool || ''); if (TOOL_IDS.indexOf(tool) < 0) throw err_('ไม่รู้จักเครื่องมือนี้');
@@ -2820,6 +2822,7 @@ function saveSettings_(ctx, d) {
         let v = typeof d.config[k] === 'boolean' ? String(d.config[k]) : str_(d.config[k], k === 'logo' ? 48000 : k === 'studentMenus' || k === 'scoreSources' ? 30000 : 500);
         if (k === 'logo' && v && !(imgOk_(v) || /^data:image\/svg\+xml;base64,/.test(v))) throw err_('โลโก้ไม่ถูกต้อง');
         if (k === 'themeColor' && !/^#[0-9a-f]{6}$/i.test(v)) throw err_('รหัสสีไม่ถูกต้อง');
+        if (k === 'fontFamily' && v && !/^[A-Za-z0-9 ]{1,60}$/.test(v)) throw err_('ชื่อแบบตัวหนังสือไม่ถูกต้อง');
         if (k === 'studentMenus') v = menus_(d.config[k]);
         if (k === 'scoreSources') { v = scoreSources_(d.config[k]); props_().setProperty('SCORE_V', id_().slice(0, 6)); try { cache_().remove('TRG_OK'); } catch (e) {} }
         if (k === 'assignmentTypes') v = v.split(',').map(cleanSeg_).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 30).join(',') || CONFIG_DEFAULTS.assignmentTypes;
@@ -3576,7 +3579,7 @@ function fileChunk_(ctx, id, start) {
 
 /* ---------- v5.5 แจ้งเตือนครู/ผู้ดูแลระบบร่วมกัน ---------- */
 const CFG_TH = { schoolName: 'ชื่อโรงเรียน', logo: 'โลโก้', welcome: 'ข้อความต้อนรับ', allowAdminSignup: 'การสมัครบัญชีครู', requireApproval: 'การอนุมัติบัญชี', sessionHours: 'อายุเซสชัน', rememberDays: 'จดจำการเข้าสู่ระบบ',
-  emailNotify: 'อีเมลแจ้งเตือน', lineToken: 'LINE', autoBackup: 'สำรองข้อมูลอัตโนมัติ', webNotify: 'แจ้งเตือนบนเว็บ', siteUrl: 'ลิงก์หน้าเว็บ', assignmentTypes: 'ประเภทงาน', themeColor: 'สีระบบ', studentMenus: 'เมนูนักเรียน', scoreSources: 'ที่มาของคะแนนเก็บ' };
+  emailNotify: 'อีเมลแจ้งเตือน', fontFamily: 'แบบตัวหนังสือ', lineToken: 'LINE', autoBackup: 'สำรองข้อมูลอัตโนมัติ', webNotify: 'แจ้งเตือนบนเว็บ', siteUrl: 'ลิงก์หน้าเว็บ', assignmentTypes: 'ประเภทงาน', themeColor: 'สีระบบ', studentMenus: 'เมนูนักเรียน', scoreSources: 'ที่มาของคะแนนเก็บ' };
 function notifyStaff_(me, title, body, link, ids) {
   try { const to = (ids || rows_('Users').filter(u => staff_(u) && u.status === 'active').map(u => u.id)).filter((x, i, a) => x && x !== me.id && a.indexOf(x) === i);
     if (to.length) notifyUsers_(to, title, str_(body, 300), link || ''); } catch (e) { console.error('notifyStaff', e); }
@@ -3617,6 +3620,7 @@ function aiCall_(contents, sys, gen) {
 }
 const aiB64Parts_ = parts => (parts || []).map(p => p.inline_data ? { mime: p.inline_data.mime_type, data: p.inline_data.data } : { text: p.text || '' });
 function aiCallOne_(prov, c, contents, sys, gen) {
+  gen = Object.assign({}, gen); if (prov !== 'gemini') delete gen.think;
   const json = gen.responseMimeType === 'application/json', temp = gen.temperature === undefined ? 0.6 : gen.temperature, maxT = gen.maxOutputTokens || 4096;
   const fail = (r, name) => { const j = json_(r.getContentText(), {}); const m = (j.error && (j.error.message || j.error.type)) || ('HTTP ' + r.getResponseCode()); throw err_('AI (' + name + ') ตอบกลับไม่สำเร็จ: ' + str_(m, 300)); };
   if (prov === 'openai') {
@@ -3639,9 +3643,12 @@ function aiCallOne_(prov, c, contents, sys, gen) {
     if (!t) throw err_('AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); return t;
   }
   const key = String(c.geminiKey || '').trim(), model = String(c.geminiModel || 'gemini-2.5-flash').replace(/[^\w.-]/g, '') || 'gemini-2.5-flash', url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
-  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents, generationConfig: Object.assign({ temperature: 0.6, maxOutputTokens: 4096 }, gen || {}) });
-  const go = h => UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: h, payload: body, muteHttpExceptions: true });
-  let r = go({ 'x-goog-api-key': key }); if ((r.getResponseCode() === 401 || r.getResponseCode() === 403) && !/^AIza/.test(key)) r = go({ Authorization: 'Bearer ' + key }); // คีย์รูปแบบใหม่/โทเคน
+  const gc = Object.assign({ temperature: 0.6, maxOutputTokens: 4096 }, gen || {}), think = gc.think; delete gc.think;
+  if (/^gemini-2\.5-flash/i.test(model)) gc.thinkingConfig = { thinkingBudget: think ? 1024 : 0 }; /* v7.25 ปิดโหมดคิดนาน (flash) → ตอบเร็วขึ้นมาก · งานที่ต้องคิดซับซ้อนให้ think เล็กน้อย */
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents, generationConfig: gc });
+  let body2 = body; const go = h => UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: h, payload: body2, muteHttpExceptions: true });
+  let r = go({ 'x-goog-api-key': key }); if ((r.getResponseCode() === 401 || r.getResponseCode() === 403) && !/^AIza/.test(key)) r = go({ Authorization: 'Bearer ' + key }); /* คีย์รูปแบบใหม่/โทเคน */
+  if (r.getResponseCode() === 400 && gc.thinkingConfig && /thinking/i.test(r.getContentText())) { delete gc.thinkingConfig; body2 = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: contents, generationConfig: gc }); r = go({ 'x-goog-api-key': key }); }
   if (r.getResponseCode() !== 200) fail(r, 'Gemini');
   const j = json_(r.getContentText(), {}), cand = (j.candidates || [])[0]; const txt = cand && cand.content && (cand.content.parts || []).map(p => p.text || '').join('');
   if (!txt) { if (cand && cand.finishReason === 'SAFETY') throw err_('AI ไม่ตอบคำถามนี้ (ข้อจำกัดความปลอดภัย)', 'AI_SAFETY'); throw err_('AI ไม่ได้ตอบกลับ ลองถามใหม่อีกครั้ง'); } return txt;
@@ -3710,6 +3717,65 @@ function aiChat_(ctx, messages, opt) {
   }
   if (/^\s*\{\s*"tool"/.test(txt)) txt = 'ขออภัย ยังค้นข้อมูลไม่สำเร็จ ลองถามใหม่ให้เจาะจงขึ้น (เช่น ระบุรหัสนักเรียน)';
   log_(u.id, 'ai_chat', (opt.lessonId || '') + (used.length ? ' tools:' + used.join(',') : '')); return { text: txt, tools: used };
+}
+/** v7.25 AI สร้างเนื้อหาสำหรับครู: game (เกมการเรียนรู้) · plan (แผนการจัดการเรียนรู้ตามหลักสูตรแกนกลางฯ) · survey (แบบสอบถาม) */
+function aiGen_(ctx, d) {
+  const u = ctx.user; d = d || {}; throttle_('ai_' + u.id, 60, 10)(); const kind = String(d.kind || '');
+  const ctxParts = () => { let parts = []; if (d.lessonId) { const lc = aiLessonCtx_(u, d.lessonId, true); if (lc) parts = lc; } if (d.text) parts.push({ text: 'เนื้อหาอ้างอิง:\n' + str_(d.text, 20000) }); return parts; };
+  const fileParts = f => { const m = String(f || '').match(/^data:(application\/pdf|image\/(?:jpeg|png|webp));base64,(.+)$/); if (!m) return []; if (m[2].length > 11000000) throw err_('ไฟล์แม่แบบใหญ่เกินไป (ไม่เกิน 8 MB)'); return [{ inline_data: { mime_type: m[1], data: m[2] } }]; };
+  if (kind === 'game') {
+    const n = Math.min(30, Math.max(4, Math.round(Number(d.n) || 10))), topic = str_(d.topic, 200), lv = str_(d.level, 60), parts = ctxParts();
+    if (!topic && !parts.length) throw err_('กรุณาใส่หัวข้อ หรือเนื้อหา');
+    parts.push({ text: 'สร้างชุดข้อมูลสำหรับเกมการเรียนรู้ภาษาไทย ' + n + ' รายการ' + (topic ? ' เรื่อง "' + topic + '"' : ' จากเนื้อหาข้างต้น') + (lv ? ' สำหรับระดับชั้น ' + lv : '')
+      + '\nแต่ละรายการมี: term (คำสำคัญ/คำตอบสั้น ไม่เกิน 4 คำ ไม่ซ้ำกัน), def (ความหมาย/คำใบ้ 1 ประโยค ห้ามมีคำตอบอยู่ในประโยค), q (คำถามปรนัยวัดความเข้าใจ), options (4 ตัวเลือกไม่มีตัวอักษรนำหน้า), answer (เลขลำดับตัวเลือกที่ถูก เริ่ม 0), fact (เกร็ดความรู้สั้น ๆ 1 ประโยค)'
+      + '\nตอบเป็น JSON: {"title":"ชื่อชุดเกม","items":[{"term":"...","def":"...","q":"...","options":["...","...","...","..."],"answer":0,"fact":"..."}]}' });
+    const j = aiJson_(aiCall_([{ role: 'user', parts: parts }], 'คุณเป็นครูนักออกแบบเกมการเรียนรู้ ข้อมูลต้องถูกต้องตามหลักวิชา ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.6, responseMimeType: 'application/json', maxOutputTokens: 8192 })) || {};
+    const arr = Array.isArray(j) ? j : (j.items || []), seen = {};
+    const items = arr.map(x => { x = x || {}; const term = str_(x.term, 80), def = str_(x.def || x.definition, 300); if (!term || !def || seen[term]) return null; seen[term] = 1;
+      let o = (Array.isArray(x.options) ? x.options : []).map(v => str_(v, 200).replace(/^\s*(?:[ก-ฮ]|[a-dA-D]|\d)[.)]\s+/, '')).filter(Boolean).slice(0, 4), a = Math.round(Number(x.answer));
+      if (o.length < 2 || !(a >= 0 && a < o.length)) { o = []; a = 0; } return { term: term, def: def, q: o.length ? str_(x.q, 400) || def : '', options: o, answer: a, fact: str_(x.fact, 300) }; }).filter(Boolean).slice(0, n);
+    if (items.length < 3) throw err_('AI สร้างเกมไม่สำเร็จ ลองเพิ่มรายละเอียดหัวข้อแล้วลองใหม่'); log_(u.id, 'ai_game', String(items.length)); return { title: str_(j.title, 120) || topic || 'เกมการเรียนรู้', items: items };
+  }
+  if (kind === 'survey') {
+    const n = Math.min(20, Math.max(1, Math.round(Number(d.n) || 6))), topic = str_(d.topic, 300); if (!topic) throw err_('กรุณาใส่หัวข้อแบบสอบถาม');
+    const j = aiJson_(aiCall_([{ role: 'user', parts: [{ text: 'สร้างแบบสอบถามภาษาไทยเรื่อง "' + topic + '" จำนวน ' + n + ' ข้อ (ผสมชนิด: choice = เลือกตอบ, rating = มาตรประมาณค่า, text = ปลายเปิด 1–2 ข้อท้ายสุด)'
+      + '\nตอบเป็น JSON: {"questions":[{"type":"choice","q":"...","options":["...","..."],"multi":false},{"type":"rating","q":"...","scale":5,"levels":["น้อยที่สุด","น้อย","ปานกลาง","มาก","มากที่สุด"]},{"type":"text","q":"..."}]}' }] }],
+      'คุณเป็นนักวิจัยการศึกษา ออกแบบแบบสอบถามที่ชัดเจน ไม่ชี้นำ ตอบเป็น JSON ที่ถูกต้องเท่านั้น', { temperature: 0.5, responseMimeType: 'application/json', maxOutputTokens: 4096 })) || {};
+    const arr = Array.isArray(j) ? j : (j.questions || j.items || []);
+    const qs = arr.map(x => { x = x || {}; const q = str_(x.q || x.question, 400); if (!q) return null; const id = 's' + Utilities.getUuid().slice(0, 6);
+      if (x.type === 'rating') { const sc = Math.min(10, Math.max(2, Math.round(Number(x.scale) || 5))), lv = (Array.isArray(x.levels) ? x.levels : []).map(v => str_(v, 40)).filter(Boolean); return { id: id, type: 'rating', q: q, scale: sc, style: 'number', levels: lv.length === sc ? lv : [] }; }
+      if (x.type === 'text') return { id: id, type: 'text', q: q };
+      const o = (Array.isArray(x.options) ? x.options : []).map(v => str_(v, 200)).filter(Boolean).slice(0, 12); return o.length >= 2 ? { id: id, type: 'choice', q: q, options: o, multi: !!x.multi } : null; }).filter(Boolean).slice(0, n);
+    if (!qs.length) throw err_('AI สร้างแบบสอบถามไม่สำเร็จ ลองใหม่อีกครั้ง'); log_(u.id, 'ai_survey', String(qs.length)); return { questions: qs };
+  }
+  if (kind === 'plan') {
+    const f = k => str_(d[k], 300), topic = f('topic'); if (!topic) throw err_('กรุณาใส่เรื่อง/หัวข้อที่จะสอน');
+    const parts = ctxParts(), tpl = fileParts(d.tpl);
+    if (tpl.length) parts.push(tpl[0], { text: '(ไฟล์ข้างบนคือ "แม่แบบ/ตัวอย่างแผนการสอน" ของโรงเรียน — ให้ใช้หัวข้อ ลำดับ และรูปแบบตาราง ตามแม่แบบนี้ให้มากที่สุด)' });
+    if (d.tplText) parts.push({ text: 'แม่แบบ/ตัวอย่างแผนการสอนของโรงเรียน (ใช้หัวข้อและลำดับตามนี้):\n' + str_(d.tplText, 15000) });
+    parts.push({ text: 'เขียน "แผนการจัดการเรียนรู้" ฉบับสมบูรณ์ ตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 (ฉบับปรับปรุง พ.ศ. 2560)'
+      + '\nข้อมูล: กลุ่มสาระการเรียนรู้ ' + (f('area') || '-') + ' · รายวิชา ' + (f('subject') || '-') + (f('code') ? ' (' + f('code') + ')' : '') + ' · ชั้น ' + (f('grade') || '-') + ' · หน่วยการเรียนรู้ ' + (f('unit') || '-')
+      + ' · เรื่อง ' + topic + ' · เวลา ' + (f('hours') || '1') + ' ชั่วโมง' + (f('teacher') ? ' · ผู้สอน ' + f('teacher') : '') + (f('school') ? ' · โรงเรียน' + f('school') : '')
+      + '\nรูปแบบ/เทคนิคการสอน: ' + (f('method') || 'Active Learning') + (f('std') ? '\nมาตรฐาน/ตัวชี้วัดที่ครูกำหนด: ' + str_(d.std, 2000) : '\nให้ระบุมาตรฐานการเรียนรู้และตัวชี้วัด (รหัสตัวชี้วัด เช่น ว 1.2 ม.1/3) ที่ตรงกับเรื่องนี้ตามหลักสูตรแกนกลางฯ')
+      + (d.extra ? '\nความต้องการเพิ่มเติม: ' + str_(d.extra, 2000) : '')
+      + (tpl.length || d.tplText ? '' : '\nหัวข้อ (เรียงตามนี้): 1) มาตรฐานการเรียนรู้/ตัวชี้วัด 2) สาระสำคัญ/ความคิดรวบยอด 3) จุดประสงค์การเรียนรู้ (K ความรู้, P ทักษะกระบวนการ, A เจตคติ) 4) สาระการเรียนรู้ 5) สมรรถนะสำคัญของผู้เรียน 6) คุณลักษณะอันพึงประสงค์ 7) กิจกรรมการเรียนรู้ แยกขั้นตอนตามรูปแบบการสอน พร้อมเวลาแต่ละขั้น บทบาทครู/นักเรียน และคำถามกระตุ้นคิด 8) สื่อ/แหล่งเรียนรู้ 9) การวัดและประเมินผล (ตาราง: จุดประสงค์ | วิธีการ | เครื่องมือ | เกณฑ์) 10) เกณฑ์การให้คะแนน (รูบริก) 11) บันทึกหลังการสอน (เว้นที่ให้ครูเขียน: ผลการเรียนรู้ ปัญหา/อุปสรรค ข้อเสนอแนะ)')
+      + '\nเขียนเป็น Markdown: หัวข้อใช้ ## ตารางใช้ | | รายการใช้ - เนื้อหาละเอียด ใช้ได้จริงในห้องเรียน ภาษาทางการ ไม่ต้องมีคำนำหรือคำอธิบายนอกแผน' });
+    const md = aiCall_([{ role: 'user', parts: parts }], 'คุณเป็นศึกษานิเทศก์และครูผู้เชี่ยวชาญการเขียนแผนการจัดการเรียนรู้ของประเทศไทย รู้จักมาตรฐานและตัวชี้วัดของหลักสูตรแกนกลางฯ 2551 (ปรับปรุง 2560) อย่างแม่นยำ', { temperature: 0.4, maxOutputTokens: 12000, think: true });
+    log_(u.id, 'ai_plan', topic); return { md: String(md || '').replace(/^```(?:markdown|md)?\s*|```\s*$/g, '').trim() };
+  }
+  throw err_('ไม่รู้จักชนิดงาน AI');
+}
+/** v7.25 AI อ่านกระดาษคำตอบ (ตรวจซ้ำ) → { answers: [[index...], ...], id } */
+function aiOmr_(ctx, img, d) {
+  const u = ctx.user; d = d || {}; throttle_('ai_' + u.id, 60, 10)(); const m = String(img || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/); if (!m) throw err_('ไม่พบรูปกระดาษคำตอบ');
+  if (m[2].length > 6000000) throw err_('รูปใหญ่เกินไป'); const n = Math.min(200, Math.max(1, Number(d.n) || 20)), labels = (Array.isArray(d.labels) ? d.labels : ['ก', 'ข', 'ค', 'ง']).map(x => str_(x, 4)).slice(0, 8);
+  const prompt = 'รูปนี้คือกระดาษคำตอบแบบฝน (OMR) ที่ถ่ายด้วยมือถือ มีข้อ 1 ถึง ' + n + ' แต่ละข้อมีวงตัวเลือกเรียงจากซ้ายไปขวา: ' + labels.join(' ') + (d.digits ? ' และมีช่องฝนเลขที่ ' + d.digits + ' หลัก (คอลัมน์ละหลัก 0-9)' : '')
+    + '\nงาน: ดูทีละข้ออย่างละเอียด ระบุตัวเลือกที่ถูกฝน/ระบาย/ขีดวนด้วยดินสอหรือปากกา (วงที่มีหมึกหรือรอยดำชัดเจนกว่าวงอื่น) ถ้าไม่มีวงที่ถูกฝนให้เป็น [] ถ้าฝนมากกว่า 1 วงให้ใส่ทุกวง อย่าเดา'
+    + '\nตอบเป็น JSON เท่านั้น: {"answers":[["ข"],["ค"],[],...] (เรียงข้อ 1..' + n + ' ครบ ' + n + ' ข้อ), "id":"เลขที่ที่ฝน หรือ ? ถ้าไม่ชัด"}';
+  const raw = aiCall_([{ role: 'user', parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: prompt }] }], 'You are a meticulous OMR answer-sheet reader. Output valid JSON only.', { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4096 });
+  const j = aiJson_(raw) || {}, arr = Array.isArray(j) ? j : (j.answers || []);
+  const answers = Array.from({ length: n }, (_, i) => { const a = arr[i]; return (Array.isArray(a) ? a : a === undefined || a === null || a === '' ? [] : [a]).map(x => { const s0 = String(x).trim().replace(/[.)]/g, ''); const k = labels.indexOf(s0); return k >= 0 ? k : /^\d+$/.test(s0) && Number(s0) >= 1 && Number(s0) <= labels.length ? Number(s0) - 1 : -1; }).filter((v, k2, l) => v >= 0 && l.indexOf(v) === k2).sort(); });
+  log_(u.id, 'ai_omr', String(n)); return { answers: answers, id: str_(j.id, 10) };
 }
 /** ครู: สร้างโจทย์แบบฝึกหัด/แบบทดสอบจากเนื้อหา → รูปแบบเดียวกับตัวสร้างแบบทดสอบ */
 function aiQuiz_(ctx, d) {
